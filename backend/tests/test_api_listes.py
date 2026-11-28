@@ -169,6 +169,22 @@ def test_expression_et_extraits_pagines(fichiers, client):
         assert sum(leg["orateurs"].values()) == leg["emploi"]
 
 
+def test_page_bornee(fichiers, client):
+    """Revue de nuit n° 22 (F1) : un numéro de page démesuré répondait 500 (OFFSET hors bornes) ; hors de
+    1..10 000, réponse 422. F2 : « compte » ne renvoie que le total."""
+    _importer(fichiers)
+    for base in (
+        "/api/listes/extraits?liste=disqualifier-les-arbitres&page=",
+        "/api/listes/expressions/khmers-verts/occurrences?page=",
+    ):
+        for page in (0, 10_001, 999999999999999999):
+            assert client.get(f"{base}{page}").status_code == 422
+        r = client.get(f"{base}10000")
+        assert r.status_code == 200 and r.json()["occurrences"] == []
+    r = client.get("/api/listes/extraits?liste=disqualifier-les-arbitres&compte=true").json()
+    assert list(r) == ["total"] and r["total"] > 0
+
+
 def test_registre_et_consignes(fichiers, client, monkeypatch, tmp_path):
     from listes import api
 

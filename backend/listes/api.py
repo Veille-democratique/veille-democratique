@@ -12,7 +12,7 @@ from pathlib import Path
 from django.conf import settings
 from django.db.models import Count
 from django.http import Http404, HttpResponse
-from ninja import Router
+from ninja import Query, Router
 
 from listes import calculs
 from listes.models import Classement, Expression, Occurrence, OccurrenceExpression, Seance, VolumeMensuel
@@ -21,6 +21,9 @@ router = Router(tags=["listes de mots"])
 CHAMBRES = ("an", "senat")  # jalon 5 : chiffres séparés par chambre, Assemblée par défaut
 DOSSIER = Path(settings.RACINE_DEPOT) / "docs/jalon3"
 PAR_PAGE = 50
+# Numéro de page borné (revue de nuit n° 22, F1) : un numéro démesuré faisait déborder l'OFFSET de PostgreSQL
+# (réponse 500) ; la plus grande liste compte environ 230 pages. Hors bornes : réponse 422.
+PAGE = Query(1, ge=1, le=10_000)
 
 
 def _chambre(chambre):
@@ -122,7 +125,7 @@ def extraits(
     orateur: str | None = None,
     annee: int | None = None,
     categorie: str | None = None,
-    page: int = 1,
+    page: int = PAGE,
     chambre: str = "an",
     compte: bool = False,
 ):
@@ -155,13 +158,12 @@ def extraits(
         "categorie": categorie,
         "chambre": _chambre(chambre),
     }
-    autres = calculs.extraits_liste(nom, **filtres)
-    comptes = dict(autres.order_by().values_list("classement__classe").annotate(n=Count("id", distinct=True)))
     q = calculs.extraits_liste(nom, classe=classe, **filtres)
     total = q.count()
     if compte:
         return {"total": total}
-    page = max(1, page)
+    autres = calculs.extraits_liste(nom, **filtres)  # comptes par classe : page complète seulement (F2)
+    comptes = dict(autres.order_by().values_list("classement__classe").annotate(n=Count("id", distinct=True)))
     code, adresse, intitule = calculs.LISTES[nom]
     return {
         **_contexte(chambre),
@@ -193,7 +195,7 @@ def occurrences(
     orateur: str | None = None,
     annee: int | None = None,
     categorie: str | None = None,
-    page: int = 1,
+    page: int = PAGE,
     chambre: str = "an",
 ):
     """Extraits classés, du plus ancien au plus récent, par pages de 50. Filtres : `classe`, `leg`
@@ -220,7 +222,6 @@ def occurrences(
     comptes = dict(autres.order_by().values_list("classement__classe").annotate(n=Count("id", distinct=True)))
     q = calculs.occurrences(expression=fiche["expression"], classe=classe, **filtres)
     total = q.count()
-    page = max(1, page)
     return {
         "total": total,
         "page": page,
