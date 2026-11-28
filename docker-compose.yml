@@ -1,5 +1,6 @@
-# Services de développement (décision du 01/11/2026 : Docker Compose pour PostgreSQL et Redis,
-# Python et Node.js installés localement). Versions à aligner sur celles du VPS.
+# Services de développement (décision du 01/11/2026 : Docker Compose pour PostgreSQL ; Python et Node.js
+# installés localement). Redis retiré le 28/11/2026, inutilisé depuis le retrait de Celery. Versions à
+# aligner sur celles du VPS.
 # Démarrer : docker compose up -d    Arrêter : docker compose down
 services:
   postgres:
@@ -16,9 +17,5 @@ services:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-observatoire}"]
       interval: 5s
       retries: 10
-  redis:
-    image: redis:8
-    ports:
-      - "127.0.0.1:6379:6379"
 volumes:
   pgdata:

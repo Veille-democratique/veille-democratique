@@ -20,7 +20,7 @@ La méthode de chaque indicateur est aussi publiée sur le site, dans les pages 
 
 ```bash
 cp .env.example .env            # puis remplir les valeurs
-docker compose up -d            # PostgreSQL et Redis
+docker compose up -d            # PostgreSQL
 
 cd backend
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt -e '.[dev]'
