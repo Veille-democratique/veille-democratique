@@ -90,6 +90,7 @@ useSeoMeta({
     <h2>Registre</h2>
     <p>Chaque expression a une fiche, jamais effacée&nbsp;: variantes, motif de recherche, origine, date d'inscription,
       statut et limites connues. <NuxtLink to="/indicateurs/listes-de-mots/registre">Consulter le registre</NuxtLink>.
+      Un mot manque&nbsp;? <NuxtLink to="/indicateurs/listes-de-mots/proposer">Proposer un mot</NuxtLink>.
       Le choix des expressions, le classement par l'IA et sa fiabilité sont décrits dans la
       <NuxtLink to="/methodologie/listes-de-mots">méthode des listes de mots</NuxtLink>.</p>
     <PiedListes v-if="data" :contexte="data" />

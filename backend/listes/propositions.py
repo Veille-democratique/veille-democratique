@@ -1,0 +1,119 @@
+"""Formulaire « Proposer un mot » (décision du porteur du 28/11/2026) : seul envoi de données ouvert au
+public.
+
+Un visiteur propose un mot ou une expression pour la liste d'attente, avec la liste visée (obligatoire,
+parmi les listes publiées) et un motif facultatif. La proposition est enregistrée, jamais publiée telle
+quelle : le porteur seul l'inscrit au registre s'il le souhaite (la revue de nuit la lui signale ;
+administration Django en secours).
+
+Aucune donnée personnelle n'est demandée ni gardée. Défenses : champ piège (réponse normale, rien
+d'enregistré), corps JSON seulement (un formulaire d'un autre site ne peut pas l'envoyer sans requête
+préalable CORS, refusée), longueurs bornées, adresses web refusées, 5 envois par visiteur et par jour
+(empreinte HMAC de l'adresse et du jour), 200 envois par jour en tout, formulaire fermé tant que 100
+propositions attendent d'être traitées.
+"""
+
+import hashlib
+import hmac
+import re
+
+from django.conf import settings
+from django.db import transaction
+from django.db.models import F
+from django.utils import timezone
+from ninja import Router, Schema, Status
+from ninja.errors import HttpError
+
+from listes.models import CompteurPropositions, Expression, PropositionMot
+
+router = Router(tags=["listes de mots"])
+
+PAR_VISITEUR = 5
+PAR_JOUR = 200
+EN_ATTENTE = 100  # propositions non traitées au-delà desquelles le formulaire est fermé (porteur, 28/11/2026)
+LIEN = re.compile(r"https?:|www\.|\.(?:com|net|org|ru|xyz|info|top)\b", re.IGNORECASE)
+
+
+class Proposition(Schema):
+    expression: str
+    liste: str
+    motif: str = ""
+    # Champ piège : invisible pour un humain (caché par la page), rempli par les robots qui remplissent tout
+    site: str = ""
+
+
+def listes_publiees():
+    """Listes et familles où un mot peut entrer : celles qui ont au moins une expression active."""
+    return sorted(
+        set(
+            Expression.objects.filter(statut=Expression.Statut.ACTIVE)
+            .exclude(liste__startswith="hors liste")
+            .values_list("liste", flat=True)
+        )
+    )
+
+
+def _adresse(request):
+    """Adresse du visiteur : dernière valeur de X-Forwarded-For (ajoutée par Apache, la seule sûre), sinon
+    REMOTE_ADDR (poste de développement)."""
+    xff = request.META.get("HTTP_X_FORWARDED_FOR", "")
+    return xff.split(",")[-1].strip() if xff else request.META.get("REMOTE_ADDR", "")
+
+
+def _empreinte(adresse, jour):
+    cle = settings.SECRET_KEY.encode()
+    return hmac.new(cle, f"{adresse}|{jour.isoformat()}".encode(), hashlib.sha256).hexdigest()
+
+
+def _propre(texte):
+    """Espaces réduits ; caractères de contrôle refusés."""
+    if any(ord(c) < 32 and c not in "\n\t" for c in texte):
+        raise HttpError(422, "Caractères non admis.")
+    return " ".join(texte.split())
+
+
+def ouvert():
+    return PropositionMot.objects.filter(traitee=False).count() < EN_ATTENTE
+
+
+@router.get("/listes")
+def listes(request):
+    """Listes qu'on peut viser dans une proposition (menu du formulaire), et si le formulaire est ouvert."""
+    return {"listes": listes_publiees(), "ouvert": ouvert()}
+
+
+@router.post("", response={201: dict})
+def proposer(request, corps: Proposition):
+    """Enregistre une proposition de mot pour la liste d'attente. Rien n'est publié sans le porteur."""
+    if request.content_type != "application/json":
+        raise HttpError(415, "Corps JSON attendu.")
+    expression = _propre(corps.expression)
+    motif = _propre(corps.motif)
+    if not 2 <= len(expression) <= 80:
+        raise HttpError(422, "Le mot ou l'expression doit compter de 2 à 80 caractères.")
+    if len(motif) > 500:
+        raise HttpError(422, "Le motif ne doit pas dépasser 500 caractères.")
+    if LIEN.search(expression) or LIEN.search(motif):
+        raise HttpError(422, "Les adresses web ne sont pas acceptées.")
+    if corps.liste not in listes_publiees():
+        raise HttpError(422, "Liste inconnue : choisir une liste publiée.")
+
+    jour = timezone.localdate()
+    with transaction.atomic():
+        CompteurPropositions.objects.filter(jour__lt=jour).delete()
+        if not ouvert():
+            raise HttpError(
+                429, "Formulaire fermé pour l'instant : les propositions reçues attendent d'être lues."
+            )
+        if PropositionMot.objects.filter(recue__date=jour).count() >= PAR_JOUR:
+            raise HttpError(429, "Trop de propositions aujourd'hui : réessayer demain.")
+        compteur, _ = CompteurPropositions.objects.select_for_update().get_or_create(
+            empreinte=_empreinte(_adresse(request), jour), jour=jour
+        )
+        if compteur.envois >= PAR_VISITEUR:
+            raise HttpError(429, f"{PAR_VISITEUR} propositions par jour au plus : réessayer demain.")
+        CompteurPropositions.objects.filter(pk=compteur.pk).update(envois=F("envois") + 1)
+        if corps.site:  # robot : même réponse, rien d'enregistré
+            return Status(201, {"recue": True})
+        PropositionMot.objects.create(expression=expression, liste=corps.liste, motif=motif)
+    return Status(201, {"recue": True})

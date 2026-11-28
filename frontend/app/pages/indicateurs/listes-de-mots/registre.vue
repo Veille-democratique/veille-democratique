@@ -1,36 +1,30 @@
 <script setup lang="ts">
 // Registre public des listes de mots (définitions du jalon 3, § 8) : une fiche par expression, jamais effacée ;
 // source : docs/jalon3/registre.json, lu par l'API avec le nombre d'emplois des expressions actives.
-import { ancreRegistre, idDepuisAncre, type Contexte } from '~/utils/listes'
+import { ancreRegistre, idDepuisAncre, nomGroupeRegistre, type Contexte } from '~/utils/listes'
 
 interface Fiche {
   liste: string; expression: string; slug: string | null; variantes: string[]; motif: string; voie: string
-  inscription: string; retrospective: boolean; statut: 'active' | 'retiree' | 'hors_liste'
+  inscription: string; retrospective: boolean; statut: 'active' | 'retiree' | 'hors_liste' | 'en_attente'
   date_retrait: string | null; raison_retrait: string; limites: string; emplois: number | null
+  entree: string | null // liste d'attente : jour du premier emploi, qui fait entrer le mot dans sa liste
   emplois_senat?: number | null // jalon 5 : emplois au Sénat, donnés à part, jamais additionnés
 }
 const emplois = (n: number) => n ? `${n.toLocaleString('fr-FR')} ${pl(n, 'emploi')}` : 'aucun emploi'
-interface Entree { date: string; type: 'inscription' | 'retrait' | 'autre'; liste: string; texte: string; expressions: string[] }
+interface Entree { date: string; type: 'inscription' | 'retrait' | 'entree' | 'autre'; liste: string; texte: string; expressions: string[] }
 type Registre = Contexte & { titre: string; regles: string[]; ouverture: string | null; fiches: Fiche[]; historique: Entree[] }
 const { data, error } = await useFetch<Registre>('/api/listes/registre', { key: 'listes-registre' })
 exigerDonnees(error)
 
 const ORDRE = ['I7', 'I8a', 'I8b', 'I9', 'famille', 'hors liste']
-// Listes nommées en mots (jalon 4, lot 4 ; le fichier du registre garde les codes des consignes)
-const nomGroupe = (l: string) =>
-  l.startsWith('I7 ') ? 'Disqualifier les arbitres'
-  : l.startsWith('I8a ') ? 'Hors de la communauté politique'
-  : l.startsWith('I8b ') ? 'Régimes autoritaires (sous-liste écartée)'
-  : l.startsWith('I9 ') ? "Cadres de la guerre et de l'exception"
-  : l.startsWith('famille ') ? `Famille « ${l.slice(8)} »`
-  : 'Hors liste (jeu d\'essai)'
+const nomGroupe = nomGroupeRegistre
 const rangListe = (l: string) => ORDRE.findIndex(o => l.startsWith(o))
 // Historique daté (épreuve D1, décision du porteur du 21/11/2026) : le dépôt étant privé, c'est ce qui permet de
 // vérifier qu'une expression est désignée avant d'être comptée. Dans une journée, listes dans l'ordre de la page.
-const RANG_ENTREE = { autre: 0, retrait: 1, inscription: 2 }
+const RANG_ENTREE = { autre: 0, retrait: 1, entree: 2, inscription: 3 }
 const historique = computed(() => [...(data.value?.historique ?? [])].sort((a, b) =>
   b.date.localeCompare(a.date) || RANG_ENTREE[a.type] - RANG_ENTREE[b.type] || rangListe(a.liste) - rangListe(b.liste)))
-const LIBELLES_ENTREE = { inscription: 'Inscription', retrait: 'Retrait', autre: 'Changement' }
+const LIBELLES_ENTREE = { inscription: 'Inscription', retrait: 'Retrait', entree: 'Entrée dans la liste', autre: 'Changement' }
 const groupes = computed(() => {
   const par = new Map<string, Fiche[]>()
   for (const f of data.value?.fiches ?? []) par.set(f.liste, [...(par.get(f.liste) ?? []), f])
@@ -47,7 +41,7 @@ const limitesCommunes = computed(() => new Map(groupes.value.map(([l, f]) => [l,
 const propres = (l: string, f: Fiche) => phrases(f.limites).filter(p => !limitesCommunes.value.get(l)?.includes(p)).join(' ')
 const compte = (s: Fiche['statut']) => (data.value?.fiches ?? []).filter(f => f.statut === s).length
 const ancre = (l: string) => ancreRegistre(l)
-const STATUTS = { active: 'active', retiree: 'retirée', hors_liste: 'hors liste' }
+const STATUTS = { active: 'active', retiree: 'retirée', hors_liste: 'hors liste', en_attente: 'en attente' }
 
 // Fiches repliées (audit des pages Débats, réponse 6 du porteur du 27/11/2026) : la fiche visée par une ancre s'ouvre
 // seule (lien depuis la page d'une expression, sommaire) ; tout est déplié à l'impression
@@ -83,7 +77,11 @@ useSeoMeta({
     <h1>Registre des listes de mots</h1>
     <p class="chapo">Chaque expression comptée a une fiche&nbsp;: sa liste, ses variantes, le motif exact de recherche,
       son origine, sa date d'inscription, son statut et ses limites connues. {{ data.fiches.length }} fiches&nbsp;:
-      {{ compte('active') }} actives, {{ compte('retiree') }} retirées, {{ compte('hors_liste') }} hors liste.</p>
+      {{ compte('active') }} actives, {{ compte('retiree') }} retirées, {{ compte('hors_liste') }} hors liste<template
+        v-if="compte('en_attente')">, {{ compte('en_attente') }} en attente</template>.</p>
+    <p>Un mot jamais employé en séance peut attendre dans la <strong>liste d'attente</strong>, avec la liste où il
+      entrera&nbsp;: il y entre à son premier emploi, à la date de cette séance. Vous pouvez
+      <NuxtLink to="/indicateurs/listes-de-mots/proposer">proposer un mot</NuxtLink>.</p>
     <p><a href="/api/listes/registre/fichier" download>Télécharger le registre</a> (JSON&nbsp;: fiches, règles et
       historique) · <NuxtLink to="#historique">Historique des changements</NuxtLink></p>
     <p v-if="data.ouverture">Registre ouvert le {{ dateFr(data.ouverture) }}.</p>
@@ -125,6 +123,8 @@ useSeoMeta({
           <dt>Motif</dt><dd><code>{{ f.motif }}</code></dd>
           <dt>Origine</dt><dd>{{ typo(f.voie) }}</dd>
           <dt>Inscription</dt><dd>{{ dateFr(f.inscription) }}<template v-if="f.retrospective"> (rétrospective)</template><template v-else> (occurrences antérieures&nbsp;: rétrospective)</template></dd>
+          <template v-if="f.statut === 'en_attente'"><dt>Liste d'attente</dt><dd>jamais employé&nbsp;; entrera dans la liste à son premier emploi</dd></template>
+          <template v-if="f.entree"><dt>Entrée dans la liste</dt><dd>{{ dateFr(f.entree) }} (premier emploi, liste d'attente)</dd></template>
           <template v-if="f.date_retrait"><dt>Retrait</dt><dd>{{ dateFr(f.date_retrait) }}&nbsp;: {{ typo(f.raison_retrait) }}</dd></template>
           <template v-if="propres(l, f)"><dt>Limites connues</dt><dd>{{ typo(listesEnMots(propres(l, f))) }}</dd></template>
         </dl>

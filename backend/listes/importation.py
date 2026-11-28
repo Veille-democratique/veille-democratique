@@ -24,6 +24,7 @@ from listes.models import (
     ImportListes,
     Occurrence,
     OccurrenceExpression,
+    PropositionMot,
     Seance,
     VolumeMensuel,
 )
@@ -33,7 +34,7 @@ CATEGORIES = {
     "sénateur": Occurrence.Categorie.SENATEUR,
     "Gouvernement": Occurrence.Categorie.GOUVERNEMENT,
 }
-STATUTS = {"active": "active", "retirée": "retiree"}
+STATUTS = {"active": "active", "retirée": "retiree", "en attente": "en_attente"}
 URL_SEANCE = "https://www.assemblee-nationale.fr/dyn/{leg}/comptes-rendus/seance/{uid}"
 
 
@@ -100,10 +101,62 @@ def charger_registre(chemin):
                 "date_retrait": dt.date.fromisoformat(retrait["date"]) if retrait else None,
                 "raison_retrait": retrait.get("raison", ""),
                 "limites": f["limites"],
+                "entree": None,  # recalculée par `_entrees` (liste d'attente)
             },
         )
         res[(e.liste, e.expression)] = e
     return res
+
+
+def _cle(texte):
+    return " ".join(texte.replace("’", "'").casefold().split())
+
+
+def marquer_propositions(registre, traitees=None):
+    """Propositions du formulaire traitées (plafond de 100 non traitées, décision du porteur du 28/11/2026) :
+    mot inscrit au registre (expression ou variante, quel que soit le statut), ou proposition écartée dans
+    `traitees` (CSV id,decision,date, tenu par l'agent sur la réponse du porteur). Renvoie le nombre
+    marqué."""
+    fiches = json.loads(Path(registre).read_text(encoding="utf-8"))["fiches"]
+    inscrits = {_cle(x) for f in fiches for x in [f["expression"], *f["variantes"]]}
+    n = 0
+    for p in PropositionMot.objects.filter(traitee=False):
+        if _cle(p.expression) in inscrits:
+            p.traitee, p.decision = True, "inscrite au registre"
+            p.save(update_fields=["traitee", "decision"])
+            n += 1
+    if traitees and Path(traitees).is_file():
+        with open(traitees, encoding="utf-8") as f:
+            for ligne in csv.DictReader(f):
+                n += PropositionMot.objects.filter(pk=int(ligne["id"]), traitee=False).update(
+                    traitee=True, decision=ligne["decision"]
+                )
+    return n
+
+
+def _classe(o, classes, corr):
+    k = corr.get(o["id"])
+    return k["classe"] if k else classes[o["id"]]["classe"]
+
+
+def _entrees(expressions, occs, classes, corr):
+    """Liste d'attente (décision du porteur du 26/11/2026) : un mot en attente entre dans sa liste à son
+    premier emploi classé « emploi » (correction de relecture comprise). Son passé valant zéro, il est alors
+    compté comme les autres, depuis 2017 ; `entree` garde le jour de ce premier emploi. Recalculé à chaque
+    import."""
+    premier = {}
+    for o in occs:
+        if _classe(o, classes, corr) != Classement.Classe.EMPLOI:
+            continue
+        jour = dt.date.fromisoformat(o["jour"])
+        for liste in dict.fromkeys(o["listes"]):
+            e = expressions.get((liste, o.get("expression_par_liste", {}).get(liste, o["expressions"][0])))
+            if e is not None and e.statut == Expression.Statut.EN_ATTENTE:
+                premier[e.pk] = min(premier.get(e.pk, jour), jour)
+    for e in expressions.values():
+        if e.pk in premier:
+            e.statut, e.entree = Expression.Statut.ACTIVE, premier[e.pk]
+            e.save(update_fields=["statut", "entree"])
 
 
 def _groupes():
@@ -136,6 +189,7 @@ def importer(
     manquants = [o["id"] for o in occs if o["id"] not in classes]
     if manquants:
         raise ErreurImport(f"{len(manquants)} occurrences sans classement, dont {manquants[:3]}")
+    _entrees(expressions, occs, classes, corr)
 
     Seance.objects.all().delete()  # occurrences, rattachements et classements en cascade
     VolumeMensuel.objects.all().delete()

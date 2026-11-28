@@ -816,6 +816,7 @@ def registre():
                 "date_retrait": e.date_retrait,
                 "raison_retrait": e.raison_retrait,
                 "limites": e.limites,
+                "entree": e.entree,
                 "emplois": n.get(e.pk, 0) if e.statut == Expression.Statut.ACTIVE else None,
                 "emplois_senat": n_senat.get(e.pk, 0) if e.statut == Expression.Statut.ACTIVE else None,
             }
@@ -834,11 +835,12 @@ def empreinte_registre(r):
     return hashlib.sha256(texte.encode()).hexdigest()[:16]
 
 
-def historique_registre(r):
+def historique_registre(r, entrees_listes=()):
     """Historique daté du registre, du plus récent au plus ancien : inscriptions et retraits lus dans les
     fiches (groupés par date et par liste), autres changements lus dans l'historique du fichier. Le dépôt
     étant privé, c'est ce qui permet au lecteur de vérifier « désigné avant d'être compté » (épreuve D1,
-    décision du 21/11)."""
+    décision du 21/11). `entrees_listes` : (jour, liste, expression) des mots de la liste d'attente entrés
+    dans leur liste (`entrees_attente`)."""
     entrees = [
         {"date": h["date"], "type": "autre", "liste": "", "texte": h["changement"], "expressions": []}
         for h in r.get("historique", [])
@@ -850,6 +852,9 @@ def historique_registre(r):
             groupes[(f["retrait"]["date"], "retrait", f["liste"], f["retrait"]["raison"])].append(
                 f["expression"]
             )
+    # Liste d'attente : entrée d'un mot dans sa liste à son premier emploi (calculée à l'import, hors fichier)
+    for jour, liste, expression in entrees_listes:
+        groupes[(jour.isoformat(), "entree", liste, "premier emploi en séance")].append(expression)
     for (date, type_, liste, raison), exprs in groupes.items():
         entrees.append(
             {
@@ -860,10 +865,14 @@ def historique_registre(r):
                 "expressions": sorted(exprs, key=cle_fr),
             }
         )
-    # Du plus récent au plus ancien ; dans une journée, autres changements, retraits, puis inscriptions
-    rang = {"autre": 0, "retrait": 1, "inscription": 2}
+    # Du plus récent au plus ancien ; dans une journée : autres changements, retraits, entrées, inscriptions
+    rang = {"autre": 0, "retrait": 1, "entree": 2, "inscription": 3}
     entrees.sort(key=lambda e: (rang[e["type"]], cle_fr(e["liste"])))
     return sorted(entrees, key=lambda e: e["date"], reverse=True)
+
+
+def entrees_attente():
+    return list(Expression.objects.filter(entree__isnull=False).values_list("entree", "liste", "expression"))
 
 
 def relecture(dossier, chambre=AN):

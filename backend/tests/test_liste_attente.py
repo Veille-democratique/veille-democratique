@@ -1,0 +1,212 @@
+# ruff: noqa: F811  (fixture importée de test_listes)
+"""Liste d'attente (décision du porteur du 26/11/2026) et formulaire « Proposer un mot » (28/11/2026)."""
+
+import datetime as dt
+import json
+
+import pytest
+
+from listes.models import CompteurPropositions, Expression, PropositionMot
+from listes.propositions import PAR_JOUR, PAR_VISITEUR
+from tests.test_listes import REGISTRE, _cl, _importer, _occ, fichiers  # noqa: F401  (fixture)
+
+ATTENTE = {
+    "expression": "mot neuf",
+    "liste": "I7 disqualifier les arbitres",
+    "variantes": [],
+    "motif": "mots? neufs?",
+    "voie": "formulaire du site, proposition du 28/11/2026",
+    "inscription": "2026-11-28",
+    "retrospective": False,
+    "statut": "en attente",
+    "limites": "",
+}
+
+
+def _avec_attente(d, occs=(), classes=()):
+    (d / "registre.json").write_text(json.dumps({"fiches": REGISTRE["fiches"] + [ATTENTE]}))
+    with open(d / "occurrences.jsonl", "a") as f:
+        f.write("".join(json.dumps(o) + "\n" for o in occs))
+    with open(d / "classement-v7.jsonl", "a") as f:
+        f.write("".join(json.dumps(_cl(o["id"], c)) + "\n" for o, c in zip(occs, classes, strict=True)))
+
+
+def _o(uid, jour):
+    return _occ(uid, ["I7 disqualifier les arbitres"], ["mot neuf"], jour=jour)
+
+
+def _fiche():
+    return Expression.objects.get(expression="mot neuf")
+
+
+def test_mot_jamais_employe_reste_en_attente(fichiers):
+    _avec_attente(fichiers)
+    _importer(fichiers)
+    e = _fiche()
+    assert e.statut == Expression.Statut.EN_ATTENTE and e.entree is None
+
+
+def test_mise_a_distance_ne_fait_pas_entrer(fichiers):
+    _avec_attente(fichiers, [_o("CRSANR5L17S2025O1N3-1-10", "2025-04-01")], ["mise_a_distance"])
+    imp = _importer(fichiers)
+    assert _fiche().statut == Expression.Statut.EN_ATTENTE
+    assert imp.occurrences == 3  # l'occurrence d'un mot en attente n'est pas importée
+
+
+def test_premier_emploi_fait_entrer_dans_la_liste(fichiers):
+    occs = [_o("CRSANR5L17S2025O1N3-1-10", "2025-04-01"), _o("CRSANR5L17S2025O1N4-1-10", "2025-05-02")]
+    _avec_attente(fichiers, occs, ["mise_a_distance", "emploi"])
+    imp = _importer(fichiers)
+    e = _fiche()
+    assert e.statut == Expression.Statut.ACTIVE and e.entree == dt.date(2025, 5, 2)
+    # entré dans sa liste, il est compté comme les autres, y compris sa mise à distance antérieure
+    assert imp.occurrences == 5
+    assert e.occurrenceexpression_set.count() == 2
+
+
+def test_reimport_sans_emploi_remet_en_attente(fichiers):
+    _avec_attente(fichiers, [_o("CRSANR5L17S2025O1N3-1-10", "2025-04-01")], ["emploi"])
+    _importer(fichiers)
+    assert _fiche().statut == Expression.Statut.ACTIVE
+    # la correction de relecture retire l'emploi : le mot revient en attente
+    with open(fichiers / "corrections.csv", "a") as f:
+        f.write('CRSANR5L17S2025O1N3-1-10,hors_sujet,"autre sens"\n')
+    _importer(fichiers)
+    e = _fiche()
+    assert e.statut == Expression.Statut.EN_ATTENTE and e.entree is None
+
+
+# ---------- formulaire ----------
+
+
+@pytest.fixture
+def listes_ok(fichiers):
+    _importer(fichiers)
+
+
+def _envoyer(client, adresse="203.0.113.7", **champs):
+    corps = {"expression": "mot neuf", "liste": "I7 disqualifier les arbitres", "motif": "entendu à la radio"}
+    corps.update(champs)
+    return client.post(
+        "/api/listes/propositions", json.dumps(corps), content_type="application/json",
+        HTTP_X_FORWARDED_FOR=f"198.51.100.1, {adresse}",
+    )  # fmt: skip
+
+
+def test_listes_proposables(listes_ok, client):
+    r = client.get("/api/listes/propositions/listes").json()["listes"]
+    assert "I7 disqualifier les arbitres" in r and "famille militants écologistes" in r
+    assert "I8b régimes autoritaires" not in r  # liste retirée
+    assert not any(x.startswith("hors liste") for x in r)
+
+
+def test_proposition_enregistree(listes_ok, client):
+    r = _envoyer(client, expression="  mot   neuf ")
+    assert r.status_code == 201
+    p = PropositionMot.objects.get()
+    assert (p.expression, p.liste) == ("mot neuf", "I7 disqualifier les arbitres")
+    assert p.motif == "entendu à la radio"
+    # aucune adresse gardée : seule une empreinte du jour
+    c = CompteurPropositions.objects.get()
+    assert "203.0.113.7" not in c.empreinte and c.envois == 1
+
+
+@pytest.mark.parametrize(
+    "champs",
+    [
+        {"liste": "I8b régimes autoritaires"},
+        {"liste": "liste inventée"},
+        {"expression": "x"},
+        {"expression": "a" * 81},
+        {"motif": "m" * 501},
+        {"motif": "voir https://exemple.org"},
+        {"expression": "www.exemple"},
+        {"expression": "mot\x00neuf"},
+    ],
+)
+def test_proposition_refusee(listes_ok, client, champs):
+    assert _envoyer(client, **champs).status_code == 422
+    assert not PropositionMot.objects.exists()
+
+
+def test_corps_json_seulement(listes_ok, client):
+    corps = {"expression": "mot neuf", "liste": "I7 disqualifier les arbitres"}
+    assert client.post("/api/listes/propositions", corps).status_code in (400, 415)
+    # corps JSON envoyé en text/plain (seul type qu'un autre site peut poster sans requête préalable CORS)
+    r = client.post("/api/listes/propositions", json.dumps(corps), content_type="text/plain")
+    assert r.status_code in (400, 415)
+    assert not PropositionMot.objects.exists()
+
+
+def test_champ_piege(listes_ok, client):
+    assert _envoyer(client, site="https://robot").status_code == 201
+    assert not PropositionMot.objects.exists()
+
+
+def test_limite_par_visiteur(listes_ok, client):
+    for _ in range(PAR_VISITEUR):
+        assert _envoyer(client).status_code == 201
+    assert _envoyer(client).status_code == 429
+    assert _envoyer(client, adresse="203.0.113.8").status_code == 201  # autre visiteur
+    assert PropositionMot.objects.count() == PAR_VISITEUR + 1
+
+
+def test_limite_par_jour(listes_ok, client):
+    PropositionMot.objects.bulk_create(
+        [PropositionMot(expression=f"mot {i}", liste="I7 disqualifier les arbitres") for i in range(PAR_JOUR)]
+    )
+    assert _envoyer(client).status_code == 429
+
+
+def test_compteurs_anciens_effaces(listes_ok, client):
+    CompteurPropositions.objects.create(empreinte="e" * 64, jour=dt.date(2020, 1, 1), envois=3)
+    _envoyer(client)
+    assert not CompteurPropositions.objects.filter(jour=dt.date(2020, 1, 1)).exists()
+
+
+def test_registre_montre_l_entree(fichiers, client):
+    _avec_attente(fichiers, [_o("CRSANR5L17S2025O1N3-1-10", "2025-04-01")], ["emploi"])
+    _importer(fichiers)
+    from listes import calculs
+
+    fiche = next(f for f in calculs.registre() if f["expression"] == "mot neuf")
+    assert fiche["entree"] == dt.date(2025, 4, 1) and fiche["emplois"] == 1
+    h = calculs.historique_registre({"fiches": [ATTENTE]}, calculs.entrees_attente())
+    assert {"date": "2025-04-01", "type": "entree", "liste": "I7 disqualifier les arbitres",
+            "texte": "premier emploi en séance", "expressions": ["mot neuf"]} in h  # fmt: skip
+
+
+def test_envoi_sans_jeton_csrf(listes_ok):
+    """Sans session ni jeton, l'envoi passe avec la vérification CSRF de Django active."""
+    from django.test import Client
+
+    c = Client(enforce_csrf_checks=True)
+    assert _envoyer(c).status_code == 201
+
+
+def test_formulaire_ferme_a_100_non_traitees(listes_ok, client):
+    from listes.propositions import EN_ATTENTE
+
+    PropositionMot.objects.bulk_create(
+        [PropositionMot(expression=f"mot {i}", liste="famille migrations") for i in range(EN_ATTENTE)]
+    )
+    assert client.get("/api/listes/propositions/listes").json()["ouvert"] is False
+    assert _envoyer(client, adresse="203.0.113.9").status_code == 429
+    PropositionMot.objects.filter(pk=PropositionMot.objects.first().pk).update(traitee=True)
+    assert client.get("/api/listes/propositions/listes").json()["ouvert"] is True
+    assert _envoyer(client, adresse="203.0.113.9").status_code == 201
+
+
+def test_marquer_propositions(listes_ok, fichiers):
+    from listes.importation import marquer_propositions
+
+    a = PropositionMot.objects.create(expression="Khmer  Vert", liste="famille militants écologistes")
+    b = PropositionMot.objects.create(expression="mot écarté", liste="famille migrations")
+    c = PropositionMot.objects.create(expression="mot à lire", liste="famille migrations")
+    (fichiers / "traitees.csv").write_text(f"id,decision,date\n{b.pk},écartée,2026-11-29\n")
+    assert marquer_propositions(fichiers / "registre.json", fichiers / "traitees.csv") == 2
+    a.refresh_from_db(), b.refresh_from_db(), c.refresh_from_db()
+    assert (a.traitee, a.decision) == (True, "inscrite au registre")  # variante, casse et espaces ignorés
+    assert (b.traitee, b.decision) == (True, "écartée")
+    assert not c.traitee
+    assert marquer_propositions(fichiers / "registre.json", fichiers / "absent.csv") == 0

@@ -85,6 +85,15 @@ function basculer() {
       parlementaire). Un classement contestable peut être signalé&nbsp;: voir
       <NuxtLink to="/methodologie/listes-de-mots#reclassement">proposer un reclassement</NuxtLink>.</p>
 
+    <h2 id="propositions">Proposer un mot</h2>
+    <p>Le formulaire <NuxtLink to="/indicateurs/listes-de-mots/proposer">Proposer un mot</NuxtLink> ne demande ni nom
+      ni adresse électronique. Il enregistre le mot proposé, la liste visée, le motif s'il est donné, et la date de
+      l'envoi&nbsp;; la proposition n'est jamais publiée telle quelle. Pour limiter les envois à cinq par jour, le
+      serveur garde, jusqu'au lendemain, une empreinte de votre adresse IP calculée avec une clé secrète et qui change
+      chaque jour&nbsp;: elle ne permet pas de retrouver l'adresse et n'est pas reliée à la proposition. N'écrivez
+      aucune donnée personnelle dans le motif. Les propositions sont conservées dans la base du site et dans ses
+      sauvegardes.</p>
+
     <h2>Données publiques sur les membres du Conseil constitutionnel</h2>
     <p>Le site affiche les noms des membres du Conseil constitutionnel qui ont siégé depuis 2010, leur qualité (membre
       nommé ou membre de droit), l'autorité qui les a nommés, les dates officielles de leurs fonctions, ainsi que le

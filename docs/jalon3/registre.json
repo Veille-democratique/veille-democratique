@@ -4,7 +4,8 @@
   "Une fiche n'est jamais effacée : une expression retirée garde sa fiche, avec la date et la raison du retrait.",
   "Toute modification est datée et conservée.",
   "Les expressions inscrites avant l'ouverture du registre (mise en ligne des listes de mots) sont des rétrospectives. Une expression inscrite ensuite n'est comptée en temps réel qu'à partir de sa date d'inscription.",
-  "Le motif est une expression régulière lue sans tenir compte de la casse et précédée d'une limite de mot ; ['’] accepte l'apostrophe droite ou courbe."
+  "Le motif est une expression régulière lue sans tenir compte de la casse et précédée d'une limite de mot ; ['’] accepte l'apostrophe droite ou courbe.",
+  "Liste d'attente : un mot jamais employé en séance peut être inscrit « en attente », avec la liste où il entrera. Il y entre à son premier emploi classé « emploi », à la date de cette séance ; son passé valant zéro, il est alors compté comme les autres depuis 2017."
  ],
  "ouverture": "2026-11-21",
  "fiches": [
@@ -1240,6 +1241,11 @@
    "date": "2026-11-27",
    "changement": "Liste « cadres de la guerre et de l'exception », correction datée de la règle du domaine, faite après la mesure : « bien », « rien » et « combien » ne sont plus pris pour des adjectifs en « -ien » (« état d'urgence bien singulier ») ; après « réarmement de, du, des », un adjectif placé avant le nom (« principaux », « grands », « nouveaux »…) est sauté et le domaine est le nom qui suit (« réarmement des principaux dispositifs » : « dispositifs »). Définitions, § 5.3.",
    "empreinte": "c5daeb137549d9a1"
+  },
+  {
+   "date": "2026-11-28",
+   "changement": "Règle de la liste d'attente ajoutée (décision du porteur du 26/11/2026 ; définitions, § 8) : statut « en attente », entrée dans la liste au premier emploi.",
+   "empreinte": "16966a3a838cff71"
   }
  ]
 }

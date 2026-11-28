@@ -241,7 +241,7 @@ def registre(request):
         "regles": r["regles"],
         "ouverture": r["ouverture"],
         "fiches": calculs.registre(),
-        "historique": calculs.historique_registre(r),
+        "historique": calculs.historique_registre(r, calculs.entrees_attente()),
     }
 
 

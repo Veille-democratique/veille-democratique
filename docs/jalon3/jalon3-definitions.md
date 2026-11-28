@@ -398,10 +398,14 @@ Chaque expression a une fiche, jamais effacée :
 - la liste ou la famille ;
 - la voie d'entrée : jeu d'essai, liste du porteur, lexique de chercheurs, détection automatique ;
 - la date d'inscription, et la mention « rétrospective » pour toutes les expressions inscrites avant l'ouverture du registre ;
-- le statut : active, ou retirée (avec la date et la raison) ;
+- le statut : active, retirée (avec la date et la raison) ou en attente (liste d'attente, ci-dessous) ;
 - les limites connues (sens propre fréquent, nom de loi…).
 
 **Ouverture du registre** : à la mise en ligne du jalon 3. Toute expression inscrite plus tard n'est comptée qu'à partir de sa date d'inscription dans les séries en temps réel. Ses occurrences antérieures restent visibles comme rétrospective.
+
+**Liste d'attente (décision du porteur du 26/11/2026, règle écrite le 28/11/2026)** : un mot ou une expression **jamais employé** dans les débats des deux chambres peut être inscrit « en attente ». Sa fiche porte, dès l'inscription, la liste ou la famille où il entrera. La chaîne hebdomadaire le cherche comme les autres expressions (même motif). Il **entre dans sa liste à son premier emploi classé « emploi »**, à la date de cette séance : son passé valant zéro, son entrée ne fausse aucun calcul, comme s'il avait été compté depuis 2017. Une mise à distance ou un hors sujet ne le fait pas entrer. L'entrée est recalculée à chaque import (une correction de relecture qui retire le seul emploi le remet en attente) et paraît dans l'historique du registre. Elle remplace la liste « sentinelle » du 25/11.
+
+Voies d'entrée de la liste d'attente : propositions du porteur, et **formulaire « Proposer un mot »** du site (28/11/2026) : un visiteur propose un mot, la liste visée (obligatoire) et un motif facultatif. Les propositions ne sont jamais publiées telles quelles ; le porteur seul inscrit un mot. Au-delà de 100 propositions non traitées (ni inscrites ni écartées), le formulaire est fermé jusqu'à ce qu'elles soient lues (décision du porteur du 28/11/2026). Avant l'inscription, la revue de nuit compte les emplois du mot dans les comptes rendus du poste : à zéro, liste d'attente ; déjà employé, inscription possible dans une liste ordinaire (règle du 22/11). Aucune méthode automatique n'alimente la liste d'attente (essais des 23 au 26/11, `docs/jalon5/`).
 
 **Fichier (19/11/2026)** : [registre.json](registre.json), versionné. C'est la **seule source des listes** : le script d'extraction (`explorations/cr_listes.py`) y lit les motifs. Réextraire le corpus depuis le registre redonne exactement les 18 288 occurrences. Le registre compte 65 fiches :
 - **56 actives**, inscrites le 17/11/2026, toutes « rétrospectives » (trois de plus le 24/11/2026, § 6 : 68 fiches, 59 actives ; cinq de plus le 26/11/2026, § 5.2 : 73 fiches, 64 actives ; dix de plus le même jour, § 6 : 83 fiches, 74 actives) ;

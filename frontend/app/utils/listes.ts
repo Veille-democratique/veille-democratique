@@ -146,6 +146,15 @@ export const listesEnMots = (t: string) => t
   .replace(/(« [^»]+ ») (hors de la communauté politique|disqualifier les arbitres)\b/giu, (m, nom: string, suite: string) =>
     nom.toLowerCase().includes(suite.toLowerCase()) ? nom : m)
 
+/** Nom en mots d'une liste du registre, qui garde les codes des consignes (jalon 4, lot 4). */
+export const nomGroupeRegistre = (l: string) =>
+  l.startsWith('I7 ') ? 'Disqualifier les arbitres'
+  : l.startsWith('I8a ') ? 'Hors de la communauté politique'
+  : l.startsWith('I8b ') ? 'Régimes autoritaires (sous-liste écartée)'
+  : l.startsWith('I9 ') ? "Cadres de la guerre et de l'exception"
+  : l.startsWith('famille ') ? `Famille « ${l.slice(8)} »`
+  : 'Hors liste (jeu d\'essai)'
+
 /** Ancre d'une fiche du registre (une fiche par liste et par expression). */
 export const ancreRegistre = (...parties: string[]) => parties.join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')

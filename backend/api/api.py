@@ -43,6 +43,7 @@ api = NinjaAPI(
 )
 
 api.add_router("/listes", "listes.api.router")
+api.add_router("/listes/propositions", "listes.propositions.router")
 
 
 # ---------- schémas ----------

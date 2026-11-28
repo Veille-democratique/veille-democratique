@@ -4,7 +4,7 @@ from pathlib import Path
 
 from django.core.management.base import BaseCommand, CommandError
 
-from listes.importation import ErreurImport, importer
+from listes.importation import ErreurImport, importer, marquer_propositions
 
 DEPOT = Path(__file__).resolve().parents[4]
 
@@ -39,6 +39,11 @@ class Command(BaseCommand):
         except (ErreurImport, FileNotFoundError) as e:
             raise CommandError(str(e)) from e
         self.stdout.write(f"{imp.occurrences} occurrences importées (consignes {imp.consignes}).")
+        n = marquer_propositions(
+            DEPOT / "docs/jalon3/registre.json", DEPOT / "docs/jalon3/propositions-traitees.csv"
+        )
+        if n:
+            self.stdout.write(f"{n} propositions de mots marquées traitées.")
         if imp.non_rattaches:
             detail = ", ".join(f"{s} : {n}" for s, n in sorted(imp.non_rattaches.items()))
             self.stdout.write(f"Attention, sigles sans groupe en base (occurrences sans lien) : {detail}.")

@@ -16,6 +16,9 @@ class Expression(models.Model):
         ACTIVE = "active", "Active"
         RETIREE = "retiree", "Retirée"
         HORS_LISTE = "hors_liste", "Hors liste (jeu d'essai)"
+        # Liste d'attente (décision du porteur du 26/11/2026) : mot jamais employé en séance, inscrit avec
+        # la liste où il entrera ; il y passe (statut « active », champ `entree`) à son premier emploi.
+        EN_ATTENTE = "en_attente", "En attente (jamais employé)"
 
     liste = models.CharField(max_length=80)
     expression = models.CharField(max_length=80)
@@ -29,6 +32,12 @@ class Expression(models.Model):
     date_retrait = models.DateField(null=True, blank=True)
     raison_retrait = models.TextField(blank=True)
     limites = models.TextField(blank=True)
+    entree = models.DateField(
+        null=True,
+        blank=True,
+        help_text="Liste d'attente : jour de la séance du premier emploi, qui fait entrer le mot dans sa "
+        "liste (calculé à chaque import)",
+    )
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["liste", "expression"], name="expression_unique")]
@@ -159,3 +168,44 @@ class ImportListes(models.Model):
         help_text="Taux de base de la réception en séance, par législature de l'Assemblée (jalon 5) : "
         "mots tirés, suivis d'applaudissements, de protestations ou exclamations",
     )
+
+
+class PropositionMot(models.Model):
+    """Mot ou expression proposé par un visiteur pour la liste d'attente (formulaire du site, 28/11/2026).
+
+    Jamais publié tel quel : le porteur seul inscrit un mot au registre (docs/jalon3/registre.json).
+    Aucune donnée personnelle : ni nom, ni courriel, ni adresse IP (limite de débit : `CompteurPropositions`).
+    """
+
+    recue = models.DateTimeField(auto_now_add=True)
+    expression = models.CharField(max_length=80)
+    liste = models.CharField(max_length=80, help_text="Liste visée, choisie parmi les listes publiées")
+    motif = models.TextField(blank=True, max_length=500)
+    # Traitée : mot inscrit au registre (marqué à l'import), proposition écartée par le porteur
+    # (docs/jalon3/propositions-traitees.csv, lu à l'import) ou marquée dans l'administration. Au-delà de
+    # 100 propositions non traitées, le formulaire est fermé (décision du porteur du 28/11/2026).
+    traitee = models.BooleanField(default=False)
+    decision = models.CharField(max_length=200, blank=True, help_text="inscrite, écartée, et motif éventuel")
+
+    class Meta:
+        ordering = ["-recue"]
+        verbose_name = "proposition de mot"
+        verbose_name_plural = "propositions de mots"
+
+    def __str__(self):
+        return f"{self.expression} ({self.liste})"
+
+
+class CompteurPropositions(models.Model):
+    """Limite de débit du formulaire : envois du jour par empreinte (HMAC de l'adresse et du jour).
+
+    L'empreinte change chaque jour et ne permet pas de retrouver l'adresse ; les lignes des jours passés sont
+    effacées au premier envoi du jour. Rien n'est relié aux propositions.
+    """
+
+    empreinte = models.CharField(max_length=64)
+    jour = models.DateField()
+    envois = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["empreinte", "jour"], name="compteur_unique")]
