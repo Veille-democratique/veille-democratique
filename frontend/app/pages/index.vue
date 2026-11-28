@@ -1,0 +1,60 @@
+<script setup lang="ts">
+// Accueil (jalon 4, lot 2 ; docs/jalon4/etude-et-plan.md, § 3.1) : une carte par question (entrée du menu), avec
+// les chiffres clés et la date des données ; « Comprendre » en fin de page.
+import { MENU } from '#shared/utils/indicateurs'
+
+const c = await useChiffresCles()
+const entree = (cle: string) => MENU.find(m => m.cle === cle)!
+useSeoMeta({ title: 'Accueil', description: "Données sourcées et vérifiables sur l'usage du 49.3, les motions de censure, le contrôle des lois par le Conseil constitutionnel et les mots des débats de l'Assemblée nationale et du Sénat." })
+</script>
+
+<template>
+  <div>
+    <h1>{{ NOM_SITE }}</h1>
+    <p class="chapo">Des données publiques, sourcées et vérifiables sur les décisions de l'Assemblée nationale et du
+      Conseil constitutionnel, et sur les mots des débats de l'Assemblée et du Sénat, depuis 2017 (depuis 2010 pour les censures). Chiffres à jour au {{ c.dateDonnees.value }}.</p>
+    <div class="cartes">
+      <NuxtLink :to="entree('G').chemin" class="carte">
+        <Pictogramme nom="engagement" />
+        <h2>{{ entree('G').libelle }}</h2>
+        <p class="question">{{ entree('G').question }}</p>
+        <p>Pendant la 17e législature&nbsp;: <strong>{{ c.engagements.value }}</strong> {{ 'recours' }} au 49.3,
+          <strong>{{ c.motionsDeposees.value }}</strong> {{ pl(c.motionsDeposees.value, 'motion') }} de censure,
+          dont <strong>{{ c.motionsAdoptees.value }}</strong> {{ pl(c.motionsAdoptees.value, 'adoptée') }}.</p>
+      </NuxtLink>
+      <NuxtLink :to="entree('C').chemin" class="carte">
+        <Pictogramme nom="controle" />
+        <h2>{{ entree('C').libelle }}</h2>
+        <p class="question">{{ entree('C').question }}</p>
+        <p><strong>{{ pourcent(c.partCensures.value) }}</strong> des lois soumises au Conseil pendant la
+          17e législature ont été censurées au moins en partie.</p>
+      </NuxtLink>
+      <NuxtLink :to="entree('D').chemin" class="carte">
+        <Pictogramme nom="mots" />
+        <h2>{{ entree('D').libelle }}</h2>
+        <p class="question">{{ entree('D').question }}</p>
+        <p>Des expressions comptées dans les débats depuis 2017. Partie moins factuelle&nbsp;: passages classés par
+          une intelligence artificielle, à vérifier.</p>
+      </NuxtLink>
+      <NuxtLink :to="entree('T').chemin" class="carte">
+        <Pictogramme nom="droits" />
+        <h2>{{ entree('T').libelle }}</h2>
+        <p class="question">{{ entree('T').question }}</p>
+        <p>Les lois classées par thème par le Sénat&nbsp;: recours au 49.3, passages devant le Conseil constitutionnel et censures, thème par thème.</p>
+      </NuxtLink>
+    </div>
+    <p class="comprendre"><NuxtLink :to="entree('X').chemin">{{ entree('X').libelle }}</NuxtLink>&nbsp;:
+      <NuxtLink to="/a-propos">qui fait ce site</NuxtLink>, <NuxtLink to="/methodologie">comment les chiffres sont
+      calculés</NuxtLink>, <NuxtLink to="/glossaire">glossaire</NuxtLink>, <NuxtLink to="/donnees">données</NuxtLink>.</p>
+  </div>
+</template>
+
+<style scoped>
+.cartes { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); margin-top: 1.5rem; }
+a.carte { text-decoration: none; color: inherit; }
+a.carte:hover { border-color: var(--accent); }
+.carte h2 { margin-top: .4rem; margin-bottom: .3rem; }
+.question { color: var(--encre-douce); font-style: italic; margin-top: 0; }
+.pictogramme { color: var(--accent); }
+.comprendre { margin-top: 1.5rem; }
+</style>

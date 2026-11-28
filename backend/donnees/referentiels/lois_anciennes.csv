@@ -1,0 +1,10 @@
+date;cid_legifrance;titre;note
+# Lois d'avant 1959 que des QPC citent par leur seule date, sans numéro (C3b ; décision du porteur du 14/11/2026 : fichier versionné, clé par la date sans identifiant Légifrance).;;;
+# Identifiants lus par l'API Légifrance le 14/11/2026 (/list/loda par date de signature ; /search par titre pour les lois absentes). Titre : celui de Légifrance, sinon celui que cite la décision.;;;
+# Un même jour peut porter plusieurs lois : la ligne retenue est celle dont le titre figure après la date dans la décision. Une date absente de ce fichier déclenche une alerte de la transformation.;;;
+1819-07-14;JORFTEXT000023733988;Loi du 14 juillet 1819 relative à l'abolition du droit d'aubaine et de détraction;
+1873-02-12;;Loi d'Empire du 12 février 1873;Droit local d'Alsace-Moselle, absent de Légifrance ; citée par 2025-1145 QPC
+1881-07-29;JORFTEXT000000877119;Loi du 29 juillet 1881 sur la liberté de la presse;Légifrance donne aussi, le même jour, une loi « qui ouvre ou annule des crédits » (JORFTEXT000038110979)
+1927-08-10;JORFTEXT000000312717;Loi du 10 août 1927 sur la nationalité;
+1941-04-30;;Loi du 30 avril 1941 portant approbation de deux conventions passées entre le ministre secrétaire d'État à l'agriculture et ladite compagnie;Absente de Légifrance ; citée par 2010-52 QPC
+1941-06-23;;Loi du 23 juin 1941 relative à l'exportation des œuvres d'art;Absente de Légifrance ; citée par 2014-426 QPC

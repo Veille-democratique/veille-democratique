@@ -1,0 +1,669 @@
+"""Couche FAITS : entités normalisées (docs/modele_donnees.md, § 3.2 et 3.3).
+
+Chaque fait garde sa traçabilité (`FaitSource`) : identifiant et lien dans la source primaire,
+version brute utilisée, date de dernière vérification. Les liens déduits (et non lus dans la
+source) portent leur mode de rattachement.
+"""
+
+from datetime import date
+
+from django.db import models
+
+from collecte.models import EnregistrementBrut
+
+
+class FaitSource(models.Model):
+    identifiant_source = models.CharField(max_length=100)
+    url_source = models.URLField(max_length=500, blank=True)
+    enregistrement_brut = models.ForeignKey(EnregistrementBrut, on_delete=models.PROTECT, related_name="+")
+    date_verification = models.DateTimeField()
+
+    class Meta:
+        abstract = True
+
+
+# ---------- Référentiels ----------
+
+
+class Legislature(models.Model):
+    numero = models.PositiveSmallIntegerField(primary_key=True)
+    date_debut = models.DateField()
+    date_fin = models.DateField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.numero}e législature"
+
+
+class Session(models.Model):
+    """Session parlementaire, calculée par la date (donnees/sessions.py)."""
+
+    class Type(models.TextChoices):
+        ORDINAIRE = "ordinaire", "Ordinaire"
+        EXTRAORDINAIRE = "extraordinaire", "Extraordinaire"
+
+    annee_parlementaire = models.CharField(max_length=9, help_text="ex. 2024-2025")
+    type = models.CharField(max_length=15, choices=Type.choices)
+    date_debut = models.DateField(null=True, blank=True)
+    date_fin = models.DateField(null=True, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["annee_parlementaire", "type"], name="session_unique")]
+
+    def __str__(self):
+        return f"{self.annee_parlementaire} ({self.type})"
+
+
+class GroupePolitique(FaitSource):
+    uid = models.CharField(max_length=20, unique=True, help_text="Organe AN, ex. PO845413")
+    libelle = models.CharField(max_length=255)
+    libelle_abrege = models.CharField(max_length=40, blank=True)
+    couleur = models.CharField(
+        max_length=7, blank=True, help_text="Couleur publiée par l'AN (couleurAssociee)"
+    )
+    date_debut = models.DateField(null=True, blank=True)
+    date_fin = models.DateField(null=True, blank=True)
+    legislature = models.ForeignKey(Legislature, on_delete=models.PROTECT, null=True, blank=True)
+
+    def __str__(self):
+        return self.libelle_abrege or self.libelle
+
+
+class Depute(FaitSource):
+    """Identité d'un député (AMO30, etatCivil) : liste nominative de la page Composition (05/11/2026)."""
+
+    uid = models.CharField(max_length=20, unique=True, help_text="uid AN de l'acteur, ex. PA793432")
+    civilite = models.CharField(max_length=10, blank=True)
+    prenom = models.CharField(max_length=100)
+    nom = models.CharField(max_length=150)
+    nom_tri = models.CharField(max_length=150, blank=True, help_text="Nom de tri publié par l'AN (alpha)")
+
+    def __str__(self):
+        return f"{self.prenom} {self.nom}"
+
+
+class AppartenanceGroupe(FaitSource):
+    class Qualite(models.TextChoices):
+        MEMBRE = "membre", "Membre"
+        APPARENTE = "apparente", "Membre apparenté"
+        NON_INSCRIT = "non_inscrit", "Député non-inscrit"
+
+    acteur = models.CharField(max_length=20, help_text="uid AN du député, ex. PA793432")
+    groupe = models.ForeignKey(GroupePolitique, on_delete=models.PROTECT, related_name="appartenances")
+    qualite = models.CharField(max_length=15, choices=Qualite.choices)
+    place_hemicycle = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        help_text="Numéro de siège du député (mandat AN en cours au début de l'appartenance)",
+    )
+    circonscription = models.CharField(
+        max_length=120, blank=True, help_text="Ex. « Meurthe-et-Moselle (4e) », même mandat que le siège"
+    )
+    date_debut = models.DateField()
+    date_fin = models.DateField(null=True, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["groupe", "date_debut", "date_fin"])]
+
+
+# ---------- Composition du Sénat (base des sénateurs, data.senat.fr ; 23/11/2026) ----------
+
+
+class GroupeSenat(FaitSource):
+    """Groupe politique du Sénat, repéré par son code, stable quand le groupe change de nom (UMP = « Les
+    Républicains » depuis 2015). Ni couleur ni place dans l'hémicycle : le Sénat n'en publie pas."""
+
+    code = models.CharField(max_length=10, unique=True, help_text="Code du Sénat (grppolcod), ex. SOC")
+    abrege = models.CharField(max_length=40, blank=True, help_text="Libellé court actuel, ex. SER")
+    libelle = models.CharField(max_length=255, blank=True)
+
+    def __str__(self):
+        return self.abrege or self.code
+
+
+class LibelleGroupeSenat(FaitSource):
+    """Nom d'un groupe du Sénat sur une période (table libgrppol) : le nom à la date choisie est affiché."""
+
+    groupe = models.ForeignKey(GroupeSenat, on_delete=models.CASCADE, related_name="libelles")
+    date_debut = models.DateField()
+    date_fin = models.DateField(null=True, blank=True)
+    abrege = models.CharField(max_length=40, blank=True)
+    libelle = models.CharField(max_length=255, blank=True)
+
+
+class Senateur(FaitSource):
+    """Identité d'un sénateur (table sen) : liste nominative de la page Composition."""
+
+    matricule = models.CharField(max_length=10, unique=True, help_text="Matricule du Sénat, ex. 86034E")
+    civilite = models.CharField(max_length=10, blank=True)
+    prenom = models.CharField(max_length=100)
+    nom = models.CharField(max_length=150)
+    nom_tri = models.CharField(max_length=150, blank=True, help_text="Nom en capitales publié par le Sénat")
+
+    def __str__(self):
+        return f"{self.prenom} {self.nom}"
+
+
+class AppartenanceGroupeSenat(FaitSource):
+    """Appartenance datée d'un sénateur à un groupe (table memgrppol), depuis le 21/06/2017."""
+
+    class Qualite(models.TextChoices):
+        MEMBRE = "membre", "Membre"
+        APPARENTE = "apparente", "Membre apparenté"
+        RATTACHE = "rattache", "Membre rattaché"
+
+    senateur = models.ForeignKey(Senateur, on_delete=models.CASCADE, related_name="appartenances")
+    groupe = models.ForeignKey(GroupeSenat, on_delete=models.PROTECT, related_name="appartenances")
+    qualite = models.CharField(max_length=10, choices=Qualite.choices)
+    date_debut = models.DateField()
+    date_fin = models.DateField(null=True, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["groupe", "date_debut", "date_fin"])]
+
+
+# ---------- Travail législatif ----------
+
+
+class DossierLegislatif(FaitSource):
+    uid = models.CharField(max_length=30, unique=True, help_text="ex. DLR5L17N50975")
+    titre = models.TextField()
+    procedure_code = models.CharField(max_length=10)
+    procedure_libelle = models.CharField(max_length=255)
+    legislature = models.ForeignKey(Legislature, on_delete=models.PROTECT)
+
+    def __str__(self):
+        return self.uid
+
+
+class Loi(FaitSource):
+    class Nature(models.TextChoices):
+        ORDINAIRE = "ordinaire", "Loi ordinaire"
+        ORGANIQUE = "organique", "Loi organique"
+        FINANCES = "finances", "Loi de finances"
+        FINANCEMENT_SS = "financement_ss", "Loi de financement de la sécurité sociale"
+        TRAITE = "traite", "Loi autorisant la ratification ou l'approbation d'un traité"
+        CONSTITUTIONNELLE = "constitutionnelle", "Loi constitutionnelle"
+
+    class Epoque(models.TextChoices):
+        # ventilation de C3b (décision du porteur du 10/11/2026) ; saisine par l'opposition : 29/10/1974
+        AVANT_1959 = "avant_1959", "Avant 1959"
+        CINQUIEME_AVANT_1974 = "1959_1974", "1959 – 29 octobre 1974"
+        DE_1974_A_2009 = "1974_2009", "1974 – 2009"
+        DEPUIS_2010 = "depuis_2010", "Depuis 2010"
+
+    # numéro facultatif depuis le jalon 2 : une loi ancienne atteinte en QPC peut n'avoir qu'une date
+    # (« loi du 29 juillet 1881 ») ; l'unicité passe alors par cid_legifrance (décision du 11/11/2026)
+    numero = models.CharField(max_length=20, unique=True, null=True, blank=True, help_text="ex. 2019-486")
+    cid_legifrance = models.CharField(
+        max_length=30, unique=True, null=True, blank=True, help_text="ex. JORFTEXT000000877119"
+    )
+    # loi ancienne absente de Légifrance (loi d'Empire de 1873, lois de 1941) : identifiée par sa date et
+    # sourcée par la décision qui la cite (décision du porteur du 14/11/2026, referentiels/lois_anciennes.csv)
+    cle_date = models.DateField(
+        unique=True, null=True, blank=True, help_text="Loi sans numéro ni identifiant Légifrance : sa date"
+    )
+    date_promulgation = models.DateField()
+    date_publication = models.DateField(null=True, blank=True, help_text="Publication au Journal officiel")
+    titre = models.TextField()
+    nature = models.CharField(max_length=20, choices=Nature.choices)
+    dossier = models.ForeignKey(DossierLegislatif, on_delete=models.PROTECT, null=True, blank=True)
+    nor = models.CharField(max_length=20, blank=True)
+    url_legifrance = models.URLField(max_length=500, blank=True)
+    presente_an = models.BooleanField(default=False)
+    presente_dole = models.BooleanField(default=False)
+    presente_senat = models.BooleanField(default=False, help_text="Dans promulguees.csv du Sénat")
+    hors_periode = models.BooleanField(
+        default=False, help_text="Loi antérieure à la période, atteinte en QPC : exclue des dénominateurs"
+    )
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(numero__isnull=False)
+                | models.Q(cid_legifrance__isnull=False)
+                | models.Q(cle_date__isnull=False),
+                name="loi_identifiee",
+            )
+        ]
+
+    @property
+    def epoque(self):
+        d = self.date_promulgation
+        if d.year < 1959:
+            return self.Epoque.AVANT_1959
+        if d < date(1974, 10, 29):
+            return self.Epoque.CINQUIEME_AVANT_1974
+        if d.year < 2010:
+            return self.Epoque.DE_1974_A_2009
+        return self.Epoque.DEPUIS_2010
+
+    def __str__(self):
+        return f"Loi n° {self.numero}" if self.numero else f"Loi du {self.date_promulgation:%d/%m/%Y}"
+
+
+class Theme(models.Model):
+    """Thème attribué aux lois par le Sénat (data.senat.fr, promulguees.csv ; 06/11/2026)."""
+
+    libelle = models.CharField(max_length=100, unique=True)
+    slug = models.SlugField(max_length=100, unique=True)
+
+    class Meta:
+        ordering = ["libelle"]
+
+    def __str__(self):
+        return self.libelle
+
+
+class LoiTheme(FaitSource):
+    """Rattachement d'une loi à un thème du Sénat (par numéro de loi) ; url_source : dossier au Sénat."""
+
+    loi = models.ForeignKey(Loi, on_delete=models.CASCADE, related_name="themes_senat")
+    theme = models.ForeignKey(Theme, on_delete=models.PROTECT, related_name="lois")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["loi", "theme"], name="loi_theme_unique")]
+
+
+class Scrutin(FaitSource):
+    uid = models.CharField(max_length=30, unique=True, help_text="ex. VTANR5L17V519")
+    numero = models.PositiveIntegerField()
+    legislature = models.ForeignKey(Legislature, on_delete=models.PROTECT)
+    date = models.DateField()
+    session = models.ForeignKey(Session, on_delete=models.PROTECT)
+    session_ref_source = models.CharField(
+        max_length=20, blank=True, help_text="sessionRef de l'AN (contrôle)"
+    )
+    type_vote = models.CharField(max_length=10, help_text="MOC, SPO, SPS…")
+    titre = models.TextField()
+    sort = models.CharField(max_length=20)
+    pour = models.PositiveIntegerField()
+    contre = models.PositiveIntegerField()
+    abstentions = models.PositiveIntegerField()
+    seuil = models.PositiveIntegerField(null=True, blank=True, help_text="nbrSuffragesRequis")
+
+    class Meta:
+        indexes = [models.Index(fields=["type_vote", "date"])]
+
+    def __str__(self):
+        return self.uid
+
+
+class ScrutinGroupe(models.Model):
+    scrutin = models.ForeignKey(Scrutin, on_delete=models.CASCADE, related_name="groupes")
+    groupe = models.ForeignKey(GroupePolitique, on_delete=models.PROTECT, related_name="+")
+    nombre_membres = models.PositiveIntegerField()
+    pour = models.PositiveIntegerField()
+    contre = models.PositiveIntegerField()
+    abstentions = models.PositiveIntegerField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["scrutin", "groupe"], name="scrutin_groupe_unique")]
+
+
+class Engagement493(FaitSource):
+    """Engagement de la responsabilité du Gouvernement (article 49, alinéa 3)."""
+
+    uid = models.CharField(max_length=30, unique=True, help_text="uid de l'acte AN, ex. L17-VD222534")
+    date = models.DateField()
+    declaration = models.CharField(max_length=40, help_text="ex. DECLANR5L17B0638-N0")
+    dossier_engagement = models.ForeignKey(
+        DossierLegislatif, on_delete=models.PROTECT, related_name="engagements"
+    )
+    dossier_texte = models.ForeignKey(
+        DossierLegislatif,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="engagements_sur_texte",
+    )
+    lecture = models.CharField(max_length=20, blank=True, help_text="CMP, ANNLEC, ANLDEF…")
+    budgetaire = models.BooleanField()
+    session = models.ForeignKey(Session, on_delete=models.PROTECT)
+
+    def __str__(self):
+        return f"49.3 du {self.date} ({self.declaration})"
+
+
+class ModeRattachement(models.TextChoices):
+    STRUCTUREL = "structurel", "Structurel (imbrication dans la source)"
+    VOTE_REF = "vote_ref", "Référence de scrutin dans la source"
+    SEQUENTIEL = "sequentiel", "Ordre chronologique (méthode publiée)"
+    DOSSIER_DATE = "dossier_date", "Dossier et date (15e législature)"
+    SANS_OBJET = "sans_objet", "Sans objet"
+
+
+class MotionCensure(FaitSource):
+    class Statut(models.TextChoices):
+        VOTEE = "votee", "Votée"
+        NON_VOTEE = "non_votee", "Non votée"
+        RETIREE = "retiree", "Retirée"
+
+    identifiant = models.CharField(max_length=40, blank=True, help_text="Vide en 15e législature")
+    dossier = models.ForeignKey(DossierLegislatif, on_delete=models.PROTECT, related_name="motions")
+    date_depot = models.DateField()
+    alinea = models.PositiveSmallIntegerField(
+        choices=[(2, "Article 49, alinéa 2"), (3, "Article 49, alinéa 3")]
+    )
+    statut = models.CharField(max_length=10, choices=Statut.choices)
+    engagement = models.ForeignKey(
+        Engagement493, on_delete=models.PROTECT, null=True, blank=True, related_name="motions"
+    )
+    mode_rattachement_engagement = models.CharField(max_length=15, choices=ModeRattachement.choices)
+    scrutin = models.OneToOneField(
+        Scrutin, on_delete=models.PROTECT, null=True, blank=True, related_name="motion"
+    )
+    mode_rattachement_scrutin = models.CharField(max_length=15, choices=ModeRattachement.choices)
+
+    def __str__(self):
+        return self.identifiant or f"Motion du {self.date_depot}"
+
+
+class DecisionCC(FaitSource):
+    class Issue(models.TextChoices):
+        CONFORMITE = "conformite", "Conformité"
+        NC_PARTIELLE = "nc_partielle", "Non-conformité partielle"
+        NC_TOTALE = "nc_totale", "Non-conformité totale"
+        AUTRE = "autre", "Autre (rejet, irrecevabilité, non-lieu…)"
+
+    class NatureQualifiee(models.TextChoices):
+        DC01 = "DC01", "Traité (art. 54)"
+        DC02 = "DC02", "Règlement d'une assemblée"
+        DC03 = "DC03", "Loi organique"
+        DC04 = "DC04", "Loi ordinaire"
+
+    class Nature(models.TextChoices):
+        DC = "DC", "Contrôle a priori (DC)"
+        QPC = "QPC", "Question prioritaire de constitutionnalité"
+
+    ecli = models.CharField(max_length=60, unique=True)
+    # 60 caractères : QPC jointes (« 2018-720/721/722/723/724/725/726 », 11/11/2026)
+    numero = models.CharField(max_length=60, help_text="Non unique : partagé avec des QPC")
+    # QPC dans la même table depuis le jalon 2 (décision du porteur du 11/11/2026)
+    nature = models.CharField(max_length=3, choices=Nature.choices, default=Nature.DC)
+    nature_qualifiee = models.CharField(
+        max_length=4, choices=NatureQualifiee.choices, blank=True, help_text="DC seulement"
+    )
+    date_saisine = models.DateField(
+        null=True, blank=True, help_text="QPC : version de départ du rattachement à la loi d'origine"
+    )
+    changement_circonstances = models.BooleanField(
+        default=False, help_text="QPC : formule « changement des circonstances » repérée (C3b, catégorie 3)"
+    )
+    date = models.DateField()
+    titre = models.TextField(
+        blank=True, help_text="Titre de la décision (CONSTIT), ex. intitulé de la loi ou du traité"
+    )
+    solution_brute = models.CharField(max_length=255)
+    issue_principale = models.CharField(max_length=15, choices=Issue.choices)
+    reserves = models.BooleanField(default=False)
+    declassement_organique = models.BooleanField(default=False)
+    effet_differe = models.BooleanField(default=False)
+    annexe = models.CharField(
+        max_length=40, blank=True, help_text="Décision annexe (récusation, irrecevabilité…), exclue des taux"
+    )
+    loi = models.ForeignKey(
+        Loi,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="decisions",
+        help_text="Loi déférée (DC)",
+    )
+    url_cc = models.URLField(max_length=500, blank=True)
+    legislature = models.ForeignKey(Legislature, on_delete=models.PROTECT)
+
+    def __str__(self):
+        return f"{self.numero} {self.nature_qualifiee or self.nature}"
+
+
+class Correction(models.Model):
+    """Écart justifié entre la valeur publiée par la source et la valeur retenue (publié)."""
+
+    entite = models.CharField(max_length=50, help_text="Nom du modèle, ex. DecisionCC")
+    identifiant = models.CharField(max_length=100)
+    champ = models.CharField(max_length=50)
+    valeur_source = models.TextField()
+    valeur_retenue = models.TextField()
+    justification = models.TextField()
+    preuve = models.TextField(blank=True)
+    date = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["entite", "identifiant"])]
+
+    def __str__(self):
+        return f"{self.entite} {self.identifiant}.{self.champ}"
+
+
+# ---------- Jalon 2 : censures, normes, composition du Conseil (docs/modele_donnees.md, § 6) ----------
+
+
+class Censure(FaitSource):
+    """Une conclusion de censure dans les motifs d'une décision (explorations/axe_c_censures.py)."""
+
+    class Motif(models.TextChoices):
+        FOND = "fond", "Au fond"
+        CAVALIER = "cavalier", "Cavalier législatif"
+        CAVALIER_FINANCIER = "cavalier_financier", "Cavalier financier ou social"
+        ENTONNOIR = "entonnoir", "Règle de l'entonnoir"
+        PROCEDURE = "procedure", "Autre vice de procédure"
+
+    decision = models.ForeignKey(DecisionCC, on_delete=models.CASCADE, related_name="censures")
+    rang = models.PositiveSmallIntegerField(help_text="Ordre de la conclusion dans la décision")
+    paragraphes = models.CharField(
+        max_length=40, blank=True, help_text="Paragraphes du raisonnement, ex. 58-63"
+    )
+    motif = models.CharField(max_length=20, choices=Motif.choices)
+    par_consequence = models.BooleanField(default=False, help_text="Censure « par voie de conséquence »")
+    extrait = models.TextField(help_text="Conclusion (900 derniers caractères du raisonnement)")
+    regles_version = models.CharField(
+        max_length=40, help_text="Version des règles de lecture (repérage, et C5 pour les cavaliers)"
+    )
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["decision", "rang"], name="censure_rang_unique")]
+
+    def __str__(self):
+        return f"{self.decision.numero} n° {self.rang} ({self.motif})"
+
+
+class DispositionCensuree(models.Model):
+    """Ce que vise une censure : unité de C5 (l'article de la loi déférée) et maillon vers la loi d'origine
+    (C1, C3b). Les liens déduits portent leur mode de rattachement."""
+
+    class Rattachement(models.TextChoices):
+        DEFEREE = "deferee", "Loi déférée (DC)"
+        DECISION_NUMERO = "decision_numero", "Numéro de la loi cité par la décision"
+        DECISION_DATE = "decision_date", "Date de la loi citée par la décision"
+        HISTORIQUE_LEGIFRANCE = "historique_legifrance", "Historique des versions (rattachement probable)"
+        NON_RATTACHE = "non_rattache", "Non rattachée (exclue des ratios)"
+
+    censure = models.ForeignKey(Censure, on_delete=models.CASCADE, related_name="dispositions")
+    article = models.CharField(
+        max_length=255,
+        help_text="DC : numéro dans la loi déférée ; QPC : article tel que la décision le cite",
+    )
+    mots = models.TextField(blank=True, help_text="Mots censurés, quand la décision les cite")
+    au_dispositif = models.BooleanField(help_text="Seules les dispositions au dispositif sont comptées")
+    loi_origine = models.ForeignKey(
+        Loi, on_delete=models.PROTECT, null=True, blank=True, related_name="dispositions_censurees"
+    )
+    mode_rattachement = models.CharField(max_length=25, choices=Rattachement.choices)
+    ordonnance = models.BooleanField(
+        default=False, help_text="Mots issus d'une ordonnance : catégorie à part"
+    )
+    loi_ratification = models.ForeignKey(
+        Loi, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+    brut_legifrance = models.ForeignKey(
+        EnregistrementBrut,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        help_text="Réponse de l'API Légifrance qui justifie un rattachement par l'historique",
+    )
+
+    def __str__(self):
+        return f"{self.censure} : article {self.article}"
+
+
+class SaisineDC(FaitSource):
+    """Loi déférée au Conseil avant sa promulgation (C3a, C3b ; décision du porteur du 14/11/2026). Toutes
+    les décisions DC de CONSTIT depuis 1959 (élément LOI_DEF, et la loi rattachée des décisions de la
+    période), et la colonne « Décision du CC » de la liste des lois promulguées du Sénat : les deux sources
+    se complètent."""
+
+    class Origine(models.TextChoices):
+        CONSTIT = "constit", "CONSTIT (DILA) ou site du Conseil"
+        SENAT = "senat", "Liste des lois promulguées du Sénat"
+
+    loi = models.ForeignKey(Loi, on_delete=models.CASCADE, related_name="saisines_dc")
+    origine = models.CharField(max_length=10, choices=Origine.choices)
+    decision = models.CharField(
+        max_length=60, blank=True, help_text="Numéro de la décision DC ; Sénat : vide (non publié)"
+    )
+    date_decision = models.DateField(null=True, blank=True)
+    solution = models.CharField(max_length=255, blank=True, help_text="Telle que la source la publie")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["loi", "origine", "decision"], name="saisine_dc_unique")
+        ]
+
+    def __str__(self):
+        return f"{self.loi} déférée ({self.decision or self.origine})"
+
+
+class LoiCiteeQPC(FaitSource):
+    """Loi que désigne une décision QPC depuis 2010, avec ou sans censure (C3a : loi examinée en QPC)."""
+
+    class Mode(models.TextChoices):
+        DECISION_NUMERO = "decision_numero", "Citée par son numéro (saisine ou début des motifs)"
+        DECISION_DATE = "decision_date", "Citée par sa date (saisine ou début des motifs)"
+        VISA = "visa", "Seulement visée par la décision (« Vu la loi n° … »)"
+
+    decision = models.ForeignKey(DecisionCC, on_delete=models.CASCADE, related_name="lois_citees")
+    loi = models.ForeignKey(Loi, on_delete=models.CASCADE, related_name="citations_qpc")
+    mode = models.CharField(max_length=20, choices=Mode.choices)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["decision", "loi"], name="loi_citee_qpc_unique")]
+
+    def __str__(self):
+        return f"{self.decision} cite {self.loi} ({self.mode})"
+
+
+class FamilleNorme(models.Model):
+    """Familles de normes de C1 (docs/jalon2/jalon2-definitions.md, § 2)."""
+
+    numero = models.PositiveSmallIntegerField(primary_key=True)
+    libelle = models.CharField(max_length=100)
+    dans_h = models.BooleanField(help_text="Familles 1, 2, 3 et 5")
+
+    def __str__(self):
+        return f"{self.numero}. {self.libelle}"
+
+
+class RubriqueTable(models.Model):
+    """Rubrique des tables analytiques du Conseil, identifiée par son chemin d'intitulés.
+
+    `cle` : intitulés sans accents, espaces ni ponctuation, sans le titre de premier niveau (certains PDF
+    espacent les lettres, et le premier niveau est lu de façon irrégulière ; 11/11/2026). `chemin` : intitulés
+    affichés, tels que la table la plus récente les donne. Reconstruite à chaque transformation."""
+
+    cle = models.TextField(unique=True)
+    chemin = models.TextField(help_text="Intitulés affichés, du niveau 2 vers le bas, séparés par « › »")
+    numero_annee = models.CharField(max_length=40, blank=True, help_text="Numéro dans la dernière table lue")
+    parent = models.ForeignKey(
+        "self", on_delete=models.CASCADE, null=True, blank=True, related_name="enfants"
+    )
+
+    def __str__(self):
+        return self.chemin
+
+
+class CorrespondanceRubrique(models.Model):
+    """Copie en base de la table de correspondance versionnée du dépôt, qui fait foi (décision du 11/11)."""
+
+    class Origine(models.TextChoices):
+        ECRITE = "ecrite", "Écrite dans la table de correspondance"
+        DEDUITE = "deduite_du_parent", "Déduite du niveau supérieur (signalée)"
+
+    rubrique = models.OneToOneField(RubriqueTable, on_delete=models.CASCADE, related_name="correspondance")
+    famille = models.ForeignKey(FamilleNorme, on_delete=models.PROTECT, related_name="+")
+    origine = models.CharField(max_length=20, choices=Origine.choices)
+    version = models.CharField(max_length=20)
+    date = models.DateField()
+
+
+class ClassementTable(models.Model):
+    """Un passage d'une décision rangé par le Conseil sous une rubrique de ses tables analytiques.
+
+    L'extrait est reproduit sans altération, avec citation du site du Conseil à chaque affichage
+    (décision du porteur du 11/11/2026)."""
+
+    decision = models.ForeignKey(DecisionCC, on_delete=models.CASCADE, related_name="classements_tables")
+    paragraphes = models.CharField(max_length=40, blank=True)
+    rubrique = models.ForeignKey(RubriqueTable, on_delete=models.PROTECT, related_name="classements")
+    annee_table = models.PositiveSmallIntegerField()
+    extrait = models.TextField()
+    brut = models.ForeignKey(EnregistrementBrut, on_delete=models.PROTECT, related_name="+")
+
+
+class ClassementCensure(models.Model):
+    """Famille retenue pour une censure au fond (C1, H)."""
+
+    class Origine(models.TextChoices):
+        TABLES = "tables", "Tables analytiques du Conseil"
+        PROVISOIRE = "provisoire", "Classement provisoire (règles de lecture)"
+
+    class Departage(models.TextChoices):
+        AUCUN = "aucun", "Aucun"
+        REGLES = "regles", "Départage par les règles de lecture"
+        PAR_DEFAUT = "par_defaut", "Départage par défaut"
+
+    censure = models.OneToOneField(Censure, on_delete=models.CASCADE, related_name="classement")
+    famille_principale = models.ForeignKey(FamilleNorme, on_delete=models.PROTECT, related_name="+")
+    familles_secondaires = models.ManyToManyField(FamilleNorme, blank=True, related_name="+")
+    origine = models.CharField(max_length=15, choices=Origine.choices)
+    departage = models.CharField(max_length=15, choices=Departage.choices, default=Departage.AUCUN)
+    norme_lue = models.CharField(
+        max_length=255, blank=True, help_text="Norme nommée par les règles de lecture"
+    )
+    regles_version = models.CharField(max_length=20)
+
+
+class MembreConseil(models.Model):
+    """Membre du Conseil constitutionnel (facteur confondant : composition)."""
+
+    class Qualite(models.TextChoices):
+        NOMME = "nomme", "Membre nommé"
+        DE_DROIT = "de_droit", "Membre de droit"
+
+    nom = models.CharField(max_length=150, unique=True)
+    qualite = models.CharField(max_length=10, choices=Qualite.choices)
+    autorite_nomination = models.CharField(max_length=60, blank=True)
+    date_debut_officielle = models.DateField(null=True, blank=True)
+    date_fin_officielle = models.DateField(null=True, blank=True)
+    source_officielle = models.URLField(max_length=500)
+
+    def __str__(self):
+        return self.nom
+
+
+class PresenceDecision(models.Model):
+    """Membre qui a siégé, lu dans la formule « où siégeaient » de la décision."""
+
+    class Role(models.TextChoices):
+        MEMBRE = "", "Membre"
+        PRESIDENT = "president", "Président"
+        FAISANT_FONCTION = "faisant_fonction", "Exerçant les fonctions de président"
+
+    decision = models.ForeignKey(DecisionCC, on_delete=models.CASCADE, related_name="presences")
+    membre = models.ForeignKey(MembreConseil, on_delete=models.PROTECT, related_name="presences")
+    # président de la séance, lu dans la même formule (14/11/2026)
+    role = models.CharField(max_length=20, choices=Role.choices, blank=True, default="")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["decision", "membre"], name="presence_unique")]

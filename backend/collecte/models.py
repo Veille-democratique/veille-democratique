@@ -1,0 +1,95 @@
+"""Couche PROVENANCE : ce que les sources ont publié, et quand (docs/modele_donnees.md, § 3.1)."""
+
+from django.db import models
+
+
+class Source(models.TextChoices):
+    AN_DOSSIERS = "AN_DOSSIERS", "AN — dossiers législatifs"
+    AN_SCRUTINS = "AN_SCRUTINS", "AN — scrutins"
+    AN_ACTEURS = "AN_ACTEURS", "AN — acteurs, mandats, organes (AMO30)"
+    CONSTIT = "CONSTIT", "DILA — CONSTIT"
+    DOLE = "DOLE", "DILA — DOLE"
+    SENAT_PROMULGUEES = "SENAT_PROMULGUEES", "Sénat — lois promulguées (thèmes)"
+    # composition du Sénat (23/11/2026) : base des sénateurs, groupes et appartenances datées
+    SENAT_SENATEURS = "SENAT_SENATEURS", "Sénat — sénateurs et groupes politiques"
+    CC_TABLES = "CC_TABLES", "Conseil constitutionnel — tables analytiques"
+    LEGIFRANCE = "LEGIFRANCE", "DILA — API Légifrance (PISTE)"
+    # décisions de la liste du Conseil absentes de CONSTIT (décision du porteur du 12/11/2026)
+    CC_DECISIONS = "CC_DECISIONS", "Conseil constitutionnel — pages des décisions"
+
+
+class Collecte(models.Model):
+    """Un téléchargement d'un fichier source."""
+
+    class Statut(models.TextChoices):
+        OK = "ok", "OK"
+        ECHEC = "echec", "Échec"
+        MD5_DISCORDANT = "md5_discordant", "MD5 discordant"
+
+    source = models.CharField(max_length=20, choices=Source.choices)
+    legislature = models.PositiveSmallIntegerField(null=True, blank=True)
+    url = models.URLField(max_length=500)
+    nom_fichier = models.CharField(max_length=255)
+    date_collecte = models.DateTimeField(auto_now_add=True)
+    last_modified = models.DateTimeField(null=True, blank=True, help_text="En-tête HTTP Last-Modified")
+    md5_publie = models.CharField(max_length=32, blank=True, help_text="MD5 annoncé par la source (AN)")
+    md5_calcule = models.CharField(max_length=32, blank=True)
+    taille = models.BigIntegerField(null=True, blank=True)
+    chemin_local = models.CharField(max_length=500, blank=True, help_text="Archive conservée hors Git")
+    statut = models.CharField(max_length=20, choices=Statut.choices)
+    message = models.TextField(blank=True, help_text="Détail en cas d'échec")
+
+    class Meta:
+        ordering = ["-date_collecte"]
+        indexes = [models.Index(fields=["source", "date_collecte"])]
+
+    def __str__(self):
+        return f"{self.source} {self.nom_fichier} ({self.date_collecte:%Y-%m-%d %H:%M})"
+
+    @property
+    def url_publique(self) -> str:
+        """Adresse durable à afficher : la DILA supprime ses archives datées (incréments et anciens stocks,
+        constaté le 09/11/2026) ; on renvoie alors au dossier du fonds, le nom du fichier restant affiché.
+        L'API Légifrance n'a pas d'adresse lisible par un visiteur : on renvoie au site Légifrance."""
+        from .sources import FONDS_DILA, SOURCES_SANS_FICHIER
+
+        return SOURCES_SANS_FICHIER.get(self.source) or FONDS_DILA.get(self.source, self.url)
+
+
+class EnregistrementBrut(models.Model):
+    """Un objet source (dossier, scrutin, décision…) dans une version donnée.
+
+    Une nouvelle version n'est créée que si l'empreinte du contenu change ; sinon on met
+    seulement à jour `derniere_collecte` (date de dernière vérification).
+    """
+
+    source = models.CharField(max_length=20, choices=Source.choices)
+    identifiant_source = models.CharField(max_length=100)
+    empreinte = models.CharField(max_length=64, help_text="SHA-256 du contenu normalisé")
+    contenu = models.JSONField()
+    premiere_collecte = models.ForeignKey(Collecte, on_delete=models.PROTECT, related_name="+")
+    derniere_collecte = models.ForeignKey(Collecte, on_delete=models.PROTECT, related_name="+")
+    remplace = models.OneToOneField(
+        "self",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="remplace_par",
+        help_text="Version précédente du même objet",
+    )
+    est_courant = models.BooleanField(default=True, help_text="Dernière version connue")
+
+    class Meta:
+        # Pas d'unicité sur (source, identifiant, empreinte) : un objet peut revenir à un contenu déjà publié
+        # (A → B → A, par exemple un ordre de liste inversé puis rétabli) ; l'historique le conserve tel quel.
+        constraints = [
+            models.UniqueConstraint(
+                fields=["source", "identifiant_source"],
+                condition=models.Q(est_courant=True),
+                name="brut_une_version_courante",
+            ),
+        ]
+        indexes = [models.Index(fields=["source", "identifiant_source"])]
+
+    def __str__(self):
+        return f"{self.source}:{self.identifiant_source} [{self.empreinte[:8]}]"

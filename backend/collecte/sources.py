@@ -1,0 +1,100 @@
+"""Catalogue des fichiers sources du premier jalon (docs/sources/)."""
+
+from dataclasses import dataclass
+
+from .models import Source
+
+AN = "https://data.assemblee-nationale.fr"
+DILA = "https://echanges.dila.gouv.fr/OPENDATA"
+# Thèmes des lois attribués par le Sénat (docs/sources/senat_themes.md, décision du porteur du 06/11/2026) :
+# fichier CSV mis à jour chaque nuit, sans MD5 publié
+SENAT_PROMULGUEES = "https://data.senat.fr/data/dosleg/promulguees.csv"
+FICHIERS_SENAT = [SENAT_PROMULGUEES]
+# Composition du Sénat (23/11/2026, docs/sources/senat_comptes_rendus.md) : base des sénateurs, dump
+# PostgreSQL d'environ 9 Mo refait chaque nuit, sans MD5 publié ;
+# seuls les objets qui changent sont versionnés
+SENAT_SENATEURS = "https://data.senat.fr/data/senateurs/export_sens.zip"
+BASES_SENATEURS = [SENAT_SENATEURS]
+# Adresses des fiches des sénateurs, telles que le Sénat les publie dans ses deux listes (sénateurs en
+# fonction et anciens sénateurs de la Ve République) : elles ne se déduisent pas sûrement des noms de la base
+# (23/11/2026)
+LISTES_SENATEURS = [
+    "https://www.senat.fr/senateurs/senatl.html",
+    "https://www.senat.fr/anciens-senateurs-5eme-republique/senatl.html",
+]
+# Tables analytiques du Conseil constitutionnel (jalon 2, docs/sources/tables_cc.md) : un PDF par année,
+# repéré par le plan du site du Conseil (collecte/site_cc.py)
+TABLES_CC_DEBUT = 2010  # période du jalon 2
+
+
+@dataclass(frozen=True)
+class FichierAN:
+    """Archive zip de l'AN : URL du fichier et page qui publie son MD5."""
+
+    source: str
+    legislature: int | None
+    url: str
+    page_md5: str
+
+    @property
+    def nom_fichier(self) -> str:
+        return self.url.rsplit("/", 1)[-1]
+
+
+FICHIERS_AN = [
+    FichierAN(
+        Source.AN_DOSSIERS,
+        17,
+        f"{AN}/static/openData/repository/17/loi/dossiers_legislatifs/Dossiers_Legislatifs.json.zip",
+        f"{AN}/travaux-parlementaires/dossiers-legislatifs",
+    ),
+    FichierAN(
+        Source.AN_DOSSIERS,
+        16,
+        f"{AN}/static/openData/repository/16/loi/dossiers_legislatifs/Dossiers_Legislatifs.json.zip",
+        f"{AN}/archives-16e/dossiers-legislatifs",
+    ),
+    FichierAN(
+        Source.AN_DOSSIERS,
+        15,
+        f"{AN}/static/openData/repository/15/loi/dossiers_legislatifs/Dossiers_Legislatifs_XV.json.zip",
+        f"{AN}/archives-anterieures/archives-15e/dossiers-legislatifs",
+    ),
+    FichierAN(
+        Source.AN_SCRUTINS,
+        17,
+        f"{AN}/static/openData/repository/17/loi/scrutins/Scrutins.json.zip",
+        f"{AN}/travaux-parlementaires/votes",
+    ),
+    FichierAN(
+        Source.AN_SCRUTINS,
+        16,
+        f"{AN}/static/openData/repository/16/loi/scrutins/Scrutins.json.zip",
+        f"{AN}/archives-16e/votes",
+    ),
+    FichierAN(
+        Source.AN_SCRUTINS,
+        15,
+        f"{AN}/static/openData/repository/15/loi/scrutins/Scrutins_XV.json.zip",
+        f"{AN}/archives-anterieures/archives-15e/scrutins",
+    ),
+    FichierAN(
+        Source.AN_ACTEURS,
+        None,
+        f"{AN}/static/openData/repository/17/amo/tous_acteurs_mandats_organes_xi_legislature/"
+        "AMO30_tous_acteurs_tous_mandats_tous_organes_historique.json.zip",
+        f"{AN}/acteurs/historique-des-deputes",
+    ),
+]
+
+# Fonds DILA : un stock global (Freemium_<fonds>_global_*.tar.gz) puis des incréments datés.
+FONDS_DILA = {
+    Source.CONSTIT: f"{DILA}/CONSTIT/",
+    Source.DOLE: f"{DILA}/DOLE/",
+}
+
+# Adresse publique d'une source sans fichier à télécharger (16/11/2026, alerte de observatoire-liens) : l'API
+# Légifrance (PISTE) répond 400 à une simple visite ; le site cite donc Légifrance, comme l'exige la licence
+SOURCES_SANS_FICHIER = {
+    Source.LEGIFRANCE: "https://www.legifrance.gouv.fr/",
+}

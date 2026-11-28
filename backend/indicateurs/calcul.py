@@ -1,0 +1,393 @@
+"""Calcul des trois indicateurs du premier jalon (cadrage 3.1) et enregistrement figé.
+
+Périodes : législature (15e à 17e), année parlementaire, session (année + type) ;
+année et session dans une législature.
+Chaque exécution produit un lot de résultats (`lot`) rattaché aux dernières collectes réussies.
+"""
+
+import datetime as dt
+import uuid
+from collections import Counter, defaultdict
+from decimal import Decimal
+
+from django.db import transaction
+
+from collecte.models import Collecte
+from donnees.models import DecisionCC, Engagement493, Legislature, Loi, MotionCensure
+from donnees.sessions import annee_parlementaire, type_session
+
+from . import c1, c3, c5, facteurs
+from .models import DefinitionIndicateur, ResultatIndicateur
+
+LEGISLATURES_JALON = (15, 16, 17)
+
+DEFINITIONS = {
+    "I1": (
+        "Engagements de responsabilité du Gouvernement (article 49, alinéa 3)",
+        "Nombre d'engagements de responsabilité du Gouvernement sur un texte (actes AN21-DGVT de type "
+        "Art.49.3 des dossiers législatifs de l'Assemblée nationale), par période. Unité de compte : "
+        "l'engagement ; le nombre de textes distincts est fourni en complément. Ventilation : textes "
+        "budgétaires (lois de finances, de financement de la sécurité sociale, rectificatives, résultats "
+        "de gestion) et autres textes, d'après la procédure du dossier du texte.",
+        "Cadrage §9, 31/10/2026 (a) ; 01/11/2026",
+    ),
+    "I2": (
+        "Motions de censure",
+        "Nombre de motions de censure déposées et votées, par période, ventilées en motions spontanées "
+        "(article 49, alinéa 2) et provoquées par un engagement (alinéa 3) ; nombre de motions adoptées. "
+        "Voix favorables et seuil d'adoption lus dans chaque scrutin (nbrSuffragesRequis). Rattachement "
+        "des scrutins aux motions : référence de scrutin du dossier, sinon ordre chronologique (méthode "
+        "publiée) ; en 15e législature, rattachement des motions aux engagements par dossier et date.",
+        "Cadrage §9, 31/10/2026 (b) ; 01/11/2026",
+    ),
+    "I3": (
+        "Décisions de contrôle a priori du Conseil constitutionnel (DC)",
+        "Répartition des décisions DC sur les lois ordinaires et organiques (NATURE_QUALIFIEE DC04 et DC03, "
+        "décisions annexes exclues) selon l'issue principale lue dans le champ SOLUTION de CONSTIT "
+        "(conformité, non-conformité partielle, non-conformité totale) ; une décision absente du fonds "
+        "CONSTIT est lue sur le site du Conseil constitutionnel (solution publiée, loi déférée retrouvée par "
+        "son titre), jusqu'à sa publication dans le fonds ; les réserves sont comptées comme "
+        "attribut indépendant. Part de censures (non-conformité partielle ou totale) rapportée aux lois "
+        "déférées et aux lois promulguées (lois ordinaires et organiques, hors lois de traités et lois "
+        "constitutionnelles ; source AN contrôlée par DOLE). Décision rattachée à la période selon sa date.",
+        "Cadrage §9, 01/11/2026 ; 12/11/2026 (c, d) : décisions absentes de CONSTIT",
+    ),
+    "C1": (
+        "Lois censurées au fond par le Conseil constitutionnel, par famille de normes",
+        "Nombre de lois dont au moins une disposition a été déclarée contraire à la Constitution au fond "
+        "(cavaliers, autres vices de procédure et déclassements exclus), en DC ou en QPC (non-conformités "
+        "totales, partielles et de date à date), par famille de normes méconnues. Unité : la loi qui a créé "
+        "ou rédigé la disposition, rattachée à sa date de promulgation (depuis le 1er janvier 2010, "
+        "législatures 13 à 17, années parlementaires). DC : loi déférée ; une loi censurée en totalité, "
+        "jamais promulguée, compte parmi les lois déférées à la date de la décision. QPC : loi citée par la "
+        "décision, et en seconde série avec les rattachements probables par l'historique des articles "
+        "(Légifrance) ; horizon de 5 ans après la promulgation, série complète à côté, période marquée "
+        "incomplète tant que ses lois n'ont pas toutes 5 ans. Famille : tables analytiques du Conseil et "
+        "table de correspondance publiée ; règles de lecture en classement provisoire ; une censure rangée "
+        "sous plusieurs droits compte dans chacun (les familles ne s'additionnent pas). Parts rapportées aux "
+        "lois promulguées (hors traités et lois constitutionnelles) et, pour la DC, aux lois déférées, avec "
+        "effectifs et marge à 95 % (Wilson).",
+        "Définitions du jalon 2 v0.6 (§ 2, 7, 8) ; cadrage §9, 08/11, 10/11, 11/11, 12/11 et 13/11/2026",
+    ),
+    "C5": (
+        "Articles censurés parce qu'ils n'avaient pas leur place dans la loi",
+        "Nombre d'articles de la loi déférée déclarés contraires à la Constitution, au dispositif d'une "
+        "décision DC sur une loi ordinaire ou organique, parce qu'ils n'avaient pas leur place dans la "
+        "loi ou y avaient été introduits trop tard : total des trois catégories, puis cavaliers "
+        "législatifs (pas de lien, même indirect, avec le texte : article 45, alinéa 1, de la "
+        "Constitution), cavaliers financiers ou sociaux (étrangers au domaine des lois de finances ou de "
+        "financement de la sécurité sociale) et règle de l'entonnoir (ajout après la première lecture "
+        "sans relation directe avec une disposition restant en discussion). Unité : l'article (décision, "
+        "article) ; un article relevé dans deux catégories compte une fois dans le total. Part des lois "
+        "déférées avec au moins un tel article, avec effectifs et marge à 95 % (Wilson). Décisions depuis"
+        " le 1er janvier 2010, rattachées à la période de leur date (législatures 13 à 17, années "
+        "parlementaires). Indicateur de qualité de la procédure législative, hors de l'hypothèse H.",
+        "Définitions du jalon 2 v0.6 (§ 4, 7, 8) ; cadrage §9, 08/11 et 11/11/2026",
+    ),
+    "C3a": (
+        "Lois jamais examinées par le Conseil constitutionnel",
+        "Part des lois promulguées depuis le 1er janvier 2010 dont aucune disposition n'a été examinée "
+        "par le Conseil constitutionnel, ni en DC ni en QPC, à la date du calcul, par année de "
+        "promulgation. Lois ordinaires, lois de finances et de financement de la sécurité sociale "
+        "comprises ; lois organiques (contrôle obligatoire), lois de traités et lois constitutionnelles "
+        "exclues. Examen en DC : loi déférée selon CONSTIT ou la liste des lois promulguées du Sénat, qui"
+        " se complètent. Examen en QPC : la décision cite la loi dans la phrase de saisine ou au début "
+        "des motifs, par son numéro ou sa date ; les QPC qui ne citent qu'un article de code ne sont pas "
+        "rattachées, le chiffre est donc une borne haute, publiée avec une seconde série où toute loi "
+        "visée par une QPC compte comme examinée. Horizon de 5 ans après la promulgation pour la partie "
+        "QPC, série complète à côté, période marquée incomplète tant que ses lois n'ont pas toutes 5 ans."
+        " Effectifs et marge à 95 % (Wilson).",
+        "Définitions du jalon 2 v0.6 (§ 3, 7, 8) ; cadrage §9, 10/11, 11/11 et 14/11/2026",
+    ),
+    "C3b": (
+        "Lois censurées en QPC sans contrôle préalable",
+        "Parmi les lois dont au moins une disposition a été déclarée contraire à la Constitution au fond "
+        "en QPC, part de celles qui n'avaient jamais été déférées au Conseil avant leur promulgation "
+        "(CONSTIT depuis 1959 et liste des lois promulguées du Sénat), par époque de la loi (avant 1959, "
+        "1959 – 29 octobre 1974, 1974-2009, depuis 2010) et pour l'ensemble. Catégories : jamais déférée "
+        "; déférée, disposition non examinée ; déférée, puis censurée après un changement des "
+        "circonstances constaté par la décision. Loi d'origine : loi citée par la décision (ratio "
+        "principal), et en seconde série avec les rattachements probables par l'historique des articles "
+        "(Légifrance). Les QPC qui portent seulement sur une ordonnance sont comptées à part, comme "
+        "celles dont aucune loi n'est rattachée. Effectifs et marge à 95 % (Wilson).",
+        "Définitions du jalon 2 v0.6 (§ 3, 7, 8) ; cadrage §9, 09/11, 10/11, 11/11 et 14/11/2026",
+    ),
+    "H": (
+        "Lois censurées pour atteinte aux droits et libertés (hypothèse H)",
+        "Part des lois promulguées dont au moins une disposition a été déclarée contraire à la Constitution "
+        "au fond pour méconnaissance des droits et libertés (familles 1, 2, 3 et 5 de C1 : libertés, "
+        "garanties pénales et procédurales, égalité, droits sociaux et environnement), en DC ou en QPC dans "
+        "les 5 ans suivant la promulgation, par législature de promulgation (13e à partir du 1er janvier "
+        "2010, jusqu'à la 17e) et par année parlementaire. Une loi compte dès qu'une de ses censures relève "
+        "d'une de ces familles. Mêmes lois, mêmes règles de rattachement et mêmes séries que C1 : DC et QPC "
+        "aussi publiées séparément, QPC dont la décision cite la loi et, en seconde série, avec les "
+        "rattachements probables ; série complète à côté de l'horizon de 5 ans, période marquée incomplète "
+        "tant que ses lois n'ont pas toutes 5 ans. Effectifs et marge à 95 % (Wilson). Le site publie les "
+        "séries avec l'hypothèse H, l'hypothèse contraire H0 et les facteurs confondants, sans verdict.",
+        "Définitions du jalon 2 v0.6 (§ 1, 2, 7, 8) ; cadrage §9, 08/11, 10/11 et 11/11/2026",
+    ),
+    "FC": (
+        "Facteurs confondants de l'hypothèse H",
+        "Publiés à côté de H, sans commentaire. Lois : celles de C1 et de H (promulguées depuis le 1er "
+        "janvier 2010, hors traités et lois constitutionnelles, plus les lois déférées censurées en "
+        "totalité, à la date de la décision), par législature de promulgation (13e à 17e) et par année "
+        "parlementaire. Taux de saisine : part des lois ordinaires (lois de finances et de financement de "
+        "la sécurité sociale comprises) déférées au Conseil constitutionnel avant leur promulgation "
+        "(CONSTIT et liste des lois promulguées du Sénat), avec marge à 95 % (Wilson) ; les lois "
+        "organiques, toujours examinées, sont comptées à part. Volume législatif : nombre de lois. "
+        "Activité QPC : nombre de décisions QPC rendues (décisions annexes exclues), à la date de la "
+        "décision.",
+        "Définitions du jalon 2 v0.6 (§ 1) ; cadrage §9, 08/11 et 14/11/2026",
+    ),
+}
+
+
+def definitions() -> dict[str, DefinitionIndicateur]:
+    res = {}
+    for code, (intitule, texte, reference) in DEFINITIONS.items():
+        courante = DefinitionIndicateur.objects.filter(code=code).first()
+        if courante is None or courante.texte_methode != texte:
+            # Méthode modifiée : nouvelle version, jamais de réécriture
+            courante = DefinitionIndicateur.objects.create(
+                code=code,
+                version=(courante.version + 1) if courante else 1,
+                date=dt.date.today(),
+                intitule=intitule,
+                texte_methode=texte,
+                reference_journal=reference,
+            )
+        res[code] = courante
+    return res
+
+
+def periodes(jour: dt.date, legislature: int) -> list[tuple[str, str]]:
+    annee = annee_parlementaire(jour)
+    return [
+        (ResultatIndicateur.PeriodeType.LEGISLATURE, str(legislature)),
+        (ResultatIndicateur.PeriodeType.ANNEE_PARLEMENTAIRE, annee),
+        (ResultatIndicateur.PeriodeType.SESSION, f"{annee}/{type_session(jour)}"),
+        (ResultatIndicateur.PeriodeType.LEGISLATURE_ANNEE, f"{legislature}/{annee}"),
+        (ResultatIndicateur.PeriodeType.LEGISLATURE_SESSION, f"{legislature}/{annee}/{type_session(jour)}"),
+    ]
+
+
+class _Legislatures:
+    def __init__(self):
+        self.liste = sorted(Legislature.objects.all(), key=lambda lg: lg.date_debut)
+
+    def a_la_date(self, jour: dt.date) -> int | None:
+        candidates = [lg for lg in self.liste if lg.date_debut <= jour]
+        return candidates[-1].numero if candidates else None
+
+
+def _compter(elements, cle_legislature, cle_date, ventilations) -> dict:
+    """{(periode_type, periode): Counter(ventilation)}"""
+    comptes = defaultdict(Counter)
+    for e in elements:
+        leg = cle_legislature(e)
+        if leg not in LEGISLATURES_JALON:
+            continue
+        for periode in periodes(cle_date(e), leg):
+            for v in ventilations(e):
+                comptes[periode][v] += 1
+    return comptes
+
+
+def dernieres_collectes() -> list[Collecte]:
+    """Dernière collecte intégrée de chaque fichier source (AN : par fichier ; DILA : dernier incrément)."""
+    vues, res = set(), []
+    for c in Collecte.objects.filter(statut=Collecte.Statut.OK).order_by("-date_collecte"):
+        cle = (c.source, c.legislature, c.nom_fichier) if c.source.startswith("AN_") else (c.source,)
+        if cle not in vues:
+            vues.add(cle)
+            res.append(c)
+    return res
+
+
+def calculer() -> uuid.UUID:
+    defs = definitions()
+    legs = _Legislatures()
+    lot = uuid.uuid4()
+    resultats = []
+
+    def ajouter(code, comptes, ratios=()):
+        for (ptype, periode), c in comptes.items():
+            for ventilation, n in c.items():
+                resultats.append(
+                    ResultatIndicateur(
+                        definition=defs[code],
+                        periode_type=ptype,
+                        periode=periode,
+                        ventilation=ventilation,
+                        valeur=Decimal(n),
+                        numerateur=n,
+                        lot=lot,
+                    )
+                )
+            for nom, num, den, comptes_den in ratios:
+                d = (comptes_den or comptes).get((ptype, periode), Counter())[den]
+                if d:
+                    resultats.append(
+                        ResultatIndicateur(
+                            definition=defs[code],
+                            periode_type=ptype,
+                            periode=periode,
+                            ventilation=nom,
+                            valeur=(Decimal(c[num]) / Decimal(d)).quantize(Decimal("0.0001")),
+                            numerateur=c[num],
+                            denominateur=d,
+                            lot=lot,
+                        )
+                    )
+
+    # I1 — engagements 49.3
+    engagements = list(Engagement493.objects.select_related("dossier_engagement"))
+    ajouter(
+        "I1",
+        _compter(
+            engagements,
+            lambda e: legs.a_la_date(e.date),
+            lambda e: e.date,
+            lambda e: ["total", "budgetaire" if e.budgetaire else "autres"],
+        ),
+    )
+    textes = defaultdict(set)
+    for e in engagements:
+        leg = legs.a_la_date(e.date)
+        if leg in LEGISLATURES_JALON and e.dossier_texte_id:
+            for periode in periodes(e.date, leg):
+                textes[periode].add(e.dossier_texte_id)
+    for (ptype, periode), ids in textes.items():
+        resultats.append(
+            ResultatIndicateur(
+                definition=defs["I1"],
+                periode_type=ptype,
+                periode=periode,
+                ventilation="textes_distincts",
+                valeur=len(ids),
+                numerateur=len(ids),
+                lot=lot,
+            )
+        )
+
+    # I2 — motions de censure (rattachées à la période de leur dépôt)
+    motions = list(MotionCensure.objects.select_related("scrutin"))
+
+    def vent_motion(m):
+        v = ["deposees", f"deposees_alinea_{m.alinea}"]
+        if m.statut == MotionCensure.Statut.VOTEE:
+            v += ["votees", f"votees_alinea_{m.alinea}"]
+            if m.scrutin and m.scrutin.sort == "adopté":
+                v.append("adoptees")
+        return v
+
+    ajouter(
+        "I2", _compter(motions, lambda m: legs.a_la_date(m.date_depot), lambda m: m.date_depot, vent_motion)
+    )
+
+    # I3 — décisions DC sur les lois ; dénominateur : lois promulguées hors traités et constitutionnelles
+    decisions = DecisionCC.objects.filter(nature_qualifiee__in=["DC03", "DC04"], annexe="")
+
+    def vent_decision(d):
+        v = ["deferees", d.issue_principale, f"deferees_{d.nature_qualifiee}"]
+        if d.issue_principale in (DecisionCC.Issue.NC_PARTIELLE, DecisionCC.Issue.NC_TOTALE):
+            v.append("censures")
+        if d.reserves:
+            v.append("avec_reserves")
+        return v
+
+    comptes_dc = _compter(decisions, lambda d: d.legislature_id, lambda d: d.date, vent_decision)
+    lois = Loi.objects.exclude(nature__in=[Loi.Nature.TRAITE, Loi.Nature.CONSTITUTIONNELLE])
+    comptes_lois = _compter(
+        lois,
+        lambda lo: legs.a_la_date(lo.date_promulgation),
+        lambda lo: lo.date_promulgation,
+        lambda lo: ["promulguees"],
+    )
+    for periode, c in comptes_lois.items():
+        comptes_dc[periode]["lois_promulguees"] += c["promulguees"]
+    traites = _compter(
+        Loi.objects.filter(nature=Loi.Nature.TRAITE),
+        lambda lo: legs.a_la_date(lo.date_promulgation),
+        lambda lo: lo.date_promulgation,
+        lambda lo: ["lois_traites_promulguees"],
+    )
+    for periode, c in traites.items():
+        comptes_dc[periode].update(c)
+    ajouter(
+        "I3",
+        comptes_dc,
+        ratios=[
+            ("part_censures_deferees", "censures", "deferees", None),
+            ("part_censures_promulguees", "censures", "lois_promulguees", None),
+        ],
+    )
+
+    # C1 — lois censurées au fond, par famille de normes (jalon 2)
+    censures_c1, lois_c1, deferees_c1 = c1.charger()
+
+    def periodes_c1(loi):
+        leg = legs.a_la_date(loi.date)
+        if leg not in c1.LEGISLATURES:
+            return []
+        return [
+            (ResultatIndicateur.PeriodeType.LEGISLATURE, str(leg)),
+            (ResultatIndicateur.PeriodeType.ANNEE_PARLEMENTAIRE, annee_parlementaire(loi.date)),
+        ]
+
+    def ajouter_lignes(code, lignes):
+        for ligne in lignes:
+            n, d = ligne["numerateur"], ligne.get("denominateur")
+            bornes = ligne.get("bornes")
+            resultats.append(
+                ResultatIndicateur(
+                    definition=defs[code],
+                    periode_type=ligne["periode_type"],
+                    periode=ligne["periode"],
+                    ventilation=ligne["ventilation"],
+                    serie=ligne["serie"],
+                    valeur=(Decimal(n) / Decimal(d)).quantize(Decimal("0.0001")) if d else Decimal(n),
+                    numerateur=n,
+                    denominateur=d,
+                    borne_basse=Decimal(bornes[0]).quantize(Decimal("0.0001")) if bornes else None,
+                    borne_haute=Decimal(bornes[1]).quantize(Decimal("0.0001")) if bornes else None,
+                    incomplet=ligne.get("incomplet", False),
+                    lot=lot,
+                )
+            )
+
+    censurees_c1 = c1.lois_censurees(censures_c1, lois_c1)
+    ajouter_lignes("C1", c1.resultats(censurees_c1, lois_c1, deferees_c1, periodes_c1, dt.date.today()))
+    # H — droits et libertés (familles 1, 2, 3, 5), mêmes lois et mêmes contrôles que C1
+    ajouter_lignes("H", c1.resultats_h(censurees_c1, lois_c1, deferees_c1, periodes_c1, dt.date.today()))
+
+    # C5 — articles censurés comme cavaliers ou pour l'entonnoir (jalon 2), période de la décision
+    def periodes_c5(jour):
+        leg = legs.a_la_date(jour)
+        if leg not in c1.LEGISLATURES:
+            return []
+        return [
+            (ResultatIndicateur.PeriodeType.LEGISLATURE, str(leg)),
+            (ResultatIndicateur.PeriodeType.ANNEE_PARLEMENTAIRE, annee_parlementaire(jour)),
+            # drill-down législature → année, comme l'indicateur 3 (demande du porteur du 14/11/2026) : année
+            # à cheval sur deux législatures n'y compte que sa part
+            (ResultatIndicateur.PeriodeType.LEGISLATURE_ANNEE, f"{leg}/{annee_parlementaire(jour)}"),
+        ]
+
+    ajouter_lignes("C5", c5.resultats(*c5.charger(), periodes_c5))
+
+    # C3a, C3b — lois jamais examinées ; lois censurées en QPC sans contrôle préalable (jalon 2)
+    ajouter_lignes("C3a", c3.resultats_c3a(*c3.charger_c3a(), dt.date.today()))
+    ajouter_lignes("C3b", c3.resultats_c3b(*c3.charger_c3b()))
+
+    # Facteurs confondants de H : taux de saisine, volume législatif, activité QPC (jalon 2)
+    ajouter_lignes("FC", facteurs.resultats(*facteurs.charger(), periodes_c5))
+
+    collectes = dernieres_collectes()
+    with transaction.atomic():
+        crees = ResultatIndicateur.objects.bulk_create(resultats)
+        lien = ResultatIndicateur.collectes.through
+        lien.objects.bulk_create(
+            [lien(resultatindicateur_id=r.pk, collecte_id=c.pk) for r in crees for c in collectes]
+        )
+    return lot

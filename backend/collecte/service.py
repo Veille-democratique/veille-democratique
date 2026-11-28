@@ -1,0 +1,469 @@
+"""Orchestration de la collecte : téléchargement → contrôle → extraction → brut versionné."""
+
+import email.utils
+import logging
+import re
+import time
+
+import requests
+from django.conf import settings
+
+from . import site_cc
+from .enregistrement import Bilan, enregistrer
+from .extraction import (
+    fiches_senateurs,
+    objets_archive_an,
+    objets_archive_dila,
+    objets_csv_senat,
+    objets_senateurs,
+    texte_pdf,
+)
+from .models import Collecte, Source
+from .sources import (
+    BASES_SENATEURS,
+    FICHIERS_AN,
+    FICHIERS_SENAT,
+    FONDS_DILA,
+    LISTES_SENATEURS,
+    SENAT_SENATEURS,
+    TABLES_CC_DEBUT,
+    FichierAN,
+)
+from .telechargement import (
+    ENTETES,
+    deja_traite,
+    lister_fichiers_dila,
+    md5_publie_an,
+    telecharger,
+)
+
+journal = logging.getLogger(__name__)
+
+
+def _finaliser(collecte: Collecte, bilan: Bilan | None, note: str = "") -> Collecte:
+    collecte.message = note or str(bilan)
+    collecte.save(update_fields=["message"])
+    journal.info("%s : %s", collecte, collecte.message)
+    return collecte
+
+
+def _echec(collecte: Collecte, erreur: Exception) -> Collecte:
+    """Intégration impossible (archive illisible, donnée inattendue…) : la collecte passe en échec, avec la
+    cause, sans interrompre les autres fichiers. Elle sera retentée à la collecte suivante."""
+    journal.exception("Intégration impossible : %s", collecte)
+    collecte.statut = Collecte.Statut.ECHEC
+    collecte.message = f"intégration impossible : {type(erreur).__name__} : {erreur}"[:2000]
+    collecte.save(update_fields=["statut", "message"])
+    return collecte
+
+
+def archive_inchangee(fichier: FichierAN, md5_publie: str) -> Collecte | None:
+    """Collecte « inchangée » si l'archive publiée est celle déjà intégrée, sans la retélécharger.
+
+    Critères (tous requis) : même date de publication (Last-Modified) et même taille (Content-Length) que la
+    dernière collecte réussie de ce fichier, et, si l'AN publie un MD5, même MD5 que celui calculé alors.
+    Évite de retélécharger chaque nuit les archives figées (15e, 16e législatures) ; décision du 04/11/2026,
+    après des téléchargements tronqués par le serveur de l'AN. En cas de doute (requête impossible, en-tête
+    absent), on télécharge.
+    """
+    precedente = (
+        Collecte.objects.filter(
+            source=fichier.source,
+            legislature=fichier.legislature,
+            nom_fichier=fichier.nom_fichier,
+            statut=Collecte.Statut.OK,
+            last_modified__isnull=False,
+            taille__isnull=False,
+        )
+        .exclude(md5_calcule="")
+        .order_by("-date_collecte")
+        .first()
+    )
+    if precedente is None:
+        return None
+    try:
+        entetes = requests.head(fichier.url, headers=ENTETES, timeout=60, allow_redirects=True).headers
+        last_modified = email.utils.parsedate_to_datetime(entetes["Last-Modified"])
+        taille = int(entetes["Content-Length"])
+    except (requests.RequestException, KeyError, ValueError, TypeError):
+        return None
+    if last_modified != precedente.last_modified or taille != precedente.taille:
+        return None
+    if md5_publie and md5_publie != precedente.md5_calcule:
+        return None
+    return Collecte.objects.create(
+        source=fichier.source,
+        legislature=fichier.legislature,
+        url=fichier.url,
+        nom_fichier=fichier.nom_fichier,
+        md5_publie=md5_publie,
+        md5_calcule=precedente.md5_calcule,
+        taille=taille,
+        last_modified=last_modified,
+        chemin_local=precedente.chemin_local,
+        statut=Collecte.Statut.OK,
+        message=f"archive inchangée depuis la collecte du {precedente.date_collecte:%d/%m/%Y} "
+        "(date de publication, taille et MD5 identiques) : non retéléchargée",
+    )
+
+
+def collecter_fichier_an(fichier: FichierAN) -> Collecte:
+    try:
+        page = requests.get(fichier.page_md5, headers=ENTETES, timeout=60).text
+        md5 = md5_publie_an(page, fichier.nom_fichier)
+    except requests.RequestException:
+        md5 = ""  # on télécharge quand même ; l'absence de MD5 publié reste visible (md5_publie vide)
+    if inchangee := archive_inchangee(fichier, md5):
+        journal.info("%s : %s", inchangee, inchangee.message)
+        return inchangee
+    collecte, chemin = telecharger(fichier.source, fichier.url, fichier.legislature, md5)
+    if chemin is None:
+        return collecte
+    if deja_traite(collecte.source, collecte.nom_fichier, collecte.md5_calcule):
+        return _finaliser(collecte, None, "archive identique à une collecte déjà intégrée")
+    try:
+        objets = objets_archive_an(chemin, fichier.legislature, scrutins=fichier.source == Source.AN_SCRUTINS)
+        return _finaliser(collecte, enregistrer(collecte, objets))
+    except Exception as erreur:  # noqa: BLE001 — un fichier défaillant ne doit pas bloquer les autres
+        return _echec(collecte, erreur)
+
+
+def horodatage_dila(nom: str) -> str:
+    """« Freemium_dole_global_20250713-140000.tar.gz » → « 20250713-140000 » (date ET heure : un incrément
+    publié le jour du stock, mais avant lui, est antérieur au stock ; revue du 05/11/2026, I2)."""
+    return nom.removesuffix(".tar.gz").split("_")[-1]
+
+
+def collecter_fonds_dila(source: str) -> list[Collecte]:
+    """Stock global (si jamais intégré) puis incréments non encore intégrés, dans l'ordre."""
+    url = FONDS_DILA[source]
+    noms = lister_fichiers_dila(url)
+    deja = set(
+        Collecte.objects.filter(
+            source=source, statut=Collecte.Statut.OK, message__startswith="intégré"
+        ).values_list("nom_fichier", flat=True)
+    )
+    stocks = [n for n in noms if n.startswith("Freemium_")]
+    increments = [n for n in noms if not n.startswith("Freemium_")]
+    a_traiter = []
+    stocks_integres = sorted(n for n in deja if n.startswith("Freemium_"))
+    increments_integres = sorted((n for n in deja if not n.startswith("Freemium_")), key=horodatage_dila)
+    dernier_integre = max(
+        [horodatage_dila(n) for n in stocks_integres] + [horodatage_dila(n) for n in increments_integres]
+        or [""]
+    )
+    if stocks and (not stocks_integres or horodatage_dila(stocks[-1]) > dernier_integre):
+        # Premier stock, ou stock plus récent que tout ce qui est intégré : on l'intègre. La DILA supprime ses
+        # incréments quand elle publie un nouveau stock (constaté le 09/11/2026) : un incrément jamais vu
+        # serait sinon perdu. Un stock plus ancien que le dernier incrément intégré n'est pas appliqué : il
+        # ramènerait des textes à une version antérieure.
+        stock = stocks[-1]
+        a_traiter.append(stock)
+        if stocks_integres:
+            journal.info("%s : nouveau stock %s intégré (précédent : %s)", source, stock, stocks_integres[-1])
+    elif stocks_integres:
+        stock = stocks_integres[-1]
+        if stocks and stocks[-1] > stock:
+            journal.info(
+                "%s : stock %s plus ancien que le dernier incrément intégré, non appliqué", source, stocks[-1]
+            )
+    else:
+        stock = None
+    if stock:
+        # Seuls les incréments postérieurs au stock intégré s'appliquent, à CHAQUE collecte : un incrément
+        # antérieur, encore listé par la DILA, ramènerait des textes à une version plus ancienne que celle
+        # du stock (correctif du 04/11/2026, collecte/reparation.py).
+        increments = [n for n in increments if horodatage_dila(n) >= horodatage_dila(stock)]
+    a_traiter += [n for n in increments if n not in deja]
+    resultats = []
+    for nom in a_traiter:
+        collecte, chemin = telecharger(source, url + nom)
+        if chemin is not None:
+            try:
+                _finaliser(collecte, enregistrer(collecte, objets_archive_dila(chemin)))
+            except Exception as erreur:  # noqa: BLE001
+                _echec(collecte, erreur)
+        resultats.append(collecte)
+        if collecte.statut != Collecte.Statut.OK:
+            break  # ne pas appliquer un incrément plus récent après un échec
+    return resultats
+
+
+def collecter_themes_senat(url: str) -> Collecte:
+    """Lois promulguées et leurs thèmes (Sénat) : petit fichier, retéléchargé chaque nuit."""
+    collecte, chemin = telecharger(Source.SENAT_PROMULGUEES, url)
+    if chemin is None:
+        return collecte
+    if deja_traite(collecte.source, collecte.nom_fichier, collecte.md5_calcule):
+        return _finaliser(collecte, None, "fichier identique à une collecte déjà intégrée")
+    try:
+        bilan = enregistrer(collecte, objets_csv_senat(chemin))
+        if bilan.nouveaux + bilan.modifies + bilan.inchanges == 0:
+            # Colonne renommée, encodage changé… : sans ce contrôle, la collecte passerait « OK » et les
+            # thèmes cesseraient d'être mis à jour sans alerte (revue n° 5, M2)
+            raise ValueError("aucune loi lue dans le fichier (format modifié par le Sénat ?)")
+        return _finaliser(collecte, bilan)
+    except Exception as erreur:  # noqa: BLE001
+        return _echec(collecte, erreur)
+
+
+def _fiches_senateurs() -> dict[str, str]:
+    """Adresses des fiches publiées par le Sénat ; une liste illisible n'empêche pas la collecte
+    (noms affichés sans lien)."""
+    fiches: dict[str, str] = {}
+    for url in LISTES_SENATEURS:
+        try:
+            reponse = requests.get(url, headers=ENTETES, timeout=60)
+            reponse.raise_for_status()
+            fiches |= fiches_senateurs(reponse.text)
+        except requests.RequestException as erreur:
+            journal.warning("Liste des sénateurs illisible (%s) : %s", url, erreur)
+    return fiches
+
+
+def collecter_senateurs(url: str = SENAT_SENATEURS) -> Collecte:
+    """Base des sénateurs (composition du Sénat) : retéléchargée chaque nuit, objets versionnés s'ils
+    changent."""
+    collecte, chemin = telecharger(Source.SENAT_SENATEURS, url)
+    if chemin is None:
+        return collecte
+    if deja_traite(collecte.source, collecte.nom_fichier, collecte.md5_calcule):
+        return _finaliser(collecte, None, "fichier identique à une collecte déjà intégrée")
+    try:
+        objets = list(objets_senateurs(chemin, _fiches_senateurs()))
+        # Table renommée, format changé : sans ce contrôle, la composition cesserait d'être mise à jour sans
+        # alerte (même garde que les thèmes, revue n° 5, M2)
+        if sum(cle.startswith("senateur-") for cle, _ in objets) < 300:
+            raise ValueError("moins de 300 sénateurs lus dans la base (format modifié par le Sénat ?)")
+        return _finaliser(collecte, enregistrer(collecte, objets))
+    except Exception as erreur:  # noqa: BLE001
+        return _echec(collecte, erreur)
+
+
+def _plus_recent(a: str, b: str) -> str:
+    """Adresse la plus récente de deux adresses d'une même table, d'après le dossier de dépôt
+    « files/AAAA-MM » (à égalité, la seconde)."""
+
+    def depot(c):
+        m = re.search(r"/files/(\d{4}-\d{2})/", c)
+        return m.group(1) if m else ""
+
+    return b if depot(b) >= depot(a) else a
+
+
+def collecter_tables_cc(adresses: list[str] | None, lecteur: site_cc.Lecteur) -> list[Collecte]:
+    """Tables analytiques du Conseil (une par année) : seules les adresses jamais intégrées sont téléchargées,
+    pour ne pas retélécharger 50 Mo chaque nuit. Un objet brut par année : `tables-AAAA`, texte du PDF.
+
+    Adresses des tables : celles déjà connues (`site_cc.TABLES_CONNUES`), puis celles des pages « actualités »
+    du plan du site, lues une fois chacune (`adresses` : None si le plan n'a pas pu être lu)."""
+    tables = {a: site_cc.SITE_CC + c for a, c in site_cc.TABLES_CONNUES.items()}
+    lues = site_cc.actualites_lues()
+    resultats = []
+    for page in [a for a in adresses or [] if site_cc.ACTUALITE_TABLES.search(a) and a not in lues]:
+        collecte = Collecte.objects.create(
+            source=Source.CC_TABLES, url=page, nom_fichier="actualite", statut=Collecte.Statut.OK
+        )
+        try:
+            trouvees = site_cc.tables_des_actualites(lecteur.get(page), TABLES_CC_DEBUT)
+            lues[page] = "tables : " + " ".join(f"{a}={c}" for a, c in sorted(trouvees.items()))
+            resultats.append(_finaliser(collecte, None, lues[page]))
+        except Exception as erreur:  # noqa: BLE001
+            resultats.append(_echec(collecte, erreur))
+    for message in lues.values():
+        for annee, chemin in re.findall(r"(\d{4})=(\S+)", message):
+            url = site_cc.SITE_CC + chemin
+            tables[int(annee)] = _plus_recent(tables.get(int(annee), url), url)
+    for annee, url in sorted(tables.items()):
+        if Collecte.objects.filter(
+            source=Source.CC_TABLES, url=url, statut=Collecte.Statut.OK, message__startswith="intégré"
+        ).exists():
+            continue
+        collecte, chemin = telecharger(Source.CC_TABLES, url)
+        if chemin is None:
+            resultats.append(collecte)
+            continue
+        try:
+            texte = texte_pdf(chemin)
+            if "paragr." not in texte and "cons." not in texte:
+                raise ValueError(f"table {annee} : aucune référence de décision lue (PDF illisible ?)")
+            objet = (f"tables-{annee}", {"annee": annee, "url": url, "texte": texte})
+            resultats.append(_finaliser(collecte, enregistrer(collecte, [objet])))
+        except Exception as erreur:  # noqa: BLE001
+            resultats.append(_echec(collecte, erreur))
+    return resultats
+
+
+def collecter_decisions_cc(adresses: list[str], lecteur: site_cc.Lecteur) -> Collecte:
+    """Pages des décisions DC et QPC du plan du site absentes de la base (CONSTIT), lues une fois chacune et
+    gardées comme brut (décision du porteur du 12/11/2026)."""
+    from donnees.models import DecisionCC
+    from donnees.site_cc import lire
+
+    collecte = Collecte.objects.create(
+        source=Source.CC_DECISIONS, url=site_cc.PLAN, nom_fichier="decisions", statut=Collecte.Statut.OK
+    )
+    try:
+        plan = site_cc.decisions_du_plan(adresses)
+        connues = site_cc.numeros_connus(DecisionCC.objects.values_list("numero", "nature"))
+        if not connues:
+            return _finaliser(collecte, None, "aucune décision en base : comparaison après la transformation")
+        manquantes = [
+            plan[k]
+            for k in sorted(plan)
+            if not site_cc.est_connue(k, connues) and not site_cc.deja_gardee(plan[k])
+        ]
+        objets, illisibles = [], []
+        for url in manquantes[: site_cc.PAGES_DECISIONS_NUIT]:
+            page = lecteur.get(url)
+            if lire(page) is None:
+                illisibles.append(url)  # page modifiée ou erreur : pas gardée, redemandée la nuit suivante
+                continue
+            objets.append((url, {"url": url, "html": page}))
+        bilan = enregistrer(collecte, objets)
+        note = (
+            f"{bilan} ; {len(plan)} décisions DC et QPC au plan du site, "
+            f"{len(manquantes)} absentes de la base, "
+            f"{len(objets)} pages gardées ; {lecteur.requetes} requêtes au site"
+        )
+        if illisibles:
+            collecte.statut = Collecte.Statut.ECHEC
+            collecte.save(update_fields=["statut"])
+            note += " ; pages illisibles : " + " ".join(illisibles)
+        return _finaliser(collecte, None, note)
+    except Exception as erreur:  # noqa: BLE001
+        return _echec(collecte, erreur)
+
+
+def collecter_site_cc(source: str | None = None, lecteur: site_cc.Lecteur | None = None) -> list[Collecte]:
+    """Plan du site du Conseil, lu une fois pour les tables et les décisions (`collecte/site_cc.py`)."""
+    lecteur = lecteur or site_cc.Lecteur()
+    resultats = []
+    try:
+        adresses = site_cc.plan_du_site(lecteur)
+    except Exception as erreur:  # noqa: BLE001
+        adresses = None
+        plan = Collecte.objects.create(
+            source=Source.CC_DECISIONS,
+            url=site_cc.PLAN,
+            nom_fichier="plan-du-site",
+            statut=Collecte.Statut.OK,
+        )
+        resultats.append(_echec(plan, erreur))
+    if source in (None, Source.CC_TABLES):
+        resultats += collecter_tables_cc(adresses, lecteur)
+    if source in (None, Source.CC_DECISIONS) and adresses is not None:
+        resultats.append(collecter_decisions_cc(adresses, lecteur))
+    return resultats
+
+
+def collecter(source: str | None = None) -> list[Collecte]:
+    fichiers = [f for f in FICHIERS_AN if source in (None, f.source)]
+    resultats = [collecter_fichier_an(f) for f in fichiers]
+    # MD5 publié discordant : l'AN met parfois en ligne un fichier avant son empreinte. Une seule nouvelle
+    # tentative, après un délai ; verifier_collecte ne retient que la dernière collecte de chaque fichier.
+    a_refaire = [
+        f for f, c in zip(fichiers, resultats, strict=True) if c.statut == Collecte.Statut.MD5_DISCORDANT
+    ]
+    if a_refaire:
+        delai = settings.COLLECTE_DELAI_NOUVELLE_TENTATIVE
+        journal.warning(
+            "MD5 discordant pour %s : nouvelle tentative dans %s s",
+            ", ".join(f.nom_fichier for f in a_refaire),
+            delai,
+        )
+        time.sleep(delai)
+        resultats += [collecter_fichier_an(f) for f in a_refaire]
+    for fonds in FONDS_DILA:
+        if source in (None, fonds):
+            resultats += collecter_fonds_dila(fonds)
+    if source in (None, Source.SENAT_PROMULGUEES):
+        resultats += [collecter_themes_senat(url) for url in FICHIERS_SENAT]
+    if source in (None, Source.SENAT_SENATEURS):
+        resultats += [collecter_senateurs(url) for url in BASES_SENATEURS]
+    if source in (None, Source.CC_TABLES, Source.CC_DECISIONS):
+        resultats += collecter_site_cc(source)
+    if source in (None, Source.LEGIFRANCE):
+        resultats += collecter_legifrance()
+    return resultats
+
+
+def articles_a_rattacher() -> list[dict]:
+    """Articles de code censurés en QPC dont la décision ne cite pas la loi (transformation précédente) : ceux
+    dont l'historique est demandé à Légifrance. Les articles de loi (sans code) ne sont pas cherchés
+    (`docs/sources/qpc_loi_origine.md`, § 5)."""
+    from donnees.models import DecisionCC, DispositionCensuree
+
+    res = {}
+    lignes = DispositionCensuree.objects.filter(
+        mode_rattachement=DispositionCensuree.Rattachement.NON_RATTACHE,
+        au_dispositif=True,
+        censure__decision__nature=DecisionCC.Nature.QPC,
+    ).select_related("censure__decision")
+    for ligne in lignes.order_by("censure__decision__date", "id"):
+        numero, _, code = ligne.article.removeprefix("article ").partition(" du ")
+        if not code:
+            continue
+        d = ligne.censure.decision
+        res.setdefault(
+            (d.numero, code, numero),
+            {
+                "decision": d.numero,
+                "code": code,
+                "numero": numero,
+                "mots": [m for m in ligne.mots.split(" | ") if m],
+                "date_decision": d.date.isoformat(),
+                "date_saisine": d.date_saisine.isoformat() if d.date_saisine else None,
+            },
+        )
+    return list(res.values())
+
+
+def collecter_legifrance(**options_api) -> list[Collecte]:
+    """Historique des articles à rattacher (API Légifrance) : chaque réponse est gardée comme brut, et lue
+    par la transformation suivante. Interruption (429 ou erreur serveur deux fois) : reprise la nuit suivante,
+    alerte seulement si la précédente avait aussi été interrompue (`legifrance_api.md`, § 4). Budget de la
+    nuit atteint : suite la nuit suivante, sans alerte. Plafond de sûreté ou jeton refusé : alerte."""
+    from donnees import legifrance as historique
+
+    from . import legifrance
+
+    collecte = Collecte.objects.create(
+        source=Source.LEGIFRANCE, url=legifrance.BASE, nom_fichier="api-legifrance", statut=Collecte.Statut.OK
+    )
+    if legifrance.identifiants() is None:
+        return [_finaliser(collecte, None, "identifiants PISTE absents : aucune requête")]
+    articles = articles_a_rattacher()
+    api = legifrance.Api(collecte, **options_api)
+    resolus = 0
+    try:
+        table = historique.codes(api)
+        for a in articles:
+            trouve = historique.trouver_code(table, a["code"])
+            if trouve:
+                r = historique.remonter(
+                    api, trouve[0], a["numero"], a["mots"], a["date_decision"], a["date_saisine"]
+                )
+                resolus += r["etape"] == "résolu"
+        note = f"terminé : {len(articles)} articles, {resolus} résolus"
+    except legifrance.Arret as arret:
+        note = f"interrompu ({arret.nature}) : {arret}"
+        if arret.nature == "budget":
+            note = f"à suivre : {arret}"
+        elif arret.nature != "indisponible" or _interruption_precedente(collecte):
+            collecte.statut = Collecte.Statut.ECHEC
+            collecte.save(update_fields=["statut"])
+    except Exception as erreur:  # noqa: BLE001
+        return [_echec(collecte, erreur)]
+    detail = ", ".join(f"{k} {v}" for k, v in sorted(api.requetes.items()))
+    return [_finaliser(collecte, None, f"{note} ; {api.requetes.total()} requêtes ({detail or 'aucune'})")]
+
+
+def _interruption_precedente(collecte: Collecte) -> bool:
+    precedente = (
+        Collecte.objects.filter(source=Source.LEGIFRANCE, nom_fichier=collecte.nom_fichier)
+        .exclude(pk=collecte.pk)
+        .order_by("-date_collecte")
+        .first()
+    )
+    return precedente is not None and precedente.message.startswith("interrompu (indisponible)")

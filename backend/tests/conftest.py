@@ -1,0 +1,25 @@
+"""Garde-fous communs : aucun test n'accède au réseau (règle du projet) ni n'utilise les identifiants
+PISTE.
+
+Le fichier `.env` du poste est chargé par les réglages : sans ce garde-fou, un test de la collecte complète
+pourrait appeler l'API Légifrance avec les vrais identifiants (`docs/sources/legifrance_api.md`)."""
+
+import socket
+
+import pytest
+
+LOCAL = ("127.0.0.1", "::1", "localhost")
+
+
+@pytest.fixture(autouse=True)
+def _sans_reseau(monkeypatch):
+    monkeypatch.delenv("PISTE_CLIENT_ID", raising=False)
+    monkeypatch.delenv("PISTE_CLIENT_SECRET", raising=False)
+    connecter = socket.socket.connect
+
+    def garde(self, adresse):
+        if isinstance(adresse, tuple) and adresse[0] not in LOCAL:
+            raise RuntimeError(f"accès réseau interdit dans les tests : {adresse[0]}")
+        return connecter(self, adresse)
+
+    monkeypatch.setattr(socket.socket, "connect", garde)

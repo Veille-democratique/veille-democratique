@@ -1,0 +1,59 @@
+# Secrets (identifiants PostgreSQL, PISTE, clés d'API)
+.env
+.env.*
+!.env.example
+*.secret
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Django
+*.sqlite3
+/media/
+/staticfiles/
+
+# Frontend
+node_modules/
+dist/
+
+# Données brutes téléchargées (reconstructibles depuis les sources)
+/data/
+
+# Éditeurs et système
+.vscode/
+.idea/
+*.swp
+.DS_Store
+.~lock.*#
+
+# Claude Code (réglages locaux)
+.claude/settings.local.json
+
+# Backend
+backend/staticfiles/
+backend/.venv/
+.playwright-mcp/
+
+# Échanges avec le juriste (son nom ne doit pas être versionné)
+docs/echanges_juriste/
+
+# Documents déposés par le porteur pour les lectures « détection en temps réel » (textes sous droits)
+docs/documentation_controle_temps_reel/
+
+# Rapports d'audit et de revue (locaux : ils peuvent citer le VPS et les sites hébergés), et historique des
+# échanges porteur/agent (décision du porteur du 15/11/2026)
+docs/audits/
+historique.md
+
+# Tests de parcours (Playwright) : résultats et rapports locaux
+frontend/test-results/
+frontend/playwright-report/
+
+# Liste des fichiers du dernier essai de publication du dépôt public (deploiement/publier-miroir.sh)
+/miroir-fichiers-publies.local.txt

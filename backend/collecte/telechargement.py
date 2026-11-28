@@ -1,0 +1,102 @@
+"""Téléchargement des fichiers sources, contrôle d'intégrité et enregistrement de la collecte."""
+
+import email.utils
+import hashlib
+import re
+from pathlib import Path
+
+import requests
+from django.conf import settings
+
+from .models import Collecte
+
+DELAI = 120  # secondes
+# Client identifié, avec l'adresse du site pour que les sources puissent nous joindre (04/11/2026)
+SITE = "https://veille-democratique.fr"
+ENTETES = {"User-Agent": f"veille-democratique/1.0 (collecte de données publiques; +{SITE})"}
+
+
+def repertoire_archives() -> Path:
+    chemin = Path(settings.DONNEES_BRUTES_DIR)
+    chemin.mkdir(parents=True, exist_ok=True)
+    return chemin
+
+
+def md5_publie_an(html: str, nom_fichier: str) -> str:
+    """MD5 publié par l'AN : premier hash de 32 caractères qui suit le lien vers le fichier."""
+    position = html.find(nom_fichier)
+    if position < 0:
+        return ""
+    trouve = re.search(r"\b[0-9a-f]{32}\b", html[position:])
+    return trouve.group(0) if trouve else ""
+
+
+def lister_fichiers_dila(url_repertoire: str) -> list[str]:
+    """Noms des archives .tar.gz listées dans l'index du serveur DILA, triés (ordre chronologique)."""
+    html = requests.get(url_repertoire, headers=ENTETES, timeout=DELAI).text
+    return sorted(set(re.findall(r'href="([^"/]+\.tar\.gz)"', html)))
+
+
+def telecharger(
+    source: str, url: str, legislature: int | None = None, md5_attendu: str = ""
+) -> tuple[Collecte, Path | None]:
+    """Télécharge `url`, calcule le MD5 et enregistre la collecte.
+
+    Renvoie la collecte et le chemin local du fichier (None en cas d'échec).
+    """
+    nom = url.rsplit("/", 1)[-1]
+    # Sous-dossier par législature : les archives de la 16e et de la 17e portent le même nom
+    # (Scrutins.json.zip…) et s'écrasaient (revue n° 4, M1)
+    destination = repertoire_archives() / source / (f"L{legislature}" if legislature else "") / nom
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    # Fichier temporaire : l'archive précédente n'est remplacée qu'après le contrôle du MD5.
+    partiel = destination.with_name(nom + ".partiel")
+    collecte = Collecte(
+        source=source, legislature=legislature, url=url, nom_fichier=nom, md5_publie=md5_attendu
+    )
+    try:
+        with requests.get(url, headers=ENTETES, timeout=DELAI, stream=True) as reponse:
+            reponse.raise_for_status()
+            if lm := reponse.headers.get("Last-Modified"):
+                collecte.last_modified = email.utils.parsedate_to_datetime(lm)
+            md5 = hashlib.md5()
+            taille = 0
+            with partiel.open("wb") as sortie:
+                for bloc in reponse.iter_content(1 << 20):
+                    sortie.write(bloc)
+                    md5.update(bloc)
+                    taille += len(bloc)
+    except (requests.RequestException, OSError, ValueError, TypeError) as erreur:
+        # Réseau, disque (plein, droits) ou en-tête Last-Modified illisible : collecte en échec, archive
+        # précédente conservée.
+        partiel.unlink(missing_ok=True)
+        collecte.statut = Collecte.Statut.ECHEC
+        collecte.message = str(erreur)[:2000]
+        collecte.save()
+        return collecte, None
+
+    collecte.md5_calcule = md5.hexdigest()
+    collecte.taille = taille
+    collecte.chemin_local = str(destination)
+    if md5_attendu and md5_attendu != collecte.md5_calcule:
+        collecte.statut = Collecte.Statut.MD5_DISCORDANT
+        collecte.message = f"MD5 publié {md5_attendu}, calculé {collecte.md5_calcule}"
+        partiel.unlink(missing_ok=True)
+        collecte.save()
+        return collecte, None
+    partiel.replace(destination)
+    collecte.statut = Collecte.Statut.OK
+    collecte.save()
+    return collecte, destination
+
+
+def deja_traite(source: str, nom_fichier: str, md5: str) -> bool:
+    """Vrai si une collecte réussie antérieure du même fichier a le même MD5 (rien de neuf)."""
+    return (
+        Collecte.objects.filter(
+            source=source, nom_fichier=nom_fichier, md5_calcule=md5, statut=Collecte.Statut.OK
+        )
+        .exclude(message="")
+        .filter(message__startswith="intégré")
+        .exists()
+    )

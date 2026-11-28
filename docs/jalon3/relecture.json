@@ -1,0 +1,11 @@
+{
+ "description": "Relecture continue (épreuve D3, décision du porteur du 21/11/2026) : date de la dernière séance dont les occurrences à relire ont été relues par l'agent, par liste. L7 : toutes les occurrences ; L8 a : les emplois. Tenue à jour par la revue de nuit (docs/jalon3/relecture-continue.md). Sénat (jalon 5) : clé « senat », mêmes règles ; première relecture complète le 23/11/2026 (séances jusqu'au 18/11).",
+ "listes": {
+  "I7 disqualifier les arbitres": "2026-11-20",
+  "I8a hors de la communauté politique": "2026-11-20"
+ },
+ "senat": {
+  "I7 disqualifier les arbitres": "2026-11-19",
+  "I8a hors de la communauté politique": "2026-11-19"
+ }
+}

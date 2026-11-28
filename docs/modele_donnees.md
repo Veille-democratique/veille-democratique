@@ -1,0 +1,253 @@
+# Modèle de données — premier jalon (proposition)
+
+*Tâche 10 d'`AVANCEMENT.md`. Proposition du 01/11/2026, **validée le même jour** (voir § 5). Fondée sur les constats de `docs/sources/` et les règles du cadrage (3.1, 9). Modèle conceptuel, indépendant du framework (Django ou FastAPI, cadrage 5), prévu pour PostgreSQL.*
+
+## 1. Principes
+
+1. **Traçabilité** (cadrage 2.2) : chaque fait stocké garde son identifiant dans la source, son lien vers la source primaire et la collecte qui l'a vérifié en dernier (date).
+2. **Trois couches séparées** :
+   - **brut** : ce que la source a publié, sans transformation, versionné ;
+   - **faits** : entités normalisées, dérivées du brut par des règles écrites ;
+   - **indicateurs** : résultats calculés selon une définition versionnée.
+   L'interprétation (analyse LLM, hors jalon) aura sa propre couche, jamais mêlée aux faits (cadrage 2.3, 6).
+3. **Rien n'est corrigé en silence** : toute valeur retenue qui diffère de la source (ex. numéro de loi erroné dans CONSTIT) passe par une table de corrections justifiées.
+4. **Rattachements explicites** : quand un lien est déduit et non lu (motion → engagement par ordre chronologique, par exemple), le mode de rattachement est stocké avec le lien.
+
+## 2. Schéma d'ensemble
+
+```
+            ┌──────────────── PROVENANCE ────────────────┐
+            │ Collecte ──< EnregistrementBrut (versions)  │
+            └──────────────────────┬─────────────────────┘
+                                   │ dérive
+┌──────────────────────────────── FAITS ───────────────────────────────────┐
+│ Legislature ──< Session      GroupePolitique ──< AppartenanceGroupe       │
+│ DossierLegislatif ──< Engagement49_3 ──< MotionCensure >── Scrutin        │
+│        │                    │                                 │          │
+│        └──< Loi >───────────┘ (texte concerné)    ScrutinGroupe          │
+│              ^                                                            │
+│              └── DecisionCC                                               │
+│ Correction (sur n'importe quel fait)                                      │
+└───────────────────────────────────┬──────────────────────────────────────┘
+                                    │ calcule
+            ┌──────────── INDICATEURS ─────────────┐
+            │ DefinitionIndicateur (versionnée)     │
+            │   ──< ResultatIndicateur              │
+            └───────────────────────────────────────┘
+```
+
+### Diagramme (MCD)
+
+![MCD complet](mcd/mcd.svg)
+
+MCD complet, **généré depuis les modèles Django** (28/11/2026) : `docs/mcd/mcd.dot`, `mcd.svg`, `mcd.png`. Il ne s'écrit
+plus à la main : après toute modification du modèle, lancer `python manage.py generer_mcd` dans `backend/` (Graphviz
+requis pour le SVG et le PNG). Le test `test_mcd_a_jour` échoue si `mcd.dot` diffère de ce que produit le code.
+Les diagrammes `mcd_jalon2` et `mcd_jalon3` gardent les propositions validées avant les migrations de ces jalons
+(historique) ; l'ancien `mcd_jalon1`, tenu à la main, est remplacé par `mcd`.
+
+## 3. Entités
+
+### 3.1 Provenance
+
+**Collecte** : un téléchargement d'un fichier source.
+- `source` (AN_DOSSIERS, AN_SCRUTINS, AN_ACTEURS, CONSTIT, DOLE), `legislature` (si applicable), `url`, `nom_fichier`
+- `date_collecte`, `last_modified` (en-tête HTTP), `md5_publie` (AN uniquement), `md5_calcule`, `taille`
+- `chemin_local` (archive conservée hors Git, décision du 01/11/2026), `statut` (ok, échec, MD5 discordant)
+
+**EnregistrementBrut** : un objet source (un dossier, un scrutin, une décision) dans une version donnée.
+- `source`, `identifiant_source` (ex. `DLR5L17N50975`, `VTANR5L17V519`, `CONSTEXT000039795179`)
+- `empreinte` (hash du contenu), `contenu` (JSON ; XML converti ou conservé tel quel)
+- `premiere_collecte`, `derniere_collecte` (vérification), `remplace` (version précédente)
+- Une nouvelle version n'est créée que si l'empreinte change : on garde ainsi l'historique des corrections faites par les sources (ex. 214 décisions remplacées dans les incréments CONSTIT). Une source peut revenir à un contenu déjà publié (A → B → A, par exemple un ordre de liste inversé puis rétabli) : c'est une nouvelle version comme une autre, d'où l'absence d'unicité sur (source, identifiant, empreinte) ; seule l'unicité de la version courante est imposée (correctif du 04/11/2026, revue de code C1).
+
+### 3.2 Référentiels
+
+**Legislature** : `numero`, `date_debut`, `date_fin`.
+
+**Session** : `annee_parlementaire` (ex. `2024-2025`), `type` (ordinaire, extraordinaire), `date_debut`, `date_fin`. Calculée par la date selon l'article 28 de la Constitution (décision du 01/11/2026) ; le code `sessionRef` des scrutins est conservé sur le scrutin (`session_ref_source`) comme contrôle.
+
+**GroupePolitique** (ajout du 01/11/2026, tâche 8) : `uid` (organe AN, ex. `PO845413`), `libelle`, `libelle_abrege` (ex. `LFI-NFP`), `date_debut`, `date_fin`, `legislature`. Source : AMO30.
+
+**AppartenanceGroupe** : `acteur` (uid AN du député), `groupe`, `qualite` (membre, apparenté, non-inscrit), `date_debut`, `date_fin`. Source : AMO30 (mandats de type `GP`, hors mandats de présidence en doublon). Donne la composition de l'Assemblée à toute date. `place_hemicycle` et `circonscription` (ajoutée le 05/11/2026) viennent du mandat de député (`ASSEMBLEE`) en cours au début de l'appartenance ; l'AN ne publie le numéro de siège que pour une partie des mandats (environ 87 % pour la 17e, 63 % pour la 16e, 25 % pour la 15e).
+
+**Depute** (ajouté le 05/11/2026) : `uid` (acteur AN), `civilite`, `prenom`, `nom`, `nom_tri` (`etatCivil.ident` d'AMO30) ; lien vers la fiche du député sur le site de l'AN. Sert à la liste nominative de la page Composition (`/api/deputes?date=…&groupe=…`).
+
+**Composition du Sénat** (ajoutée le 23/11/2026, jalon 5 ; source : base des sénateurs, `export_sens.zip` de data.senat.fr, collectée chaque nuit, source `SENAT_SENATEURS`) :
+- **GroupeSenat** : `code` (code du Sénat, stable quand le groupe change de nom : `UMP` = « Les Républicains » depuis 2015), `abrege` et `libelle` actuels. Ni couleur ni place dans l'hémicycle : le Sénat n'en publie pas, et la charte interdit de choisir une couleur de parti (décision du porteur du 23/11/2026 : barres neutres).
+- **LibelleGroupeSenat** : nom d'un groupe sur une période (`groupe`, `date_debut`, `date_fin`, `abrege`, `libelle` ; table `libgrppol`). La page affiche le nom à la date choisie (SOCR en 2019, SER depuis le 05/10/2020).
+- **Senateur** : `matricule`, `civilite`, `prenom`, `nom`, `nom_tri`. Ni date de naissance, ni adresse, ni courriel ne sont gardés. `url_source` : adresse de la fiche sur senat.fr, lue dans les deux listes publiées par le Sénat (sénateurs en fonction, anciens sénateurs de la Ve République), car elle ne se déduit pas sûrement des noms de la base (« de_la_provote_sonia19735d » pour « LA PROVOTE_SONIA ») ; vide si ces listes étaient illisibles lors de la collecte.
+- **AppartenanceGroupeSenat** : `senateur`, `groupe`, `qualite` (membre, apparenté, rattaché), `date_debut`, `date_fin` (table `memgrppol`, appartenances terminées après le 21/06/2017). Chaque appartenance est **coupée aux dates des mandats de sénateur** (table `elusen`) : une appartenance peut survivre au mandat dans la base (ministre remplacé, démission). Avec cette coupe, on compte de 345 à 348 sénateurs chaque jour depuis 2017, les écarts venant des sièges vacants ; sans elle, on en comptait jusqu'à 350. Les appartenances sans date de début (anciennes, encore actives en 2017-2020) commencent au 01/01/1900. API : `/api/senat/composition?date=…`, `/api/senateurs?date=…&groupe=…`.
+
+**Theme** (ajouté le 06/11/2026) : `libelle`, `slug` (unique ; un libellé qui ne diffère que par la casse ou un accent rejoint le thème existant). Thèmes attribués par le Sénat (`promulguees.csv` de data.senat.fr, docs/sources/senat_themes.md).
+
+**LoiTheme** (ajouté le 06/11/2026) : `loi`, `theme`, traçabilité (`FaitSource` : ligne brute du fichier du Sénat, `url_source` = dossier de la loi au Sénat, en https). Rattachement par le numéro de la loi ; une loi peut avoir plusieurs thèmes. Les thèmes servent aux filtres des listes et aux pages par thème, **pas au calcul des indicateurs**.
+
+### 3.3 Faits
+
+Chaque fait porte : `identifiant_source`, `url_source`, `enregistrement_brut` (version utilisée), `date_verification`.
+
+| Entité | Champs principaux | Source |
+|---|---|---|
+| **DossierLegislatif** | `uid`, `titre`, `procedure_code`, `procedure_libelle`, `legislature` | AN |
+| **Loi** | `numero` (unique, ex. `2019-486`), `date_promulgation`, `titre`, `nature` (ordinaire, organique, finances, financement SS, traité, constitutionnelle), `dossier` (optionnel), `nor`, `url_legifrance`, `presente_AN`, `presente_DOLE` | AN, DOLE |
+| **Engagement49_3** | `uid` (acte AN), `date`, `declaration` (`DECLANR5L…`), `dossier_engagement`, `dossier_texte`, `lecture` (CMP, ANNLEC, ANLDEF…), `budgetaire` (oui/non, déduit de la procédure du texte), `session` | AN |
+| **MotionCensure** | `identifiant` (vide en 15e), `dossier`, `date_depot`, `alinea` (2 ou 3), `engagement` (optionnel), `mode_rattachement_engagement` (structurel, voteRef, séquentiel, dossier+date), `scrutin` (optionnel), `mode_rattachement_scrutin`, `statut` (votée, non votée, retirée) | AN dossiers + scrutins |
+| **Scrutin** | `uid`, `numero`, `date`, `session`, `session_ref_source`, `type` (MOC, SPO, SPS…), `titre`, `sort`, `pour`, `contre`, `abstentions`, `seuil` (`nbrSuffragesRequis`) | AN scrutins |
+| **ScrutinGroupe** | `scrutin`, `groupe` (→ GroupePolitique), `nombre_membres`, `pour`, `contre`, `abstentions` | AN scrutins (composition, tâche 8) |
+| **DecisionCC** | `ecli` (unique), `numero`, `nature_qualifiee` (DC01 à DC04), `date`, `solution_brute`, `issue_principale` (conformité, NC partielle, NC totale, autre), `reserves`, `declassement_organique`, `effet_differe`, `annexe` (récusation, irrecevabilité…), `loi` (optionnel), `url_cc`, `legislature` (selon la date) | CONSTIT |
+
+**Correction** : `entite`, `identifiant`, `champ`, `valeur_source`, `valeur_retenue`, `justification`, `preuve` (ex. « AN et DOLE donnent 2020-366 »), `date`. Les corrections sont publiées avec la méthodologie.
+
+### 3.4 Indicateurs
+
+**DefinitionIndicateur** : `code` (I1, I2, I3), `version`, `date`, `texte_methode` (publié), `reference_journal` (cadrage 9). Une définition modifiée = une nouvelle version, jamais une réécriture.
+
+**ResultatIndicateur** : `definition` (version), `periode_type` (législature, année parlementaire, session, année parlementaire dans une législature — `17/2023-2024`, pour qu'une année à cheval sur deux législatures ne mélange pas leurs chiffres dans le drill-down, ajouté le 05/11/2026), `periode`, `ventilation` (ex. budgétaire / autres, alinéa 2 / 3, DC03 / DC04), `valeur`, `numerateur`, `denominateur`, `date_calcul`, `collectes` utilisées. Les résultats publiés sont figés : on peut toujours retrouver d'où vient un chiffre affiché à une date donnée.
+
+## 4. Hors du premier jalon (prévu, non modélisé)
+
+- Votes nominatifs (par député), acteurs et mandats : comparaisons par élu (cadrage 3.2).
+- Sénat, amendements, textes intégraux des lois.
+- **AnalyseLLM** : table distincte (`texte`, `prompt_version`, `modele`, `date`, `resultat`, `statut_relecture`), affichée comme interprétation (cadrage 6).
+
+## 5. Arbitrages (01/11/2026)
+
+1. **Historique des données sources** : stocké en base (`EnregistrementBrut`, JSON), nouvelle version seulement si le contenu change ; **sans les votes nominatifs** pour le premier jalon (≈ 0,1 à 0,15 Go, croissance de 50 à 100 Mo par an). Archives fichiers conservées 30 jours, et seulement si leur MD5 a changé.
+2. **Résultats des indicateurs** : figés à chaque calcul (`ResultatIndicateur`, avec la version de la méthode et les collectes utilisées), recalcul toujours possible.
+3. **Scrutins** : tous les scrutins des 15e à 17e législatures (environ 18 000), en synthèse avec la ventilation par groupe (`ScrutinGroupe`), sans les votes nominatifs. Ils servent aux sessions (tâche 7), à la composition de l'Assemblée (tâche 8) et aux jalons suivants.
+
+## 6. Jalon 2 : proposition du 11/11/2026, validée le même jour (§ 6.4)
+
+*Proposition écrite avant toute migration, à partir des définitions (`docs/jalon2/jalon2-definitions.md`, v0.5) et des explorations (`explorations/axe_c_censures.py`, `c5_articles.py`, `c3a_lois.py`, `c3b_lois.py`, `legifrance_qpc.py`, `correspondance_tables_cc.py`, `conseil_composition.py`). Diagramme : `docs/mcd/mcd_jalon2.svg` (entités nouvelles en bleu, entités existantes modifiées en orange, avec leurs seuls changements). Après validation, le MCD du premier jalon sera complété et les migrations écrites. Les principes du § 1 restent inchangés : brut versionné, faits tracés, rattachements explicites, résultats figés.*
+
+### 6.1 Ce qui change dans les entités existantes
+
+| Entité | Changement | Raison |
+|---|---|---|
+| **Collecte**, **EnregistrementBrut** | sources nouvelles : `CC_TABLES` (tables analytiques du Conseil, PDF annuels), `LEGIFRANCE` (réponses de l'API PISTE gardées comme brut : historique des versions d'un article, texte d'une loi), `CC_DECISIONS` (12/11/2026 : pages du site du Conseil des décisions absentes de CONSTIT, lues une fois ; la transformation ne s'en sert que tant que CONSTIT ne les publie pas, `docs/sources/site_cc.md`). Le fichier `promulguees.csv` du Sénat, déjà collecté pour les thèmes, sert aussi de liste des lois depuis 2010 | traçabilité de chaque rattachement ; une réponse de Légifrance est une source comme une autre (règles d'usage : `docs/sources/legifrance_api.md`) |
+| **Legislature** | aucun changement : la 13e et la 14e sont déjà lues dans les fichiers AMO30 de l'AN (12e à 17e, vérifié le 11/11/2026) | période du jalon 2 |
+| **Loi** | depuis 2010, toutes les lois promulguées (liste du Sénat, contrôlée par DOLE et l'AN) ; en plus, les **lois plus anciennes** atteintes par une QPC (jusqu'à 1881), marquées `hors_periode`. Champs ajoutés : `cid_legifrance` (U ?, ex. `JORFTEXT000000877119`), `date_publication` ?, `epoque` (avant 1959, 1959 – 29/10/1974, 1974-2009, depuis 2010 ; calculée par la date), `presente_senat`, `hors_periode`. `numero` devient facultatif : une loi ancienne peut n'avoir qu'une date (« loi du 29 juillet 1881 ») ; l'unicité passe alors par `cid_legifrance`, ou, pour une loi absente de Légifrance (loi d'Empire de 1873, deux lois de 1941), par `cle_date` (U ?, sa date ; décision du porteur du 14/11/2026). Lois citées par leur seule date : fichier versionné `donnees/referentiels/lois_anciennes.csv` | dénominateurs de C1 et C3a ; ventilation par époque de C3b |
+| **DecisionCC** | accueille les **QPC** : `nature` (DC, QPC), `nature_qualifiee` facultative (DC01 à DC04 pour les DC), `date_saisine` ? (version de départ du rattachement QPC), `changement_circonstances` (formule repérée, C3b catégorie 3). `loi` reste la loi déférée (DC) | C1, C3a, C3b portent aussi sur les QPC |
+| **DefinitionIndicateur** | codes nouveaux : C1, C3a, C3b, C5, H | même règle : une définition modifiée est une nouvelle version |
+| **ResultatIndicateur** | `borne_basse` ?, `borne_haute` ? (marge de Wilson à 95 %) ; `serie` (`decision_cite_loi`, `avec_rattachements_probables`, `avec_lois_visees` (C3a, 14/11/2026), vide) ; `incomplet` (troncature des QPC à 5 ans) ; types de période en plus : `annee_promulgation`, `epoque_loi` | effectifs et marges publiés (décision du 10/11/2026) ; deux séries côte à côte pour les QPC « code seul » |
+
+### 6.2 Entités nouvelles
+
+**Censure** : une conclusion de censure dans les motifs d'une décision (unité du repérage, `axe_c_censures.py`).
+- `decision` (FK), `rang` (ordre dans la décision), `paragraphes` (numéros des paragraphes du raisonnement, ex. `58-63`), `motif` (fond, cavalier, cavalier financier, entonnoir, procédure), `par_consequence` (censure « par voie de conséquence », qui reprend le motif de la précédente), `extrait` (conclusion, 900 derniers caractères), `regles_version` (version des règles de lecture).
+- Une décision sans censure n'a aucune ligne. Les fausses censures écartées par les règles (griefs, lien reconnu) ne sont pas stockées : les règles sont publiées et versionnées.
+
+**DispositionCensuree** : ce que la censure vise ; unité de C5 (l'article de la loi déférée) et maillon vers la loi d'origine pour C1 et C3b.
+- `censure` (FK), `article` (numéro dans la loi déférée pour une DC, ex. `58` ; pour une QPC, l'article visé tel que la décision le cite, ex. `article L. 7342-9 du code du travail`), `mots` ? (mots censurés, quand la décision les cite), `au_dispositif` (l'article figure au dispositif : seules ces lignes sont comptées).
+- `loi_origine` (FK Loi ?) : la loi qui a écrit la disposition ; pour une DC, la loi déférée.
+- `mode_rattachement` : `deferee` (DC), `decision_numero`, `decision_date` (la QPC cite la loi), `historique_legifrance` (remontée des versions de l'article : « rattachement probable »), `non_rattache` (exclu des ratios, signalé).
+- `ordonnance` (les mots viennent d'une ordonnance : catégorie publiée à part, hors des séries par législature), `loi_ratification` (FK Loi ?).
+- `brut_legifrance` (FK EnregistrementBrut ?) : la réponse de l'API qui justifie un rattachement par l'historique.
+
+**SaisineDC** (ajoutée le 14/11/2026, décision du porteur) : une loi déférée au Conseil avant sa promulgation (C3a, C3b).
+- `loi` (FK), `origine` (`constit` : décision DC de CONSTIT ou du site du Conseil ; `senat` : colonne « Décision du CC » de la liste des lois promulguées du Sénat), `decision` (numéro de la décision DC, vide pour le Sénat), `date_decision` ?, `solution` (telle que la source la publie), traçabilité (`FaitSource`). Unicité : (`loi`, `origine`, `decision`).
+- Toutes les décisions DC de CONSTIT depuis 1959 (élément `LOI_DEF`), y compris celles antérieures aux législatures connues, que `DecisionCC` ne garde pas : une loi de 1974-2009 censurée en QPC doit pouvoir être reconnue comme déférée. Les deux sources se complètent (`docs/sources/c3a_lois.md`). Seules les lois présentes dans `Loi` sont reliées ; la date ne sert qu'aux lois sans numéro.
+
+**LoiCiteeQPC** (ajoutée le 14/11/2026, décision du porteur) : une loi que désigne une décision QPC depuis 2010, avec ou sans censure (C3a : loi examinée en QPC).
+- `decision` (FK DecisionCC, QPC), `loi` (FK), `mode` (`decision_numero`, `decision_date` : citée dans la phrase de saisine ou au début des motifs ; `visa` : seulement visée, « Vu la loi n° … »), traçabilité. Unicité : (`decision`, `loi`).
+- Seules les lois déjà connues sont reliées (aucune loi n'est créée par cette table). Les QPC qui ne citent qu'un article de code n'y ont pas de ligne : C3a est une borne haute.
+
+**FamilleNorme** (référentiel) : `numero` (1 à 7), `libelle`, `dans_h` (familles 1, 2, 3 et 5). Tiré des définitions, § 2.
+
+**RubriqueTable** : une rubrique des tables analytiques du Conseil.
+- `cle` (U : intitulés sans accents, espaces ni ponctuation, sans le titre de premier niveau ; stable d'une année à l'autre, contrairement aux numéros, et insensible aux lettres espacées de certains PDF ; précisé le 11/11/2026), `chemin` (intitulés affichés, de la table la plus récente), `numero_annee` ? (numéro dans la dernière table lue), `parent` (FK RubriqueTable ?, en cascade : les rubriques sont reconstruites à chaque transformation).
+
+**CorrespondanceRubrique** : la table de correspondance publiée (rubrique → famille).
+- `rubrique` (FK), `famille` (FK), `origine` (`ecrite` ou `deduite_du_parent`, signalée par courriel), `version`, `date`.
+- Source de vérité : le fichier versionné du dépôt, lu par le code et testé (décision du 08/11/2026). La table en est une copie, rechargée à chaque calcul, pour les jointures et l'API.
+
+**ClassementTable** : un passage d'une décision rangé par le Conseil sous une rubrique.
+- `decision` (FK), `paragraphes`, `rubrique` (FK), `annee_table`, `extrait` (texte du passage, reproduit sans altération avec citation du site, conformément aux mentions légales du Conseil), `brut` (FK EnregistrementBrut : le PDF de la table).
+
+**ClassementCensure** : la famille retenue pour une censure au fond (C1, H).
+- `censure` (OneToOne), `famille_principale` (FK), `familles_secondaires` (M2M FamilleNorme), `origine` (`tables` ou `provisoire`, quand les tables ne couvrent pas encore la décision), `departage` (`aucun`, `regles`, `par_defaut`), `norme_lue` (norme nommée par les règles de lecture), `regles_version`.
+- Familles **comptées** (décision du porteur du 11/11/2026, sans champ en base) : elles se déduisent de l'origine, par `donnees.correspondance.familles_comptees`. Classement `tables` : la famille principale et chaque autre droit (1 à 5) des familles secondaires ; la famille 6 n'est qu'indiquée. Classement `provisoire` : la famille principale seule, les secondaires ne sont qu'indiquées.
+- Recalculé à chaque mise à jour des tables : une censure passe de `provisoire` à `tables` sans intervention.
+
+**MembreConseil** et **PresenceDecision** (facteur confondant : composition du Conseil).
+- MembreConseil : `nom`, `qualite` (nommé, membre de droit), `autorite_nomination` ?, `date_debut_officielle` ?, `date_fin_officielle` ?, `source_officielle` (URL : page du membre sur le site du Conseil, colonne `page` du fichier versionné, depuis le 14/11/2026 ; à défaut, la liste des membres).
+- PresenceDecision : `decision` (FK), `membre` (FK), lue dans la formule « où siégeaient », et `role` (président de la séance, ou membre « exerçant les fonctions de Président » ; vide pour les autres membres ; ajouté le 14/11/2026). MembreConseil est rempli depuis le fichier versionné `backend/donnees/referentiels/membres_conseil.csv` (dates officielles relevées sur le site du Conseil, décision du porteur du 14/11/2026) ; un nom lu dans une décision et absent du fichier déclenche une alerte.
+- Les revirements de jurisprudence attendent une source extérieure : non modélisés pour l'instant.
+
+### 6.3 Ce qui n'est pas stocké
+
+- Les **taux** (C1, C3a, C3b, C5, H) ne sont pas des faits : ils sont calculés depuis les entités ci-dessus et figés dans `ResultatIndicateur`, comme au premier jalon.
+- « Loi examinée » (C3a) et « jamais déférée » (C3b) sont **déduits** au moment du calcul des saisines (`SaisineDC`) et des citations (`LoiCiteeQPC`), elles-mêmes lues dans les sources à chaque transformation, jamais saisis.
+- Les **échantillons de contrôle** et leurs lectures restent dans `docs/sources/` (fichiers versionnés) : ils documentent la méthode, ils ne sont pas des données du site.
+
+### 6.4 Décisions du porteur (11/11/2026)
+
+1. **Lois anciennes dans `Loi`**, marquées `hors_periode`, plutôt qu'une table séparée : un seul rattachement, et ces lois sont exclues des dénominateurs. `numero` devient facultatif ; `cid_legifrance` assure l'unicité quand il manque, sinon `cle_date` (loi absente de Légifrance, sourcée par la décision qui la cite, 14/11/2026).
+2. **QPC dans `DecisionCC`**, avec `nature` (DC, QPC), plutôt qu'une table `DecisionQPC`.
+3. **Correspondance** : le fichier versionné du dépôt fait foi, lu par le code et testé ; la base en garde une copie, rechargée à chaque calcul, pour les jointures et l'API.
+4. **Extrait des tables stocké** et montré au lecteur, reproduit sans altération, avec « Source : conseil-constitutionnel.fr » et un lien vers la table à chaque affichage (mentions légales du Conseil).
+
+**Mis en œuvre le 11/11/2026** : modèles Django et migrations (`donnees` 0008 et 0009, `collecte` 0005, `indicateurs` 0005), familles de normes chargées par migration, MCD complet (alors `docs/mcd/mcd_jalon1.dot`, cadre « Faits du jalon 2 » ; aujourd'hui `docs/mcd/mcd.dot`, généré), tests (`tests/test_modeles_jalon2.py`). Les tables du jalon 2 sont vides tant que la transformation ne les remplit pas ; les pages du premier jalon ne lisent que les décisions DC. Une contrainte impose à chaque loi un numéro ou un identifiant Légifrance.
+
+## 7. Jalon 3 : proposition du 19/11/2026, validée le même jour (§ 7.5)
+
+*Proposition écrite avant toute migration, à partir des définitions (`docs/jalon3/jalon3-definitions.md`) et des explorations (`explorations/cr_listes.py`, `cr_classer.py`, `cr_indicateurs.py`). Diagramme : `docs/mcd/mcd_jalon3.svg` (entités nouvelles en bleu, entités existantes reliées en gris ; validé le 19/11). Toute la chaîne tourne sur le poste du porteur (décision du 19/11) : collecte des comptes rendus, extraction, classement par l'API. Le VPS reçoit des fichiers et les **importe** ; il ne télécharge pas les comptes rendus. Les principes du § 1 sont adaptés : la source primaire est le compte rendu de l'Assemblée, cité par un lien sur chaque occurrence ; le brut (archives syceron) reste sur le poste ; chaque import est tracé.*
+
+### 7.1 Entités nouvelles (application `listes`)
+
+**Expression** : une fiche du registre public (`docs/jalon3/registre.json`, définitions § 8). Elle est rechargée depuis ce fichier, qui fait foi, à chaque import.
+- `liste` (« I7 disqualifier les arbitres », « famille migrations »…), `expression` ; unicité (`liste`, `expression`) : « khmers verts » a deux fiches, une par liste.
+- `variantes` (liste de textes), `motif` (expression régulière, texte sans longueur maximale depuis le 26/11/2026 : les motifs des cadres de la liste I9 dépassent 900 caractères), `voie`, `inscription` (date), `retrospective`, `statut` (`active`, `retiree`, `hors_liste`), `date_retrait` ?, `raison_retrait`, `limites`.
+
+**Seance** : une séance publique dont le compte rendu contient au moins une occurrence.
+- `uid` (U, ex. `CRSANR5L17S2025O1N225`), `legislature` (FK), `jour`, `url_compte_rendu` (page de la séance sur le site de l'Assemblée).
+
+**Occurrence** : un emploi repéré d'une ou plusieurs expressions dans un paragraphe (`cr_listes.py`).
+- `uid` (U, ex. `CRSANR5L17S2025O1N225-305-917`), `seance` (FK), `forme` (texte exact trouvé), `extrait` (environ 400 caractères de part et d'autre), `debut`, `fin` (position de l'expression dans l'extrait).
+- `categorie` (`depute`, `senateur` depuis le jalon 5, `gouvernement`, `autre`), `qualite` (lue dans le compte rendu), `orateur` (nom, pour les députés et les membres du Gouvernement seulement : question 2), `groupe_sigle` (sigle du groupe à la date de la séance, vide hors députés), `groupe` (FK GroupePolitique ?, quand le sigle est reconnu), `acteur` (depuis le 27/11/2026 : uid AN du député, `PA…`, ou matricule du sénateur, vide pour les autres orateurs ; sert au lien vers la fiche du parlementaire, dont l'adresse est lue dans `Depute.url_source` ou `Senateur.url_source`), `interruption`.
+
+**OccurrenceExpression** : rattachement d'une occurrence à une expression, une ligne par liste (une occurrence de « khmers verts » compte dans I8 a et dans la famille militants écologistes, jamais additionnées).
+- `occurrence` (FK), `expression` (FK) ; unicité du couple.
+
+**Classement** : la classe retenue pour une occurrence (définitions § 7).
+- `occurrence` (OneToOne), `classe` (`emploi`, `mise_a_distance`, `hors_sujet`, `indecis`), `justification` (phrase du modèle, publiée), `consignes` (ex. `v7`), `empreinte_consignes`, `modele`, `effort`.
+- `corrige` et `motif_correction` : classe corrigée par la relecture de l'agent (`docs/jalon3/corrections-relecture.csv`), affichée comme telle.
+
+**VolumeMensuel** : mots prononcés en séance par mois (dénominateur des taux) et les trois mots témoins.
+- `legislature` (FK), `mois` (premier jour du mois), `mots`, `amendement`, `commission`, `article` ; unicité (`legislature`, `mois`).
+
+**ImportListes** : trace de chaque import.
+- `date`, `consignes`, `occurrences` (nombre), `fichiers` (nom et empreinte SHA-256 de chaque fichier importé), `commit` (version du dépôt qui a produit les fichiers).
+- `sources` (ajouté le 20/11/2026, demande du porteur) : archives de l'Assemblée utilisées (comptes rendus des 15e, 16e et 17e législatures, référentiel AMO30), chacune avec son adresse, sa date de publication, le MD5 publié par l'Assemblée et le MD5 calculé sur la copie du poste. Écrit par `explorations/cr_sources.py` dans `sources.json` ; affiché sur la page /methode/listes-de-mots (« Fichiers sources »), comme aux jalons 1 et 2. Un import sans `sources.json` (dossier antérieur) laisse la liste vide.
+
+**Jalon 5 (22/11/2026, décision du porteur : Sénat ajouté, chiffres séparés par chambre)** : `Seance.chambre` et `VolumeMensuel.chambre` (`an`, `senat` ; `an` par défaut) ; `legislature` devient facultative (vide au Sénat, qui ne suit pas les législatures ; unicité de `VolumeMensuel` sur chambre, législature et mois, les vides étant égaux) ; catégorie d'orateur `senateur`. Au Sénat, `groupe_sigle` porte le code du groupe à la date de la séance (ODSEN_HISTOGROUPES, `docs/sources/senat_comptes_rendus.md`), sans lien vers `GroupePolitique` (référentiel de l'Assemblée). Une séance du Sénat est un jour de séance (`SEN` + date), comme le fichier publié. Migration `listes` 0003.
+
+**Réception en séance (26/11/2026, étape 2 du plan du rapport du 25/11, décision du porteur)** : `ImportListes.reception` (JSON, vide par défaut) garde le taux de base de chaque législature de l'Assemblée : nombre de mots tirés au sort, nombre suivi d'applaudissements, nombre suivi de protestations ou exclamations, et la graine du tirage. Il est calculé sur le poste, qui seul a les comptes rendus complets (`explorations/cr_reception.py base`, fichier `reception.json` de l'envoi), et vérifié à l'import. La réaction qui suit chaque emploi n'est pas stockée : le VPS la relit dans l'extrait (`backend/listes/reception.py`, même règle). Définitions : `docs/jalon5/reception-en-seance.md`. Migration `listes` 0004.
+
+### 7.2 Ce qui n'est pas stocké
+
+- Le **texte intégral** des comptes rendus : seulement les extraits. La place prise en base est d'environ 40 Mo (définitions, § 7, règle de stockage).
+- Les **indicateurs** (I1, I3, I4, I6, I7) : ils sont calculés à la demande depuis les tables ci-dessus. On peut les figer plus tard dans `ResultatIndicateur`, comme aux jalons 1 et 2, si la page en a besoin.
+- Les **classements des versions précédentes** (v4, v6) et les **références** de mesure : ils restent sur le poste et dans les définitions. La base ne garde que la version en vigueur (question 3).
+- La **sous-liste I8 b** : ses fiches sont dans `Expression` (statut `retiree`), mais ses occurrences ne sont pas importées tant qu'elle est écartée.
+
+### 7.3 Chaîne d'import
+
+1. Sur le poste : `cr_listes.py` (extraction), `cr_classer.py` (classement), `cr_indicateurs.py mots` (volumes) et `cr_sources.py` (empreintes des archives de l'Assemblée) produisent `occurrences.jsonl`, `classement-v7.jsonl`, `mots.json` et `sources.json`.
+2. Les fichiers sont copiés sur le VPS (`/srv/observatoire/donnees/jalon3/`), par le script de déploiement ou par la minuterie hebdomadaire du poste.
+3. Sur le VPS, la commande `importer_listes` relit le registre et les corrections du dépôt, vérifie les empreintes, remplace le contenu des tables dans une transaction et écrit un `ImportListes`.
+
+### 7.4 Questions au porteur
+
+1. **Une application `listes` séparée** (recommandé), plutôt que d'ajouter ces tables à `donnees` : la partie « moins factuelle » reste isolée dans le code comme sur le site, et elle ne touche à aucune table des jalons 1 et 2.
+2. **Nom des orateurs** : on garde le nom des députés et des membres du Gouvernement, qui sont des personnes publiques dans leurs fonctions, déjà nommées ailleurs sur le site. Pour les autres orateurs (personnes auditionnées, invités), on ne garde que la qualité (recommandé). L'extrait, cité tel quel, peut contenir des noms : il est reproduit sans modification, comme le compte rendu public.
+3. **Une seule version du classement en base** (recommandé) : la version en vigueur, avec sa version des consignes. Les versions précédentes restent consultables dans les définitions et sur le poste.
+
+### 7.5 Décisions du porteur (19/11/2026)
+
+1. **Application `listes` séparée.** C'est un rangement du code : la base, l'administration, les comptes et l'API restent uniques, et les tables se croisent librement (clés étrangères vers `Legislature` et `GroupePolitique`). La partie interprétée reste isolée, ses migrations sont distinctes, et on pourrait la retirer d'un bloc.
+2. **Nom des orateurs** : il est gardé pour les députés et les membres du Gouvernement. Pour les autres orateurs, on ne garde que la qualité. L'extrait reste cité tel quel.
+3. **Une seule version du classement en base**, celle en vigueur. Les versions précédentes (v1 à v6, v8) ont servi à mettre au point les consignes : elles relèvent de la documentation du projet (définitions, § 7 ; fichiers sur le poste), pas des pages publiées. Une v7 écrite directement aurait donné les mêmes résultats et la même lecture. La page /methode décrit la méthode en vigueur et sa fiabilité mesurée, et renvoie à la documentation pour l'historique.
+
+**Mis en œuvre le 19/11/2026** : application `listes` (modèles, migration `listes` 0001, commande `importer_listes`, `listes/importation.py`), tests (`tests/test_listes.py`), MCD vérifié par `test_mcd_a_jour` (alors `docs/mcd/mcd_jalon3.dot` ; aujourd'hui `docs/mcd/mcd.dot`, généré). Import réel en local : 16 050 occurrences (les 2 238 occurrences de la seule sous-liste I8 b ne sont pas importées), 1 891 séances, 4 classements corrigés par la relecture ; tous les sigles de groupe reconnus ; 25 Mo en base ; 8 secondes. Les tables restent vides sur le VPS jusqu'à la mise en place de la chaîne d'import (§ 7.3).

@@ -1,0 +1,1168 @@
+"""API publique en lecture de l'observatoire (Django Ninja). Documentation OpenAPI : /api/docs.
+
+Toutes les réponses sont sourcées : identifiant et lien vers la source primaire quand ils existent,
+date de dernière vérification, méthode et lot de calcul pour les indicateurs.
+"""
+
+import csv
+import datetime as dt
+import re
+from collections import Counter
+from decimal import Decimal
+
+from django.db.models import Count, Max, Min, Q
+from django.http import Http404, HttpResponse
+from ninja import NinjaAPI, Schema
+
+from donnees.models import (
+    AppartenanceGroupe,
+    AppartenanceGroupeSenat,
+    Correction,
+    DecisionCC,
+    Depute,
+    Engagement493,
+    GroupePolitique,
+    GroupeSenat,
+    Legislature,
+    LibelleGroupeSenat,
+    Loi,
+    LoiTheme,
+    MembreConseil,
+    MotionCensure,
+    Theme,
+)
+from donnees.sessions import annee_parlementaire
+from indicateurs.models import DefinitionIndicateur, ResultatIndicateur
+
+api = NinjaAPI(
+    title="Veille démocratique — API",
+    version="0.2.0",
+    description="Données publiques et sourcées sur les décisions de l'Assemblée nationale et du Conseil "
+    "constitutionnel, et sur les mots des débats de l'Assemblée et du Sénat. Licence des données : "
+    "voir la page de méthodologie (DILA, Assemblée nationale, Sénat).",
+)
+
+api.add_router("/listes", "listes.api.router")
+
+
+# ---------- schémas ----------
+
+
+class Sante(Schema):
+    statut: str
+    version: str
+
+
+class LegislatureSortie(Schema):
+    numero: int
+    date_debut: dt.date
+    date_fin: dt.date | None
+
+
+class Definition(Schema):
+    code: str
+    version: int
+    date: dt.date
+    intitule: str
+    texte_methode: str
+    reference_journal: str
+
+
+class CollecteUtilisee(Schema):
+    source: str
+    nom_fichier: str
+    date_collecte: dt.datetime
+    md5_calcule: str
+    url: str
+
+
+class Valeur(Schema):
+    periode_type: str
+    periode: str
+    ventilation: str
+    valeur: Decimal
+    numerateur: int | None
+    denominateur: int | None
+    # jalon 2 : série (QPC citant la loi / avec rattachements probables), marge de Wilson, partie QPC tronquée
+    serie: str = ""
+    borne_basse: Decimal | None = None
+    borne_haute: Decimal | None = None
+    incomplet: bool = False
+
+
+class ResultatsIndicateur(Schema):
+    definition: Definition
+    lot: str
+    date_calcul: dt.datetime
+    collectes: list[CollecteUtilisee]
+    valeurs: list[Valeur]
+
+
+class Source(Schema):
+    identifiant: str
+    url: str
+    verifie_le: dt.datetime
+
+
+class ThemeSortie(Schema):
+    """Thème attribué par le Sénat (data.senat.fr, promulguees.csv)."""
+
+    slug: str
+    libelle: str
+
+
+class EngagementSortie(Schema):
+    uid: str
+    date: dt.date
+    legislature: int
+    annee_parlementaire: str
+    session: str
+    budgetaire: bool
+    lecture: str
+    texte: str | None
+    texte_url: str | None
+    texte_uid: str | None
+    lois: list[str]
+    nombre_motions: int
+    themes: list[ThemeSortie]
+    source: Source
+
+
+class ScrutinSortie(Schema):
+    uid: str
+    numero: int
+    url: str
+    date: dt.date
+    sort: str
+    pour: int
+    seuil: int | None
+    ecart_au_seuil: int | None
+
+
+class MotionSortie(Schema):
+    identifiant: str
+    date_depot: dt.date
+    legislature: int
+    annee_parlementaire: str
+    alinea: int
+    statut: str
+    engagement: str | None
+    rattachement_engagement: str
+    scrutin: ScrutinSortie | None
+    rattachement_scrutin: str
+    source: Source
+
+
+class DecisionSortie(Schema):
+    numero: str
+    titre: str
+    ecli: str
+    date: dt.date
+    legislature: int
+    annee_parlementaire: str
+    nature: str
+    issue: str
+    reserves: bool
+    solution_source: str
+    annexe: str
+    loi: str | None
+    loi_titre: str | None
+    loi_url: str | None
+    url: str
+    themes: list[ThemeSortie]
+    source: Source
+
+
+class DeputeSortie(Schema):
+    uid: str
+    civilite: str
+    prenom: str
+    nom: str
+    groupe: str
+    qualite: str
+    place_hemicycle: int | None
+    circonscription: str
+    url: str
+
+
+class GroupeEffectif(Schema):
+    uid: str
+    libelle: str
+    abrege: str
+    couleur: str
+    effectif: int
+    place_moyenne: float | None
+
+
+class GroupeSenatEffectif(Schema):
+    code: str
+    abrege: str
+    libelle: str
+    effectif: int
+    membres: int
+    apparentes: int
+    rattaches: int
+
+
+class SenateurSortie(Schema):
+    matricule: str
+    civilite: str
+    prenom: str
+    nom: str
+    groupe: str
+    qualite: str
+    url: str
+
+
+class CorrectionSortie(Schema):
+    entite: str
+    identifiant: str
+    champ: str
+    valeur_source: str
+    valeur_retenue: str
+    justification: str
+    preuve: str
+
+
+# ---------- utilitaires ----------
+
+
+def _themes(loi) -> list[dict]:
+    """Thèmes du Sénat d'une loi (requêtes préchargées : prefetch_related « themes_senat__theme »)."""
+    if loi is None:
+        return []
+    return sorted(
+        ({"slug": t.theme.slug, "libelle": t.theme.libelle} for t in loi.themes_senat.all()),
+        key=lambda t: t["libelle"],
+    )
+
+
+def _source(fait) -> dict:
+    return {
+        "identifiant": fait.identifiant_source,
+        "url": fait.url_source,
+        "verifie_le": fait.date_verification,
+    }
+
+
+def _engagement(e: Engagement493) -> dict:
+    return {
+        "uid": e.uid,
+        "date": e.date,
+        "legislature": e.dossier_engagement.legislature_id,
+        "annee_parlementaire": e.session.annee_parlementaire,
+        "session": e.session.type,
+        "budgetaire": e.budgetaire,
+        "lecture": e.lecture,
+        "texte": e.dossier_texte.titre if e.dossier_texte else None,
+        "texte_url": e.dossier_texte.url_source or None if e.dossier_texte else None,
+        "texte_uid": e.dossier_texte.uid if e.dossier_texte else None,
+        # Numéros des lois promulguées issues du texte (vide si le texte n'a pas abouti)
+        "lois": sorted(lo.numero for lo in e.dossier_texte.loi_set.all()) if e.dossier_texte else [],
+        "nombre_motions": e.nb_motions if hasattr(e, "nb_motions") else e.motions.count(),
+        # Thèmes de toutes les lois issues du texte (un dossier peut en produire plusieurs ; revue n° 5, M3)
+        "themes": sorted(
+            {t["slug"]: t for lo in e.dossier_texte.loi_set.all() for t in _themes(lo)}.values(),
+            key=lambda t: t["libelle"],
+        )
+        if e.dossier_texte
+        else [],
+        "source": _source(e),
+    }
+
+
+def _motion(m: MotionCensure) -> dict:
+    s = m.scrutin
+    return {
+        "identifiant": m.identifiant,
+        "date_depot": m.date_depot,
+        "legislature": m.dossier.legislature_id,
+        "annee_parlementaire": annee_parlementaire(m.date_depot),
+        "alinea": m.alinea,
+        "statut": m.statut,
+        "engagement": m.engagement.uid if m.engagement else None,
+        "rattachement_engagement": m.mode_rattachement_engagement,
+        "scrutin": {
+            "uid": s.uid,
+            "numero": s.numero,
+            "url": s.url_source,
+            "date": s.date,
+            "sort": s.sort,
+            "pour": s.pour,
+            "seuil": s.seuil,
+            "ecart_au_seuil": (s.seuil - s.pour) if s.seuil is not None else None,
+        }
+        if s
+        else None,
+        "rattachement_scrutin": m.mode_rattachement_scrutin,
+        "source": _source(m),
+    }
+
+
+def _decision(d: DecisionCC) -> dict:
+    return {
+        "numero": d.numero,
+        "titre": d.titre,
+        "ecli": d.ecli,
+        "date": d.date,
+        "legislature": d.legislature_id,
+        "annee_parlementaire": annee_parlementaire(d.date),
+        "nature": d.nature_qualifiee,
+        "issue": d.issue_principale,
+        "reserves": d.reserves,
+        "solution_source": d.solution_brute,
+        "annexe": d.annexe,
+        "loi": d.loi.numero if d.loi else None,
+        "loi_titre": d.loi.titre if d.loi else None,
+        "loi_url": (d.loi.url_legifrance or None) if d.loi else None,
+        "url": d.url_cc,
+        "themes": _themes(d.loi),
+        "source": _source(d),
+    }
+
+
+def _engagements(legislature, annee, session):
+    qs = (
+        Engagement493.objects.select_related("dossier_engagement", "dossier_texte", "session")
+        .prefetch_related("dossier_texte__loi_set__themes_senat__theme")
+        .annotate(nb_motions=Count("motions"))  # une seule requête (revue n° 6, S3)
+        .order_by("date")
+    )
+    if legislature:
+        qs = qs.filter(dossier_engagement__legislature_id=legislature)
+    if annee:
+        qs = qs.filter(session__annee_parlementaire=annee)
+    if session:
+        qs = qs.filter(session__type=session)
+    return qs
+
+
+def _motions(legislature, alinea):
+    qs = MotionCensure.objects.select_related("dossier", "engagement", "scrutin").order_by("date_depot")
+    if legislature:
+        qs = qs.filter(dossier__legislature_id=legislature)
+    if alinea:
+        qs = qs.filter(alinea=alinea)
+    return qs
+
+
+def _decisions(legislature, nature, issue, annexes):
+    qs = (
+        DecisionCC.objects.filter(nature=DecisionCC.Nature.DC)  # les QPC (jalon 2) ont leurs propres pages
+        .select_related("loi")
+        .prefetch_related("loi__themes_senat__theme")
+        .order_by("date", "numero")
+    )
+    if legislature:
+        qs = qs.filter(legislature_id=legislature)
+    if nature:
+        qs = qs.filter(nature_qualifiee=nature)
+    if issue:
+        qs = qs.filter(issue_principale=issue)
+    if not annexes:
+        qs = qs.filter(annexe="")
+    return qs
+
+
+# ---------- points d'accès ----------
+
+
+@api.get("/sante", response=Sante, tags=["système"])
+def sante(request):
+    """Vérifie que l'API répond (supervision)."""
+    return {"statut": "ok", "version": api.version}
+
+
+@api.get("/legislatures", response=list[LegislatureSortie], tags=["référentiel"])
+def legislatures(request):
+    """Législatures connues, dates de début et de fin (fin absente pour la législature en cours)."""
+    return list(Legislature.objects.order_by("numero"))
+
+
+# Indicateurs publiés. Jalon 2 : ouverts page par page sur la branche d'intégration `jalon2`, publiée en une
+# fois (décision du porteur du 14/11/2026) ; les autres restent hors de l'API
+PUBLIES = ("I1", "I2", "I3", "H", "C1", "C3a", "C3b", "C5", "FC")
+# Méthodes publiées avant les résultats (définitions du jalon 2, § 1 : question, hypothèses, définitions et
+# facteurs confondants sont publiés avant les séries) : définitions seules, résultats toujours en 404
+METHODES_PUBLIEES = ("I1", "I2", "I3", "H", "C1", "C3a", "C3b", "C5", "FC")
+
+
+def _code(code: str) -> str:
+    """Code d'indicateur sans tenir compte de la casse (« c3a », « C3A » → « C3a »)."""
+    return {c.upper(): c for c in METHODES_PUBLIEES}.get(code.upper(), code)
+
+
+@api.get("/indicateurs", response=list[Definition], tags=["indicateurs"])
+def indicateurs(request):
+    """Définitions en vigueur (dernière version de chaque indicateur), texte de méthode inclus."""
+    return [
+        DefinitionIndicateur.objects.filter(code=c).first()
+        for c in METHODES_PUBLIEES
+        if DefinitionIndicateur.objects.filter(code=c).exists()
+    ]
+
+
+@api.get("/indicateurs/{code}", response=ResultatsIndicateur, tags=["indicateurs"])
+def indicateur(request, code: str, periode_type: str | None = None, periode: str | None = None):
+    """Résultats du dernier calcul de l'indicateur (I1, I2, I3), avec la méthode et les collectes utilisées.
+
+    Filtres : `periode_type` (legislature, annee_parlementaire, session, legislature_annee,
+    legislature_session) et `periode` (ex. 17, 2024-2025, 17/2024-2025, 17/2024-2025/ordinaire).
+    """
+    dernier = (
+        ResultatIndicateur.objects.filter(definition__code=_code(code)).order_by("-date_calcul").first()
+        if _code(code) in PUBLIES
+        else None
+    )
+    if dernier is None:
+        raise Http404("Indicateur inconnu ou non calculé")
+    valeurs = ResultatIndicateur.objects.filter(lot=dernier.lot, definition=dernier.definition)
+    if periode_type:
+        valeurs = valeurs.filter(periode_type=periode_type)
+    if periode:
+        valeurs = valeurs.filter(periode=periode)
+    return {
+        "definition": dernier.definition,
+        "lot": str(dernier.lot),
+        "date_calcul": dernier.date_calcul,
+        "collectes": list(dernier.collectes.all()),
+        "valeurs": list(valeurs.order_by("periode_type", "periode", "ventilation")),
+    }
+
+
+@api.get("/indicateurs/{code}/production", tags=["indicateurs"])
+def production(request, code: str):
+    """Comment le chiffre est produit : fichiers sources (adresse, MD5, date), volumes bruts, faits retenus
+    et écartés, corrections, résultats figés, code Python du calcul tel qu'il est exécuté (version déployée).
+    """
+    from indicateurs.production import SOURCES
+    from indicateurs.production import production as parcours
+
+    if code.upper() not in SOURCES:
+        raise Http404("Indicateur inconnu")
+    return parcours(code)
+
+
+class MembreConseilSortie(Schema):
+    nom: str
+    qualite: str
+    autorite_nomination: str
+    date_debut_officielle: dt.date | None
+    date_fin_officielle: dt.date | None
+    source_officielle: str
+    premiere_seance: dt.date | None
+    derniere_seance: dt.date | None
+    decisions: int
+    presidences: int
+
+
+@api.get("/conseil/membres", response=list[MembreConseilSortie], tags=["contexte"])
+def membres_conseil(request):
+    """Membres du Conseil constitutionnel qui ont siégé depuis 2010 (facteur confondant de H).
+
+    Décisions où ils ont siégé, lues dans la formule « où siégeaient », et dates officielles du Conseil.
+    """
+    qs = MembreConseil.objects.annotate(
+        premiere_seance=Min("presences__decision__date"),
+        derniere_seance=Max("presences__decision__date"),
+        decisions=Count("presences"),
+        presidences=Count("presences", filter=~Q(presences__role="")),
+    ).filter(decisions__gt=0)
+    return list(qs.order_by("premiere_seance", "nom"))
+
+
+class SourceLegifrance(Schema):
+    url: str
+    consulte_le: str
+
+
+class CensureLoiSortie(Schema):
+    legifrance: list[SourceLegifrance] = []
+    decision: str
+    nature: str
+    date: dt.date
+    url: str
+    paragraphes: str
+    articles: list[str]
+    familles: list[int]
+    rattachement: str
+    a_5_ans: bool
+
+
+class LoiCensureeSortie(Schema):
+    numero: str | None
+    titre: str
+    nature: str = ""
+    date: dt.date
+    promulguee: bool
+    url: str
+    legislature: int
+    comptes: list[str]
+    censures: list[CensureLoiSortie]
+
+
+_LOIS_CENSUREES = {}  # {lot du dernier calcul de C1 : liste} : recalculée après chaque calcul
+
+
+def _lois_censurees():
+    from indicateurs import c1
+    from indicateurs.calcul import _Legislatures
+
+    dernier = ResultatIndicateur.objects.filter(definition__code="C1").order_by("-date_calcul").first()
+    cle_cache = str(dernier.lot) if dernier else ""
+    if cle_cache not in _LOIS_CENSUREES:
+        censures, lois, _ = c1.charger()
+        legs = _Legislatures()
+
+        def legislature(loi):
+            leg = legs.a_la_date(loi.date)
+            return leg if leg in c1.LEGISLATURES else None
+
+        detail = c1.detail_lois(censures, lois, legislature)
+        objets = Loi.objects.in_bulk([int(x["cle"]) for x in detail if x["cle"].isdigit()])
+        decisions = {
+            f"dc:{d.numero}": d for d in DecisionCC.objects.filter(numero__in=[x["cle"][3:] for x in detail])
+        }
+        for x in detail:
+            loi = objets.get(int(x["cle"])) if x["cle"].isdigit() else None
+            if loi is not None:
+                x.update(
+                    numero=loi.numero,
+                    titre=loi.titre,
+                    nature=loi.nature,
+                    url=loi.url_legifrance or loi.url_source,
+                )
+            else:  # loi déférée censurée en totalité, jamais promulguée : titre lu dans la décision
+                d = decisions.get(x["cle"])
+                x.update(numero=None, titre=d.titre if d else "", url=d.url_cc if d else "")
+        _LOIS_CENSUREES.clear()
+        _LOIS_CENSUREES[cle_cache] = detail
+    return _LOIS_CENSUREES[cle_cache]
+
+
+@api.get("/droits-et-libertes/lois", response=list[LoiCensureeSortie], tags=["détail"])
+def lois_censurees_au_fond(request, legislature: int | None = None):
+    """Lois comptées par C1 et H : au moins une disposition censurée au fond depuis 2010, avec chaque censure
+    (décision, paragraphes, articles, familles, mode de rattachement, QPC dans les 5 ans).
+
+    `comptes` : cases des résultats où la loi est comptée (« série|contrôle|famille », famille « h » pour H),
+    lues dans les ensembles mêmes du calcul. Filtre : `legislature` (13 à 17).
+    """
+    if "H" not in PUBLIES:
+        raise Http404("Indicateur non publié")
+    lois = _lois_censurees()
+    return [x for x in lois if legislature is None or x["legislature"] == legislature]
+
+
+class QpcCiteeSortie(Schema):
+    decision: str
+    date: dt.date
+    url: str
+    mode: str
+
+
+class LoiC3aSortie(Schema):
+    numero: str | None
+    titre: str
+    nature: str
+    url: str
+    date: dt.date
+    statut: dict[str, str]
+    qpc: list[QpcCiteeSortie]
+
+
+class CensureC3bSortie(Schema):
+    legifrance: list[SourceLegifrance] = []
+    decision: str
+    date: dt.date
+    url: str
+    mode: str
+    changement: bool
+    articles: list[str]
+
+
+class LoiC3bSortie(Schema):
+    numero: str | None
+    titre: str
+    nature: str
+    url: str
+    date: dt.date
+    epoque: str
+    categories: dict[str, str]
+    censures: list[CensureC3bSortie]
+
+
+_DETAILS = {}  # {(code, lot du dernier calcul) : liste} : recalculée après chaque calcul
+
+
+def _detail_lois(code, charger, avec_lois=True):
+    """Liste des lois d'un indicateur avec titre et adresse, gardée jusqu'au calcul suivant."""
+    dernier = ResultatIndicateur.objects.filter(definition__code=code).order_by("-date_calcul").first()
+    cle = (code, str(dernier.lot) if dernier else "")
+    if cle not in _DETAILS:
+        detail = charger()
+        objets = Loi.objects.in_bulk([x["cle"] for x in detail]) if avec_lois else {}
+        for x in detail if avec_lois else ():
+            loi = objets[x["cle"]]
+            x.update(
+                numero=loi.numero, titre=loi.titre, nature=loi.nature, date=loi.date_promulgation,
+                url=loi.url_legifrance or loi.url_source,
+            )  # fmt: skip
+        for k in [k for k in _DETAILS if k[0] == code]:
+            del _DETAILS[k]
+        _DETAILS[cle] = detail
+    return _DETAILS[cle]
+
+
+@api.get("/droits-et-libertes/lois-jamais-examinees", response=list[LoiC3aSortie], tags=["détail"])
+def lois_c3a(request, annee: int | None = None):
+    """Lois de C3a (lois ordinaires depuis 2010), leur statut dans chaque série, les QPC qui les désignent.
+
+    `statut` : {« série|horizon »: « dc », « qpc » ou « jamais »}, horizon « 5ans » ou vide (à la date du
+    calcul), mêmes règles que le calcul. Filtre : `annee` de promulgation.
+    """
+    if "C3a" not in PUBLIES:
+        raise Http404("Indicateur non publié")
+    from indicateurs.c3 import charger_detail_c3a
+
+    lois = _detail_lois("C3a", charger_detail_c3a)
+    return [x for x in lois if annee is None or x["date"].year == annee]
+
+
+@api.get("/droits-et-libertes/lois-censurees-qpc", response=list[LoiC3bSortie], tags=["détail"])
+def lois_c3b(request, epoque: str | None = None):
+    """Lois de C3b (censurées au fond en QPC) : époque, catégorie dans chaque série (`categories` {série:
+    « jamais_deferees », « deferees_non_examinee » ou « deferees_changement_circonstances »}), censures QPC.
+    Filtre : `epoque` (avant_1959, 1959_1974, 1974_2009, depuis_2010)."""
+    if "C3b" not in PUBLIES:
+        raise Http404("Indicateur non publié")
+    from indicateurs.c3 import charger_detail_c3b
+
+    lois = _detail_lois("C3b", charger_detail_c3b)
+    return sorted(
+        (x for x in lois if epoque is None or x["epoque"] == epoque), key=lambda x: (x["date"], x["cle"])
+    )
+
+
+class DecisionC5Sortie(Schema):
+    annee: str
+    decision: str
+    date: dt.date
+    url: str
+    loi: str
+    loi_url: str
+    legislature: int
+    articles: dict[str, list[str]]
+    total: int
+
+
+def _charger_detail_c5():
+    from indicateurs import c1, c5
+    from indicateurs.calcul import _Legislatures
+
+    legs = _Legislatures()
+
+    def legislature(jour):
+        leg = legs.a_la_date(jour)
+        return leg if leg in c1.LEGISLATURES else None
+
+    detail = c5.detail(*c5.charger(), legislature)
+    decisions = DecisionCC.objects.select_related("loi").in_bulk([x["cle"] for x in detail])
+    for x in detail:
+        d = decisions[x["cle"]]
+        x.update(
+            annee=annee_parlementaire(x["date"]),
+            decision=f"{d.numero} DC", url=d.url_cc, loi=d.loi.titre if d.loi else d.titre, loi_id=d.loi_id,
+            loi_url=(d.loi.url_legifrance or d.loi.url_source) if d.loi else "",
+        )  # fmt: skip
+    return detail
+
+
+@api.get("/conseil-constitutionnel/cavaliers", response=list[DecisionC5Sortie], tags=["détail"])
+def decisions_c5(request, legislature: int | None = None, annee: str | None = None):
+    """Décisions DC depuis 2010 avec au moins un article censuré comme cavalier législatif, cavalier financier
+    ou social, ou pour la règle de l'entonnoir (C5), articles par catégorie. Filtres : `legislature` de la
+    décision (13 à 17), `annee` parlementaire (ex. 2018-2019). Mêmes filtres que le calcul de C5."""
+    if "C5" not in PUBLIES:
+        raise Http404("Indicateur non publié")
+    decisions = _detail_lois("C5", _charger_detail_c5, avec_lois=False)
+    return [
+        x
+        for x in decisions
+        if (legislature is None or x["legislature"] == legislature) and (annee is None or x["annee"] == annee)
+    ]
+
+
+class CorrespondanceSortie(Schema):
+    titre: str
+    chemin: str
+    famille: str
+    note: str
+
+
+@api.get("/droits-et-libertes/correspondance", response=list[CorrespondanceSortie], tags=["référentiel"])
+def correspondance(request):
+    """Table de correspondance entre les rubriques des tables analytiques du Conseil constitutionnel et les
+    familles de normes de C1 (fichier versionné `donnees/referentiels/correspondance_tables_cc.csv`, qui fait
+    foi) ; `titre` : titre de premier niveau des tables, lu dans les commentaires du fichier."""
+    if "C1" not in PUBLIES:
+        raise Http404("Indicateur non publié")
+    from donnees.correspondance import FICHIER
+
+    lignes, titre = [], ""
+    with open(FICHIER, encoding="utf-8") as fh:
+        for brute in fh:
+            if brute.startswith("# ---"):
+                titre = brute[5:].split(";")[0].strip()
+            elif not brute.startswith("#") and not brute.startswith("chemin;") and brute.strip():
+                chemin, famille, note = (brute.rstrip("\n").split(";") + ["", ""])[:3]
+                lignes.append({"titre": titre, "chemin": chemin, "famille": famille, "note": note})
+    return lignes
+
+
+class ThemeResume(Schema):
+    slug: str
+    libelle: str
+    lois: int
+    lois_49_3: int
+    lois_deferees: int
+    lois_cavaliers: int
+    lois_qpc: int
+    lois_qpc_probables: int
+
+
+def complements_jalon2(detail_c5, detail_c3b) -> tuple[dict, dict]:
+    """Ce que le jalon 2 sait d'une loi, pour les pages Thèmes (décision du porteur du 15/11/2026).
+
+    - `cavaliers` {loi : articles distincts censurés comme cavaliers ou pour l'entonnoir}, d'après la liste
+      de C5 (total de chaque décision, sommé si une loi en a plusieurs) ;
+    - `qpc` {loi : [{decision, date, url, probable}]}, censures au fond en QPC d'après la liste de C3b, une
+      ligne par décision ; `probable` : la décision ne désigne pas la loi, le rattachement vient seulement de
+      l'historique des articles sur Légifrance (série « avec les rattachements probables »).
+    """
+    cavaliers = Counter()
+    for x in detail_c5:
+        if x.get("loi_id") is not None:
+            cavaliers[x["loi_id"]] += x["total"]
+    qpc = {}
+    for x in detail_c3b:
+        par_decision = {}
+        for c in x["censures"]:
+            ligne = {"decision": c["decision"], "date": c["date"], "url": c["url"], "probable": True}
+            d = par_decision.setdefault(c["decision"], ligne)
+            d["probable"] &= c["mode"] == "historique_legifrance"
+        qpc[x["cle"]] = sorted(par_decision.values(), key=lambda d: (d["date"], d["decision"]))
+    return dict(cavaliers), qpc
+
+
+def _complements_jalon2():
+    """`complements_jalon2` sur les listes publiées de C5 et C3b (vides si l'indicateur n'est pas publié)."""
+    from indicateurs.c3 import charger_detail_c3b
+
+    c5 = _detail_lois("C5", _charger_detail_c5, avec_lois=False) if "C5" in PUBLIES else []
+    c3b = _detail_lois("C3b", charger_detail_c3b) if "C3b" in PUBLIES else []
+    return complements_jalon2(c5, c3b)
+
+
+@api.get("/themes", response=list[ThemeResume], tags=["thèmes"])
+def themes(request):
+    """Thèmes attribués par le Sénat, avec le nombre de lois promulguées de la période étudiée (15e-17e)."""
+    from indicateurs.calcul import LEGISLATURES_JALON, _Legislatures
+
+    legs = _Legislatures()
+    # Mêmes règles que la page d'un thème : au moins un 49.3 sur le texte de la loi ; décision DC hors annexes
+    avec_493 = set(
+        Loi.objects.filter(dossier__engagements_sur_texte__isnull=False).values_list("id", flat=True)
+    )
+    deferees = set(DecisionCC.objects.filter(annexe="", loi__isnull=False).values_list("loi_id", flat=True))
+    cavaliers, qpc = _complements_jalon2()
+    comptes, comptes_493, comptes_def = Counter(), Counter(), Counter()
+    comptes_cav, comptes_qpc, comptes_qpc_prob = Counter(), Counter(), Counter()
+    for slug, loi_id, jour in LoiTheme.objects.values_list("theme__slug", "loi_id", "loi__date_promulgation"):
+        if legs.a_la_date(jour) in LEGISLATURES_JALON:
+            comptes[slug] += 1
+            comptes_493[slug] += loi_id in avec_493
+            comptes_def[slug] += loi_id in deferees
+            comptes_cav[slug] += loi_id in cavaliers
+            # Deux séries, comme C3b : décision qui cite la loi ; avec les rattachements probables
+            comptes_qpc[slug] += any(not c["probable"] for c in qpc.get(loi_id, ()))
+            comptes_qpc_prob[slug] += loi_id in qpc
+    return [
+        {
+            "slug": t.slug,
+            "libelle": t.libelle,
+            "lois": comptes[t.slug],
+            "lois_49_3": comptes_493[t.slug],
+            "lois_deferees": comptes_def[t.slug],
+            "lois_cavaliers": comptes_cav[t.slug],
+            "lois_qpc": comptes_qpc[t.slug],
+            "lois_qpc_probables": comptes_qpc_prob[t.slug],
+        }
+        for t in Theme.objects.all()
+    ]
+
+
+@api.get("/themes/{slug}", tags=["thèmes"])
+def theme(request, slug: str):
+    """Lois d'un thème (période étudiée) et ce que l'observatoire en sait : 49.3, motions, décision DC,
+    articles censurés comme cavaliers (C5), censures au fond en QPC (C3b)."""
+    from indicateurs.calcul import LEGISLATURES_JALON, _Legislatures
+
+    t = Theme.objects.filter(slug=slug).first() if re.fullmatch(r"[a-z0-9-]{1,100}", slug) else None
+    if t is None:
+        raise Http404("Thème inconnu")
+    legs = _Legislatures()
+    cavaliers, qpc = _complements_jalon2()
+    lois = (
+        Loi.objects.filter(themes_senat__theme=t)
+        .select_related("dossier")
+        .prefetch_related("themes_senat__theme", "decisions", "dossier__engagements_sur_texte__motions")
+        .order_by("-date_promulgation")
+    )
+    res = []
+    for lo in lois:
+        if legs.a_la_date(lo.date_promulgation) not in LEGISLATURES_JALON:
+            continue
+        engagements = list(lo.dossier.engagements_sur_texte.all()) if lo.dossier else []
+        # Ordre explicite si une loi a plusieurs décisions (revue n° 5, M3) : la plus ancienne
+        decision = min(
+            (d for d in lo.decisions.all() if d.annexe == ""), key=lambda d: (d.date, d.numero), default=None
+        )
+        lien = next((x for x in lo.themes_senat.all() if x.theme_id == t.id), None)
+        res.append(
+            {
+                "numero": lo.numero,
+                "titre": lo.titre,
+                "date_promulgation": lo.date_promulgation,
+                "nature": lo.nature,
+                "legislature": legs.a_la_date(lo.date_promulgation),
+                "url_legifrance": lo.url_legifrance,
+                "url_senat": lien.url_source if lien else "",
+                "themes": _themes(lo),
+                "engagements_49_3": len(engagements),
+                "motions": sum(e.motions.count() for e in engagements),
+                "decision": {
+                    "numero": decision.numero,
+                    "issue": decision.issue_principale,
+                    "reserves": decision.reserves,
+                    "url": decision.url_cc,
+                }
+                if decision
+                else None,
+                "cavaliers": cavaliers.get(lo.id, 0),
+                "qpc": qpc.get(lo.id, []),
+            }
+        )
+    return {"slug": t.slug, "libelle": t.libelle, "lois": res}
+
+
+@api.get("/engagements", response=list[EngagementSortie], tags=["détail"])
+def engagements(
+    request, legislature: int | None = None, annee: str | None = None, session: str | None = None
+):
+    """Engagements 49.3 (indicateur I1), filtrables par législature, année parlementaire, session."""
+    return [_engagement(e) for e in _engagements(legislature, annee, session)]
+
+
+@api.get("/motions", response=list[MotionSortie], tags=["détail"])
+def motions(request, legislature: int | None = None, alinea: int | None = None):
+    """Motions de censure (indicateur I2), avec scrutin, seuil et mode de rattachement."""
+    return [_motion(m) for m in _motions(legislature, alinea)]
+
+
+@api.get("/decisions", response=list[DecisionSortie], tags=["détail"])
+def decisions(
+    request,
+    legislature: int | None = None,
+    nature: str | None = None,
+    issue: str | None = None,
+    annexes: bool = False,
+):
+    """Décisions DC du Conseil constitutionnel (indicateur I3). `nature` : DC03, DC04 ; DC01 = traités ;
+    DC02 = règlements des assemblées."""
+    return [_decision(d) for d in _decisions(legislature, nature, issue, annexes)]
+
+
+@api.get("/traites", response=list[DecisionSortie], tags=["détail"])
+def traites(request):
+    """Décisions sur des traités (article 54), présentées à part, hors taux de censure."""
+    return [_decision(d) for d in _decisions(None, "DC01", None, True)]
+
+
+@api.get("/composition", response=list[GroupeEffectif], tags=["contexte"])
+def composition(request, date: dt.date):
+    """Effectif de chaque groupe politique à une date (mandats AMO30), sans commentaire.
+
+    Groupes ordonnés selon leur placement réel dans l'hémicycle, de gauche à droite vu du fauteuil du
+    président : moyenne des numéros de siège (placeHemicycle, AMO30) de leurs membres, décroissante.
+    """
+    membres: dict[int, dict[str, int | None]] = {}
+    for groupe_id, acteur, place in (
+        AppartenanceGroupe.objects.filter(date_debut__lte=date)
+        .exclude(date_fin__lt=date)
+        .values_list("groupe_id", "acteur", "place_hemicycle")
+    ):
+        membres.setdefault(groupe_id, {})[acteur] = place
+    groupes = GroupePolitique.objects.in_bulk(list(membres))
+
+    def place_moyenne(gid):
+        places = [p for p in membres[gid].values() if p]
+        return sum(places) / len(places) if places else None
+
+    res = [
+        {
+            "uid": g.uid,
+            "libelle": g.libelle,
+            "abrege": g.libelle_abrege,
+            "couleur": g.couleur,
+            "effectif": len(membres[i]),
+            "place_moyenne": place_moyenne(i),
+        }
+        for i, g in groupes.items()
+    ]
+    # L'AN numérote les sièges à partir de la droite de l'hémicycle : ordre décroissant = de gauche à droite.
+    return sorted(res, key=lambda x: (x["place_moyenne"] is None, -(x["place_moyenne"] or 0), -x["effectif"]))
+
+
+def _appartenances_senat(date: dt.date):
+    return AppartenanceGroupeSenat.objects.filter(date_debut__lte=date).exclude(date_fin__lt=date)
+
+
+@api.get("/senat/composition", response=list[GroupeSenatEffectif], tags=["contexte"])
+def composition_senat(request, date: dt.date):
+    """Effectif de chaque groupe politique du Sénat à une date (base des sénateurs, data.senat.fr), avec ses
+    membres, apparentés et rattachés, sans commentaire. Nom du groupe à cette date. Ni couleur ni ordre dans
+    l'hémicycle : le Sénat n'en publie pas ; tri par effectif décroissant, non-inscrits en dernier.
+    Appartenances comptées pendant un mandat de sénateur seulement."""
+    comptes: dict[int, dict[str, set]] = {}
+    for groupe_id, senateur_id, qualite in _appartenances_senat(date).values_list(
+        "groupe_id", "senateur_id", "qualite"
+    ):
+        comptes.setdefault(groupe_id, {}).setdefault(qualite, set()).add(senateur_id)
+    noms = {
+        x.groupe_id: x
+        for x in LibelleGroupeSenat.objects.filter(groupe_id__in=comptes, date_debut__lte=date).exclude(
+            date_fin__lt=date
+        )
+    }
+    groupes = GroupeSenat.objects.in_bulk(list(comptes))
+    res = []
+    for gid, q in comptes.items():
+        g, nom = groupes[gid], noms.get(gid)
+        res.append(
+            {
+                "code": g.code,
+                "abrege": (nom.abrege if nom else "") or g.abrege or g.code,
+                "libelle": (nom.libelle if nom else "") or g.libelle,
+                "effectif": len(set().union(*q.values())),
+                "membres": len(q.get("membre", ())),
+                "apparentes": len(q.get("apparente", ())),
+                "rattaches": len(q.get("rattache", ())),
+            }
+        )
+    return sorted(res, key=lambda x: (x["code"] in ("NI", "AUCUN"), -x["effectif"], x["abrege"]))
+
+
+@api.get("/senateurs", response=list[SenateurSortie], tags=["contexte"])
+def senateurs(request, date: dt.date, groupe: str | None = None):
+    """Sénateurs d'un groupe (code du Sénat, ex. SOC) ou de tous les groupes à une date, triés par nom."""
+    qs = _appartenances_senat(date).select_related("senateur", "groupe")
+    if groupe:
+        qs = qs.filter(groupe__code=groupe)
+    res = {
+        a.senateur.matricule: {
+            "matricule": a.senateur.matricule,
+            "civilite": a.senateur.civilite,
+            "prenom": a.senateur.prenom,
+            "nom": a.senateur.nom,
+            "groupe": a.groupe.code,
+            "qualite": a.qualite,
+            "url": a.senateur.url_source,
+            "_tri": a.senateur.nom_tri or a.senateur.nom,
+        }
+        for a in qs.order_by("date_debut")
+    }
+    return sorted(res.values(), key=lambda x: (x["_tri"].lower(), x["prenom"]))
+
+
+@api.get("/deputes", response=list[DeputeSortie], tags=["contexte"])
+def deputes(request, date: dt.date, groupe: str | None = None):
+    """Députés d'un groupe ou non inscrits à une date (mandats AMO30) : groupe, siège, circonscription.
+
+    `groupe` : uid de l'organe (ex. PO845413). Siège : publié par l'Assemblée pour une partie seulement des
+    mandats (rare pour les législatures passées), sinon `null`. Tri par siège, puis par nom.
+    """
+    qs = (
+        AppartenanceGroupe.objects.filter(date_debut__lte=date)
+        .exclude(date_fin__lt=date)
+        .select_related("groupe")
+    )
+    if groupe:
+        qs = qs.filter(groupe__uid=groupe)
+    appartenances = {a.acteur: a for a in qs.order_by("date_debut")}  # une ligne par député
+    identites = Depute.objects.in_bulk(list(appartenances), field_name="uid")
+    res = []
+    for uid, a in appartenances.items():
+        d = identites.get(uid)
+        res.append(
+            {
+                "uid": uid,
+                "civilite": d.civilite if d else "",
+                "prenom": d.prenom if d else "",
+                "nom": d.nom if d else uid,
+                "groupe": a.groupe.uid,
+                "qualite": a.qualite,
+                "place_hemicycle": a.place_hemicycle,
+                "circonscription": a.circonscription,
+                "url": d.url_source if d else "",
+                "_tri": (d.nom_tri or d.nom) if d else uid,
+            }
+        )
+    res.sort(key=lambda x: (x["place_hemicycle"] is None, x["place_hemicycle"] or 0, x["_tri"].lower()))
+    return res
+
+
+class CollecteSortie(Schema):
+    source: str
+    legislature: int | None
+    nom_fichier: str
+    url: str
+
+    @staticmethod
+    def resolve_url(c) -> str:
+        return c.url_publique  # dossier du fonds pour la DILA, qui supprime ses archives datées
+
+    date_collecte: dt.datetime
+    last_modified: dt.datetime | None
+    md5_publie: str
+    md5_calcule: str
+    statut: str
+    message: str
+
+
+@api.get("/collectes", response=list[CollecteSortie], tags=["transparence"])
+def collectes(request):
+    """Dernière collecte de chaque fichier source (date, MD5 publié et calculé, statut)."""
+    from collecte.models import Collecte
+
+    vus, res = set(), []
+    for c in Collecte.objects.order_by("-date_collecte").exclude(source__in=["CONSTIT", "DOLE"]):
+        if (c.source, c.legislature, c.nom_fichier) not in vus:
+            vus.add((c.source, c.legislature, c.nom_fichier))
+            res.append(c)
+    for source in ("CONSTIT", "DOLE"):  # fonds DILA : dernier incrément intégré
+        if c := Collecte.objects.filter(source=source, statut="ok").order_by("-date_collecte").first():
+            res.append(c)
+    return res
+
+
+@api.get("/corrections", response=list[CorrectionSortie], tags=["transparence"])
+def corrections(request):
+    """Écarts entre valeurs publiées par les sources et valeurs retenues, avec justification."""
+    return Correction.objects.order_by("entite", "identifiant")
+
+
+# ---------- exports CSV ----------
+
+EXPORTS = {
+    "engagements": (
+        lambda: (_engagement(e) for e in _engagements(None, None, None)),
+        [
+            "uid",
+            "date",
+            "legislature",
+            "annee_parlementaire",
+            "session",
+            "budgetaire",
+            "lecture",
+            "texte",
+            "nombre_motions",
+        ],
+    ),
+    "motions": (
+        lambda: (_motion(m) for m in _motions(None, None)),
+        [
+            "identifiant",
+            "date_depot",
+            "legislature",
+            "alinea",
+            "statut",
+            "engagement",
+            "rattachement_engagement",
+            "rattachement_scrutin",
+        ],
+    ),
+    "decisions": (
+        lambda: (_decision(d) for d in _decisions(None, None, None, True)),
+        [
+            "numero",
+            "ecli",
+            "date",
+            "legislature",
+            "annee_parlementaire",
+            "nature",
+            "issue",
+            "reserves",
+            "solution_source",
+            "annexe",
+            "loi",
+            "url",
+        ],
+    ),
+}
+
+
+def _cellule_csv(valeur):
+    """Neutralise les formules de tableur (injection CSV) : préfixe « ' » devant = + - @ tabulation."""
+    if isinstance(valeur, str) and valeur[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + valeur
+    return valeur
+
+
+COLONNES_RESULTATS = [
+    "code", "version", "lot", "date_calcul", "periode_type", "periode", "serie", "ventilation", "valeur",
+    "numerateur", "denominateur", "borne_basse", "borne_haute", "incomplet",
+]  # fmt: skip
+
+
+@api.get("/export/indicateurs/{code}.csv", tags=["exports"])
+def export_resultats(request, code: str):
+    """Résultats du dernier calcul d'un indicateur publié (CSV, UTF-8, séparateur « ; »), marges comprises."""
+    code = _code(code)
+    dernier = (
+        ResultatIndicateur.objects.filter(definition__code=code).order_by("-date_calcul").first()
+        if code in PUBLIES
+        else None
+    )
+    if dernier is None:
+        raise Http404("Indicateur inconnu ou non publié")
+    reponse = HttpResponse(content_type="text/csv; charset=utf-8")
+    reponse["Content-Disposition"] = f'attachment; filename="observatoire-{code}.csv"'
+    reponse.write("\ufeff")
+    ecrivain = csv.writer(reponse, delimiter=";")
+    ecrivain.writerow(COLONNES_RESULTATS)
+    d = dernier.definition
+    for r in ResultatIndicateur.objects.filter(lot=dernier.lot, definition=d).order_by(
+        "periode_type", "periode", "serie", "ventilation"
+    ):
+        ecrivain.writerow([
+            d.code, d.version, r.lot, r.date_calcul.isoformat(), r.periode_type, r.periode, r.serie,
+            r.ventilation, r.valeur, r.numerateur, r.denominateur, r.borne_basse, r.borne_haute, r.incomplet,
+        ])  # fmt: skip
+    return reponse
+
+
+@api.get("/export/{jeu}.csv", tags=["exports"])
+def export_csv(request, jeu: str):
+    """Export CSV (UTF-8, séparateur « ; ») : engagements, motions, decisions."""
+    if jeu not in EXPORTS:
+        raise Http404("Jeu de données inconnu")
+    lignes, colonnes = EXPORTS[jeu]
+    reponse = HttpResponse(content_type="text/csv; charset=utf-8")
+    reponse["Content-Disposition"] = f'attachment; filename="observatoire-{jeu}.csv"'
+    reponse.write("﻿")  # BOM : ouverture correcte dans les tableurs
+    ecrivain = csv.writer(reponse, delimiter=";")
+    ecrivain.writerow(colonnes)
+    for ligne in lignes():
+        ecrivain.writerow([_cellule_csv(ligne.get(c)) for c in colonnes])
+    return reponse

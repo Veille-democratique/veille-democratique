@@ -1,0 +1,1245 @@
+{
+ "titre": "Registre public des listes de mots",
+ "regles": [
+  "Une fiche n'est jamais effacée : une expression retirée garde sa fiche, avec la date et la raison du retrait.",
+  "Toute modification est datée et conservée.",
+  "Les expressions inscrites avant l'ouverture du registre (mise en ligne des listes de mots) sont des rétrospectives. Une expression inscrite ensuite n'est comptée en temps réel qu'à partir de sa date d'inscription.",
+  "Le motif est une expression régulière lue sans tenir compte de la casse et précédée d'une limite de mot ; ['’] accepte l'apostrophe droite ou courbe."
+ ],
+ "ouverture": "2026-11-21",
+ "fiches": [
+  {
+   "expression": "gouvernement des juges",
+   "liste": "I7 disqualifier les arbitres",
+   "variantes": [],
+   "motif": "gouvernement des juges",
+   "voie": "jeu d'essai ; C. Viktorovitch, Logocratie",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Seuls les juges, juridictions et élections françaises (ou européennes, pour la France) comptent. Effectifs très faibles : comptes par législature, sans série."
+  },
+  {
+   "expression": "république des juges",
+   "liste": "I7 disqualifier les arbitres",
+   "variantes": [],
+   "motif": "r[ée]publique des juges",
+   "voie": "lectures (même famille que « gouvernement des juges »)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Seuls les juges, juridictions et élections françaises (ou européennes, pour la France) comptent. Effectifs très faibles : comptes par législature, sans série."
+  },
+  {
+   "expression": "dictature des juges",
+   "liste": "I7 disqualifier les arbitres",
+   "variantes": [],
+   "motif": "dictature des juges",
+   "voie": "lectures (même famille)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Seuls les juges, juridictions et élections françaises (ou européennes, pour la France) comptent. Effectifs très faibles : comptes par législature, sans série."
+  },
+  {
+   "expression": "tyrannie des juges",
+   "liste": "I7 disqualifier les arbitres",
+   "variantes": [],
+   "motif": "tyrannie des juges",
+   "voie": "lectures (même famille)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Seuls les juges, juridictions et élections françaises (ou européennes, pour la France) comptent. Effectifs très faibles : comptes par législature, sans série."
+  },
+  {
+   "expression": "juges rouges",
+   "liste": "I7 disqualifier les arbitres",
+   "variantes": [
+    "juge rouge"
+   ],
+   "motif": "juges? rouges?",
+   "voie": "O. Mannoni, Coulée brune ; Le Grand Continent",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Seuls les juges, juridictions et élections françaises (ou européennes, pour la France) comptent. Effectifs très faibles : comptes par législature, sans série."
+  },
+  {
+   "expression": "juges politisés",
+   "liste": "I7 disqualifier les arbitres",
+   "variantes": [
+    "justice politisée",
+    "magistrats politisés",
+    "juge politisé"
+   ],
+   "motif": "(?:juges?|magistrats?) politis[ée]s?|justice politis[ée]e",
+   "voie": "presse 2024-2025 (à confirmer)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Seuls les juges, juridictions et élections françaises (ou européennes, pour la France) comptent. Effectifs très faibles : comptes par législature, sans série."
+  },
+  {
+   "expression": "juges militants",
+   "liste": "I7 disqualifier les arbitres",
+   "variantes": [
+    "magistrats militants",
+    "justice militante"
+   ],
+   "motif": "(?:juges?|magistrats?) militants?|justice militante",
+   "voie": "presse 2024-2025 (même famille)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Seuls les juges, juridictions et élections françaises (ou européennes, pour la France) comptent. Effectifs très faibles : comptes par législature, sans série."
+  },
+  {
+   "expression": "coup d'État de droit",
+   "liste": "I7 disqualifier les arbitres",
+   "variantes": [],
+   "motif": "coup d['’][ÉéE]tat de droit",
+   "voie": "Le Grand Continent",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Seuls les juges, juridictions et élections françaises (ou européennes, pour la France) comptent. Effectifs très faibles : comptes par législature, sans série. Aucun emploi relu au 19/11."
+  },
+  {
+   "expression": "hold-up électoral",
+   "liste": "I7 disqualifier les arbitres",
+   "variantes": [
+    "élection volée",
+    "élections volées"
+   ],
+   "motif": "hold-up [ée]lectoral|[ée]lections? vol[ée]es?",
+   "voie": "S. Levitsky et D. Ziblatt (contester l'arbitre de l'élection)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Seuls les juges, juridictions et élections françaises (ou européennes, pour la France) comptent. Effectifs très faibles : comptes par législature, sans série."
+  },
+  {
+   "expression": "anti-France",
+   "liste": "I8a hors de la communauté politique",
+   "variantes": [
+    "antiFrance"
+   ],
+   "motif": "anti-?France",
+   "voie": "jeu d'essai",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": ""
+  },
+  {
+   "expression": "ennemis de l'intérieur",
+   "liste": "I8a hors de la communauté politique",
+   "variantes": [
+    "ennemi de l'intérieur",
+    "ennemi intérieur"
+   ],
+   "motif": "ennemis? (?:de l['’])?int[ée]rieur",
+   "voie": "O. Mannoni, Coulée brune",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": ""
+  },
+  {
+   "expression": "parti de l'étranger",
+   "liste": "I8a hors de la communauté politique",
+   "variantes": [],
+   "motif": "parti de l['’][ée]tranger",
+   "voie": "usage historique, repris",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": ""
+  },
+  {
+   "expression": "traîtres à la patrie",
+   "liste": "I8a hors de la communauté politique",
+   "variantes": [
+    "traître à la patrie",
+    "traîtres à la nation",
+    "traître à la nation"
+   ],
+   "motif": "tra[îi]tres? [àa] la (?:patrie|nation)",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": ""
+  },
+  {
+   "expression": "factieux",
+   "liste": "I8a hors de la communauté politique",
+   "variantes": [],
+   "motif": "factieux",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": ""
+  },
+  {
+   "expression": "ennemis de la République",
+   "liste": "I8a hors de la communauté politique",
+   "variantes": [
+    "ennemi de la République"
+   ],
+   "motif": "ennemis? de la R[ée]publique",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": ""
+  },
+  {
+   "expression": "antirépublicain",
+   "liste": "I8a hors de la communauté politique",
+   "variantes": [
+    "anti-républicain",
+    "antirépublicains"
+   ],
+   "motif": "anti-?r[ée]publicains?",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": ""
+  },
+  {
+   "expression": "hors de l'arc républicain",
+   "liste": "I8a hors de la communauté politique",
+   "variantes": [
+    "hors du champ républicain"
+   ],
+   "motif": "hors (?:de l['’]arc|du champ) r[ée]publicain",
+   "voie": "lectures (exclusion employée contre plusieurs camps)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": ""
+  },
+  {
+   "expression": "collabos",
+   "liste": "I8a hors de la communauté politique",
+   "variantes": [
+    "collabo"
+   ],
+   "motif": "collabos?\\b",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": ""
+  },
+  {
+   "expression": "khmers verts",
+   "liste": "I8a hors de la communauté politique",
+   "variantes": [
+    "khmer vert"
+   ],
+   "motif": "khmers? verts?",
+   "voie": "lectures (contre les écologistes)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Compté à la fois dans I8 a et dans la famille militants écologistes, sans addition."
+  },
+  {
+   "expression": "islamo-gauchisme",
+   "liste": "I8a hors de la communauté politique",
+   "variantes": [
+    "islamo-gauchiste(s)"
+   ],
+   "motif": "islamo-?gauchis(?:me|tes?)",
+   "voie": "jeu d'essai",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": ""
+  },
+  {
+   "expression": "dictature",
+   "liste": "I8b régimes autoritaires",
+   "variantes": [
+    "dictatorial",
+    "dictatoriale"
+   ],
+   "motif": "dictatur(?:e|es)|dictatorial(?:e|es|aux)?",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "retirée",
+   "limites": "Sens propre dominant (histoire, pays étrangers, ville de Vichy).",
+   "retrait": {
+    "date": "2026-11-19",
+    "raison": "Écartée le 19/11/2026 : sens propre dominant, frontière emploi / hors sujet instable, emplois probablement sous-estimés de 20 à 30 % (définitions, § 5.2). Classement conservé."
+   }
+  },
+  {
+   "expression": "coup d'État",
+   "liste": "I8b régimes autoritaires",
+   "variantes": [
+    "coup de force institutionnel"
+   ],
+   "motif": "coups? d['’][ÉéE]tat|coup de force institutionnel",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "retirée",
+   "limites": "Sens propre dominant (histoire, pays étrangers, ville de Vichy).",
+   "retrait": {
+    "date": "2026-11-19",
+    "raison": "Écartée le 19/11/2026 : sens propre dominant, frontière emploi / hors sujet instable, emplois probablement sous-estimés de 20 à 30 % (définitions, § 5.2). Classement conservé."
+   }
+  },
+  {
+   "expression": "totalitaire",
+   "liste": "I8b régimes autoritaires",
+   "variantes": [
+    "totalitarisme"
+   ],
+   "motif": "totalitaires?|totalitarisme",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "retirée",
+   "limites": "Sens propre dominant (histoire, pays étrangers, ville de Vichy).",
+   "retrait": {
+    "date": "2026-11-19",
+    "raison": "Écartée le 19/11/2026 : sens propre dominant, frontière emploi / hors sujet instable, emplois probablement sous-estimés de 20 à 30 % (définitions, § 5.2). Classement conservé."
+   }
+  },
+  {
+   "expression": "fasciste",
+   "liste": "I8b régimes autoritaires",
+   "variantes": [
+    "fascistes",
+    "fascisme",
+    "fachos"
+   ],
+   "motif": "fascis(?:te|tes|me)|fachos?\\b",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "retirée",
+   "limites": "Sens propre dominant (histoire, pays étrangers, ville de Vichy).",
+   "retrait": {
+    "date": "2026-11-19",
+    "raison": "Écartée le 19/11/2026 : sens propre dominant, frontière emploi / hors sujet instable, emplois probablement sous-estimés de 20 à 30 % (définitions, § 5.2). Classement conservé."
+   }
+  },
+  {
+   "expression": "nazi",
+   "liste": "I8b régimes autoritaires",
+   "variantes": [
+    "nazis",
+    "nazisme"
+   ],
+   "motif": "nazi(?:s|e|es|sme)?\\b",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "retirée",
+   "limites": "Sens propre dominant (histoire, pays étrangers, ville de Vichy).",
+   "retrait": {
+    "date": "2026-11-19",
+    "raison": "Écartée le 19/11/2026 : sens propre dominant, frontière emploi / hors sujet instable, emplois probablement sous-estimés de 20 à 30 % (définitions, § 5.2). Classement conservé."
+   }
+  },
+  {
+   "expression": "Vichy",
+   "liste": "I8b régimes autoritaires",
+   "variantes": [
+    "pétainiste",
+    "pétainisme"
+   ],
+   "motif": "Vichy|p[ée]tainis(?:te|tes|me)",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "retirée",
+   "limites": "Sens propre dominant (histoire, pays étrangers, ville de Vichy).",
+   "retrait": {
+    "date": "2026-11-19",
+    "raison": "Écartée le 19/11/2026 : sens propre dominant, frontière emploi / hors sujet instable, emplois probablement sous-estimés de 20 à 30 % (définitions, § 5.2). Classement conservé."
+   }
+  },
+  {
+   "expression": "stalinien",
+   "liste": "I8b régimes autoritaires",
+   "variantes": [
+    "stalinienne",
+    "stalinisme"
+   ],
+   "motif": "stalinien(?:ne)?s?|stalinisme",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "retirée",
+   "limites": "Sens propre dominant (histoire, pays étrangers, ville de Vichy).",
+   "retrait": {
+    "date": "2026-11-19",
+    "raison": "Écartée le 19/11/2026 : sens propre dominant, frontière emploi / hors sujet instable, emplois probablement sous-estimés de 20 à 30 % (définitions, § 5.2). Classement conservé."
+   }
+  },
+  {
+   "expression": "flux migratoires",
+   "liste": "famille migrations",
+   "variantes": [
+    "flux migratoire"
+   ],
+   "motif": "flux migratoires?",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": ""
+  },
+  {
+   "expression": "pression migratoire",
+   "liste": "famille migrations",
+   "variantes": [],
+   "motif": "pression migratoire",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": ""
+  },
+  {
+   "expression": "crise migratoire",
+   "liste": "famille migrations",
+   "variantes": [
+    "crises migratoires"
+   ],
+   "motif": "crises? migratoires?",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": ""
+  },
+  {
+   "expression": "vague migratoire",
+   "liste": "famille migrations",
+   "variantes": [
+    "vagues migratoires"
+   ],
+   "motif": "vagues? migratoires?",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": ""
+  },
+  {
+   "expression": "afflux de migrants",
+   "liste": "famille migrations",
+   "variantes": [
+    "afflux migratoire"
+   ],
+   "motif": "afflux (?:de migrants|migratoire)",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": ""
+  },
+  {
+   "expression": "déferlante migratoire",
+   "liste": "famille migrations",
+   "variantes": [],
+   "motif": "d[ée]ferlante migratoire",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": ""
+  },
+  {
+   "expression": "submersion migratoire",
+   "liste": "famille migrations",
+   "variantes": [],
+   "motif": "submersion migratoire",
+   "voie": "jeu d'essai",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": ""
+  },
+  {
+   "expression": "invasion migratoire",
+   "liste": "famille migrations",
+   "variantes": [],
+   "motif": "invasion migratoire",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": ""
+  },
+  {
+   "expression": "grand remplacement",
+   "liste": "famille migrations",
+   "variantes": [],
+   "motif": "grand remplacement",
+   "voie": "jeu d'essai",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Surtout mis à distance (59 mises à distance pour 18 emplois au 19/11)."
+  },
+  {
+   "expression": "mondialisation",
+   "liste": "famille mondialisation",
+   "variantes": [],
+   "motif": "mondialisation",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": ""
+  },
+  {
+   "expression": "altermondialisme",
+   "liste": "famille mondialisation",
+   "variantes": [
+    "altermondialiste(s)"
+   ],
+   "motif": "altermondialis(?:me|tes?)",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": ""
+  },
+  {
+   "expression": "mondialisme",
+   "liste": "famille mondialisation",
+   "variantes": [
+    "mondialiste(s)"
+   ],
+   "motif": "mondialis(?:me|tes?)\\b",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": ""
+  },
+  {
+   "expression": "globalisme",
+   "liste": "famille mondialisation",
+   "variantes": [
+    "globaliste(s)"
+   ],
+   "motif": "globalis(?:me|tes?)\\b",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": ""
+  },
+  {
+   "expression": "étrangers en situation irrégulière",
+   "liste": "famille étrangers sans titre de séjour",
+   "variantes": [
+    "étranger en situation irrégulière"
+   ],
+   "motif": "[ée]trangers? en situation irr[ée]guli[èe]re",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Hors sujet : « clandestin » dans un autre sens (travail, orpaillage, avortement, réseau clandestins)."
+  },
+  {
+   "expression": "immigration irrégulière",
+   "liste": "famille étrangers sans titre de séjour",
+   "variantes": [],
+   "motif": "immigration irr[ée]guli[èe]re",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Hors sujet : « clandestin » dans un autre sens (travail, orpaillage, avortement, réseau clandestins)."
+  },
+  {
+   "expression": "sans-papiers",
+   "liste": "famille étrangers sans titre de séjour",
+   "variantes": [
+    "sans papiers"
+   ],
+   "motif": "sans-? ?papiers",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Hors sujet : « clandestin » dans un autre sens (travail, orpaillage, avortement, réseau clandestins)."
+  },
+  {
+   "expression": "immigration illégale",
+   "liste": "famille étrangers sans titre de séjour",
+   "variantes": [
+    "immigrés illégaux",
+    "migrants illégaux"
+   ],
+   "motif": "immigration ill[ée]gale|(?:immigr[ée]s|migrants) ill[ée]gaux",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Hors sujet : « clandestin » dans un autre sens (travail, orpaillage, avortement, réseau clandestins)."
+  },
+  {
+   "expression": "immigration clandestine",
+   "liste": "famille étrangers sans titre de séjour",
+   "variantes": [
+    "clandestins (nom)",
+    "immigrés clandestins"
+   ],
+   "motif": "immigration clandestine|clandestins\\b|immigr[ée]s clandestins",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Hors sujet : « clandestin » dans un autre sens (travail, orpaillage, avortement, réseau clandestins)."
+  },
+  {
+   "expression": "OQTF",
+   "liste": "famille renvoi des étrangers",
+   "variantes": [
+    "obligation de quitter le territoire"
+   ],
+   "motif": "obligations? de quitter le territoire|OQTF\\b",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Hors sujet : expulsion d'un logement, d'un squat, d'un terrain ou d'une salle ; renvoi de diplomates ou par un autre pays."
+  },
+  {
+   "expression": "mesures d'éloignement",
+   "liste": "famille renvoi des étrangers",
+   "variantes": [
+    "mesure d'éloignement"
+   ],
+   "motif": "mesures? d['’][ée]loignement",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Hors sujet : expulsion d'un logement, d'un squat, d'un terrain ou d'une salle ; renvoi de diplomates ou par un autre pays."
+  },
+  {
+   "expression": "reconduite à la frontière",
+   "liste": "famille renvoi des étrangers",
+   "variantes": [
+    "reconduites à la frontière"
+   ],
+   "motif": "reconduites? [àa] la fronti[èe]re",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Hors sujet : expulsion d'un logement, d'un squat, d'un terrain ou d'une salle ; renvoi de diplomates ou par un autre pays."
+  },
+  {
+   "expression": "expulsion",
+   "liste": "famille renvoi des étrangers",
+   "variantes": [
+    "expulsions",
+    "expulser"
+   ],
+   "motif": "expuls(?:ion|ions|er)\\b",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Hors sujet : expulsion d'un logement, d'un squat, d'un terrain ou d'une salle ; renvoi de diplomates ou par un autre pays."
+  },
+  {
+   "expression": "remigration",
+   "liste": "famille renvoi des étrangers",
+   "variantes": [],
+   "motif": "remigration",
+   "voie": "jeu d'essai",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Hors sujet : expulsion d'un logement, d'un squat, d'un terrain ou d'une salle ; renvoi de diplomates ou par un autre pays. Rare (aucun emploi relu au 19/11)."
+  },
+  {
+   "expression": "délinquance",
+   "liste": "famille insécurité",
+   "variantes": [],
+   "motif": "d[ée]linquance",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Hors sujet : délinquance financière, insécurité routière, juridique, sociale ; faits à l'étranger ; intitulés de fonds, de lois et d'organismes."
+  },
+  {
+   "expression": "insécurité",
+   "liste": "famille insécurité",
+   "variantes": [],
+   "motif": "ins[ée]curit[ée]",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Hors sujet : délinquance financière, insécurité routière, juridique, sociale ; faits à l'étranger ; intitulés de fonds, de lois et d'organismes."
+  },
+  {
+   "expression": "violences urbaines",
+   "liste": "famille insécurité",
+   "variantes": [],
+   "motif": "violences urbaines",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Hors sujet : délinquance financière, insécurité routière, juridique, sociale ; faits à l'étranger ; intitulés de fonds, de lois et d'organismes."
+  },
+  {
+   "expression": "émeutes",
+   "liste": "famille insécurité",
+   "variantes": [
+    "émeute",
+    "émeutiers"
+   ],
+   "motif": "[ée]meut(?:e|es|iers?)\\b",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Hors sujet : délinquance financière, insécurité routière, juridique, sociale ; faits à l'étranger ; intitulés de fonds, de lois et d'organismes."
+  },
+  {
+   "expression": "barbarie",
+   "liste": "famille insécurité",
+   "variantes": [],
+   "motif": "barbarie",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Hors sujet : délinquance financière, insécurité routière, juridique, sociale ; faits à l'étranger ; intitulés de fonds, de lois et d'organismes."
+  },
+  {
+   "expression": "ensauvagement",
+   "liste": "famille insécurité",
+   "variantes": [],
+   "motif": "ensauvagement",
+   "voie": "jeu d'essai",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Hors sujet : délinquance financière, insécurité routière, juridique, sociale ; faits à l'étranger ; intitulés de fonds, de lois et d'organismes."
+  },
+  {
+   "expression": "décivilisation",
+   "liste": "famille insécurité",
+   "variantes": [],
+   "motif": "d[ée]civilisation",
+   "voie": "jeu d'essai",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Hors sujet : délinquance financière, insécurité routière, juridique, sociale ; faits à l'étranger ; intitulés de fonds, de lois et d'organismes."
+  },
+  {
+   "expression": "militants écologistes",
+   "liste": "famille militants écologistes",
+   "variantes": [
+    "militant écologiste"
+   ],
+   "motif": "militants? [ée]cologistes?",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Hors sujet : une désobéissance civile sans lien avec l'écologie. Effectifs faibles : parts I6 rarement affichées."
+  },
+  {
+   "expression": "activistes climatiques",
+   "liste": "famille militants écologistes",
+   "variantes": [
+    "militants du climat",
+    "activistes du climat"
+   ],
+   "motif": "activistes? climatiques?|(?:militants|activistes) du climat",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Hors sujet : une désobéissance civile sans lien avec l'écologie. Effectifs faibles : parts I6 rarement affichées."
+  },
+  {
+   "expression": "désobéissance civile",
+   "liste": "famille militants écologistes",
+   "variantes": [],
+   "motif": "d[ée]sob[ée]issance civile",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Hors sujet : une désobéissance civile sans lien avec l'écologie. Effectifs faibles : parts I6 rarement affichées."
+  },
+  {
+   "expression": "écologistes radicaux",
+   "liste": "famille militants écologistes",
+   "variantes": [
+    "écologie radicale"
+   ],
+   "motif": "[ée]cologistes radicaux|[ée]cologie radicale",
+   "voie": "lectures préparatoires du site, avec l'aide de l'IA (définitions, §§ 5 et 6)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Hors sujet : une désobéissance civile sans lien avec l'écologie. Effectifs faibles : parts I6 rarement affichées."
+  },
+  {
+   "expression": "écoterrorisme",
+   "liste": "famille militants écologistes",
+   "variantes": [
+    "écoterroristes"
+   ],
+   "motif": "[ée]coterroris(?:me|tes?)",
+   "voie": "jeu d'essai",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Hors sujet : une désobéissance civile sans lien avec l'écologie. Effectifs faibles : parts I6 rarement affichées."
+  },
+  {
+   "expression": "khmers verts",
+   "liste": "famille militants écologistes",
+   "variantes": [
+    "khmer vert"
+   ],
+   "motif": "khmers? verts?",
+   "voie": "lectures (contre les écologistes)",
+   "inscription": "2026-11-17",
+   "retrospective": true,
+   "statut": "active",
+   "limites": "Hors sujet : une désobéissance civile sans lien avec l'écologie. Effectifs faibles : parts I6 rarement affichées. Compté à la fois dans I8 a et dans la famille militants écologistes, sans addition."
+  },
+  {
+   "expression": "wokisme",
+   "liste": "hors liste (jeu d'essai)",
+   "variantes": [
+    "woke",
+    "wokistes"
+   ],
+   "motif": "wok(?:isme|istes?|es?)\\b",
+   "voie": "jeu d'essai",
+   "inscription": "2026-11-16",
+   "retrospective": true,
+   "statut": "retirée",
+   "retrait": {
+    "date": "2026-11-17",
+    "raison": "Jeu d'essai du 16/11 ; pas de famille pour l'instant (le genre et les termes voisins sont à étudier plus tard)."
+   },
+   "limites": ""
+  },
+  {
+   "expression": "théorie du genre",
+   "liste": "hors liste (jeu d'essai)",
+   "variantes": [],
+   "motif": "th[ée]orie du genre",
+   "voie": "jeu d'essai",
+   "inscription": "2026-11-16",
+   "retrospective": true,
+   "statut": "retirée",
+   "retrait": {
+    "date": "2026-11-17",
+    "raison": "Jeu d'essai du 16/11 ; reportée (pic de 2013-2014, avant la période étudiée)."
+   },
+   "limites": ""
+  },
+  {
+   "expression": "éloignements",
+   "liste": "famille renvoi des étrangers",
+   "variantes": [],
+   "motif": "[ée]loignements\\b",
+   "voie": "détection automatique (essai de proximité de sens du 23/11/2026), candidat relu avant inscription",
+   "inscription": "2026-11-24",
+   "retrospective": false,
+   "statut": "active",
+   "limites": "Hors sujet : expulsion d'un logement, d'un squat, d'un terrain ou d'une salle ; renvoi de diplomates ou par un autre pays. Pluriel seul : au singulier, « éloignement » désigne surtout une distance."
+  },
+  {
+   "expression": "incivilités",
+   "liste": "famille insécurité",
+   "variantes": [
+    "incivilité"
+   ],
+   "motif": "incivilit[ée]s?\\b",
+   "voie": "détection automatique (essai de proximité de sens du 23/11/2026), candidat relu avant inscription",
+   "inscription": "2026-11-24",
+   "retrospective": false,
+   "statut": "active",
+   "limites": "Hors sujet : délinquance financière, insécurité routière, juridique, sociale ; faits à l'étranger ; intitulés de fonds, de lois et d'organismes."
+  },
+  {
+   "expression": "guérilla urbaine",
+   "liste": "famille insécurité",
+   "variantes": [
+    "guérillas urbaines"
+   ],
+   "motif": "gu[ée]rillas? urbaines?",
+   "voie": "détection automatique (essai de proximité de sens du 23/11/2026), candidat relu avant inscription",
+   "inscription": "2026-11-24",
+   "retrospective": false,
+   "statut": "active",
+   "limites": "Hors sujet : délinquance financière, insécurité routière, juridique, sociale ; faits à l'étranger ; intitulés de fonds, de lois et d'organismes."
+  },
+  {
+   "expression": "cinquième colonne",
+   "liste": "I8a hors de la communauté politique",
+   "variantes": [
+    "cinquièmes colonnes"
+   ],
+   "motif": "cinqui[èe]mes? colonnes?",
+   "voie": "S. Levitsky et D. Ziblatt, How Democracies Die (2018), tableau 1 (accusation d'être des agents de l'étranger) ; rapport d'étude du 25/11/2026",
+   "inscription": "2026-11-26",
+   "retrospective": false,
+   "statut": "active",
+   "limites": "Sous-liste « allégeance à un ennemi étranger » (26/11/2026). Hors sujet : faits à l'étranger ou dans l'histoire."
+  },
+  {
+   "expression": "agents de l'étranger",
+   "liste": "I8a hors de la communauté politique",
+   "variantes": [
+    "agent de l'étranger",
+    "agents d'influence",
+    "agent d'influence"
+   ],
+   "motif": "agents? (?:de l['’][ée]tranger|d['’]influence)",
+   "voie": "S. Levitsky et D. Ziblatt, How Democracies Die (2018), tableau 1 (accusation d'être des agents de l'étranger) ; rapport d'étude du 25/11/2026",
+   "inscription": "2026-11-26",
+   "retrospective": false,
+   "statut": "active",
+   "limites": "Sous-liste « allégeance à un ennemi étranger » (26/11/2026). Hors sujet : faits à l'étranger ou dans l'histoire. « Agents d'influence » désigne aussi, sans accusation, le répertoire créé par la loi de 2024 sur les ingérences étrangères : hors sujet."
+  },
+  {
+   "expression": "amis du Hamas",
+   "liste": "I8a hors de la communauté politique",
+   "variantes": [
+    "complices du Hamas",
+    "soutiens du Hamas",
+    "alliés du Hamas",
+    "parti du Hamas"
+   ],
+   "motif": "(?:amis|complices|soutiens|alli[ée]s|parti) du Hamas",
+   "voie": "S. Levitsky et D. Ziblatt, How Democracies Die (2018), tableau 1 (accusation d'être des agents de l'étranger) ; rapport d'étude du 25/11/2026",
+   "inscription": "2026-11-26",
+   "retrospective": false,
+   "statut": "active",
+   "limites": "Sous-liste « allégeance à un ennemi étranger » (26/11/2026). Hors sujet : faits à l'étranger ou dans l'histoire."
+  },
+  {
+   "expression": "poutinistes",
+   "liste": "I8a hors de la communauté politique",
+   "variantes": [
+    "poutiniste",
+    "amis de Poutine",
+    "valet de Poutine",
+    "valets de Poutine",
+    "parti de Poutine"
+   ],
+   "motif": "(?:poutinistes?\\b|amis de Poutine|valets? de Poutine|parti de Poutine)",
+   "voie": "S. Levitsky et D. Ziblatt, How Democracies Die (2018), tableau 1 (accusation d'être des agents de l'étranger) ; rapport d'étude du 25/11/2026",
+   "inscription": "2026-11-26",
+   "retrospective": false,
+   "statut": "active",
+   "limites": "Sous-liste « allégeance à un ennemi étranger » (26/11/2026). Hors sujet : faits à l'étranger ou dans l'histoire."
+  },
+  {
+   "expression": "complices du terrorisme",
+   "liste": "I8a hors de la communauté politique",
+   "variantes": [
+    "complice du terrorisme",
+    "complices des terroristes",
+    "complices des islamistes"
+   ],
+   "motif": "complices? (?:du terrorisme|des terroristes|des islamistes)",
+   "voie": "S. Levitsky et D. Ziblatt, How Democracies Die (2018), tableau 1 (accusation d'être des agents de l'étranger) ; rapport d'étude du 25/11/2026",
+   "inscription": "2026-11-26",
+   "retrospective": false,
+   "statut": "active",
+   "limites": "Sous-liste « allégeance à un ennemi étranger » (26/11/2026). Hors sujet : faits à l'étranger ou dans l'histoire."
+  },
+  {
+   "expression": "vidéoprotection",
+   "liste": "famille surveillance de l'espace public",
+   "variantes": [
+    "vidéo-protection"
+   ],
+   "motif": "vid[ée]o[- ]?protections?",
+   "voie": "rapport d'étude du 25/11/2026, piste 2 ; loi n° 2011-267 du 14 mars 2011 (LOPPSI 2), article 17",
+   "inscription": "2026-11-26",
+   "retrospective": false,
+   "statut": "active",
+   "limites": "Hors sujet : surveillance sanitaire, épidémiologique, environnementale ou de marché, surveillance à l'étranger, télévision. Terme fixé par la loi depuis 2011 (LOPPSI 2, art. 17)."
+  },
+  {
+   "expression": "vidéosurveillance",
+   "liste": "famille surveillance de l'espace public",
+   "variantes": [
+    "vidéo-surveillance"
+   ],
+   "motif": "vid[ée]o[- ]?surveillances?",
+   "voie": "rapport d'étude du 25/11/2026, piste 2 ; loi n° 2011-267 du 14 mars 2011 (LOPPSI 2), article 17",
+   "inscription": "2026-11-26",
+   "retrospective": false,
+   "statut": "active",
+   "limites": "Hors sujet : surveillance sanitaire, épidémiologique, environnementale ou de marché, surveillance à l'étranger, télévision. Terme remplacé par « vidéoprotection » dans les textes en 2011."
+  },
+  {
+   "expression": "surveillance algorithmique",
+   "liste": "famille surveillance de l'espace public",
+   "variantes": [
+    "vidéoprotection algorithmique",
+    "vidéosurveillance algorithmique",
+    "caméras augmentées",
+    "caméras intelligentes"
+   ],
+   "motif": "vid[ée]o[- ]?(?:protection|surveillance) algorithmiques?|surveillances? algorithmiques?|cam[ée]ras? (?:augment[ée]es?|intelligentes?)",
+   "voie": "rapport d'étude du 25/11/2026, piste 2 ; loi n° 2011-267 du 14 mars 2011 (LOPPSI 2), article 17",
+   "inscription": "2026-11-26",
+   "retrospective": false,
+   "statut": "active",
+   "limites": "Hors sujet : surveillance sanitaire, épidémiologique, environnementale ou de marché, surveillance à l'étranger, télévision. « Vidéoprotection algorithmique » est compté ici, pas sous « vidéoprotection » (expression la plus longue). Expérimentation autorisée par la loi relative aux Jeux olympiques et paralympiques de 2024."
+  },
+  {
+   "expression": "reconnaissance faciale",
+   "liste": "famille surveillance de l'espace public",
+   "variantes": [],
+   "motif": "reconnaissances? faciales?",
+   "voie": "rapport d'étude du 25/11/2026, piste 2 ; loi n° 2011-267 du 14 mars 2011 (LOPPSI 2), article 17",
+   "inscription": "2026-11-26",
+   "retrospective": false,
+   "statut": "active",
+   "limites": "Hors sujet : surveillance sanitaire, épidémiologique, environnementale ou de marché, surveillance à l'étranger, télévision."
+  },
+  {
+   "expression": "fichage",
+   "liste": "famille surveillance de l'espace public",
+   "variantes": [
+    "fichages"
+   ],
+   "motif": "fichages?",
+   "voie": "rapport d'étude du 25/11/2026, piste 2 ; loi n° 2011-267 du 14 mars 2011 (LOPPSI 2), article 17",
+   "inscription": "2026-11-26",
+   "retrospective": false,
+   "statut": "active",
+   "limites": "Hors sujet : surveillance sanitaire, épidémiologique, environnementale ou de marché, surveillance à l'étranger, télévision."
+  },
+  {
+   "expression": "surveillance de masse",
+   "liste": "famille surveillance de l'espace public",
+   "variantes": [
+    "surveillance généralisée"
+   ],
+   "motif": "surveillances? (?:de masse|g[ée]n[ée]ralis[ée]es?)",
+   "voie": "rapport d'étude du 25/11/2026, piste 2 ; loi n° 2011-267 du 14 mars 2011 (LOPPSI 2), article 17",
+   "inscription": "2026-11-26",
+   "retrospective": false,
+   "statut": "active",
+   "limites": "Hors sujet : surveillance sanitaire, épidémiologique, environnementale ou de marché, surveillance à l'étranger, télévision."
+  },
+  {
+   "expression": "société de surveillance",
+   "liste": "famille surveillance de l'espace public",
+   "variantes": [],
+   "motif": "soci[ée]t[ée]s? de (?:la )?surveillance",
+   "voie": "rapport d'étude du 25/11/2026, piste 2 ; loi n° 2011-267 du 14 mars 2011 (LOPPSI 2), article 17",
+   "inscription": "2026-11-26",
+   "retrospective": false,
+   "statut": "active",
+   "limites": "Hors sujet : surveillance sanitaire, épidémiologique, environnementale ou de marché, surveillance à l'étranger, télévision. Une entreprise de surveillance (gardiennage) est hors sujet."
+  },
+  {
+   "expression": "flicage",
+   "liste": "famille surveillance de l'espace public",
+   "variantes": [],
+   "motif": "flicages?",
+   "voie": "rapport d'étude du 25/11/2026, piste 2 ; loi n° 2011-267 du 14 mars 2011 (LOPPSI 2), article 17",
+   "inscription": "2026-11-26",
+   "retrospective": false,
+   "statut": "active",
+   "limites": "Hors sujet : surveillance sanitaire, épidémiologique, environnementale ou de marché, surveillance à l'étranger, télévision."
+  },
+  {
+   "expression": "Big Brother",
+   "liste": "famille surveillance de l'espace public",
+   "variantes": [],
+   "motif": "big brother",
+   "voie": "rapport d'étude du 25/11/2026, piste 2 ; loi n° 2011-267 du 14 mars 2011 (LOPPSI 2), article 17",
+   "inscription": "2026-11-26",
+   "retrospective": false,
+   "statut": "active",
+   "limites": "Hors sujet : surveillance sanitaire, épidémiologique, environnementale ou de marché, surveillance à l'étranger, télévision. Le nom d'une émission de télévision est hors sujet."
+  },
+  {
+   "expression": "État policier",
+   "liste": "famille surveillance de l'espace public",
+   "variantes": [
+    "États policiers"
+   ],
+   "motif": "[ée]tats? policiers?",
+   "voie": "rapport d'étude du 25/11/2026, piste 2 ; loi n° 2011-267 du 14 mars 2011 (LOPPSI 2), article 17",
+   "inscription": "2026-11-26",
+   "retrospective": false,
+   "statut": "active",
+   "limites": "Hors sujet : surveillance sanitaire, épidémiologique, environnementale ou de marché, surveillance à l'étranger, télévision."
+  },
+  {
+   "expression": "état d'urgence + domaine",
+   "liste": "I9 cadres de la guerre et de l'exception",
+   "variantes": [
+    "états d'urgence"
+   ],
+   "motif": "[ée]tats? d['’]urgences? (?!(?:bien|rien|combien|locale?s?|locaux|perp[ée]tuel|op[ée]rationnel|exceptionnel|permanent|partiel|r[ée]el|total|global|g[ée]n[ée]ral|national|nationaux|actuel|formel|virtuel|ponctuel|temporaire|provisoire|ordinaire|extraordinaire|n[ée]cessaire|pr[ée]alable|unique|pratique|logique|politique|sp[ée]cifique|classique|chronique|dramatique|historique|symbolique|massi|d[ée]finiti|effecti|successi|excessi|r[ée]troacti|coerciti|nouvel|v[ée]ritable|tel|auquel|laquelle|lequel|contraire|initial|suppl[ée]mentaire|[ée]ternel|cons[ée]cuti|r[ée]p[ée]titi|mondial|ancien|quotidien|europ[ée]en|habituel|essentiel|officiel|individuel|r[ée]gulier|particulier|premier|dernier|entier|sanitaire|militaire|naval|nucl[ée]aire|mat[ée]riel|conventionnel|strat[ée]gique)(?:e|es|s|le|les|ne|nes|ux|f|fs|ve|ves)?\\b)[a-zàâçéèêëîïôûù]+(?:iques?|aires?|ales?|al|aux|elles?|els?|iennes?|iens?|ières?|iers?|ives?|ifs?)\\b",
+   "voie": "rapport d'étude du 25/11/2026, piste 3 ; Agamben (2003), Scheppele (2018), Mannoni (2024)",
+   "inscription": "2026-11-26",
+   "retrospective": false,
+   "statut": "active",
+   "limites": "Hors sujet : guerres armées, opérations militaires, défense et industrie de défense, histoire, régimes légaux d'exception (loi de 1955, état d'urgence sanitaire, article 16). L'état d'urgence seul et l'état d'urgence sanitaire ne sont pas comptés (motif)."
+  },
+  {
+   "expression": "réarmement + domaine",
+   "liste": "I9 cadres de la guerre et de l'exception",
+   "variantes": [
+    "réarmements"
+   ],
+   "motif": "r[ée]armements? (?:(?!(?:bien|rien|combien|locale?s?|locaux|perp[ée]tuel|op[ée]rationnel|exceptionnel|permanent|partiel|r[ée]el|total|global|g[ée]n[ée]ral|national|nationaux|actuel|formel|virtuel|ponctuel|temporaire|provisoire|ordinaire|extraordinaire|n[ée]cessaire|pr[ée]alable|unique|pratique|logique|politique|sp[ée]cifique|classique|chronique|dramatique|historique|symbolique|massi|d[ée]finiti|effecti|successi|excessi|r[ée]troacti|coerciti|nouvel|v[ée]ritable|tel|auquel|laquelle|lequel|contraire|initial|suppl[ée]mentaire|[ée]ternel|cons[ée]cuti|r[ée]p[ée]titi|mondial|ancien|quotidien|europ[ée]en|habituel|essentiel|officiel|individuel|r[ée]gulier|particulier|premier|dernier|entier|sanitaire|militaire|naval|nucl[ée]aire|mat[ée]riel|conventionnel|strat[ée]gique)(?:e|es|s|le|les|ne|nes|ux|f|fs|ve|ves)?\\b)[a-zàâçéèêëîïôûù]+(?:iques?|aires?|ales?|al|aux|elles?|els?|iennes?|iens?|ières?|iers?|ives?|ifs?)\\b|(?:de l['’]|de la |du |des )(?:(?:principa(?:l|le|les|ux)|grande?s?|petite?s?|nouvel(?:le|les)?|nouveaux?|premi(?:er|ère|ers|ères)|derni(?:er|ère|ers|ères)|vraie?s?|véritables?|bon(?:ne|nes|s)?|seule?s?|autres?|diverse?s?|différente?s?|plusieurs|nombreu(?:x|se|ses)) )?[\\w-]+)",
+   "voie": "rapport d'étude du 25/11/2026, piste 3 ; Agamben (2003), Scheppele (2018), Mannoni (2024)",
+   "inscription": "2026-11-26",
+   "retrospective": false,
+   "statut": "active",
+   "limites": "Hors sujet : guerres armées, opérations militaires, défense et industrie de défense, histoire, régimes légaux d'exception (loi de 1955, état d'urgence sanitaire, article 16). Le réarmement seul, militaire, naval, nucléaire ou stratégique n'est pas compté (motif)."
+  },
+  {
+   "expression": "guerre contre une cible",
+   "liste": "I9 cadres de la guerre et de l'exception",
+   "variantes": [
+    "guerre à",
+    "guerre au",
+    "guerre aux",
+    "guerres contre"
+   ],
+   "motif": "guerres? (?:contre|à|au|aux) (?!(?:(?:la |les |nos )?fronti[èe]res?|portes?|c[ôo]t[ée]s?|moyen|proche|haut|cours|lieu|sens|feu|nous|vous|son|sa|ses|partir|mort|outrance|distance|nos portes|notre porte|la fin|la maison|la guerre|la veille|l['’](?:int[ée]rieur|ext[ée]rieur|horizon|[ée]chelle|[ée]poque|heure))\\b)(?:(?:les|leurs|leur|le|la|des|une|un|cette|ces|ce|nos|notre|toutes|toute|tous) |l['’])?[\\w-]+",
+   "voie": "rapport d'étude du 25/11/2026, piste 3 ; Agamben (2003), Scheppele (2018), Mannoni (2024)",
+   "inscription": "2026-11-26",
+   "retrospective": false,
+   "statut": "retirée",
+   "limites": "Hors sujet : guerres armées, opérations militaires, défense et industrie de défense, histoire, régimes légaux d'exception (loi de 1955, état d'urgence sanitaire, article 16). Les tournures sans cible (« aux portes de », « aux côtés de », « au Moyen-Orient ») ne sont pas comptées (motif).",
+   "retrait": {
+    "date": "2026-11-26",
+    "raison": "Retiré le 26/11/2026, avant tout classement du corpus : 7 occurrences sur 10 de la référence hors sujet (guerres armées), au-delà du seuil de 50 % fixé avant la mesure ; la règle du domaine y donnait aussi des lieux (« au Kosovo ») (définitions, § 5.3). Plus extrait.",
+    "extraction": false
+   }
+  },
+  {
+   "expression": "nous sommes en guerre",
+   "liste": "I9 cadres de la guerre et de l'exception",
+   "variantes": [],
+   "motif": "nous sommes en guerre",
+   "voie": "rapport d'étude du 25/11/2026, piste 3 ; Agamben (2003), Scheppele (2018), Mannoni (2024)",
+   "inscription": "2026-11-26",
+   "retrospective": false,
+   "statut": "active",
+   "limites": "Hors sujet : guerres armées, opérations militaires, défense et industrie de défense, histoire, régimes légaux d'exception (loi de 1955, état d'urgence sanitaire, article 16)."
+  },
+  {
+   "expression": "économie de guerre",
+   "liste": "I9 cadres de la guerre et de l'exception",
+   "variantes": [
+    "économies de guerre"
+   ],
+   "motif": "[ée]conomies? de guerre",
+   "voie": "rapport d'étude du 25/11/2026, piste 3 ; Agamben (2003), Scheppele (2018), Mannoni (2024)",
+   "inscription": "2026-11-26",
+   "retrospective": false,
+   "statut": "retirée",
+   "limites": "Hors sujet : guerres armées, opérations militaires, défense et industrie de défense, histoire, régimes légaux d'exception (loi de 1955, état d'urgence sanitaire, article 16).",
+   "retrait": {
+    "date": "2026-11-26",
+    "raison": "Retiré le 26/11/2026, avant tout classement du corpus : 9 occurrences sur 10 de la référence hors sujet (industrie d'armement, défense), au-delà du seuil de 50 % fixé avant la mesure (définitions, § 5.3). Plus extrait.",
+    "extraction": false
+   }
+  },
+  {
+   "expression": "union sacrée",
+   "liste": "I9 cadres de la guerre et de l'exception",
+   "variantes": [
+    "unions sacrées"
+   ],
+   "motif": "unions? sacr[ée]es?",
+   "voie": "rapport d'étude du 25/11/2026, piste 3 ; Agamben (2003), Scheppele (2018), Mannoni (2024)",
+   "inscription": "2026-11-26",
+   "retrospective": false,
+   "statut": "active",
+   "limites": "Hors sujet : guerres armées, opérations militaires, défense et industrie de défense, histoire, régimes légaux d'exception (loi de 1955, état d'urgence sanitaire, article 16)."
+  }
+ ],
+ "historique": [
+  {
+   "date": "2026-11-19",
+   "changement": "Registre publié sous sa forme actuelle, seule source des listes : fiches inscrites les 16 et 17/11 reprises des définitions ; origine de « gouvernement des juges » corrigée (initiale de C. Viktorovitch)."
+  },
+  {
+   "date": "2026-11-21",
+   "changement": "Règle « Toute modification est un commit daté ; l'historique Git fait foi » remplacée par « Toute modification est datée et conservée » (dépôt privé) ; historique des changements publié.",
+   "empreinte": "e9afa8eb2ad262ef"
+  },
+  {
+   "date": "2026-11-21",
+   "changement": "Ouverture du registre, à la mise en ligne des listes de mots : les expressions inscrites jusqu'ici sont des rétrospectives ; une expression inscrite ensuite n'est comptée en temps réel qu'à partir de sa date d'inscription.",
+   "empreinte": "262190eada940837"
+  },
+  {
+   "date": "2026-11-22",
+   "changement": "Formulations rendues anonymes et sans vocabulaire de travail, sans changement de fond : origine des fiches (« lectures préparatoires du site, avec l'aide de l'IA »), raisons de retrait, titre et troisième règle.",
+   "empreinte": "1980ea3c547158c7"
+  },
+  {
+   "date": "2026-11-24",
+   "changement": "Premières inscriptions après l'ouverture : trois expressions repérées par un essai de détection automatique (proximité de sens), relues avant inscription. Leurs occurrences antérieures au 24/11/2026 sont des rétrospectives.",
+   "empreinte": "e5db4c6653585273"
+  },
+  {
+   "date": "2026-11-26",
+   "changement": "Sous-liste « allégeance à un ennemi étranger » ajoutée à la liste « hors de la communauté politique » (rapport d'étude du 25/11/2026) : cinq expressions et leurs variantes, retenues sur leur sens avant tout comptage de leurs emplois. Leurs occurrences antérieures au 26/11/2026 sont des rétrospectives.",
+   "empreinte": "cd82d8c62066d0f7"
+  },
+  {
+   "date": "2026-11-26",
+   "changement": "Famille « surveillance de l'espace public » ajoutée (rapport d'étude du 25/11/2026, piste 2) : dix termes, du terme fixé par la loi (« vidéoprotection ») aux plus marqués, retenus sur leur sens avant tout comptage de leurs emplois. Leurs occurrences antérieures au 26/11/2026 sont des rétrospectives.",
+   "empreinte": "1fd2095d12782990"
+  },
+  {
+   "date": "2026-11-26",
+   "changement": "Liste « cadres de la guerre et de l'exception » ajoutée, en essai (rapport d'étude du 25/11/2026, piste 3) : six cadres (état d'urgence, réarmement et guerre contre suivis d'un domaine ; « nous sommes en guerre », « économie de guerre », « union sacrée »), retenus sur leur sens avant tout comptage de leurs emplois. Leurs occurrences antérieures au 26/11/2026 sont des rétrospectives.",
+   "empreinte": "353ef3b21c7aad5d"
+  },
+  {
+   "date": "2026-11-26",
+   "changement": "Liste « cadres de la guerre et de l'exception » : mesure faite, liste retenue avec quatre cadres. « Économie de guerre » et « guerre contre une cible » sont retirés avant tout classement du corpus, leur hors sujet dépassant 50 % dans la référence (définitions, § 5.3).",
+   "empreinte": "ac69c210be1dfb6c"
+  },
+  {
+   "date": "2026-11-27",
+   "changement": "Liste « cadres de la guerre et de l'exception », correction datée de la règle du domaine, faite après la mesure : « bien », « rien » et « combien » ne sont plus pris pour des adjectifs en « -ien » (« état d'urgence bien singulier ») ; après « réarmement de, du, des », un adjectif placé avant le nom (« principaux », « grands », « nouveaux »…) est sauté et le domaine est le nom qui suit (« réarmement des principaux dispositifs » : « dispositifs »). Définitions, § 5.3.",
+   "empreinte": "c5daeb137549d9a1"
+  }
+ ]
+}

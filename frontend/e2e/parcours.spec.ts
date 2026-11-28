@@ -1,0 +1,154 @@
+import { expect, test } from '@playwright/test'
+import { attendrePage, cliquerMenu, pasDeDebordement, surveillerConsole, texteContenu } from './outils'
+
+// Entrées du menu principal et adresse attendue
+const MENU: [string, string][] = [
+  ['Gouvernement et Parlement', '/gouvernement-et-parlement'],
+  ['Conseil constitutionnel', '/conseil-constitutionnel'],
+  ['Débats', '/debats'],
+  ['Thèmes', '/themes'],
+  ['Comprendre', '/comprendre'],
+]
+
+// Bug du 02/11/2026 (légende parasite sur l'hémicycle en arrivant par le menu) généralisé : une page atteinte par
+// le menu, après une page d'indicateur, doit afficher exactement ce qu'affiche son chargement direct.
+for (const [libelle, chemin] of MENU) {
+  test(`menu « ${libelle} » : même contenu qu'au chargement direct, sans erreur ni débordement`, async ({ page }) => {
+    const erreurs = surveillerConsole(page)
+    await page.goto('/indicateurs/conseil-constitutionnel') // charge les composants des graphiques (légende…)
+    await attendrePage(page)
+    await cliquerMenu(page, libelle)
+    await expect(page).toHaveURL(chemin)
+    await attendrePage(page)
+    const parMenu = await texteContenu(page)
+    await pasDeDebordement(page)
+    await page.reload()
+    await attendrePage(page)
+    expect(parMenu).toBe(await texteContenu(page))
+    expect(erreurs).toEqual([])
+  })
+}
+
+// Bug du 02/11/2026 (clés useFetch fixes) : après un clic sur une législature, le niveau suivant affichait les données
+// de toutes les législatures, et seulement en navigation dans le navigateur.
+for (const [page_, lien] of [['/indicateurs/49-3', '17e'], ['/indicateurs/motions-de-censure', '17e'], ['/indicateurs/conseil-constitutionnel', '17e']] as const) {
+  test(`drill-down ${page_} → ${lien} : mêmes données qu'au rechargement`, async ({ page }) => {
+    const erreurs = surveillerConsole(page)
+    await page.goto(page_)
+    await attendrePage(page)
+    // lien de la ligne de la législature (son texte peut porter les années : « 17e depuis 2024 »)
+    await page.locator(`#donnees a[href$="/17"]`).first().click()
+    await expect(page).toHaveURL(`${page_}/17`)
+    await attendrePage(page)
+    const parClic = await texteContenu(page)
+    await page.reload()
+    await attendrePage(page)
+    expect(parClic).toBe(await texteContenu(page))
+    // retour arrière : la page de départ est rendue de nouveau, à l'identique
+    await page.goBack()
+    await expect(page).toHaveURL(page_)
+    expect(erreurs).toEqual([])
+  })
+}
+
+// Bug du 02/11/2026 (dates des législatures disparues) : les années sous chaque législature sont affichées
+test('années des législatures sous les barres (49.3)', async ({ page }) => {
+  await page.goto('/indicateurs/49-3')
+  await attendrePage(page)
+  await expect(page.locator('main')).toContainText('2017')
+  await expect(page.locator('main')).toContainText('depuis 2024')
+})
+
+// Jalon 2 : drill-down de C5, législature puis année (demande du porteur du 14/11/2026)
+test('C5 : législature puis année, jusqu\'à la liste des décisions', async ({ page }) => {
+  const erreurs = surveillerConsole(page)
+  await page.goto('/indicateurs/conseil-constitutionnel/cavaliers')
+  await attendrePage(page)
+  await page.getByRole('link', { name: '16e', exact: true }).first().click()
+  await expect(page).toHaveURL('/indicateurs/conseil-constitutionnel/cavaliers/16')
+  await attendrePage(page)
+  await page.locator('#donnees').getByRole('link', { name: '2023-2024', exact: true }).click()
+  await expect(page).toHaveURL('/indicateurs/conseil-constitutionnel/cavaliers/16/2023-2024')
+  await attendrePage(page)
+  await expect(page.locator('main')).toContainText('2023-863 DC')
+  await pasDeDebordement(page)
+  expect(erreurs).toEqual([])
+})
+
+// Thème choisi gardé d'une page à l'autre (navigation dans le site et rechargement)
+test('thème sombre conservé en naviguant', async ({ page }) => {
+  await page.goto('/')
+  await attendrePage(page)
+  const html = page.locator('html')
+  const avant = await html.getAttribute('data-theme')
+  await page.locator('.bouton-theme').click()
+  const choisi = await html.getAttribute('data-theme')
+  expect(choisi).not.toBe(avant)
+  await page.goto('/comprendre')
+  await page.getByRole('main').getByRole('link', { name: 'Glossaire', exact: true }).click()
+  await expect(html).toHaveAttribute('data-theme', choisi!)
+  await page.reload()
+  await expect(html).toHaveAttribute('data-theme', choisi!)
+})
+
+// Terme souligné → définition du glossaire
+test('terme du glossaire : lien vers sa définition', async ({ page }) => {
+  await page.goto('/indicateurs/49-3')
+  await attendrePage(page)
+  await page.locator('main a.terme', { hasText: 'motion de censure' }).first().click()
+  await expect(page).toHaveURL('/glossaire/motion-de-censure')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Motion de censure/)
+})
+
+// Correctif du 04/11/2026 : « précédent » ramène à la position de lecture
+test('retour arrière : position de lecture rétablie', async ({ page }) => {
+  await page.goto('/indicateurs/49-3')
+  await attendrePage(page)
+  await page.evaluate(() => window.scrollTo(0, 600))
+  await page.waitForTimeout(200)
+  const avant = await page.evaluate(() => window.scrollY)
+  // clic sans défilement : Playwright amènerait sinon le lien à l'écran, et la position de départ changerait
+  await page.evaluate(() => (document.querySelector('main a.terme') as HTMLElement).click())
+  await expect(page).toHaveURL(/\/glossaire\//)
+  await attendrePage(page)
+  await page.goBack()
+  await attendrePage(page)
+  // la position est appliquée une fois la page affichée et assez haute (graphiques rendus) : jusqu'à 3 s
+  await expect.poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - avant), { timeout: 3000 }).toBeLessThan(40)
+})
+
+// Pages générales et pages du jalon 2 : ni erreur, ni débordement à 375 px
+const PAGES = [
+  '/', '/donnees-personnelles', '/mentions-legales', '/credits', '/sources-et-corrections', '/donnees',
+  '/methodologie/droits-et-libertes', '/indicateurs/droits-et-libertes/familles',
+  '/indicateurs/droits-et-libertes/lois-jamais-examinees', '/indicateurs/droits-et-libertes/censures-qpc-sans-controle-prealable',
+  '/indicateurs/droits-et-libertes/17', '/methode/h', '/methode/c5', '/glossaire/cavalier-legislatif',
+]
+for (const chemin of PAGES) {
+  test(`page ${chemin} : sans erreur ni débordement`, async ({ page }) => {
+    const erreurs = surveillerConsole(page)
+    const r = await page.goto(chemin)
+    expect(r?.status()).toBe(200)
+    await attendrePage(page)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await pasDeDebordement(page)
+    expect(erreurs).toEqual([])
+  })
+}
+
+// Trouvé par ces tests le 15/11/2026 : en rétrécissant la fenêtre sans recharger, les grilles en « 1fr » gardaient la
+// largeur des graphiques et des tableaux (page Droits et libertés : 580 px de large pour 440 px de fenêtre) ; et
+// l'en-tête débordait entre 1 201 et 1 360 px depuis l'entrée « Droits et libertés » du menu.
+test('fenêtre rétrécie puis élargie : jamais de débordement', async ({ page }, info) => {
+  test.skip(info.project.name !== 'ordinateur', 'redimensionnement testé une fois')
+  for (const chemin of ['/', '/indicateurs/droits-et-libertes', '/indicateurs/conseil-constitutionnel', '/methodologie/droits-et-libertes']) {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto(chemin)
+    await attendrePage(page)
+    for (const largeur of [1360, 1240, 1024, 800, 440, 375, 1280]) {
+      await page.setViewportSize({ width: largeur, height: 900 })
+      await page.waitForTimeout(600) // redimensionnement des graphiques (autoresize)
+      await pasDeDebordement(page)
+    }
+  }
+})

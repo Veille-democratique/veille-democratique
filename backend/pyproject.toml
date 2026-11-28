@@ -1,0 +1,32 @@
+[project]
+name = "observatoire-backend"
+version = "0.1.0"
+description = "Backend de l'observatoire citoyen des décisions politiques (Django + Django Ninja)"
+requires-python = ">=3.12"
+dependencies = [
+    "django>=6.1,<6.2",
+    "django-ninja>=1.7,<2",
+    "psycopg[binary]>=3.3,<4",
+    "dj-database-url>=3.1,<4",
+    "requests>=2.34,<3",
+    "gunicorn>=26.2,<28",  # serveur d'application en production (derrière Apache)
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9", "pytest-django>=4.14", "ruff>=0.17", "pip-audit>=2.10"]
+
+[tool.setuptools]
+packages = []
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+python_files = ["test_*.py"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

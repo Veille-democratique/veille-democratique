@@ -1,0 +1,124 @@
+/* Style institutionnel sobre (docs/jalon1/maquette.md) — sans DSFR ni police Marianne. */
+:root {
+  --encre: #1e1e28; --encre-douce: #555a66; --fond: #ffffff; --fond-doux: #f4f5f7;
+  --accent: #1f3a93; --accent-clair: #e8ecf8; --bordure: #d8dbe2; --alerte: #8a5a00; --fond-alerte: #fff4dc;
+  --invite: #1b6e3c; /* phrase « Cliquez sur une barre… » (porteur, 05/11/2026) ; contraste 6,3:1 */
+  --largeur: 72rem;
+  /* Séries de données (miroir de PALETTES dans useObservatoire.ts) : --p- couleur du graphique, --t- texte lisible */
+  --p-principale: #1f3a93; --p-secondaire: #6f86c9; --p-conformite: #6f86c9; --p-nc_partielle: #c0612b; --p-nc_totale: #7a1f1f;
+  --p-cat1: #2a78d6; --p-cat2: #eb6834; --p-cat3: #1baf7a; --p-cat4: #eda100; --p-cat5: #e87ba4; --p-cat6: #008300; --p-autres: #858585;
+  --t-principale: #1f3a93; --t-secondaire: #4f67b5; --t-conformite: #4f67b5; --t-nc_partielle: #a8521f; --t-nc_totale: #7a1f1f;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--encre); background: var(--fond); line-height: 1.55;
+}
+/* Thème sombre : choix du visiteur (bouton, attribut data-theme) ou, à défaut, réglage du système. */
+:root { color-scheme: light; }
+:root[data-theme="sombre"] {
+  color-scheme: dark;
+  --encre: #e9eaee; --encre-douce: #b3b7c2; --fond: #14161c; --fond-doux: #1d2029; --accent: #9db1f5;
+  --accent-clair: #252c44; --bordure: #343846; --alerte: #f3c46b; --fond-alerte: #3a2f16; --invite: #6fcf8e;
+    --p-principale: #9db1f5; --p-secondaire: #4d63b0; --p-conformite: #4d63b0; --p-nc_partielle: #e8925a; --p-nc_totale: #c94a4a;
+    --p-cat1: #3987e5; --p-cat2: #d95926; --p-cat3: #199e70; --p-cat4: #c98500; --p-cat5: #d55181; --p-cat6: #0ca30c; --p-autres: #8c8c8c;
+    --t-principale: #9db1f5; --t-secondaire: #7088d6; --t-conformite: #7088d6; --t-nc_partielle: #e8925a; --t-nc_totale: #e07070;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="clair"]) {
+    color-scheme: dark;
+    --encre: #e9eaee; --encre-douce: #b3b7c2; --fond: #14161c; --fond-doux: #1d2029; --accent: #9db1f5;
+    --accent-clair: #252c44; --bordure: #343846; --alerte: #f3c46b; --fond-alerte: #3a2f16; --invite: #6fcf8e;
+    --p-principale: #9db1f5; --p-secondaire: #4d63b0; --p-conformite: #4d63b0; --p-nc_partielle: #e8925a; --p-nc_totale: #c94a4a;
+    --p-cat1: #3987e5; --p-cat2: #d95926; --p-cat3: #199e70; --p-cat4: #c98500; --p-cat5: #d55181; --p-cat6: #0ca30c; --p-autres: #8c8c8c;
+    --t-principale: #9db1f5; --t-secondaire: #7088d6; --t-conformite: #7088d6; --t-nc_partielle: #e8925a; --t-nc_totale: #e07070;
+  }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+body { margin: 0; }
+a { color: var(--accent); }
+.conteneur { max-width: var(--largeur); margin: 0 auto; padding: 0 1rem; }
+h1 { font-size: 1.9rem; line-height: 1.2; margin: 1.5rem 0 .5rem; }
+h2 { font-size: 1.3rem; margin: 2rem 0 .6rem; }
+.chapo { font-size: 1.1rem; color: var(--encre-douce); max-width: 50rem; }
+table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: .95rem; }
+caption { text-align: left; font-weight: 600; padding: .4rem 0; }
+th, td { border-bottom: 1px solid var(--bordure); padding: .45rem .5rem; text-align: left; vertical-align: top; }
+th { background: var(--fond-doux); }
+td.nombre, th.nombre { text-align: right; font-variant-numeric: tabular-nums; }
+.carte { border: 1px solid var(--bordure); border-radius: .4rem; padding: 1rem 1.2rem; background: var(--fond); }
+.fil-ariane { font-size: .9rem; margin-top: 1rem; color: var(--encre-douce); }
+.fil-ariane a { text-decoration: none; }
+.source { font-size: .85rem; color: var(--encre-douce); }
+.grille { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+/* minmax(0, 1fr) et non 1fr : sinon un tableau large élargit la colonne au lieu de défiler (redimensionnement de la
+   fenêtre, tests de parcours E6 du 15/11/2026) */
+@media (max-width: 52rem) { .grille { grid-template-columns: minmax(0, 1fr); } }
+
+/* Focus clavier et sélection aux couleurs du site */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+::selection { background: var(--accent-clair); color: var(--encre); }
+/* Tableaux : défilement horizontal sur petit écran plutôt que des colonnes écrasées */
+.defilant { overflow-x: auto; margin: 1rem 0; }
+.defilant > table { margin: 0; min-width: 36rem; }
+.defilant:focus-visible { outline-offset: 4px; }
+td.date { white-space: nowrap; }
+.empreinte { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: .8rem; word-break: break-all; }
+.visuellement-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Contrôles de formulaire : cibles tactiles confortables, couleurs du thème */
+input[type="radio"], input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); margin: 0; }
+label:has(> input[type="radio"]) { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.75rem; cursor: pointer; }
+input[type="date"] { font: inherit; min-height: 2.75rem; padding: 0 .6rem; border: 1px solid var(--bordure); border-radius: .4rem;
+  background: var(--fond); color: var(--encre); }
+/* Défilement doux vers les ancres, sauf si le visiteur réduit les animations */
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+[id] { scroll-margin-top: 1rem; }
+/* Colonnes de tableau aux couleurs des séries du graphique (contraste du texte vérifié) */
+.serie-principale { --t: var(--t-principale); --p: var(--p-principale); }
+/* Palette par catégorie des familles de termes (L6, décision du porteur du 19/11/2026) : six teintes de la palette
+   de référence du skill dataviz, validées (daltonismes, clair et sombre) ; gris pour « autres termes » */
+.serie-cat1 { --p: var(--p-cat1); } .serie-cat2 { --p: var(--p-cat2); } .serie-cat3 { --p: var(--p-cat3); }
+.serie-cat4 { --p: var(--p-cat4); } .serie-cat5 { --p: var(--p-cat5); } .serie-cat6 { --p: var(--p-cat6); }
+.serie-autres { --p: var(--p-autres); }
+.serie-secondaire { --t: var(--t-secondaire); --p: var(--p-secondaire); }
+.serie-conformite { --t: var(--t-conformite); --p: var(--p-conformite); }
+.serie-nc_partielle { --t: var(--t-nc_partielle); --p: var(--p-nc_partielle); }
+.serie-nc_totale { --t: var(--t-nc_totale); --p: var(--p-nc_totale); }
+th[class*="serie-"], td[class*="serie-"] { color: var(--t); }
+.pastille-serie { display: inline-block; width: .7rem; height: .7rem; border-radius: 2px; background: var(--p);
+  margin-right: .35rem; }
+td.type-texte { white-space: nowrap; font-weight: 500; }
+.defilant.large > table { min-width: 52rem; }
+.defilant.etroit > table { min-width: 0; }
+/* Première colonne figée pendant le défilement horizontal (intitulé de la ligne toujours visible ; revue UX du
+   jalon 3, 19/11/2026) ; légende du tableau gardée dans la zone visible */
+.defilant > table > caption { position: sticky; left: 0; max-width: calc(100vw - 2rem); }
+.defilant.figee :is(th, td):first-child { position: sticky; left: 0; z-index: 1; background: var(--fond);
+  box-shadow: inset -1px 0 var(--bordure); }
+.defilant.figee :is(thead, tfoot) th:first-child { background: var(--fond-doux); }
+@media (max-width: 40rem) { .defilant.figee :is(th, td):first-child { max-width: 9.5rem; } }
+/* Invite au drill-down, au-dessus de chaque graphique cliquable (demande du porteur du 05/11/2026) */
+.invite { font-style: italic; color: var(--invite); margin: .4rem 0 .2rem; }
+
+/* Listes de lois du jalon 2 (droits et libertés) : filtres, avertissements, étiquettes ; sur petit écran, une
+   fiche par loi plutôt qu'un tableau à défilement horizontal (14/11/2026) */
+.avertissement { background: var(--fond-alerte); border-left: 3px solid var(--alerte); padding: .6rem .9rem; border-radius: .4rem; max-width: 50rem; }
+.filtres { border: 1px solid var(--bordure); border-radius: .4rem; margin: 1rem 0; display: flex; gap: 1rem 1.5rem; flex-wrap: wrap; }
+.filtres label { display: flex; flex-direction: column; gap: .2rem; font-size: .95rem; }
+.filtres select { max-width: 100%; }
+.mention-loi { display: inline-block; margin-left: .4rem; font-size: .8rem; padding: 0 .4rem; border: 1px solid var(--bordure); border-radius: .4rem; color: var(--encre-douce); }
+.intitule-mobile { display: none; }
+@media (max-width: 40rem) {
+  .defilant.fiches > table { min-width: 0; }
+  .fiches thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .fiches tr, .fiches td { display: block; }
+  .fiches tr { border-bottom: 1px solid var(--bordure); padding: .6rem 0; }
+  .fiches td { border: 0; padding: .2rem 0; }
+  .intitule-mobile { display: inline; }
+}
+/* Nombre donné à titre indicatif à côté d'une part ou d'un compte principal (listes de mots) */
+.effectif { color: var(--encre-douce); font-size: .9em; }
+/* Ligne « Total » des tableaux (22/11/2026) */
+tfoot :is(th, td) { font-weight: 600; border-top: 2px solid var(--bordure); }
+/* Liens vers d'autres sites, ouverts dans un nouvel onglet (plugins/liens-externes.client.ts) : flèche visible et
+   texte lu par les lecteurs d'écran (22/11/2026) */
+a[href^="http"]:not([href^="https://veille-democratique.fr"])::after {
+  content: "\2197" / " (nouvel onglet)"; font-size: .75em; margin-left: .15em; color: var(--encre-douce); text-decoration: none; display: inline-block;
+}

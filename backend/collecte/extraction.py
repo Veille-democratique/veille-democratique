@@ -1,0 +1,183 @@
+"""Lecture des objets contenus dans les archives sources.
+
+Chaque objet est renvoyé sous la forme (identifiant_source, contenu JSON).
+- AN (zip de fichiers JSON) : identifiant = « L<législature de l'archive>/<uid> » pour les
+  dossiers et scrutins (une même fiche peut figurer dans plusieurs archives), « <uid> » pour AMO30.
+  Les votes nominatifs des scrutins sont retirés (décision du 01/11/2026).
+- DILA (tar.gz de fichiers XML) : identifiant = nom du fichier sans extension
+  (ex. CONSTEXT000039795179) ; le XML est conservé tel quel dans {"xml": ...}.
+"""
+
+import json
+import re
+import tarfile
+import zipfile
+from collections.abc import Iterator
+from pathlib import Path
+
+
+def retirer_votes_nominatifs(scrutin: dict) -> dict:
+    groupes = (
+        scrutin.get("scrutin", {})
+        .get("ventilationVotes", {})
+        .get("organe", {})
+        .get("groupes", {})
+        .get("groupe", [])
+    )
+    for groupe in groupes if isinstance(groupes, list) else [groupes]:
+        if isinstance(groupe, dict):
+            groupe.get("vote", {}).pop("decompteNominatif", None)
+    return scrutin
+
+
+def objets_archive_an(
+    chemin: Path, legislature: int | None, scrutins: bool = False
+) -> Iterator[tuple[str, dict]]:
+    prefixe = f"L{legislature}/" if legislature else ""
+    with zipfile.ZipFile(chemin) as archive:
+        for nom in archive.namelist():
+            if not nom.endswith(".json"):
+                continue
+            contenu = json.loads(archive.read(nom))
+            if scrutins:
+                contenu = retirer_votes_nominatifs(contenu)
+            yield prefixe + Path(nom).stem, contenu
+
+
+def objets_archive_dila(chemin: Path) -> Iterator[tuple[str, dict]]:
+    with tarfile.open(chemin, "r:gz") as archive:
+        for membre in archive:
+            if membre.isfile() and membre.name.endswith(".xml"):
+                fichier = archive.extractfile(membre)
+                if fichier is not None:
+                    yield Path(membre.name).stem, {"xml": fichier.read().decode("utf-8")}
+
+
+def objets_csv_senat(chemin: Path) -> Iterator[tuple[str, dict]]:
+    """promulguees.csv du Sénat (ISO-8859-1, séparateur « ; ») : une ligne par loi, repérée par son numéro."""
+    import csv
+
+    with open(chemin, encoding="latin-1", newline="") as f:
+        for ligne in csv.DictReader(f, delimiter=";"):
+            numero = (ligne.get("Numéro de la loi") or "").strip()
+            if numero:
+                yield numero, {k.strip(): (v or "").strip() for k, v in ligne.items() if k}
+
+
+# Composition du Sénat : appartenances à garder (période du site, depuis le début de la 15e législature)
+SENAT_DEPUIS = "2017-06-21"
+
+
+def _tables_dump(chemin: Path, noms: set[str]) -> dict[str, list[dict]]:
+    """Lignes des tables `noms` d'un dump PostgreSQL (blocs COPY … FROM stdin), en dictionnaires ;
+    \\N vaut None."""
+    import io
+    import zipfile
+
+    tables: dict[str, list[dict]] = {n: [] for n in noms}
+    with zipfile.ZipFile(chemin) as z, z.open(z.namelist()[0]) as f:
+        colonnes, table = None, None
+        for ligne in io.TextIOWrapper(f, encoding="utf-8"):
+            if table is None:
+                if ligne.startswith("COPY ") and (nom := ligne.split()[1]) in noms:
+                    table, colonnes = nom, ligne[ligne.index("(") + 1 : ligne.index(")")].split(", ")
+                continue
+            if ligne.startswith("\\."):
+                table = None
+                continue
+            valeurs = [None if v == "\\N" else v for v in ligne.rstrip("\n").split("\t")]
+            tables[table].append(dict(zip(colonnes, valeurs, strict=True)))
+    return tables
+
+
+FICHE_SENATEUR = re.compile(r'href="(/senateur/[a-z0-9_-]+?(\d{5}[a-z])\.html)"')
+
+
+def fiches_senateurs(html: str) -> dict[str, str]:
+    """{matricule : adresse de la fiche} lus dans une liste des sénateurs de senat.fr (liens finissant par le
+    matricule en minuscules, ex. /senateur/larcher_gerard86034e.html)."""
+    return {m.upper(): f"https://www.senat.fr{chemin}" for chemin, m in FICHE_SENATEUR.findall(html)}
+
+
+def objets_senateurs(chemin: Path, fiches: dict[str, str] | None = None) -> Iterator[tuple[str, dict]]:
+    """Base des sénateurs (export_sens.zip) : un objet par groupe politique (libellés datés) et un par
+    sénateur ayant appartenu à un groupe depuis le 21/06/2017 (identité et appartenances datées). Ni adresse,
+    ni date de naissance, ni courriel : seuls les champs affichés sont gardés."""
+    t = _tables_dump(chemin, {"sen", "grppol", "libgrppol", "memgrppol", "elusen"})
+    jour = lambda v: v[:10] if v else None  # noqa: E731
+    libelles: dict[str, list[dict]] = {}
+    for x in t["libgrppol"]:
+        libelles.setdefault(x["grppolcod"], []).append(
+            {
+                "debut": jour(x["libgrppoldatdeb"]),
+                "fin": jour(x["libgrppoldatfin"]),
+                "abrege": x["evelic"] or "",
+                "libelle": x["evelil"] or x["evelib"] or "",
+            }
+        )
+    for g in t["grppol"]:
+        yield (
+            f"groupe-{g['grppolcod']}",
+            {
+                "code": g["grppolcod"],
+                "abrege": g["grppolliccou"] or "",
+                "libelle": g["grppollilcou"] or "",
+                "debut": jour(g["grppoldatcre"]),
+                "fin": jour(g["grppoldatfin"]),
+                "libelles": sorted(libelles.get(g["grppolcod"], []), key=lambda x: x["debut"] or ""),
+            },
+        )
+    appartenances: dict[str, list[dict]] = {}
+    for m in t["memgrppol"]:
+        if m["memgrppoldatfin"] and m["memgrppoldatfin"][:10] < SENAT_DEPUIS:
+            continue
+        appartenances.setdefault(m["senmat"], []).append(
+            {
+                "id": m["memgrppolid"],
+                "groupe": m["grppolcod"],
+                "type": m["typapppolcod"],
+                "debut": jour(m["memgrppoldatdeb"]),
+                "fin": jour(m["memgrppoldatfin"]),
+            }
+        )
+    # Mandats de sénateur : une appartenance à un groupe peut survivre à la fin du mandat (ministre remplacé,
+    # démission) ; seules les appartenances pendant un mandat sont comptées (transformation)
+    mandats: dict[str, list[dict]] = {}
+    for e in t["elusen"]:
+        if not (e["eludatfin"] and e["eludatfin"][:10] < SENAT_DEPUIS):
+            mandats.setdefault(e["senmat"], []).append(
+                {"debut": jour(e["eludatdeb"]), "fin": jour(e["eludatfin"])}
+            )
+    for s in t["sen"]:
+        if s["senmat"] in appartenances:
+            yield (
+                f"senateur-{s['senmat']}",
+                {
+                    "matricule": s["senmat"],
+                    "civilite": s["quacod"] or "",
+                    "prenom": s["senprenomuse"] or "",
+                    "nom": s["sennomuse"] or "",
+                    "nom_tri": s["sennomusecap"] or "",
+                    "url": (fiches or {}).get(s["senmat"], ""),
+                    "appartenances": sorted(
+                        appartenances[s["senmat"]], key=lambda x: (x["debut"] or "", x["id"])
+                    ),
+                    "mandats": sorted(mandats.get(s["senmat"], []), key=lambda x: x["debut"] or ""),
+                },
+            )
+
+
+def texte_pdf(chemin: Path) -> str:
+    """Texte d'un PDF par `pdftotext -layout` (poppler-utils), comme dans explorations/tables_cc.py :
+    la mise en page (retraits, numéros de rubrique) porte le plan de classement."""
+    import shutil
+    import subprocess
+
+    if shutil.which("pdftotext") is None:
+        raise RuntimeError("pdftotext absent : installer le paquet poppler-utils (docs/exploitation.md)")
+    return subprocess.run(
+        ["pdftotext", "-layout", "-enc", "UTF-8", str(chemin), "-"],
+        capture_output=True,
+        check=True,
+        timeout=600,
+    ).stdout.decode("utf-8", errors="replace")

@@ -1,0 +1,24 @@
+# Services de développement (décision du 01/11/2026 : Docker Compose pour PostgreSQL et Redis,
+# Python et Node.js installés localement). Versions à aligner sur celles du VPS.
+# Démarrer : docker compose up -d    Arrêter : docker compose down
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-observatoire}
+      POSTGRES_USER: ${POSTGRES_USER:-observatoire}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?définir POSTGRES_PASSWORD dans .env}
+    ports:
+      - "127.0.0.1:5432:5432"   # écoute locale uniquement
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-observatoire}"]
+      interval: 5s
+      retries: 10
+  redis:
+    image: redis:8
+    ports:
+      - "127.0.0.1:6379:6379"
+volumes:
+  pgdata:

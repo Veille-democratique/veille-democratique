@@ -1,0 +1,1689 @@
+"""Transformation du brut courant en faits (feuille de route, étape 5).
+
+Principe : les faits sont une fonction du brut courant. Chaque exécution reconstruit l'ensemble
+des faits dans une transaction (suppression puis recréation), ce qui garantit qu'aucun fait ne
+survit à une correction de la source. Les corrections automatiques sont réenregistrées à chaque
+exécution ; les corrections saisies à la main (préfixe de justification « Manuelle ») sont conservées.
+
+Les règles appliquées sont celles validées lors des inspections (docs/sources/*.md).
+"""
+
+import datetime as dt
+import logging
+import re
+import xml.etree.ElementTree as ET
+from collections import Counter, defaultdict
+from dataclasses import dataclass, field
+
+from django.db import transaction
+from django.utils.text import slugify
+
+from collecte import legifrance as api_legifrance
+from collecte import site_cc as site_cc_collecte
+from collecte.models import EnregistrementBrut, Source
+
+from . import an, c5, composition_conseil, correspondance, lois_anciennes, qpc, site_cc, tables_cc
+from . import legifrance as historique
+from .censures import MOTIFS_MODELE, REGLES_VERSION, censures, normaliser
+from .models import (
+    AppartenanceGroupe,
+    AppartenanceGroupeSenat,
+    Censure,
+    ClassementCensure,
+    ClassementTable,
+    Correction,
+    CorrespondanceRubrique,
+    DecisionCC,
+    Depute,
+    DispositionCensuree,
+    DossierLegislatif,
+    Engagement493,
+    FamilleNorme,
+    GroupePolitique,
+    GroupeSenat,
+    Legislature,
+    LibelleGroupeSenat,
+    Loi,
+    LoiCiteeQPC,
+    LoiTheme,
+    MembreConseil,
+    ModeRattachement,
+    MotionCensure,
+    PresenceDecision,
+    RubriqueTable,
+    SaisineDC,
+    Scrutin,
+    ScrutinGroupe,
+    Senateur,
+    Session,
+    Theme,
+)
+from .normes import norme_principale
+from .sessions import annee_parlementaire, bornes_session_ordinaire, type_session
+
+journal = logging.getLogger(__name__)
+
+# début de la période du jalon 2 (axe C depuis 2010, décision du 08/11/2026)
+DEBUT_JALON2 = dt.date(2010, 1, 1)
+SOURCE_MEMBRES = "https://www.conseil-constitutionnel.fr/les-membres-depuis-1959"
+TITRES_TRAITE = (
+    "autorisant la ratification",
+    "autorisant l'approbation",
+    "autorisant l’approbation",
+    "autorisant l’adhésion",
+    "autorisant l'adhésion",
+    "autorisant l'accession",
+    "autorisant l’accession",
+)
+SANS_NUMERO_SITE_CC = (
+    "Décision lue sur le site du Conseil (absente de CONSTIT), sans numéro de loi ; "
+    "loi unique de même titre promulguée dans le mois"
+)
+SANS_NUMERO_CONSTIT = (
+    "Numéro de la loi déférée absent de CONSTIT ; loi unique de même titre promulguée dans le mois"
+)
+FENETRE_VOTE_JOURS = (1, 10)  # écart admis entre engagement (ou dépôt) et vote d'une motion
+MOIS = {
+    m: i
+    for i, m in enumerate(
+        "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(), 1
+    )
+}
+
+
+@dataclass
+class Rapport:
+    comptes: Counter = field(default_factory=Counter)
+    alertes: list[str] = field(default_factory=list)
+
+    def alerte(self, message: str):
+        self.alertes.append(message)
+        journal.warning(message)
+
+
+def _normaliser_titre(titre: str) -> str:
+    """Titre comparable : minuscules, sans « loi » initial ni « n° … du … » (titres du Sénat et de DOLE),
+    tirets et espaces uniformisés."""
+    t = re.sub(r"[\u2010-\u2015]", "-", titre.lower())
+    t = re.sub(r"\s+", " ", t.replace("\u00a0", " ")).strip()
+    return re.sub(r"^loi (organique )?(n° ?[\d-]+ du \d+(er)? \S+ \d{4} )?", "", t)
+
+
+def _jour(valeur):
+    return dt.date.fromisoformat(valeur[:10]) if valeur else None
+
+
+def _trace(brut: EnregistrementBrut, identifiant: str, url: str = "") -> dict:
+    return {
+        "identifiant_source": identifiant,
+        "url_source": url,
+        "enregistrement_brut": brut,
+        "date_verification": brut.derniere_collecte.date_collecte,
+    }
+
+
+def _texte(valeur) -> str:
+    """Champ texte AMO30 ; les valeurs absentes sont publiées comme {"@xsi:nil": "true"}."""
+    return valeur.strip() if isinstance(valeur, str) else ""
+
+
+def _siege(mandat: dict) -> int | None:
+    p = (mandat.get("mandature") or {}).get("placeHemicycle")
+    return int(p) if isinstance(p, str) and p.isdigit() else None
+
+
+def _circonscription(mandat: dict) -> str:
+    lieu = ((mandat.get("election") or {}).get("lieu")) or {}
+    dep, num = _texte(lieu.get("departement")), _texte(lieu.get("numCirco"))
+    if not dep:
+        return ""
+    return f"{dep} ({num}{'re' if num == '1' else 'e'})" if num else dep
+
+
+def _mandat_a(sieges: list, jour: dt.date):
+    """Mandat de député en cours à cette date (le plus récent s'il y en a plusieurs), ou None."""
+    en_cours = [s for s in sieges if s[0] <= jour and (s[1] is None or s[1] >= jour)]
+    return max(en_cours, key=lambda s: s[0]) if en_cours else None
+
+
+def decouper_themes(texte: str) -> list[str]:
+    """« Budget, Économie et finances, fiscalité, Société » → 3 thèmes : un morceau qui commence par une
+    minuscule prolonge le thème précédent (« Économie et finances, fiscalité », « PME, commerce et
+    artisanat »)."""
+    themes: list[str] = []
+    for morceau in (m.strip() for m in texte.split(",")):
+        if not morceau:
+            continue
+        if themes and morceau[0].islower():
+            themes[-1] = f"{themes[-1]}, {morceau}"
+        else:
+            themes.append(morceau)
+    return themes
+
+
+def _bruts(source: str, cle: str | None = None):
+    qs = EnregistrementBrut.objects.filter(source=source, est_courant=True).select_related(
+        "derniere_collecte"
+    )
+    if cle:
+        qs = qs.filter(contenu__has_key=cle)
+    return qs.iterator(chunk_size=2000)
+
+
+def _par_uid_archive_recente(source: str, cle: str) -> dict[str, tuple[EnregistrementBrut, dict]]:
+    """Dédoublonne les objets présents dans plusieurs archives AN : garde l'archive la plus récente."""
+    meilleurs: dict[str, tuple[int, EnregistrementBrut, dict]] = {}
+    for brut in _bruts(source, cle):
+        archive = int(brut.identifiant_source.split("/")[0][1:]) if "/" in brut.identifiant_source else 0
+        objet = brut.contenu[cle]
+        uid = objet["uid"]
+        if uid not in meilleurs or archive > meilleurs[uid][0]:
+            meilleurs[uid] = (archive, brut, objet)
+    return {uid: (b, o) for uid, (_, b, o) in meilleurs.items()}
+
+
+# Faits supprimés puis recréés à chaque transformation, dans cet ordre (dépendances d'abord)
+FAITS_RECONSTRUITS = (
+    # jalon 2 : faits dérivés des décisions et des lois, reconstruits avec elles
+    LoiCiteeQPC,
+    SaisineDC,
+    ClassementCensure,
+    CorrespondanceRubrique,
+    DispositionCensuree,
+    Censure,
+    ClassementTable,
+    PresenceDecision,
+    RubriqueTable,
+    LoiTheme,
+    Theme,
+    MotionCensure,
+    Engagement493,
+    DecisionCC,
+    ScrutinGroupe,
+    Scrutin,
+    Loi,
+    DossierLegislatif,
+    AppartenanceGroupe,
+    Depute,
+    GroupePolitique,
+    # composition du Sénat (23/11/2026)
+    AppartenanceGroupeSenat,
+    LibelleGroupeSenat,
+    Senateur,
+    GroupeSenat,
+)
+
+
+class Transformation:
+    def __init__(self):
+        self.rapport = Rapport()
+        self.sessions: dict[tuple[str, str], Session] = {}
+        self.regles_censures: dict[tuple[int, int], tuple] = {}  # (décision, rang) -> norme des règles
+        # décision -> (rang, raisonnement) des censures au fond
+        self.segments_fond: dict[int, list[tuple[int, str]]] = defaultdict(list)
+        self.api_legifrance = None  # réponses gardées de l'API Légifrance, lues hors ligne à la demande
+        self.codes_legifrance: dict = {}
+        self.senat: dict[str, tuple] = {}  # numéro -> (brut, date de promulgation)
+        self.seances: dict = {}  # ECLI → séance lue dans « où siégeaient » (composition du Conseil)
+        self.loi_def_dc: list[tuple] = []  # (brut, décision XML, numéro, date, LOI_DEF) : DC depuis 1959
+        self.senat_par_date: dict[str, list[str]] = defaultdict(list)
+
+    @property
+    def debut_15e(self) -> dt.date:
+        lg = self.legs.get(15)
+        return lg.date_debut if lg else dt.date.max
+
+    # ---------- référentiels ----------
+
+    def legislatures(self):
+        for brut in _bruts(Source.AN_ACTEURS, "organe"):
+            o = brut.contenu["organe"]
+            if o.get("codeType") == "ASSEMBLEE" and o.get("legislature"):
+                vd = o.get("viMoDe") or {}
+                Legislature.objects.update_or_create(
+                    numero=int(o["legislature"]),
+                    defaults={"date_debut": _jour(vd.get("dateDebut")), "date_fin": _jour(vd.get("dateFin"))},
+                )
+        self.legs = {lg.numero: lg for lg in Legislature.objects.all()}
+        self.rapport.comptes["legislatures"] = len(self.legs)
+
+    def legislature_a_la_date(self, jour: dt.date) -> Legislature | None:
+        """Législature en cours à cette date ; entre deux législatures : la législature sortante."""
+        candidates = [lg for lg in self.legs.values() if lg.date_debut <= jour]
+        return max(candidates, key=lambda lg: lg.date_debut) if candidates else None
+
+    def session(self, jour: dt.date) -> Session:
+        cle = (annee_parlementaire(jour), type_session(jour))
+        if cle not in self.sessions:
+            debut, fin = bornes_session_ordinaire(cle[0])
+            bornes = {"date_debut": debut, "date_fin": fin} if cle[1] == "ordinaire" else {}
+            self.sessions[cle], _ = Session.objects.update_or_create(
+                annee_parlementaire=cle[0], type=cle[1], defaults=bornes
+            )
+        return self.sessions[cle]
+
+    # ---------- groupes et composition (AMO30) ----------
+
+    def groupes(self):
+        objets = []
+        for brut in _bruts(Source.AN_ACTEURS, "organe"):
+            o = brut.contenu["organe"]
+            if o.get("codeType") != "GP":
+                continue
+            vd = o.get("viMoDe") or {}
+            objets.append(
+                GroupePolitique(
+                    uid=o["uid"],
+                    libelle=o.get("libelle") or "",
+                    libelle_abrege=o.get("libelleAbrev") or "",
+                    couleur=(o.get("couleurAssociee") or "")[:7],
+                    date_debut=_jour(vd.get("dateDebut")),
+                    date_fin=_jour(vd.get("dateFin")),
+                    legislature=self.legs.get(int(o["legislature"])) if o.get("legislature") else None,
+                    **_trace(brut, o["uid"]),
+                )
+            )
+        GroupePolitique.objects.bulk_create(objets)
+        self.grp = {g.uid: g for g in GroupePolitique.objects.all()}
+        self.rapport.comptes["groupes"] = len(objets)
+
+        qualites = {"Membre": "membre", "Membre apparenté": "apparente", "Député non-inscrit": "non_inscrit"}
+        apps, deputes = [], []
+        for brut in _bruts(Source.AN_ACTEURS, "acteur"):
+            a = brut.contenu["acteur"]
+            uid = a["uid"]["#text"] if isinstance(a["uid"], dict) else a["uid"]
+            mandats = an.liste((a.get("mandats") or {}).get("mandat"))
+            # Mandats de député : siège (placeHemicycle, publié pour une partie seulement des mandats) et
+            # circonscription (election.lieu)
+            sieges = [
+                (_jour(m["dateDebut"]), _jour(m.get("dateFin")), _siege(m), _circonscription(m))
+                for m in mandats
+                if m.get("typeOrgane") == "ASSEMBLEE" and m.get("dateDebut")
+            ]
+            if sieges:
+                ident = ((a.get("etatCivil") or {}).get("ident")) or {}
+                deputes.append(
+                    Depute(
+                        uid=uid,
+                        civilite=_texte(ident.get("civ")),
+                        prenom=_texte(ident.get("prenom")),
+                        nom=_texte(ident.get("nom")),
+                        nom_tri=_texte(ident.get("alpha")),
+                        **_trace(brut, uid, f"https://www.assemblee-nationale.fr/dyn/deputes/{uid}"),
+                    )
+                )
+            for m in mandats:
+                mandat = _mandat_a(sieges, _jour(m["dateDebut"])) if m.get("dateDebut") else None
+                qualite = (m.get("infosQualite") or {}).get("codeQualite")
+                ref = (m.get("organes") or {}).get("organeRef")
+                groupe = self.grp.get(ref) if isinstance(ref, str) else None
+                if (
+                    m.get("typeOrgane") != "GP"
+                    or qualite not in qualites
+                    or not groupe
+                    or not m.get("dateDebut")
+                ):
+                    continue  # la présidence d'un groupe double l'appartenance : non comptée
+                apps.append(
+                    AppartenanceGroupe(
+                        acteur=uid,
+                        groupe=groupe,
+                        qualite=qualites[qualite],
+                        date_debut=_jour(m["dateDebut"]),
+                        date_fin=_jour(m.get("dateFin")),
+                        place_hemicycle=mandat[2]
+                        if (mandat := _mandat_a(sieges, _jour(m["dateDebut"])))
+                        else None,
+                        circonscription=mandat[3] if mandat else "",
+                        **_trace(brut, m.get("uid") or uid),
+                    )
+                )
+        AppartenanceGroupe.objects.bulk_create(apps, batch_size=2000)
+        Depute.objects.bulk_create(deputes, batch_size=2000)
+        self.rapport.comptes["appartenances"] = len(apps)
+        self.rapport.comptes["deputes"] = len(deputes)
+
+    # ---------- composition du Sénat (base des sénateurs) ----------
+
+    # Appartenance sans date de début publiée (anciennes, encore actives en 2017-2020 : P. Adnot, Y. Collin…)
+    DEBUT_NON_PUBLIE = dt.date(1900, 1, 1)
+
+    def composition_senat(self):
+        groupes, libelles = [], []
+        for brut in _bruts(Source.SENAT_SENATEURS, "code"):
+            g = brut.contenu
+            groupes.append(
+                GroupeSenat(
+                    code=g["code"], abrege=g["abrege"], libelle=g["libelle"], **_trace(brut, g["code"])
+                )
+            )
+        GroupeSenat.objects.bulk_create(groupes)
+        grp = {g.code: g for g in GroupeSenat.objects.all()}
+        for brut in _bruts(Source.SENAT_SENATEURS, "code"):
+            for x in brut.contenu["libelles"]:
+                if x["debut"]:
+                    libelles.append(
+                        LibelleGroupeSenat(
+                            groupe=grp[brut.contenu["code"]],
+                            date_debut=_jour(x["debut"]),
+                            date_fin=_jour(x["fin"]),
+                            abrege=x["abrege"][:40],
+                            libelle=x["libelle"][:255],
+                            **_trace(brut, brut.contenu["code"]),
+                        )
+                    )
+        LibelleGroupeSenat.objects.bulk_create(libelles, batch_size=2000)
+        qualites = {"N": "membre", "A": "apparente", "R": "rattache"}
+        senateurs, apps, ecartees = [], [], 0
+        for brut in _bruts(Source.SENAT_SENATEURS, "matricule"):
+            s = brut.contenu
+            sen = Senateur(
+                matricule=s["matricule"],
+                civilite=s["civilite"],
+                prenom=s["prenom"],
+                nom=s["nom"],
+                nom_tri=s["nom_tri"],
+                # adresse de la fiche publiée par le Sénat dans ses listes (vide si elles étaient illisibles)
+                **_trace(brut, s["matricule"], s.get("url", "")),
+            )
+            senateurs.append(sen)
+            mandats = [(_jour(m["debut"]), _jour(m["fin"])) for m in s.get("mandats", []) if m["debut"]]
+            for a in s["appartenances"]:
+                if a["groupe"] not in grp or a["type"] not in qualites:
+                    ecartees += 1
+                    continue
+                debut, fin = _jour(a["debut"]) or self.DEBUT_NON_PUBLIE, _jour(a["fin"])
+                # Appartenance coupée aux dates de chaque mandat qu'elle recouvre (une ligne par mandat) : une
+                # appartenance peut survivre au mandat dans la base (ministre remplacé, démission)
+                for m_debut, m_fin in mandats:
+                    d = max(debut, m_debut)
+                    f = min(x for x in (fin, m_fin) if x) if (fin or m_fin) else None
+                    if f is not None and f < d:
+                        continue
+                    apps.append(
+                        AppartenanceGroupeSenat(
+                            senateur=sen,
+                            groupe=grp[a["groupe"]],
+                            qualite=qualites[a["type"]],
+                            date_debut=d,
+                            date_fin=f,
+                            **_trace(brut, a["id"]),
+                        )
+                    )
+        Senateur.objects.bulk_create(senateurs, batch_size=2000)
+        AppartenanceGroupeSenat.objects.bulk_create(apps, batch_size=2000)
+        self.rapport.comptes["senateurs"] = len(senateurs)
+        self.rapport.comptes["appartenances_senat"] = len(apps)
+        if ecartees:
+            self.rapport.alerte(
+                f"{ecartees} appartenances au Sénat de groupe ou de qualité inconnus : écartées"
+            )
+
+    # ---------- dossiers et lois ----------
+
+    def dossiers(self):
+        self.dossiers_json = {}
+        objets = []
+        for uid, (brut, dp) in _par_uid_archive_recente(Source.AN_DOSSIERS, "dossierParlementaire").items():
+            leg = self.legs.get(int(dp["legislature"]))
+            if leg is None:
+                self.rapport.comptes["dossiers_ignores_legislature_inconnue"] += 1
+                continue
+            proc = dp.get("procedureParlementaire") or {}
+            objets.append(
+                DossierLegislatif(
+                    uid=uid,
+                    titre=(dp.get("titreDossier") or {}).get("titre") or "",
+                    procedure_code=proc.get("code") or "",
+                    procedure_libelle=proc.get("libelle") or "",
+                    legislature=leg,
+                    **_trace(brut, uid, an.url_dossier(dp["legislature"], uid)),
+                )
+            )
+            self.dossiers_json[uid] = (brut, dp)
+        DossierLegislatif.objects.bulk_create(objets, batch_size=2000)
+        self.dos = {d.uid: d for d in DossierLegislatif.objects.all()}
+        self.rapport.comptes["dossiers"] = len(objets)
+
+    @staticmethod
+    def nature_loi(procedure_code: str, titre: str) -> str:
+        titre = titre.lower()
+        if procedure_code == "6" or titre.startswith(TITRES_TRAITE):
+            return Loi.Nature.TRAITE
+        return {
+            "5": Loi.Nature.ORGANIQUE,
+            "7": Loi.Nature.CONSTITUTIONNELLE,
+            "3": Loi.Nature.FINANCES,
+            "21": Loi.Nature.FINANCES,
+            "33": Loi.Nature.FINANCES,
+            "4": Loi.Nature.FINANCEMENT_SS,
+        }.get(procedure_code, Loi.Nature.ORDINAIRE)
+
+    @staticmethod
+    def nature_loi_dole(titre: str) -> str:
+        t = titre.lower()
+        if t.startswith("loi organique"):
+            return Loi.Nature.ORGANIQUE
+        if t.startswith("loi constitutionnelle"):
+            return Loi.Nature.CONSTITUTIONNELLE
+        # « LOI n° 2012-1171 du 22 octobre 2012 autorisant la ratification … » : 32 lois de traités venues de
+        # DOLE seulement (avant la 15e) étaient classées ordinaires (14/11/2026, calcul de C3a)
+        if re.sub(r"^loi n° ?[\d-]+ du \d+(?:er)? \S+ \d{4} ", "", t).startswith(TITRES_TRAITE):
+            return Loi.Nature.TRAITE
+        if "de financement de la sécurité sociale" in t or "de financement rectificative" in t:
+            return Loi.Nature.FINANCEMENT_SS
+        if re.search(r"\bde finances\b|loi de finances|relative aux résultats de la gestion", t):
+            return Loi.Nature.FINANCES
+        return Loi.Nature.ORDINAIRE
+
+    @staticmethod
+    def date_titre_dole(titre: str) -> dt.date | None:
+        m = re.search(r"du (\d{1,2})(?:er)? (\w+) (\d{4})", titre)
+        if not m or m.group(2).lower() not in MOIS:
+            return None
+        return dt.date(int(m.group(3)), MOIS[m.group(2).lower()], int(m.group(1)))
+
+    def lois(self):
+        lois: dict[str, Loi] = {}
+        for uid, (brut, dp) in self.dossiers_json.items():
+            proc = (dp.get("procedureParlementaire") or {}).get("code") or ""
+            for a in an.actes(dp.get("actesLegislatifs")):
+                if a.get("codeActe") != "PROM-PUB" or not a.get("codeLoi"):
+                    continue
+                jo = a.get("infoJO") or {}
+                lois[a["codeLoi"].strip()] = Loi(
+                    numero=a["codeLoi"].strip(),
+                    date_promulgation=_jour(a.get("dateActe")),
+                    titre=a.get("titreLoi") or "",
+                    nature=self.nature_loi(proc, a.get("titreLoi") or ""),
+                    dossier=self.dos.get(uid),
+                    nor=(jo.get("referenceNOR") or "")[:20],
+                    url_legifrance=jo.get("urlLegifrance") or "",
+                    presente_an=True,
+                    **_trace(brut, a["uid"], jo.get("urlLegifrance") or ""),
+                )
+        corrections = []
+        for brut in _bruts(Source.DOLE, "xml"):
+            racine = ET.fromstring(brut.contenu["xml"])
+            titre = (racine.findtext(".//TITRE") or "").strip()
+            m = re.match(r"LOI\s+(?:organique\s+|constitutionnelle\s+)?n°\s*(\d{4}-\d+)", titre, re.I)
+            if racine.findtext(".//TYPE") not in ("LOI_PUBLIEE", "") or not m:
+                continue
+            numero, date_dole = m.group(1), self.date_titre_dole(titre)
+            jorf = (racine.findtext(".//ID_TEXTE_1") or "").strip()
+            url_jo = an.url_legifrance(jorf) if re.fullmatch(r"JORFTEXT\d{12}", jorf) else ""
+            if numero in lois:
+                loi = lois[numero]
+                loi.presente_dole = True
+                if url_jo:  # format actuel de Légifrance (l'AN fournit l'ancien format « WAspad »)
+                    loi.url_legifrance = loi.url_source = url_jo
+                if date_dole and (loi.date_promulgation is None or loi.date_promulgation.year < 1958):
+                    corrections.append(
+                        (
+                            "Loi",
+                            numero,
+                            "date_promulgation",
+                            str(loi.date_promulgation),
+                            str(date_dole),
+                            "Date aberrante dans l'AN ; date lue dans le titre DOLE",
+                            f"DOLE {brut.identifiant_source} : « {titre[:120]} »",
+                        )
+                    )
+                    loi.date_promulgation = date_dole
+            elif date_dole:
+                lois[numero] = Loi(
+                    numero=numero,
+                    date_promulgation=date_dole,
+                    titre=titre,
+                    nature=self.nature_loi_dole(titre),
+                    presente_dole=True,
+                    url_legifrance=url_jo,
+                    **_trace(brut, brut.identifiant_source, url_jo),
+                )
+        # Liste des lois promulguées du Sénat (depuis 1977) : rattachement des QPC par la date de la loi citée
+        for brut in _bruts(Source.SENAT_PROMULGUEES):
+            numero = brut.identifiant_source
+            date = re.fullmatch(r"(\d{2})/(\d{2})/(\d{4})", brut.contenu.get("Date de promulgation") or "")
+            if not numero or not date:
+                continue
+            j, m, a = date.groups()
+            self.senat[numero] = (brut, dt.date(int(a), int(m), int(j)))
+            self.senat_par_date[f"{a}-{m}-{j}"].append(numero)
+            if numero in lois:
+                lois[numero].presente_senat = True
+        Loi.objects.bulk_create(lois.values(), batch_size=2000)
+        self.lois_par_numero = {lo.numero: lo for lo in Loi.objects.all()}
+        self.lois_anciennes = lois_anciennes.par_date()
+        self.rapport.comptes["lois"] = len(lois)
+        self.rapport.comptes["lois_absentes_AN"] = sum(1 for lo in lois.values() if not lo.presente_an)
+        for c in corrections:
+            self._correction(*c)
+
+    # ---------- scrutins ----------
+
+    def scrutins(self):
+        objets, groupes_scrutin = [], []
+        for uid, (brut, s) in _par_uid_archive_recente(Source.AN_SCRUTINS, "scrutin").items():
+            if not uid.startswith("VTAN"):  # VTCG… = Congrès, hors statistiques de l'Assemblée
+                self.rapport.comptes["scrutins_congres_exclus"] += 1
+                continue
+            jour = _jour(s["dateScrutin"])
+            synthese = s.get("syntheseVote") or {}
+            decompte = synthese.get("decompte") or {}
+            seuil = synthese.get("nbrSuffragesRequis")
+            objets.append(
+                Scrutin(
+                    uid=uid,
+                    numero=int(s["numero"]),
+                    legislature=self.legs[int(s["legislature"])],
+                    date=jour,
+                    session=self.session(jour),
+                    session_ref_source=s.get("sessionRef") or "",
+                    type_vote=(s.get("typeVote") or {}).get("codeTypeVote") or "",
+                    titre=s.get("titre") or "",
+                    sort=(s.get("sort") or {}).get("code") or "",
+                    pour=int(decompte.get("pour") or 0),
+                    contre=int(decompte.get("contre") or 0),
+                    abstentions=int(decompte.get("abstentions") or 0),
+                    seuil=int(seuil) if seuil else None,
+                    **_trace(brut, uid, an.url_scrutin(s["legislature"], s["numero"])),
+                )
+            )
+            groupes = ((s.get("ventilationVotes") or {}).get("organe") or {}).get("groupes") or {}
+            for g in an.liste(groupes.get("groupe")):
+                groupe = self.grp.get(g.get("organeRef"))
+                if groupe is None:
+                    self.rapport.comptes["scrutin_groupes_inconnus"] += 1
+                    continue
+                dv = (g.get("vote") or {}).get("decompteVoix") or {}
+                groupes_scrutin.append((uid, groupe, int(g.get("nombreMembresGroupe") or 0), dv))
+        Scrutin.objects.bulk_create(objets, batch_size=2000)
+        self.scr = {s.uid: s for s in Scrutin.objects.all()}
+        ScrutinGroupe.objects.bulk_create(
+            [
+                ScrutinGroupe(
+                    scrutin=self.scr[u],
+                    groupe=g,
+                    nombre_membres=n,
+                    pour=int(dv.get("pour") or 0),
+                    contre=int(dv.get("contre") or 0),
+                    abstentions=int(dv.get("abstentions") or 0),
+                )
+                for u, g, n, dv in groupes_scrutin
+            ],
+            batch_size=5000,
+            ignore_conflicts=True,
+        )
+        self.rapport.comptes["scrutins"] = len(objets)
+
+    # ---------- engagements 49.3 et motions de censure ----------
+
+    def engagements_et_motions(self):
+        # Dossier du texte : dossier (hors procédure 13) qui contient un acte « …-DGVT » de même n° de texte.
+        hote = {}
+        for uid, (_, dp) in self.dossiers_json.items():
+            if (dp.get("procedureParlementaire") or {}).get("code") == an.PROCEDURE_ENGAGEMENT:
+                continue
+            for a in an.actes(dp.get("actesLegislatifs")):
+                if (a.get("codeActe") or "").endswith("-DGVT") and a.get("texteAssocie"):
+                    hote[an.numero_texte(a["texteAssocie"])] = (uid, a["codeActe"].split("-")[0])
+
+        motions_brutes = []  # (motion json, dossier uid, engagement ou None, structurel ?)
+        engagements = []
+        for uid, (brut, dp) in self.dossiers_json.items():
+            if (dp.get("procedureParlementaire") or {}).get("code") != an.PROCEDURE_ENGAGEMENT:
+                continue
+            tous = an.actes(dp.get("actesLegislatifs"))
+            eng_actes = [a for a in tous if an.est_engagement_493(a)]
+            imbriquees = {}
+            for a in eng_actes:
+                jour = _jour(a["dateActe"])
+                texte_uid, lecture = hote.get(an.numero_texte(a.get("texteAssocie")), (None, ""))
+                dossier_texte = self.dos.get(texte_uid) if texte_uid else None
+                if dossier_texte is None:
+                    self.rapport.alerte(f"Engagement {a['uid']} : dossier du texte introuvable")
+                e = Engagement493(
+                    uid=a["uid"],
+                    date=jour,
+                    declaration=a.get("texteAssocie") or "",
+                    dossier_engagement=self.dos[uid],
+                    dossier_texte=dossier_texte,
+                    lecture=lecture,
+                    budgetaire=bool(
+                        dossier_texte and dossier_texte.procedure_code in an.PROCEDURES_BUDGETAIRES
+                    ),
+                    session=self.session(jour),
+                    # Source : page du dossier d'engagement sur le site de l'Assemblée
+                    **_trace(brut, a["uid"], an.url_dossier(dp["legislature"], uid)),
+                )
+                engagements.append(e)
+                for m in an.actes(a.get("actesLegislatifs")):
+                    if m.get("codeActe") == an.ACTE_MOTION:
+                        imbriquees[m["uid"]] = e
+            for m in tous:
+                if m.get("codeActe") != an.ACTE_MOTION:
+                    continue
+                if m["uid"] in imbriquees:
+                    motions_brutes.append((brut, m, uid, imbriquees[m["uid"]], ModeRattachement.STRUCTUREL))
+                elif eng_actes:  # 15e : motion non imbriquée dans un dossier d'engagement
+                    e = next(x for x in engagements if x.uid == eng_actes[0]["uid"])
+                    motions_brutes.append((brut, m, uid, e, ModeRattachement.DOSSIER_DATE))
+                else:
+                    motions_brutes.append((brut, m, uid, None, ModeRattachement.SANS_OBJET))
+        Engagement493.objects.bulk_create(engagements)
+        self.rapport.comptes["engagements_49_3"] = len(engagements)
+
+        motions = []
+        for brut, m, dossier_uid, eng, mode in motions_brutes:
+            vote = an.vote_de_motion(m)
+            ref = (vote.get("voteRefs") or {}).get("voteRef")
+            scrutin = self.scr.get(ref) if ref else None
+            motions.append(
+                MotionCensure(
+                    identifiant=m.get("texteAssocie") or "",
+                    dossier=self.dos[dossier_uid],
+                    date_depot=_jour(m.get("dateActe")),
+                    alinea=3 if eng else 2,
+                    statut=MotionCensure.Statut.RETIREE
+                    if m.get("dateRetrait")
+                    else MotionCensure.Statut.NON_VOTEE,
+                    engagement=eng,
+                    mode_rattachement_engagement=mode,
+                    scrutin=scrutin,
+                    mode_rattachement_scrutin=ModeRattachement.VOTE_REF
+                    if scrutin
+                    else ModeRattachement.SANS_OBJET,
+                    **_trace(brut, m["uid"], self.dos[dossier_uid].url_source),
+                )
+            )
+        self._rattacher_scrutins(motions)
+        MotionCensure.objects.bulk_create(motions)
+        self.rapport.comptes["motions"] = len(motions)
+        self.rapport.comptes["motions_votees"] = sum(m.statut == "votee" for m in motions)
+
+    def _rattacher_scrutins(self, motions: list[MotionCensure]):
+        """Scrutins MOC sans référence dans le dossier : rattachement séquentiel (méthode publiée).
+
+        Scrutins parcourus dans l'ordre de leur numéro ; chacun est rattaché à la motion non encore
+        rattachée, de même alinéa, déposée le plus tôt dans la fenêtre FENETRE_VOTE_JOURS avant le vote
+        (pour l'alinéa 3, la date de référence est celle de l'engagement).
+        """
+        pris = {m.scrutin.uid for m in motions if m.scrutin}
+        libres = sorted(
+            (s for s in self.scr.values() if s.type_vote == "MOC" and s.uid not in pris),
+            key=lambda s: (s.legislature_id, s.numero),
+        )
+        en_attente = sorted(
+            (m for m in motions if m.scrutin is None and m.statut != "retiree"),
+            key=lambda m: (m.engagement.date if m.engagement else m.date_depot, m.identifiant),
+        )
+        for s in libres:
+            alinea = 3 if "alinéa 3" in s.titre else 2 if "alinéa 2" in s.titre else None
+            for m in en_attente:
+                reference = m.engagement.date if m.engagement else m.date_depot
+                ecart = (s.date - reference).days
+                if m.alinea == alinea and FENETRE_VOTE_JOURS[0] <= ecart <= FENETRE_VOTE_JOURS[1]:
+                    m.scrutin, m.mode_rattachement_scrutin = s, ModeRattachement.SEQUENTIEL
+                    en_attente.remove(m)
+                    break
+            else:
+                self.rapport.alerte(f"Scrutin de motion {s.uid} ({s.date}) non rattaché à une motion")
+        for m in motions:
+            if m.scrutin:
+                m.statut = MotionCensure.Statut.VOTEE
+
+    # ---------- décisions du Conseil constitutionnel ----------
+
+    def themes(self):
+        """Thèmes attribués par le Sénat, rattachés par le numéro de la loi (docs/sources/senat_themes.md)."""
+        lois = {lo.numero: lo for lo in Loi.objects.all()}
+        themes: dict[str, Theme] = {}
+        liens = []
+        for brut in _bruts(Source.SENAT_PROMULGUEES):
+            loi = lois.get(brut.identifiant_source)
+            if loi is None:
+                continue
+            # Lien du dossier en https (le Sénat le publie en http, redirigé ; revue n° 4, M4)
+            url = re.sub(r"^http://", "https://", brut.contenu.get("URL du dossier", ""))
+            for libelle in decouper_themes(brut.contenu.get("Thèmes", "")):
+                # Thème repéré par son slug : un libellé qui ne diffère que par la casse ou un accent ne doit
+                # pas faire échouer toute la transformation sur la contrainte d'unicité (revue n° 4, M5)
+                slug = slugify(libelle)
+                if slug not in themes:
+                    themes[slug] = Theme.objects.create(libelle=libelle, slug=slug)
+                liens.append(
+                    LoiTheme(loi=loi, theme=themes[slug], **_trace(brut, brut.identifiant_source, url))
+                )
+        LoiTheme.objects.bulk_create(liens, ignore_conflicts=True, batch_size=2000)
+        self.rapport.comptes["themes"] = len(themes)
+        self.rapport.comptes["lois_avec_theme"] = len({lien.loi_id for lien in liens})
+
+    @staticmethod
+    def classer_solution(solution: str) -> dict:
+        parties = [p.strip().lower() for p in solution.split(" - ")]
+        principale = parties[0]
+        issue = {
+            "conformité": DecisionCC.Issue.CONFORMITE,
+            "non conformité partielle": DecisionCC.Issue.NC_PARTIELLE,
+            "non conformité totale": DecisionCC.Issue.NC_TOTALE,
+            # totale ou partielle selon le dispositif, lu plus loin (décision du porteur du 13/11/2026)
+            "non conformité de date à date": DecisionCC.Issue.NC_TOTALE,
+        }.get(principale, DecisionCC.Issue.AUTRE)
+        return {
+            "issue_principale": issue,
+            "reserves": "réserve" in parties[1:],
+            "declassement_organique": "déclassement organique" in parties[1:],
+            "effet_differe": "effet différé" in parties[1:],
+            "annexe": principale if issue == DecisionCC.Issue.AUTRE else "",
+        }
+
+    def _sans_doublons(self, objets: list, textes: dict) -> list:
+        """Une décision publiée deux fois dans CONSTIT sous deux identifiants (même nature, numéro et date ;
+        2022-5813 AN QPC, ECLI écrits différemment, constaté le 12/11/2026) n'est comptée qu'une fois : le
+        plus ancien identifiant est gardé."""
+        gardes: dict[tuple, DecisionCC] = {}
+        for d in sorted(objets, key=lambda d: d.identifiant_source):
+            cle = (d.nature, d.numero, d.date)
+            if cle in gardes:
+                self.rapport.comptes["decisions_doublons_constit"] += 1
+                if d.ecli != gardes[cle].ecli:
+                    textes.pop(d.ecli, None)
+            else:
+                gardes[cle] = d
+        return [d for d in objets if gardes[(d.nature, d.numero, d.date)] is d]
+
+    def _decision(self, brut, r, objets: list, textes: dict):
+        """Une décision CONSTIT (ou une page du site du Conseil mise aux balises de CONSTIT) : ajoutée à
+        `objets`, son texte à `textes` pour le repérage des censures."""
+        nature = (r.findtext(".//NATURE") or "").strip()
+        jour = _jour((r.findtext(".//DATE_DEC") or "").strip())
+        # QPC depuis le jalon 2 (11/11/2026) : seulement depuis 2010, période du jalon 2
+        if not (nature == "DC" or (nature == "QPC" and jour and jour >= DEBUT_JALON2)):
+            return
+        numero = (r.findtext(".//NUMERO") or "").strip()
+        if nature == "DC" and r.tag != "DECISION_SITE_CC" and jour:
+            # C3a, C3b : lois déférées depuis 1959, y compris hors des législatures connues (14/11/2026)
+            for loi_def in r.iter("LOI_DEF"):
+                self.loi_def_dc.append((brut, r, numero, jour, loi_def))
+        leg = self.legislature_a_la_date(jour) if jour else None
+        if leg is None:
+            self.rapport.comptes["decisions_hors_legislatures_connues"] += 1
+            return
+        classement = self.classer_solution((r.findtext(".//SOLUTION") or "").strip())
+        if re.search(r"-\d+-\d+$", numero):
+            classement["annexe"] = classement["annexe"] or "récusation"
+        loi = (
+            self._loi_deferee(r.find(".//LOI_DEF"), numero, (r.findtext(".//TITRE") or "").strip())
+            if r.tag != "DECISION_SITE_CC"
+            else self._loi_par_titre(r.findtext("TITRE") or "", jour, numero, SANS_NUMERO_SITE_CC)
+            if nature == "DC"
+            else None
+        )
+        if (
+            loi is None
+            and nature == "DC"
+            and r.tag != "DECISION_SITE_CC"
+            and classement["issue_principale"] != DecisionCC.Issue.NC_TOTALE
+            and not (r.find(".//LOI_DEF") is not None and (r.find(".//LOI_DEF").get("num") or "").strip())
+        ):
+            # CONSTIT sans numéro de loi (2016-743, 2016-744 : LOI_DEF vide) : même lecture par le titre
+            # que pour les décisions du site du Conseil (14/11/2026, calcul de C1)
+            loi = self._loi_par_titre(
+                (r.findtext(".//TITRE") or "").strip(), jour, numero, SANS_NUMERO_CONSTIT
+            )
+        objets.append(
+            DecisionCC(
+                ecli=(r.findtext(".//ECLI") or "").strip(),
+                numero=numero,
+                nature=nature,
+                nature_qualifiee=(r.findtext(".//NATURE_QUALIFIEE") or "").strip() if nature == "DC" else "",
+                date=jour,
+                titre=(r.findtext(".//TITRE") or "").strip(),
+                solution_brute=(r.findtext(".//SOLUTION") or "").strip(),
+                loi=loi,
+                url_cc=(r.findtext(".//URL_CC") or "").strip(),
+                legislature=leg,
+                **classement,
+                **_trace(brut, (r.findtext(".//ID") or "").strip(), (r.findtext(".//URL_CC") or "").strip()),
+            )
+        )
+        if jour >= DEBUT_JALON2:
+            # composition du Conseil : toutes les décisions DC et QPC, traités et règlements compris
+            contenu = r.find(".//CONTENU")
+            if contenu is not None:
+                brut_texte = (
+                    contenu.text or ""
+                    if r.tag == "DECISION_SITE_CC"
+                    else ET.tostring(contenu, encoding="unicode")
+                )
+                self.seances[objets[-1].ecli] = composition_conseil.lire_seance(normaliser(brut_texte))
+        if jour >= DEBUT_JALON2 and (nature == "QPC" or objets[-1].nature_qualifiee in ("DC03", "DC04")):
+            contenu = r.find(".//CONTENU")
+            texte = (
+                # « &nbsp; » en clair dans 45 textes : remplacé comme dans c5_articles.py (sans effet
+                # sur le repérage des censures, vérifié le 11/11/2026) ; page du site : HTML gardé en texte
+                normaliser(
+                    contenu.text or ""
+                    if r.tag == "DECISION_SITE_CC"
+                    else ET.tostring(contenu, encoding="unicode")
+                ).replace("&nbsp;", " ")
+                if contenu is not None
+                else ""
+            )
+            textes[objets[-1].ecli] = (brut, texte)
+            if nature == "QPC":
+                saisie = qpc.date_saisine(texte)
+                objets[-1].date_saisine = dt.date.fromisoformat(saisie) if saisie else None
+                objets[-1].changement_circonstances = qpc.changement_circonstances(texte)
+                if objets[-1].solution_brute.lower().startswith("non conformité de date à date") and (
+                    qpc.date_a_date_partielle(texte)
+                ):
+                    objets[-1].issue_principale = DecisionCC.Issue.NC_PARTIELLE
+
+    def decisions(self):
+        objets, textes = [], {}
+        for brut in _bruts(Source.CONSTIT, "xml"):
+            self._decision(brut, ET.fromstring(brut.contenu["xml"]), objets, textes)
+        # Décisions de la liste du Conseil absentes de CONSTIT, lues sur son site (décision du porteur du
+        # 12/11/2026) : seulement tant que CONSTIT ne les publie pas
+        constit = site_cc_collecte.numeros_connus((d.numero, d.nature) for d in objets)
+        for brut in _bruts(Source.CC_DECISIONS, "html"):
+            page = site_cc.lire(brut.contenu["html"])
+            if page is None:
+                self.rapport.alerte(f"Page du Conseil illisible : {brut.identifiant_source}")
+                continue
+            if site_cc_collecte.numeros_connus([(page.numero, page.nature)]) & constit:
+                self.rapport.comptes["decisions_site_cc_publiees_depuis_par_constit"] += 1
+                continue
+            avant = len(objets)
+            self._decision(brut, site_cc.vers_constit(page, brut.identifiant_source), objets, textes)
+            self.rapport.comptes["decisions_site_cc"] += len(objets) - avant
+        objets = self._sans_doublons(objets, textes)
+        DecisionCC.objects.bulk_create(objets)
+        self.rapport.comptes["decisions_dc"] = sum(1 for d in objets if d.nature == DecisionCC.Nature.DC)
+        self.rapport.comptes["decisions_qpc"] = sum(1 for d in objets if d.nature == DecisionCC.Nature.QPC)
+        self.censures(textes)
+        self.lois_citees_qpc(textes)
+        self.saisines_dc()
+        self.presences()
+
+    def presences(self):
+        """Composition du Conseil (facteur confondant de H) : membres qui ont siégé, lus dans « où
+        siégeaient » de chaque décision DC et QPC depuis 2010 ; dates officielles du fichier versionné
+        (décision du porteur du 14/11/2026). Un nom inconnu du fichier : alerte."""
+        membres = {}
+        for m in composition_conseil.membres_officiels():
+            jour = {
+                k: dt.date.fromisoformat(m[k]) if m[k] else None
+                for k in ("date_debut_officielle", "date_fin_officielle")
+            }
+            membre, _ = MembreConseil.objects.update_or_create(
+                nom=m["nom"],
+                defaults={
+                    "qualite": m["qualite"],
+                    "autorite_nomination": m["autorite_nomination"],
+                    # page du membre sur le site du Conseil (relevée dans la liste officielle), sinon la liste
+                    "source_officielle": m.get("page") or SOURCE_MEMBRES,
+                    **jour,
+                },
+            )
+            membres[composition_conseil.cle(m["nom"])] = membre
+        MembreConseil.objects.exclude(pk__in=[m.pk for m in membres.values()]).delete()
+        par_ecli = {d.ecli: d for d in DecisionCC.objects.filter(date__gte=DEBUT_JALON2)}
+        liens, inconnus = [], set()
+        for ecli, d in par_ecli.items():
+            seance = self.seances.get(ecli)
+            if seance is None:
+                self.rapport.comptes["decisions_sans_ou_siegeaient"] += 1
+                continue
+            president, faisant_fonction, noms = seance
+            vus = set()
+            for nom in noms:
+                membre = membres.get(composition_conseil.cle(nom))
+                if membre is None:
+                    inconnus.add(nom)
+                    continue
+                if membre.pk in vus:
+                    continue
+                vus.add(membre.pk)
+                role = ""
+                if president and composition_conseil.cle(president) == composition_conseil.cle(nom):
+                    role = (
+                        PresenceDecision.Role.FAISANT_FONCTION
+                        if faisant_fonction
+                        else PresenceDecision.Role.PRESIDENT
+                    )
+                liens.append(PresenceDecision(decision=d, membre=membre, role=role))
+        PresenceDecision.objects.bulk_create(liens, batch_size=2000)
+        self.rapport.comptes["presences"] = len(liens)
+        for nom in sorted(inconnus):
+            self.rapport.alerte(f"Membre du Conseil absent de membres_conseil.csv : « {nom} »")
+
+    def lois_citees_qpc(self, textes):
+        """Lois que désignent les QPC depuis 2010, avec ou sans censure (C3a, décision du porteur du
+        14/11/2026) : citées dans la phrase de saisine ou au début des motifs (numéro ou date), sinon
+        seulement visées. Seules les lois déjà connues sont retenues : aucune n'est créée ici."""
+        par_ecli = {d.ecli: d for d in DecisionCC.objects.filter(ecli__in=textes, nature="QPC")}
+        liens = []
+        for ecli, (brut, texte) in textes.items():
+            d = par_ecli.get(ecli)
+            if d is None:
+                continue
+            vues = set()
+            for ref in sorted(qpc.lois_des_passages(texte, self.senat_par_date)):
+                loi = self.lois_par_numero.get(ref)
+                if loi is None:
+                    self.rapport.comptes["qpc_citations_non_identifiees"] += 1
+                    continue
+                mode = (
+                    LoiCiteeQPC.Mode.DECISION_NUMERO
+                    if qpc.cite_numero(texte, ref)
+                    else LoiCiteeQPC.Mode.DECISION_DATE
+                )
+                vues.add(loi.pk)
+                liens.append(LoiCiteeQPC(decision=d, loi=loi, mode=mode, **_trace(brut, ecli, d.url_cc)))
+            for ref in sorted(set().union(*qpc.visees(texte).values())):
+                loi = self.lois_par_numero.get(ref)
+                if loi is not None and loi.pk not in vues:
+                    vues.add(loi.pk)
+                    liens.append(
+                        LoiCiteeQPC(
+                            decision=d, loi=loi, mode=LoiCiteeQPC.Mode.VISA, **_trace(brut, ecli, d.url_cc)
+                        )
+                    )
+        LoiCiteeQPC.objects.bulk_create(liens, batch_size=2000)
+        for mode, n in Counter(lien.mode for lien in liens).items():
+            self.rapport.comptes[f"qpc_lois_{mode}"] = n
+
+    def saisines_dc(self):
+        """Lois déférées (C3a, C3b) : décisions DC de la période (loi rattachée), élément LOI_DEF de toutes
+        les décisions DC de CONSTIT depuis 1959, et colonne « Décision du CC » de la liste du Sénat. La date
+        ne sert qu'aux lois connues sans numéro (lois anciennes citées en QPC), comme dans c3b_lois.py."""
+        saisines: dict[tuple, SaisineDC] = {}
+
+        def ajouter(loi, origine, decision, jour, solution, trace):
+            cle = (loi.pk, origine, decision)
+            if cle not in saisines:
+                saisines[cle] = SaisineDC(
+                    loi=loi,
+                    origine=origine,
+                    decision=decision,
+                    date_decision=jour,
+                    solution=solution[:255],
+                    **trace,
+                )
+
+        for d in DecisionCC.objects.filter(nature="DC", loi__isnull=False).select_related("loi"):
+            trace = {
+                "identifiant_source": d.identifiant_source,
+                "url_source": d.url_source,
+                "enregistrement_brut_id": d.enregistrement_brut_id,
+                "date_verification": d.date_verification,
+            }
+            ajouter(d.loi, SaisineDC.Origine.CONSTIT, d.numero, d.date, d.solution_brute, trace)
+        sans_numero = defaultdict(list)
+        for lo in Loi.objects.filter(numero__isnull=True):
+            sans_numero[lo.date_promulgation].append(lo)
+        for brut, r, numero, jour, loi_def in self.loi_def_dc:
+            num = (loi_def.get("num") or "").strip()
+            if num:
+                loi = self.lois_par_numero.get(num)
+                if loi is not None:  # correction publiée par _loi_deferee pour les décisions de la période
+                    loi = self._organique_homonyme(loi, (r.findtext(".//TITRE") or "").strip()) or loi
+            else:
+                candidates = sans_numero.get(_jour(loi_def.get("date")), [])
+                loi = candidates[0] if len(candidates) == 1 else None
+            if loi is not None:
+                url = (r.findtext(".//URL_CC") or "").strip()
+                trace = _trace(brut, (r.findtext(".//ID") or "").strip(), url)
+                ajouter(
+                    loi,
+                    SaisineDC.Origine.CONSTIT,
+                    numero,
+                    jour,
+                    (r.findtext(".//SOLUTION") or "").strip(),
+                    trace,
+                )
+        for numero, (brut, _date) in self.senat.items():
+            cc = (brut.contenu.get("Décision du CC") or "").strip()
+            loi = self.lois_par_numero.get(numero)
+            if cc and loi is not None:
+                m = re.fullmatch(r"(\d{2})/(\d{2})/(\d{4})", brut.contenu.get("Date de la décision") or "")
+                jour = dt.date(int(m.group(3)), int(m.group(2)), int(m.group(1))) if m else None
+                url = re.sub(r"^http://", "https://", brut.contenu.get("URL du dossier", ""))
+                ajouter(loi, SaisineDC.Origine.SENAT, "", jour, cc, _trace(brut, numero, url))
+        SaisineDC.objects.bulk_create(saisines.values(), batch_size=2000)
+        for origine in SaisineDC.Origine:
+            self.rapport.comptes[f"lois_deferees_{origine.value}"] = len(
+                {s.loi_id for s in saisines.values() if s.origine == origine}
+            )
+
+    def censures(self, textes):
+        """Conclusions de censure des décisions DC (lois) et QPC depuis 2010 (donnees/censures.py)."""
+        par_ecli = {d.ecli: d for d in DecisionCC.objects.filter(ecli__in=textes)}
+        objets, articles_lus = [], []
+        for ecli, (brut, texte) in textes.items():
+            d = par_ecli[ecli]
+            disp = c5.censures_dispositif(texte) if d.nature == DecisionCC.Nature.DC else set()
+            for rang, c in enumerate(censures(texte), 1):
+                motif, version = c.motif, REGLES_VERSION
+                cites = retenus = ()
+                if d.nature == DecisionCC.Nature.DC and (
+                    motif.startswith("cavalier") or "entonnoir" in motif
+                ):
+                    # C5 : articles de la loi déférée ; motif relu dans le dernier énoncé (un paragraphe
+                    # peut écarter un cavalier puis censurer pour l'entonnoir, c5_articles.py)
+                    motif, cites, retenus = c5.articles(texte, c.segment, motif, disp)
+                    version = f"{REGLES_VERSION}+c5:{c5.REGLES_VERSION}"
+                censure = Censure(
+                    decision=d,
+                    rang=rang,
+                    motif=MOTIFS_MODELE[motif],
+                    par_consequence=c.par_consequence,
+                    extrait=c.segment[-900:],
+                    regles_version=version,
+                    **_trace(brut, d.identifiant_source, d.url_cc),
+                )
+                objets.append(censure)
+                articles_lus += [(censure, a, a in retenus) for a in cites]
+                if motif == "fond":
+                    self.segments_fond[d.id].append((rang, c.segment))
+                    # C1 : norme lue par les règles, sur le raisonnement entier (départage, provisoire) ;
+                    # une censure par voie de conséquence reprend celle de la censure précédente
+                    # (axe_c_censures.censures)
+                    precedente = self.regles_censures.get((d.id, rang - 1))
+                    self.regles_censures[(d.id, rang)] = (
+                        precedente if c.par_consequence and precedente else norme_principale(c.segment)
+                    )
+        Censure.objects.bulk_create(objets, batch_size=2000)
+        dispositions = [
+            DispositionCensuree(
+                censure=censure,
+                article=a,
+                au_dispositif=retenu,
+                loi_origine=censure.decision.loi,
+                mode_rattachement=(
+                    DispositionCensuree.Rattachement.DEFEREE
+                    if censure.decision.loi
+                    else DispositionCensuree.Rattachement.NON_RATTACHE
+                ),
+            )
+            for censure, a, retenu in articles_lus
+        ]
+        par_decision = defaultdict(list)
+        for c in objets:
+            par_decision[c.decision_id].append(c)
+        for ecli, (brut, texte) in textes.items():
+            d = par_ecli[ecli]
+            if d.nature == DecisionCC.Nature.QPC:
+                dispositions += self.dispositions_qpc(d, brut, texte, par_decision[d.id])
+        DispositionCensuree.objects.bulk_create(dispositions, batch_size=2000)
+        for motif, n in Counter(c.motif for c in objets).items():
+            self.rapport.comptes[f"censures_{motif}"] = n
+        self.rapport.comptes["c5_articles_distincts"] = len(
+            {(c.decision_id, a) for c, a, retenu in articles_lus if retenu}
+        )
+
+    def dispositions_qpc(self, d, brut, texte, censures_decision) -> list:
+        """Articles du dispositif d'une QPC, rangés sous la censure au fond qui les cite (décision du
+        porteur du 12/11/2026), et loi d'origine citée par la décision (donnees/qpc.py). Une ligne par article
+        et par loi citée : une décision qui cite plusieurs lois (« dans sa rédaction résultant des lois … »)
+        les rattache toutes, sauf si elle associe chaque article à sa loi (« l'article X, dans sa rédaction
+        issue de la loi … », 14/11/2026), dans le dispositif d'abord, sinon dans la saisine. Sans article
+        lu, une ligne « dispositif non lu » garde la loi
+        (au_dispositif faux). Sans loi citée : non rattachée (historique Légifrance, à venir)."""
+        fond = [c for c in censures_decision if c.motif == Censure.Motif.FOND]
+        if not fond:
+            return []
+        par_rang = {c.rang: c for c in fond}
+        segments = self.segments_fond.get(d.id, [])
+        lois = []
+        for ref in sorted(qpc.lois_citees(texte, self.senat_par_date)):
+            loi = self._loi_citee(ref, d, brut, texte)
+            if loi is None:
+                self.rapport.comptes["qpc_lois_citees_non_identifiees"] += 1
+                continue
+            mode = (
+                DispositionCensuree.Rattachement.DECISION_NUMERO
+                if qpc.cite_numero(texte, ref)
+                else DispositionCensuree.Rattachement.DECISION_DATE
+            )
+            lois.append((loi, mode))
+        articles = qpc.articles_dispositif(texte)
+        par_article = qpc.lois_par_article(texte, self.senat_par_date) if len(lois) > 1 else {}
+        du_dispositif = qpc.lois_du_dispositif(texte, self.senat_par_date) if articles else {}
+        if not articles:
+            self.rapport.comptes["qpc_dispositif_non_lu"] += 1
+        ordonnance = not lois and qpc.ordonnance_citee(texte)
+        res = []
+        for article in articles or [None]:
+            rang = qpc.rang_censure(article, segments) if article else fond[0].rang
+            commun = {
+                "censure": par_rang.get(rang, fond[0]),
+                "article": article.libelle if article else "dispositif non lu",
+                "mots": " | ".join(article.mots) if article else "",
+                "au_dispositif": article is not None,
+            }
+            # le dispositif donne la loi de la rédaction censurée : prioritaire (2017-691, 14/11/2026)
+            propres = self._lois_du_dispositif(article, du_dispositif, d, brut, texte)
+            if propres:
+                for loi, mode in propres:
+                    res.append(DispositionCensuree(**commun, loi_origine=loi, mode_rattachement=mode))
+                continue
+            probable = self.historique(article, d) if not lois and article and article.code else None
+            if probable:
+                res.append(DispositionCensuree(**commun, **probable))
+                continue
+            propres = lois
+            if article and lois:
+                # la décision associe cet article à sa loi : les autres lois citées vont avec d'autres
+                # articles (2017-694 : 2014-896 a modifié l'article 362, non le 365-1 censuré, 14/11/2026)
+                refs = par_article.get(qpc.cle_article(article.numero))
+                if refs:
+                    propres = [(lo, m) for lo, m in lois if lo.numero in refs] or lois
+            for loi, mode in propres or [(None, DispositionCensuree.Rattachement.NON_RATTACHE)]:
+                res.append(
+                    DispositionCensuree(
+                        **commun, loi_origine=loi, mode_rattachement=mode, ordonnance=ordonnance
+                    )
+                )
+        self.rapport.comptes["qpc_censurees"] += 1
+        self.rapport.comptes["qpc_loi_citee" if lois else "qpc_sans_loi_citee"] += 1
+        return res
+
+    def _lois_du_dispositif(self, article, du_dispositif, d, brut, texte) -> list:
+        """Lois que le dispositif associe à l'article censuré, identifiées comme les lois citées."""
+        if article is None:
+            return []
+        res = []
+        for ref in sorted(du_dispositif.get(qpc.cle_article(article.numero), ())):
+            loi = self._loi_citee(ref, d, brut, texte)
+            if loi is not None:
+                mode = (
+                    DispositionCensuree.Rattachement.DECISION_DATE
+                    if ref.startswith("loi du")
+                    else DispositionCensuree.Rattachement.DECISION_NUMERO
+                )
+                res.append((loi, mode))
+        return res
+
+    def historique(self, article: qpc.ArticleCensure, d) -> dict | None:
+        """Rattachement « probable » d'un article de code par l'historique de ses versions (réponses de l'API
+        Légifrance gardées par la collecte ; donnees/legifrance.py, règle du porteur du 09/11/2026). Champs de
+        la DispositionCensuree, ou None : réponse pas encore collectée, ou texte qui n'est ni une loi ni une
+        ordonnance."""
+        if self.api_legifrance is None:
+            self.api_legifrance = api_legifrance.Api(hors_ligne=True)
+            self.codes_legifrance = historique.codes(self.api_legifrance)
+        compte = self.rapport.comptes
+        trouve = historique.trouver_code(self.codes_legifrance, article.code)
+        if not trouve:
+            compte["historique_code_non_trouve"] += 1
+            return None
+        r = historique.remonter(
+            self.api_legifrance,
+            trouve[0],
+            article.numero,
+            list(article.mots),
+            d.date.isoformat(),
+            d.date_saisine.isoformat() if d.date_saisine else None,
+        )
+        if r["etape"] != "résolu":
+            compte["historique_hors_ligne" if r["etape"] == "hors ligne" else "historique_non_resolu"] += 1
+            return None
+        brut = EnregistrementBrut.objects.get(
+            source=Source.LEGIFRANCE,
+            est_courant=True,
+            identifiant_source=api_legifrance.identifiant_question(
+                "/consult/getArticle", {"id": r["version_retenue"]}
+            ),
+        )
+        champs = {
+            "mode_rattachement": DispositionCensuree.Rattachement.HISTORIQUE_LEGIFRANCE,
+            "brut_legifrance": brut,
+        }
+        if r["categorie"] == "ordonnance":
+            ratif = next((t for t in r["textes"] if t["nature"] in ("LOI", "LOI_ORGANIQUE")), None)
+            compte["historique_ordonnance"] += 1
+            return {
+                **champs,
+                "ordonnance": True,
+                "loi_ratification": self._loi_legifrance(ratif, d, brut) if ratif else None,
+            }
+        texte = next(t for t in r["textes"] if t["titre"] == r["texte"])
+        loi = self._loi_legifrance(texte, d, brut)
+        if loi is None:
+            compte["historique_loi_non_identifiee"] += 1
+            return None
+        compte["historique_loi"] += 1
+        return {**champs, "loi_origine": loi}
+
+    def _loi_legifrance(self, texte: dict, d, brut) -> Loi | None:
+        """Loi désignée par un lien de Légifrance (« LOI n° 2010-729 du 30 juin 2010 », JORFTEXT) : connue,
+        sinon créée comme une loi citée par une QPC (Sénat, ou titre et date de Légifrance)."""
+        titre, cid = texte["titre"], texte.get("cid") or None
+        m = re.search(r"(?:n° ?|^loi(?: organique)? )(\d{2,4})[-–](\d+)", titre, re.IGNORECASE)
+        ref = qpc.num(m.group(1), m.group(2)) if m else None
+        if ref and (ref in self.lois_par_numero or ref in self.senat):
+            return self._loi_citee(ref, d, brut, "")
+        if cid:
+            loi = Loi.objects.filter(cid_legifrance=cid).first()
+            if loi:
+                return loi
+        if not (ref or cid):
+            return None
+        jour = texte.get("date") or ""
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", jour) or jour.startswith("2999"):
+            return None
+        url = f"{an.LEGIFRANCE_JORF}{cid}" if cid else ""
+        return self._nouvelle_loi(
+            ref, dt.date.fromisoformat(jour), titre, False, _trace(brut, cid or ref, url), d, cid=cid
+        )
+
+    def _loi_citee(self, ref: str, d, brut, texte) -> Loi | None:
+        """Loi citée par une QPC : déjà connue (AN, DOLE), sinon créée depuis la liste du Sénat, sinon
+        depuis les visas de la décision (numéro et date). Une loi citée par sa seule date, ambiguë, n'est pas
+        identifiée."""
+        if ref.startswith("loi du"):
+            return self._loi_ancienne(ref.removeprefix("loi du "), d, brut, texte)
+        if ref in self.lois_par_numero:
+            return self.lois_par_numero[ref]
+        if ref in self.senat:
+            source, date = self.senat[ref]
+            titre = source.contenu.get("Titre", "")
+            trace = _trace(source, ref, source.contenu.get("URL du dossier", ""))
+            presente_senat = True
+        else:
+            dates = [jour for jour, nums in qpc.visees(texte).items() if ref in nums]
+            if len(dates) != 1:
+                return None
+            date, titre, presente_senat = dt.date.fromisoformat(dates[0]), "", False
+            trace = _trace(brut, d.identifiant_source, d.url_cc)
+        return self._nouvelle_loi(ref, date, titre, presente_senat, trace, d)
+
+    def _loi_ancienne(self, jour: str, d, brut, texte) -> Loi | None:
+        """Loi d'avant 1959 citée par sa seule date (« loi du 29 juillet 1881 ») : fichier versionné
+        referentiels/lois_anciennes.csv (décision du porteur du 14/11/2026). Identifiée par son identifiant
+        Légifrance, sinon par sa date ; sourcée par la décision qui la cite. Après 1959, une date seule reste
+        ambiguë et la loi n'est pas identifiée."""
+        if jour >= "1959":
+            return None
+        lignes = self.lois_anciennes.get(jour, [])
+        if len(lignes) > 1:
+            # plusieurs lois le même jour : celle dont le titre suit la date dans la décision
+            suite = lois_anciennes.cle(texte)
+            lignes = [x for x in lignes if lois_anciennes.cle(lois_anciennes.objet(x["titre"])) in suite]
+        if len(lignes) != 1:
+            self.rapport.alerte(f"QPC {d.numero} : loi du {jour} citée, absente de lois_anciennes.csv")
+            return None
+        ligne, date = lignes[0], dt.date.fromisoformat(jour)
+        cid = ligne["cid_legifrance"] or None
+        loi = (
+            Loi.objects.filter(cid_legifrance=cid).first()
+            if cid
+            else Loi.objects.filter(cle_date=date).first()
+        )
+        if loi:
+            return loi
+        url = f"{an.LEGIFRANCE_JORF}{cid}" if cid else d.url_cc
+        trace = _trace(brut, cid or d.identifiant_source, url)
+        return self._nouvelle_loi(
+            None, date, ligne["titre"], False, trace, d, cid=cid, cle_date=None if cid else date
+        )
+
+    def _nouvelle_loi(
+        self, ref, date, titre, presente_senat, trace, d, cid=None, cle_date=None
+    ) -> Loi | None:
+        if date >= self.debut_15e:
+            # AN et DOLE couvrent toutes les lois depuis la 15e : une absence serait une erreur de lecture,
+            # et la loi changerait le dénominateur de I3
+            self.rapport.alerte(f"QPC {d.numero} : loi {ref or cid} citée, absente de l'AN et de DOLE")
+            return None
+        loi = Loi.objects.create(
+            numero=ref,
+            cid_legifrance=cid,
+            cle_date=cle_date,
+            date_promulgation=date,
+            titre=titre,
+            nature=self.nature_loi_dole(titre),
+            presente_senat=presente_senat,
+            hors_periode=date < DEBUT_JALON2,
+            **trace,
+        )
+        if ref:
+            self.lois_par_numero[ref] = loi
+        self.rapport.comptes["lois_ajoutees_par_les_qpc"] += 1
+        return loi
+
+    def tables_cc(self):
+        """Tables analytiques du Conseil (donnees/tables_cc.py) : rubriques par chemin d'intitulés, et
+        passages des décisions DC et QPC rangés sous chacune. Extraits reproduits sans altération (décision
+        du porteur du 11/11/2026)."""
+        decisions = {(d.nature, d.numero): d for d in DecisionCC.objects.all()}
+        rubriques: dict[str, RubriqueTable] = {}
+
+        def rubrique(intitules: list[str], numero: str) -> RubriqueTable:
+            """Rubrique et ses parents, en mémoire ; tables lues de la plus ancienne à la plus récente : la
+            dernière donne l'intitulé affiché et le numéro."""
+            cle = tables_cc.cle_rubrique(intitules)
+            if cle not in rubriques:
+                parent = rubrique(intitules[:-1], numero.rsplit(".", 1)[0]) if len(intitules) > 1 else None
+                rubriques[cle] = RubriqueTable(cle=cle, parent=parent)
+            rubriques[cle].chemin, rubriques[cle].numero_annee = " › ".join(intitules), numero
+            return rubriques[cle]
+
+        objets, hors_decisions = [], 0
+        for brut in sorted(_bruts(Source.CC_TABLES, "texte"), key=lambda b: b.contenu["annee"]):
+            for numero, nature, reference, num, chemin, extrait in tables_cc.entrees(brut.contenu["texte"]):
+                d = decisions.get((nature, numero))
+                if d is None:
+                    hors_decisions += 1  # autres natures (élections…) ou décisions hors période
+                    continue
+                objets.append(
+                    ClassementTable(
+                        decision=d,
+                        paragraphes=tables_cc.paragraphes(reference),
+                        rubrique=rubrique(tables_cc.niveaux(chemin), num),
+                        annee_table=brut.contenu["annee"],
+                        extrait=extrait,
+                        brut=brut,
+                    )
+                )
+        # parents enregistrés avant leurs enfants
+        for r in sorted(rubriques.values(), key=lambda r: r.cle.count(" › ")):
+            r.parent = r.parent  # rattache l'identifiant du parent, enregistré au tour précédent
+            r.save()
+        for o in objets:
+            o.rubrique = o.rubrique
+        ClassementTable.objects.bulk_create(objets, batch_size=2000)
+        self.rapport.comptes["tables_cc_passages"] = len(objets)
+        self.rapport.comptes["tables_cc_passages_hors_decisions"] = hors_decisions
+        self.rapport.comptes["tables_cc_rubriques"] = len(rubriques)
+
+    def classements_c1(self):
+        """C1 : famille de chaque censure au fond (donnees/correspondance.py, règles du 08/11/2026).
+
+        - censure retrouvée dans les tables du Conseil : famille de ses rubriques (table de correspondance) ;
+        - censure « par voie de conséquence » non retrouvée : classement de la censure dont elle découle ;
+        - sinon (décision pas encore couverte par les tables, ou passage non repris) : classement provisoire
+          par les règles de lecture.
+        La table de correspondance versionnée fait foi ; sa copie en base est rechargée ici."""
+        regles = correspondance.charger(correspondance.FICHIER)
+        familles = {f.numero: f for f in FamilleNorme.objects.all()}
+        aujourd_hui = dt.date.today()
+        copies = []
+        for r in RubriqueTable.objects.all():
+            fam, precision = correspondance.famille(r.chemin, regles)
+            if fam and fam in "123456":
+                ecrite = precision == len(tables_cc.niveaux(r.chemin))
+                copies.append(
+                    CorrespondanceRubrique(
+                        rubrique=r,
+                        famille=familles[int(fam)],
+                        origine=CorrespondanceRubrique.Origine.ECRITE
+                        if ecrite
+                        else CorrespondanceRubrique.Origine.DEDUITE,
+                        version=correspondance.REGLES_VERSION,
+                        date=aujourd_hui,
+                    )
+                )
+        CorrespondanceRubrique.objects.bulk_create(copies, batch_size=2000)
+        entrees = defaultdict(list)
+        for ct in ClassementTable.objects.select_related("rubrique").order_by("annee_table", "id"):
+            entrees[ct.decision_id].append(
+                ("", "", "", ct.rubrique.numero_annee, ct.rubrique.chemin, ct.extrait)
+            )
+        censures_fond = list(
+            Censure.objects.filter(motif=Censure.Motif.FOND)
+            .order_by("decision_id", "rang")
+            .select_related("decision")
+        )
+        classements, secondaires, precedente = [], [], {}
+        for c in censures_fond:
+            principale_regle, secondaires_regle = self.regles_censures[(c.decision_id, c.rang)]
+            r0 = str(principale_regle)
+            res = correspondance.classer(c.extrait, r0, entrees.get(c.decision_id, []), regles)
+            if res is not None:
+                p, fams, cas, _ = res
+                departage = (
+                    ClassementCensure.Departage.PAR_DEFAUT
+                    if "par défaut" in cas
+                    else ClassementCensure.Departage.REGLES
+                    if "règles" in cas
+                    else ClassementCensure.Departage.AUCUN
+                )
+                cl = (
+                    int(p),
+                    sorted(int(f) for f in fams if f != p),
+                    ClassementCensure.Origine.TABLES,
+                    departage,
+                )
+            elif c.par_consequence and precedente.get(c.decision_id):
+                cl = precedente[c.decision_id]
+            else:
+                cl = (
+                    principale_regle,
+                    list(secondaires_regle),
+                    ClassementCensure.Origine.PROVISOIRE,
+                    "aucun",
+                )
+            precedente[c.decision_id] = cl
+            p, sec, origine, departage = cl
+            classements.append(
+                ClassementCensure(
+                    censure=c,
+                    famille_principale=familles[p],
+                    origine=origine,
+                    departage=departage,
+                    norme_lue=f"règles de lecture : famille {principale_regle}",
+                    regles_version=correspondance.REGLES_VERSION,  # règles de lecture : sur la censure
+                )
+            )
+            secondaires.append(sec)
+        ClassementCensure.objects.bulk_create(classements, batch_size=2000)
+        lien = ClassementCensure.familles_secondaires.through
+        lien.objects.bulk_create(
+            [
+                lien(classementcensure_id=cl.id, famillenorme_id=f)
+                for cl, sec in zip(classements, secondaires, strict=True)
+                for f in sec
+                if f != cl.famille_principale_id
+            ],
+            batch_size=2000,
+        )
+        for origine in ClassementCensure.Origine:
+            self.rapport.comptes[f"c1_{origine.value}"] = sum(
+                1 for cl in classements if cl.origine == origine
+            )
+        self.rapport.comptes["c1_rubriques_deduites"] = sum(
+            1 for x in copies if x.origine == CorrespondanceRubrique.Origine.DEDUITE
+        )
+
+    def _loi_par_titre(
+        self, titre: str, jour: dt.date, numero_decision: str, justification: str
+    ) -> Loi | None:
+        """Loi déférée d'une décision DC sans numéro de loi (site du Conseil, ou CONSTIT au champ vide) :
+        loi unique de même titre promulguée dans les 31 jours qui suivent la décision (correction tracée et
+        publiée)."""
+        if not titre.lower().startswith("loi"):
+            return None
+        cle = _normaliser_titre(titre)
+        candidates = [
+            lo
+            for lo in self.lois_par_numero.values()
+            if lo.date_promulgation
+            and 0 <= (lo.date_promulgation - jour).days <= 31
+            and _normaliser_titre(lo.titre) == cle
+        ]
+        if len(candidates) != 1:
+            self.rapport.alerte(
+                f"Décision {numero_decision} : loi déférée « {titre[:80]} » introuvable par son titre "
+                f"({len(candidates)} candidates)"
+            )
+            return None
+        loi = candidates[0]
+        self._correction(
+            "DecisionCC",
+            numero_decision,
+            "loi",
+            "",
+            loi.numero,
+            justification,
+            f"Loi {loi.numero} du {loi.date_promulgation} : « {loi.titre[:100]} »",
+        )
+        return loi
+
+    def _organique_homonyme(self, loi: Loi, titre_decision: str) -> Loi | None:
+        """Décision sur une loi organique dont CONSTIT donne le numéro de la loi ordinaire promulguée le
+        même jour, de même titre (2010-619 DC, 2011-626 DC ; constaté le 14/11/2026) : la loi organique."""
+        if loi.nature == Loi.Nature.ORGANIQUE or not titre_decision.lower().startswith("loi organique"):
+            return None
+        titre = _normaliser_titre(loi.titre)
+        candidates = [
+            lo
+            for lo in self.lois_par_numero.values()
+            if lo.nature == Loi.Nature.ORGANIQUE
+            and lo.date_promulgation == loi.date_promulgation
+            and _normaliser_titre(lo.titre) == titre
+        ]
+        return candidates[0] if len(candidates) == 1 else None
+
+    def _loi_deferee(self, loi_def, numero_decision: str, titre_decision: str = "") -> Loi | None:
+        loi = self._loi_deferee_par_numero(loi_def, numero_decision)
+        organique = self._organique_homonyme(loi, titre_decision) if loi is not None else None
+        if organique is None:
+            return loi
+        self._correction(
+            "DecisionCC",
+            numero_decision,
+            "loi",
+            loi.numero,
+            organique.numero,
+            "Décision sur une loi organique, numéro de la loi ordinaire de même titre et de même date",
+            f"Titre de la décision : « {titre_decision[:100]} » ; loi {organique.numero} : "
+            f"« {organique.titre[:100]} »",
+        )
+        return organique
+
+    def _loi_deferee_par_numero(self, loi_def, numero_decision: str) -> Loi | None:
+        if loi_def is None or not (loi_def.get("num") or "").strip():
+            return None
+        brut_num = loi_def.get("num")
+        num = brut_num.strip()
+        if num != brut_num:
+            self._correction(
+                "DecisionCC",
+                numero_decision,
+                "loi",
+                brut_num,
+                num,
+                "Espaces superflus dans le numéro de loi (CONSTIT)",
+                "",
+            )
+        if num in self.lois_par_numero:
+            return self.lois_par_numero[num]
+        # Numéro introuvable : loi promulguée le même jour, de titre proche (contrôle publié)
+        jour = _jour(loi_def.get("date"))
+        titre = _normaliser_titre(loi_def.text or "")[:40]
+        candidates = [
+            lo
+            for lo in self.lois_par_numero.values()
+            if lo.date_promulgation == jour and titre and titre in _normaliser_titre(lo.titre)
+        ]
+        if len(candidates) == 1:
+            loi = candidates[0]
+            self._correction(
+                "DecisionCC",
+                numero_decision,
+                "loi",
+                num,
+                loi.numero,
+                "Numéro de loi introuvable ; loi unique promulguée le même jour, de même titre",
+                f"Loi {loi.numero} du {jour} : « {loi.titre[:100]} »",
+            )
+            return loi
+        self.rapport.alerte(f"Décision {numero_decision} : loi déférée {num} introuvable")
+        return None
+
+    # ---------- corrections ----------
+
+    def _correction(self, entite, identifiant, champ, valeur_source, valeur_retenue, justification, preuve):
+        Correction.objects.create(
+            entite=entite,
+            identifiant=identifiant,
+            champ=champ,
+            valeur_source=valeur_source,
+            valeur_retenue=valeur_retenue,
+            justification=f"Automatique — {justification}",
+            preuve=preuve,
+        )
+        self.rapport.comptes["corrections_automatiques"] += 1
+
+    # ---------- exécution ----------
+
+    def detacher_groupes(self) -> list:
+        """Clés vers les groupes hors des faits reconstruits (occurrences du jalon 3, importées à part) :
+        uid du groupe relevés, puis clé remise à vide pour que les groupes puissent être recréés."""
+        liens = []
+        for rel in GroupePolitique._meta.related_objects:
+            if rel.related_model in FAITS_RECONSTRUITS:
+                continue
+            champ = rel.field.name
+            uids = dict(
+                rel.related_model.objects.filter(**{f"{champ}__isnull": False}).values_list(
+                    "pk", f"{champ}__uid"
+                )
+            )
+            rel.related_model.objects.filter(pk__in=uids).update(**{champ: None})
+            liens.append((rel.related_model, champ, uids))
+        return liens
+
+    def rattacher_groupes(self, liens: list):
+        """Relie de nouveau par uid (identifiant de l'organe à l'AN, stable d'une collecte à l'autre)."""
+        for modele, champ, uids in liens:
+            objets = list(modele.objects.filter(pk__in=uids))
+            perdus = 0
+            for o in objets:
+                setattr(o, champ, self.grp.get(uids[o.pk]))
+                perdus += getattr(o, champ) is None
+            modele.objects.bulk_update(objets, [champ], batch_size=2000)
+            cle = f"{modele._meta.label_lower}.{champ}"
+            self.rapport.comptes[f"groupes_rattaches_{cle}"] = len(objets) - perdus
+            if perdus:
+                self.rapport.alerte(f"{perdus} {cle} dont le groupe a disparu de la collecte : lien retiré")
+
+    @transaction.atomic
+    def executer(self) -> Rapport:
+        liens = self.detacher_groupes()
+        for modele in FAITS_RECONSTRUITS:
+            modele.objects.all().delete()
+        Correction.objects.filter(justification__startswith="Automatique").delete()
+        self.legislatures()
+        self.groupes()
+        self.rattacher_groupes(liens)
+        self.composition_senat()
+        self.dossiers()
+        self.lois()
+        self.themes()
+        self.scrutins()
+        self.engagements_et_motions()
+        self.decisions()
+        self.tables_cc()
+        self.classements_c1()
+        return self.rapport
+
+
+def transformer() -> Rapport:
+    return Transformation().executer()
+
+
+def composition(jour: dt.date) -> dict[str, int]:
+    """Effectif de chaque groupe à une date (députés distincts), d'après AMO30."""
+    effectifs = defaultdict(set)
+    for groupe, acteur in (
+        AppartenanceGroupe.objects.filter(date_debut__lte=jour)
+        .exclude(date_fin__lt=jour)
+        .values_list("groupe__uid", "acteur")
+    ):
+        effectifs[groupe].add(acteur)
+    return {g: len(a) for g, a in effectifs.items()}

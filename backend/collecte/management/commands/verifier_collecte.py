@@ -1,0 +1,47 @@
+"""Vérifie la dernière collecte : python manage.py verifier_collecte [--heures 6].
+
+Dernière étape de la tâche observatoire-collecter (étape 18) : code de sortie 1 si aucun fichier n'a été
+collecté dans la fenêtre, ou si un fichier est en échec (téléchargement, MD5 discordant, intégration
+impossible). systemd marque alors la tâche en échec, ce qui envoie un courriel (observatoire-alerte@).
+Les autres fichiers, la transformation et le calcul ont été traités normalement avant cette vérification.
+
+Signale aussi par courriel les rubriques nouvelles des tables du Conseil (donnees/signalements.py, jalon 2) :
+un courriel « A LIRE », sans échec de la tâche ; un envoi impossible fait échouer la tâche (courriel d'échec).
+"""
+
+import datetime as dt
+
+from django.core.management.base import BaseCommand
+from django.utils import timezone
+
+from collecte.models import Collecte
+from donnees import signalements
+
+
+class Command(BaseCommand):
+    help = "Code de sortie 1 si la collecte récente est absente ou comporte un fichier en échec."
+
+    def add_arguments(self, parser):
+        parser.add_argument("--heures", type=int, default=6, help="fenêtre de la collecte à vérifier")
+
+    def handle(self, *args, heures=6, **options):
+        fenetre = Collecte.objects.filter(date_collecte__gte=timezone.now() - dt.timedelta(hours=heures))
+        if not fenetre.exists():
+            self.stderr.write(f"ÉCHEC : aucun fichier collecté depuis {heures} h")
+            raise SystemExit(1)
+        # Seule la DERNIÈRE collecte de chaque fichier compte : un échec rattrapé depuis
+        # (ex. relance à la main) ne doit pas déclencher d'alerte (correctif du 04/11/2026).
+        dernieres = {}
+        for c in fenetre.order_by("date_collecte"):
+            dernieres[(c.source, c.legislature, c.nom_fichier)] = c
+        recentes = sorted(dernieres.values(), key=lambda c: (c.source, c.legislature or 0, c.nom_fichier))
+        echecs = [c for c in recentes if c.statut != Collecte.Statut.OK]
+        signalements.signaler(timezone.now() - dt.timedelta(hours=heures), sortie=self.stdout.write)
+        for c in recentes:
+            self.stdout.write(
+                f"{c.statut:15} {c.source:12} {c.legislature or '':>3} {c.nom_fichier:55} {c.message[:120]}"
+            )
+        if echecs:
+            self.stderr.write(f"ÉCHEC : {len(echecs)} fichier(s) en échec sur {len(recentes)}")
+            raise SystemExit(1)
+        self.stdout.write(f"Collecte vérifiée : {len(recentes)} fichiers, aucun échec")

@@ -1,0 +1,48 @@
+// MCD du jalon 2 : proposition du 11/11/2026, validée le même jour (docs/modele_donnees.md, § 6).
+// Entités nouvelles en bleu, entités existantes modifiées en orange ; seuls les changements des entités existantes sont listés.
+// Régénérer : dot -Tsvg docs/mcd/mcd_jalon2.dot -o docs/mcd/mcd_jalon2.svg
+//             dot -Tpng -Gdpi=110 docs/mcd/mcd_jalon2.dot -o docs/mcd/mcd_jalon2.png
+digraph MCD2 {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=11, nodesep=0.35, ranksep=0.8,
+         label="Jalon 2 : modèle validé le 11/11/2026 (changements par rapport au premier jalon)\nbleu : nouveau · orange : modifié (seuls les changements sont listés) · PK clé primaire · FK clé étrangère · U unique · ? facultatif · faits : + identifiant_source, url_source, enregistrement_brut (FK), date_verification",
+         labelloc=t];
+  node  [shape=plaintext, fontname="Helvetica", fontsize=10];
+  edge  [fontname="Helvetica", fontsize=9, color="#555555", arrowhead=crow, arrowtail=none, dir=both];
+  EnregistrementBrut [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#c0612b"><FONT COLOR="white"><B>EnregistrementBrut</B></FONT></TD></TR><TR><TD ALIGN="LEFT">sources + CC_TABLES, LEGIFRANCE, CC_DECISIONS</TD></TR></TABLE>>];
+  Legislature [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#c0612b"><FONT COLOR="white"><B>Legislature</B></FONT></TD></TR><TR><TD ALIGN="LEFT">+ 13e et 14e (données)</TD></TR></TABLE>>];
+  Loi [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#c0612b"><FONT COLOR="white"><B>Loi</B></FONT></TD></TR><TR><TD ALIGN="LEFT">numero ? (U si présent)</TD></TR><TR><TD ALIGN="LEFT">cid_legifrance ? (U)</TD></TR><TR><TD ALIGN="LEFT">cle_date ? (U, loi absente de Légifrance)</TD></TR><TR><TD ALIGN="LEFT">date_promulgation, date_publication ?</TD></TR><TR><TD ALIGN="LEFT">epoque (calculée)</TD></TR><TR><TD ALIGN="LEFT">presente_an, presente_dole, presente_senat</TD></TR><TR><TD ALIGN="LEFT">hors_periode (loi ancienne atteinte en QPC)</TD></TR></TABLE>>];
+  DecisionCC [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#c0612b"><FONT COLOR="white"><B>DecisionCC</B></FONT></TD></TR><TR><TD ALIGN="LEFT">nature (DC, QPC)</TD></TR><TR><TD ALIGN="LEFT">nature_qualifiee ? (DC01 à DC04)</TD></TR><TR><TD ALIGN="LEFT">date_saisine ?</TD></TR><TR><TD ALIGN="LEFT">changement_circonstances</TD></TR><TR><TD ALIGN="LEFT">FK loi ? (loi déférée)</TD></TR></TABLE>>];
+  Censure [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#1f3a93"><FONT COLOR="white"><B>Censure</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">FK decision</TD></TR><TR><TD ALIGN="LEFT">rang, paragraphes</TD></TR><TR><TD ALIGN="LEFT">motif (fond, cavalier, cavalier financier, entonnoir, procédure)</TD></TR><TR><TD ALIGN="LEFT">par_consequence</TD></TR><TR><TD ALIGN="LEFT">extrait, regles_version</TD></TR></TABLE>>];
+  DispositionCensuree [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#1f3a93"><FONT COLOR="white"><B>DispositionCensuree</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">FK censure</TD></TR><TR><TD ALIGN="LEFT">article, mots ?</TD></TR><TR><TD ALIGN="LEFT">au_dispositif</TD></TR><TR><TD ALIGN="LEFT">FK loi_origine ?</TD></TR><TR><TD ALIGN="LEFT">mode_rattachement (deferee, decision_numero, decision_date, historique_legifrance, non_rattache)</TD></TR><TR><TD ALIGN="LEFT">ordonnance, FK loi_ratification ?</TD></TR><TR><TD ALIGN="LEFT">FK brut_legifrance ?</TD></TR></TABLE>>];
+  SaisineDC [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#1f3a93"><FONT COLOR="white"><B>SaisineDC</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK id · U (loi, origine, decision)</TD></TR><TR><TD ALIGN="LEFT">FK loi</TD></TR><TR><TD ALIGN="LEFT">origine (constit, senat)</TD></TR><TR><TD ALIGN="LEFT">decision, date_decision ?, solution</TD></TR></TABLE>>];
+  LoiCiteeQPC [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#1f3a93"><FONT COLOR="white"><B>LoiCiteeQPC</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK id · U (decision, loi)</TD></TR><TR><TD ALIGN="LEFT">FK decision (QPC), FK loi</TD></TR><TR><TD ALIGN="LEFT">mode (decision_numero, decision_date, visa)</TD></TR></TABLE>>];
+  FamilleNorme [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#1f3a93"><FONT COLOR="white"><B>FamilleNorme</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK numero (1 à 7)</TD></TR><TR><TD ALIGN="LEFT">libelle</TD></TR><TR><TD ALIGN="LEFT">dans_h</TD></TR></TABLE>>];
+  RubriqueTable [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#1f3a93"><FONT COLOR="white"><B>RubriqueTable</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">chemin (U)</TD></TR><TR><TD ALIGN="LEFT">numero_annee ?</TD></TR><TR><TD ALIGN="LEFT">FK parent ?</TD></TR></TABLE>>];
+  CorrespondanceRubrique [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#1f3a93"><FONT COLOR="white"><B>CorrespondanceRubrique</B></FONT></TD></TR><TR><TD ALIGN="LEFT">FK rubrique, FK famille</TD></TR><TR><TD ALIGN="LEFT">origine (ecrite, deduite_du_parent)</TD></TR><TR><TD ALIGN="LEFT">version, date</TD></TR></TABLE>>];
+  ClassementTable [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#1f3a93"><FONT COLOR="white"><B>ClassementTable</B></FONT></TD></TR><TR><TD ALIGN="LEFT">FK decision</TD></TR><TR><TD ALIGN="LEFT">paragraphes</TD></TR><TR><TD ALIGN="LEFT">FK rubrique</TD></TR><TR><TD ALIGN="LEFT">annee_table</TD></TR><TR><TD ALIGN="LEFT">extrait</TD></TR><TR><TD ALIGN="LEFT">FK brut (PDF de la table)</TD></TR></TABLE>>];
+  ClassementCensure [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#1f3a93"><FONT COLOR="white"><B>ClassementCensure</B></FONT></TD></TR><TR><TD ALIGN="LEFT">FK censure (U)</TD></TR><TR><TD ALIGN="LEFT">FK famille_principale</TD></TR><TR><TD ALIGN="LEFT">familles_secondaires (M2M)</TD></TR><TR><TD ALIGN="LEFT">origine (tables, provisoire)</TD></TR><TR><TD ALIGN="LEFT">departage (aucun, regles, par_defaut)</TD></TR><TR><TD ALIGN="LEFT">norme_lue, regles_version</TD></TR></TABLE>>];
+  MembreConseil [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#1f3a93"><FONT COLOR="white"><B>MembreConseil</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">nom, qualite</TD></TR><TR><TD ALIGN="LEFT">autorite_nomination ?</TD></TR><TR><TD ALIGN="LEFT">date_debut_officielle ?, date_fin_officielle ?</TD></TR><TR><TD ALIGN="LEFT">source_officielle</TD></TR></TABLE>>];
+  PresenceDecision [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#1f3a93"><FONT COLOR="white"><B>PresenceDecision</B></FONT></TD></TR><TR><TD ALIGN="LEFT">FK decision, FK membre</TD></TR><TR><TD ALIGN="LEFT">role (président, faisant fonction)</TD></TR></TABLE>>];
+  DefinitionIndicateur [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#c0612b"><FONT COLOR="white"><B>DefinitionIndicateur</B></FONT></TD></TR><TR><TD ALIGN="LEFT">codes + C1, C3a, C3b, C5, H</TD></TR></TABLE>>];
+  ResultatIndicateur [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#c0612b"><FONT COLOR="white"><B>ResultatIndicateur</B></FONT></TD></TR><TR><TD ALIGN="LEFT">borne_basse ?, borne_haute ? (Wilson)</TD></TR><TR><TD ALIGN="LEFT">serie (decision_cite_loi, avec_rattachements_probables, avec_lois_visees)</TD></TR><TR><TD ALIGN="LEFT">incomplet (troncature QPC)</TD></TR><TR><TD ALIGN="LEFT">periode_type + annee_promulgation, epoque_loi</TD></TR></TABLE>>];
+  Legislature -> DecisionCC [label="1,n"];
+  Loi -> DecisionCC [label="déférée"];
+  DecisionCC -> Censure;
+  Censure -> DispositionCensuree;
+  Loi -> DispositionCensuree [label="loi d'origine"];
+  Loi -> SaisineDC [label="déférée (14/11)"];
+  Loi -> LoiCiteeQPC [label="citée (14/11)"];
+  DecisionCC -> LoiCiteeQPC;
+  EnregistrementBrut -> DispositionCensuree [label="historique Légifrance", style=dashed];
+  Censure -> ClassementCensure [arrowhead=tee];
+  FamilleNorme -> ClassementCensure [label="principale / secondaires"];
+  DecisionCC -> ClassementTable;
+  RubriqueTable -> ClassementTable;
+  EnregistrementBrut -> ClassementTable [label="PDF", style=dashed];
+  RubriqueTable -> RubriqueTable [label="parent"];
+  RubriqueTable -> CorrespondanceRubrique;
+  FamilleNorme -> CorrespondanceRubrique;
+  DecisionCC -> PresenceDecision;
+  MembreConseil -> PresenceDecision;
+  DefinitionIndicateur -> ResultatIndicateur;
+}

@@ -1,0 +1,34 @@
+Veille démocratique
+Copyright (C) 2026 les contributeurs de Veille démocratique
+
+Ce programme est un logiciel libre, distribué sous la GNU Affero General Public License, version 3
+(fichier LICENSE).
+
+Éléments tiers
+==============
+
+Dépendances logicielles
+-----------------------
+Elles ne sont pas incluses dans ce dépôt : elles sont installées depuis leurs dépôts officiels et gardent
+leur propre licence.
+- Backend (backend/requirements.txt) : Django (BSD-3-Clause), Django Ninja (MIT), psycopg (LGPL-3.0),
+  dj-database-url (BSD-2-Clause), requests (Apache-2.0), gunicorn (MIT).
+- Frontend (frontend/package.json et package-lock.json) : Nuxt (MIT), Vue (MIT), vue-router (MIT),
+  Apache ECharts (Apache-2.0), vue-echarts (MIT) ; outils de test : Vitest (MIT), Playwright (Apache-2.0),
+  happy-dom (MIT), @vue/test-utils (MIT), @nuxt/test-utils (MIT).
+
+Logo et icônes
+--------------
+Le logo (frontend/public/images/, icônes de frontend/public/) est un dessin fait pour le site, à partir
+d'une image générée par intelligence artificielle puis retouchée (GIMP). Les pictogrammes sont dessinés
+pour le site (SVG). Aucun emblème officiel n'est utilisé.
+
+Données
+-------
+Les données affichées par le site viennent de sources publiques, sous leur licence :
+- Assemblée nationale (data.assemblee-nationale.fr) : Licence ouverte.
+- DILA : fonds CONSTIT, DOLE et JORF, Légifrance par l'API Légifrance : Licence ouverte 2.0 (Etalab).
+- Sénat (data.senat.fr) : Licence ouverte.
+- Conseil constitutionnel : tables analytiques et liste des membres, reproduites sans altération avec la
+  citation du site comme source, selon ses mentions légales.
+Les fichiers de docs/sources/ citent de courts extraits de ces sources pour documenter leur format.

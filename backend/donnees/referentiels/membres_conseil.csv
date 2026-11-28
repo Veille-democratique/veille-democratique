@@ -1,0 +1,39 @@
+nom;qualite;autorite_nomination;date_debut_officielle;date_fin_officielle;note;page
+# Membres du Conseil constitutionnel qui ont siégé depuis le 1er janvier 2010 (facteur confondant de H, décision du porteur du 14/11/2026 : fichier versionné).;;;;;;
+# Source : https://www.conseil-constitutionnel.fr/les-membres-depuis-1959, lue le 14/11/2026. Dates « En fonction du … au … » ; date de fin vide : en fonction.;;;;;;
+# Les membres qui siègent sont lus dans chaque décision (« où siégeaient ») ; un nom absent de ce fichier déclenche une alerte de la transformation.;;;;;;
+# Membres de droit : le site ne donne que le mois d'entrée (« mai 2007 ») ; il est indiqué en note, la date de début reste vide.;;;;;;
+# Page de chaque membre : lien de la même liste officielle, relevé le 14/11/2026.;;;;;;
+Jacques BARROT;nomme;Président de l'Assemblée nationale;2010-03-12;2014-12-03;Décédé en cours de mandat;https://www.conseil-constitutionnel.fr/membres/jacques-barrot
+Philippe BAS;nomme;Président du Sénat;2025-03-08;;;https://www.conseil-constitutionnel.fr/membres/philippe-bas
+Claire BAZY MALAURIE;nomme;Président de l'Assemblée nationale;2010-09-07;2022-03-13;Remplace Jean-Louis Pezant, décédé, mandat renouvelé en février 2013;https://www.conseil-constitutionnel.fr/membres/claire-bazy-malaurie
+Nicole BELLOUBET;nomme;Président du Sénat;2013-03-14;2017-06-22;Nommée garde des Sceaux le 21 juin 2017;https://www.conseil-constitutionnel.fr/membres/nicole-belloubet
+Guy CANIVET;nomme;Président de l'Assemblée nationale;2007-03-05;2016-03-04;;https://www.conseil-constitutionnel.fr/membres/guy-canivet
+Michel CHARASSE;nomme;Président de la République;2010-03-12;2019-03-11;;https://www.conseil-constitutionnel.fr/membres/michel-charasse
+Jacques CHIRAC;de_droit;;;2019-09-26;Membre de droit en tant qu'ancien Président de la République, en fonction depuis mai 2007;https://www.conseil-constitutionnel.fr/membres/jacques-chirac
+Jacqueline de GUILLENCHMIDT;nomme;Président du Sénat;2004-03-10;2013-03-09;;https://www.conseil-constitutionnel.fr/membres/jacqueline-de-guillenchmidt
+Jean-Louis DEBRÉ;nomme;Président de la République;2007-03-05;2016-03-04;Président de 2007 à 2016;https://www.conseil-constitutionnel.fr/membres/jean-louis-debre
+Renaud DENOIX DE SAINT MARC;nomme;Président du Sénat;2007-03-05;2016-03-04;;https://www.conseil-constitutionnel.fr/membres/renaud-denoix-de-saint-marc
+Olivier DUTHEILLET de LAMOTHE;nomme;Président de la République;2001-03-12;2010-03-12;;https://www.conseil-constitutionnel.fr/membres/olivier-dutheillet-de-lamothe
+Laurent FABIUS;nomme;Président de la République;2016-03-08;2025-03-07;Président de 2016 à 2025;https://www.conseil-constitutionnel.fr/membres/laurent-fabius
+Richard FERRAND;nomme;Président de la République;2025-03-08;;Président depuis 2025;https://www.conseil-constitutionnel.fr/membres/richard-ferrand
+Valéry GISCARD D'ESTAING;de_droit;;;2020-12-02;Membre de droit en tant qu'ancien Président de la République, en fonction depuis mai 1981;https://www.conseil-constitutionnel.fr/membres/valery-giscard-d-estaing
+Jacqueline GOURAULT;nomme;Président de la République;2022-03-14;;;https://www.conseil-constitutionnel.fr/membres/jacqueline-gourault
+Hubert HAENEL;nomme;Président du Sénat;2010-03-12;2015-08-10;Décédé en cours de mandat;https://www.conseil-constitutionnel.fr/membres/hubert-haenel
+Jean-Jacques HYEST;nomme;Président du Sénat;2015-10-12;2019-03-11;Remplace Hubert Haenel, décédé;https://www.conseil-constitutionnel.fr/membres/jean-jacques-hyest
+Lionel JOSPIN;nomme;Président de l'Assemblée nationale;2015-01-06;2019-03-11;Remplace Jacques Barrot, décédé;https://www.conseil-constitutionnel.fr/membres/lionel-jospin
+Pierre JOXE;nomme;Président de l'Assemblée nationale;2001-03-12;2010-03-12;;https://www.conseil-constitutionnel.fr/membres/pierre-joxe
+Alain JUPPÉ;nomme;Président de l'Assemblée nationale;2019-03-12;;;https://www.conseil-constitutionnel.fr/membres/alain-juppe
+Dominique LOTTIN;nomme;Président du Sénat;2017-11-06;2022-03-13;Remplace Nicole Belloubet, démissionnaire;https://www.conseil-constitutionnel.fr/membres/dominique-lottin
+Corinne LUQUIENS;nomme;Président de l'Assemblée nationale;2016-03-08;2025-03-07;;https://www.conseil-constitutionnel.fr/membres/corinne-luquiens
+Nicole MAESTRACCI;nomme;Président de la République;2013-03-14;2022-03-13;;https://www.conseil-constitutionnel.fr/membres/nicole-maestracci
+Véronique MALBEC;nomme;Président de l'Assemblée nationale;2022-03-14;;;https://www.conseil-constitutionnel.fr/membres/veronique-malbec
+Jacques MÉZARD;nomme;Président de la République;2019-03-12;;;https://www.conseil-constitutionnel.fr/membres/jacques-mezard
+Jean-Louis PEZANT;nomme;Président de l'Assemblée nationale;2004-03-10;2010-07-24;Décédé en cours de mandat;https://www.conseil-constitutionnel.fr/membres/jean-louis-pezant
+François PILLET;nomme;Président du Sénat;2019-03-12;;;https://www.conseil-constitutionnel.fr/membres/francois-pillet
+Michel PINAULT;nomme;Président du Sénat;2016-03-08;2025-03-07;;https://www.conseil-constitutionnel.fr/membres/michel-pinault
+Nicolas SARKOZY;de_droit;;;;Membre de droit en tant qu'ancien Président de la République, en fonction depuis mai 2012, ne siège plus depuis janvier 2013;https://www.conseil-constitutionnel.fr/membres/nicolas-sarkozy
+Dominique SCHNAPPER;nomme;Président du Sénat;2001-03-12;2010-03-12;;https://www.conseil-constitutionnel.fr/membres/dominique-schnapper
+François SENERS;nomme;Président du Sénat;2022-03-14;;;https://www.conseil-constitutionnel.fr/membres/francois-seners
+Pierre STEINMETZ;nomme;Président de la République;2004-03-10;2013-03-09;;https://www.conseil-constitutionnel.fr/membres/pierre-steinmetz
+Laurence VICHNIEVSKY;nomme;Président de l'Assemblée nationale;2025-03-08;;Nommée par la Présidente de l'Assemblée nationale;https://www.conseil-constitutionnel.fr/membres/laurence-vichnievsky

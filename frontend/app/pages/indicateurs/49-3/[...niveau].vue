@@ -1,0 +1,139 @@
+<script setup lang="ts">
+import type { Engagement } from '~/composables/useObservatoire'
+
+// Indicateur 1 : engagements 49.3. Niveaux : législatures → années parlementaires → sessions et liste.
+// Chaque niveau a sa propre URL : /indicateurs/49-3, /indicateurs/49-3/17, /indicateurs/49-3/17/2024-2025
+definePageMeta({ validate: route => niveauValide(route.params.niveau, 2) })
+
+const route = useRoute()
+const niveau = computed(() => (route.params.niveau as string[] | undefined)?.filter(Boolean) ?? [])
+const legislature = computed(() => (niveau.value[0] ? Number(niveau.value[0]) : undefined))
+const annee = computed(() => niveau.value[1])
+
+const { data: i1, error: erreurI1 } = await useIndicateur('I1', 'legislature')
+const { data: legislatures } = await useLegislatures()
+const { data: engagements, error: erreurEngagements } = await useEngagements(legislature)
+
+const valeur = (periode: string, ventilation: string) =>
+  Number(i1.value?.valeurs.find(v => v.periode === periode && v.ventilation === ventilation)?.valeur ?? 0)
+
+const selection = computed(() => (engagements.value ?? []).filter(e => !annee.value || e.annee_parlementaire === annee.value))
+// Filtre de la liste par thème du Sénat (n'agit pas sur le graphique ni sur les chiffres de l'indicateur)
+const theme = ref('')
+watch(() => route.path, () => { theme.value = '' })
+const liste = computed(() => selection.value.filter(e => !theme.value || e.themes.some(t => t.slug === theme.value)))
+const dateReference = computed(() => dateComposition(selection.value[0]?.date, legislature.value, annee.value, legislatures.value))
+exigerDonnees(erreurI1, erreurEngagements)
+exigerNiveau(() => !annee.value || (engagements.value ?? []).some(e => e.annee_parlementaire === annee.value), engagements)
+
+// Données du graphique selon le niveau
+const graphique = computed(() => {
+  if (!legislature.value) {
+    const legs = LEGISLATURES
+    return { categories: legs.map(l => libelleLegislature(l, legislatures.value)), cles: legs,
+      budget: legs.map(l => valeur(l, 'budgetaire')), autres: legs.map(l => valeur(l, 'autres')) }
+  }
+  const cle = (e: Engagement) => (annee.value ? e.session : e.annee_parlementaire)
+  const cles = [...new Set(selection.value.map(cle))].sort()
+  const compte = (c: string, b: boolean) => selection.value.filter(e => cle(e) === c && e.budgetaire === b).length
+  return { categories: cles, cles, budget: cles.map(c => compte(c, true)), autres: cles.map(c => compte(c, false)) }
+})
+
+function choisir(categorie: string) {
+  if (annee.value) return
+  const i = graphique.value.categories.indexOf(categorie)
+  navigateTo(`/indicateurs/49-3/${[...niveau.value, graphique.value.cles[i]].join('/')}`)
+}
+
+// Titres sur un même modèle pour les trois indicateurs (décision H1 du 06/11/2026)
+const titre = computed(() => annee.value
+  ? `Engagements 49.3 — ${annee.value} (${legislature.value}e législature)`
+  : legislature.value ? `Engagements 49.3 — ${legislature.value}e législature` : 'Engagements de responsabilité (49.3)')
+const parNiveau = computed(() => annee.value ? 'par session' : legislature.value ? 'par année parlementaire' : 'par législature')
+// Niveau précédent du fil d'Ariane (pour le raccourci « remonter »)
+const parent = computed(() => annee.value ? `/indicateurs/49-3/${legislature.value}` : legislature.value ? '/indicateurs/49-3' : undefined)
+// Ligne « Total » du tableau (relecture œil neuf du 22/11/2026 : éviter les additions au lecteur)
+const somme = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
+const total = computed(() => graphique.value.budget.reduce((a, b) => a + b, 0) + graphique.value.autres.reduce((a, b) => a + b, 0))
+
+useDataset({ nom: () => titre.value, description: () => `Engagements de responsabilité du Gouvernement (article 49, alinéa 3) : ${total.value} sur la période, données sourcées de l'Assemblée nationale.`, csv: '/api/export/engagements.csv', methode: () => i1.value?.definition.texte_methode })
+useSeoMeta({
+  title: titre,
+  description: () => `${total.value} ${pl(total.value, 'engagement')} de la responsabilité du Gouvernement (article 49, alinéa 3) — données sourcées de l'Assemblée nationale.`,
+})
+</script>
+
+<template>
+  <div>
+    <FilAriane>
+      <NuxtLink to="/indicateurs/49-3">Engagements de responsabilité (49.3)</NuxtLink>
+      <template v-if="legislature"> › <NuxtLink :to="`/indicateurs/49-3/${legislature}`">{{ legislature }}e législature</NuxtLink></template>
+      <template v-if="annee"> › {{ annee }}</template>
+    </FilAriane>
+    <h1>{{ titre }}</h1>
+    <ReponseIndicateur :date="i1?.date_calcul">
+      {{ periodeAffichee(legislature, annee) }}, le Gouvernement a engagé sa responsabilité sur un texte
+      (<Terme slug="article-49-alinea-3">article 49, alinéa 3</Terme>, de la Constitution) <strong>{{ total }}</strong>&nbsp;fois,
+      dont <strong>{{ graphique.budget.reduce((a, b) => a + b, 0) }}</strong> sur des textes budgétaires.
+    </ReponseIndicateur>
+
+    <div class="grille">
+      <section aria-label="Graphique">
+        <p v-if="!annee" class="invite">Cliquez sur une barre pour afficher la liste des engagements {{ legislature ? 'de cette année parlementaire' : 'de cette législature' }}.</p>
+        <GraphiqueBarres :titre="`Engagements 49.3 ${parNiveau}`" :categories="graphique.categories" :cliquable="!annee" @choisir="choisir"
+          :series="[{ nom: 'Textes budgétaires', valeurs: graphique.budget, couleur: 'principale' },
+                    { nom: 'Autres textes', valeurs: graphique.autres, couleur: 'secondaire' }]" />
+        <ActionsGraphique :parent="parent" :tableau="legislature ? '#detail' : '#donnees'" methode="/methodologie#indicateur-I1" />
+      </section>
+      <aside>
+        <CompositionContexte :date="dateReference" />
+      </aside>
+    </div>
+
+    <TableauDefilant id="donnees" :libelle="`Engagements 49.3 ${parNiveau}`">
+      <caption>Engagements 49.3 {{ parNiveau }}</caption>
+      <thead><tr><th>{{ annee ? 'Session' : legislature ? 'Année parlementaire' : 'Législature' }}</th>
+        <th class="nombre serie-principale"><span class="pastille-serie" aria-hidden="true" />Textes budgétaires</th><th class="nombre serie-secondaire"><span class="pastille-serie" aria-hidden="true" />Autres textes</th><th class="nombre">Total</th></tr></thead>
+      <tbody>
+        <tr v-for="(c, i) in graphique.categories" :key="c">
+          <td><NuxtLink v-if="!annee" :to="`/indicateurs/49-3/${[...niveau, graphique.cles[i]].join('/')}`">{{ c }}</NuxtLink><span v-else>{{ c }}</span></td>
+          <td class="nombre serie-principale">{{ graphique.budget[i] }}</td><td class="nombre serie-secondaire">{{ graphique.autres[i] }}</td>
+          <td class="nombre">{{ graphique.budget[i]! + graphique.autres[i]! }}</td>
+        </tr>
+      </tbody>
+      <tfoot v-if="graphique.categories.length > 1"><tr><th scope="row">Total</th>
+        <td class="nombre">{{ somme(graphique.budget) }}</td><td class="nombre">{{ somme(graphique.autres) }}</td>
+        <td class="nombre">{{ total }}</td></tr></tfoot>
+    </TableauDefilant>
+
+    <template v-if="legislature">
+      <h2 id="detail">Liste des engagements</h2>
+      <FiltreTheme v-model="theme" :lignes="selection" />
+      <TableauDefilant class="large" libelle="Liste des engagements">
+        <thead><tr><th>Date</th><th>Type de texte</th><th>Texte</th><th><Terme slug="lecture">Lecture</Terme></th><th><Terme slug="session">Session</Terme></th><th class="nombre">Motions</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr v-for="e in liste" :key="e.uid">
+            <td class="date">{{ dateCourte(e.date) }}</td>
+            <!-- Type aux couleurs de l'histogramme : pastille de la série + texte contrasté -->
+            <td :class="e.budgetaire ? 'serie-principale' : 'serie-secondaire'" class="type-texte">
+              <span class="pastille-serie" aria-hidden="true" />{{ e.budgetaire ? 'Budgétaire' : 'Autre texte' }}</td>
+            <!-- Liens vers les sources primaires (phase E5) : dossier du texte et dossier d'engagement à l'AN -->
+            <td><a v-if="e.texte_url" :href="e.texte_url" rel="external">{{ e.texte }}</a><span v-else>{{ e.texte ?? '—' }}</span>
+              <EtiquettesThemes :themes="e.themes" /></td>
+            <td>{{ e.lecture }}</td><td>{{ e.annee_parlementaire }}, {{ e.session }}</td>
+            <td class="nombre">{{ e.nombre_motions }}</td>
+            <CelluleSource :source="e.source" />
+          </tr>
+        </tbody>
+      </TableauDefilant>
+    </template>
+
+    <CommentLire>
+      <li>Chaque engagement de responsabilité est compté une fois&nbsp;; un même texte peut en recevoir plusieurs, à des lectures différentes.</li>
+      <li>Le texte engagé est considéré comme adopté sans vote, sauf si une <Terme slug="motion-de-censure">motion de censure</Terme> est adoptée.</li>
+      <li>Textes budgétaires&nbsp;: <Terme slug="loi-de-finances">lois de finances</Terme> et <Terme slug="loi-de-financement-de-la-securite-sociale">de financement de la sécurité sociale</Terme>, y compris rectificatives, d'après la procédure du dossier législatif.</li>
+      <li>Les législatures n'ont pas la même durée (la 16e a duré deux ans, la 17e est en cours)&nbsp;: les totaux ne se comparent pas directement.</li>
+    </CommentLire>
+    <PiedIndicateur :indicateur="i1" donnees="dossiers législatifs de l'Assemblée nationale" csv="/api/export/engagements.csv" />
+  </div>
+</template>

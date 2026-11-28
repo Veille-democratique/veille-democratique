@@ -1,0 +1,107 @@
+chemin;famille;note
+# Projet du 08/11/2026, à valider par le porteur avant tout calcul (docs/jalon2/jalon2-definitions.md, § 2).;;
+# Choix confirmés par le porteur le 08/11/2026, révisés le 11/11/2026 après relecture juridique : indépendance de la justice et statut des magistrats en famille 6 (droit au recours juridictionnel en 2) ; suffrage et éligibilité en 6 ; qualité de la loi (intelligibilité, précision, normativité) en famille 6 ; objectifs de valeur constitutionnelle ignorés, sauf l'intelligibilité.;;
+# chemin : intitulés des tables analytiques du Conseil constitutionnel, du niveau 2 vers le bas, séparés par « › ». Le titre de premier niveau est ignoré.;;
+# Comparaison sans accents, espaces ni ponctuation, en majuscules ; chaque intitulé du fichier est le début de l'intitulé des tables (les intitulés longs y sont coupés).;;
+# La ligne la plus précise l'emporte. Une rubrique absente prend la famille de sa rubrique parente (« correspondance déduite du niveau supérieur »).;;
+# famille : 1 à 6 (docs/jalon2/jalon2-definitions.md) ; « article » = norme lue article par article avec la table des règles de lecture ; « ignorée » = rubrique qui ne désigne pas une norme.;;
+# --- Titre « Droits et libertés »;;
+Principes de droit pénal et de procédure pénale;2;légalité, nécessité, présomption d'innocence, droits de la défense, justice des mineurs
+Principes généraux applicables aux droits et libertés;1;par défaut ; voir les sous-rubriques
+Principes généraux applicables aux droits et libertés › Garantie des droits › Droit au recours;2;
+Principes généraux applicables aux droits et libertés › Garantie des droits › Droits de la défense;2;
+Principes généraux applicables aux droits et libertés › Garantie des droits › Droit à un procès équitable;2;
+Principes généraux applicables aux droits et libertés › Garantie des droits › Impartialité;2;
+Principes généraux applicables aux droits et libertés › Garantie des droits › Sécurité juridique;4;situations légalement acquises, validations législatives
+Principes généraux applicables aux droits et libertés › Garantie des droits › Séparation des pouvoirs;6;
+Principes généraux applicables aux droits et libertés › Garantie des droits;2;autres garanties de l'article 16
+Principes généraux applicables aux droits et libertés › Liberté et responsabilité;4;article 4 de la Déclaration, responsabilité civile
+Notion de « droits et libertés que la Constitution garantit »;ignorée;recevabilité des griefs en QPC
+Dignité de la personne humaine;1;
+Droit au respect de la vie privée;1;
+Droit de mener une vie familiale normale;1;
+Liberté individuelle;1;
+Liberté personnelle;1;
+Liberté d'aller et venir;1;
+Liberté d'expression et de communication;1;
+Liberté d'association;1;
+Liberté de conscience;1;
+Liberté d'opinion;1;
+Liberté de l'enseignement;1;
+Droit des étrangers et droit d'asile;1;
+Principe de laïcité;1;
+Principe de fraternité;1;
+Droit de propriété;4;
+Libertés économiques;4;liberté d'entreprendre
+Liberté contractuelle et droit au maintien des conventions;4;
+Droits constitutionnels des travailleurs;5;
+Autres droits et principes sociaux;5;santé, protection sociale
+Environnement;5;Charte de l'environnement
+Intérêt supérieur de l'enfant;5;
+# --- Titre « Égalité »;;
+Égalité devant la loi;3;
+Égalité devant les charges publiques;3;
+Égalité devant la justice;3;
+Égalité dans l'accès aux emplois publics;3;
+# --- Titre « Normes constitutionnelles »;;
+Déclaration des droits de l'homme;article;
+Préambule de la Constitution de 1946;article;
+Constitution du 4 octobre 1958;article;
+Charte de l'environnement;5;
+Objectifs de valeur constitutionnelle;ignorée;objectifs qui justifient une limite aux droits
+Objectifs de valeur constitutionnelle › Retenus › Accessibilité et intelligibilité de la loi;6;
+# --- Titres « Normes organiques » et « Normes législatives et réglementaires »;;
+Champ d'application des lois organiques;6;
+Étendue et limites de la compétence législative;6;incompétence négative
+Répartition des compétences;6;
+Pouvoir législatif délégué;6;ordonnances
+Pouvoir réglementaire;6;
+Conditions de recours à la loi;6;
+# --- Titre « Finances publiques »;;
+Principes budgétaires et fiscaux;6;
+Procédure d'examen;6;
+Périmètre de la loi;6;
+# --- Titre « Droit international et droit de l'Union européenne »;;
+Questions propres au droit de l'Union européenne;ignorée;
+Questions propres au droit communautaire;ignorée;
+# --- Titre « Élections » (décision du porteur du 08/11/2026 : selon ce qui est protégé);;
+Principes du droit électoral;6;organisation des élections
+Principes du droit électoral › Droits et libertés de l'électeur › Égalité;3;égalité entre électeurs, équilibre démographique
+Principes du droit électoral › Droits et libertés de l'électeur › Principe d'égalité;3;égalité du suffrage
+Principes du droit électoral › Droits et libertés de l'électeur › Exercice du droit de suffrage;6;organisation des élections (relecture juridique, décision du porteur du 11/11/2026 ; 1 avant)
+Principes du droit électoral › Droits et libertés du candidat › Égalité;3;
+Principes du droit électoral › Droits et libertés du candidat › Droit d'éligibilité;6;organisation des élections (relecture juridique, décision du porteur du 11/11/2026 ; 1 avant)
+Élection présidentielle;6;
+# --- Titres « Président de la République et Gouvernement » et « Parlement »;;
+Président de la République;6;
+Gouvernement;6;
+Organisation des assemblées;6;
+Fonction législative;6;qualité de la loi, normativité, intelligibilité
+Fonction de contrôle et d'évaluation;6;
+Mandat parlementaire;6;
+# --- Titre « Juridictions et autorité judiciaire »;;
+Juridictions et séparation des pouvoirs;6;indépendance de la justice : séparation des pouvoirs (relecture juridique, décision du porteur du 11/11/2026 ; 2 avant)
+Juridictions et séparation des pouvoirs › Droit au recours juridictionnel;2;droit du justiciable (11/11/2026)
+Statuts des juges et des magistrats;6;indépendance statutaire : séparation des pouvoirs (relecture juridique, décision du porteur du 11/11/2026 ; 2 avant)
+Organisation des juridictions;2;
+Attributions;2;
+# --- Titre « Organisation décentralisée de la République »;;
+Principes généraux;6;libre administration des collectivités (le « Principes généraux applicables aux droits », plus précis, l'emporte)
+Organisation des collectivités territoriales;6;
+Finances des collectivités territoriales;6;
+# --- Titre « Autorités indépendantes »;;
+Missions et pouvoirs;6;
+Missions et pouvoirs › Pouvoir de sanction › Séparation des fonctions de poursuite et de jugement;2;impartialité (article 16)
+Garanties d'indépendance;6;
+# --- Titre « Conseil constitutionnel et contentieux des normes » : pas des normes;;
+Sens et portée de la décision;ignorée;
+Question prioritaire de constitutionnalité;ignorée;
+Griefs;ignorée;
+Recevabilité des saisines;ignorée;
+Statut des membres du Conseil constitutionnel;ignorée;
+Champ d'application du contrôle;ignorée;
+Règles contentieuses;ignorée;
+Examen de la constitutionnalité;ignorée;méthode de contrôle du Conseil
+# --- Titre « Réserves d'interprétation » (rangées par code) : pas des normes;;
+Code;ignorée;
+Procédure pénale;ignorée;

@@ -1,0 +1,27 @@
+// MCD du jalon 3 : proposition du 19/11/2026 (docs/modele_donnees.md, § 7).
+// Entités nouvelles en bleu (application listes), entités existantes reliées en gris.
+// Régénérer : dot -Tsvg docs/mcd/mcd_jalon3.dot -o docs/mcd/mcd_jalon3.svg
+//             dot -Tpng -Gdpi=110 docs/mcd/mcd_jalon3.dot -o docs/mcd/mcd_jalon3.png
+digraph MCD3 {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=11, nodesep=0.35, ranksep=0.8,
+         label="Jalon 3 : modèle validé le 19/11/2026 (listes de mots, application listes)\nbleu : nouveau · gris : existant · PK clé primaire · FK clé étrangère · U unique · ? facultatif",
+         labelloc=t];
+  node  [shape=plaintext, fontname="Helvetica", fontsize=10];
+  edge  [fontname="Helvetica", fontsize=9, color="#555555", arrowhead=crow, arrowtail=none, dir=both];
+  Legislature [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#999999"><FONT COLOR="white"><B>Legislature</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK numero</TD></TR></TABLE>>];
+  GroupePolitique [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#999999"><FONT COLOR="white"><B>GroupePolitique</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK id · uid (U)</TD></TR><TR><TD ALIGN="LEFT">libelle_abrege</TD></TR></TABLE>>];
+  Expression [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#1f3a93"><FONT COLOR="white"><B>Expression</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK id · U (liste, expression)</TD></TR><TR><TD ALIGN="LEFT">liste, expression</TD></TR><TR><TD ALIGN="LEFT">variantes, motif, voie</TD></TR><TR><TD ALIGN="LEFT">inscription, retrospective</TD></TR><TR><TD ALIGN="LEFT">statut (active, retiree, hors_liste)</TD></TR><TR><TD ALIGN="LEFT">date_retrait ?, raison_retrait, limites</TD></TR></TABLE>>];
+  Seance [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#1f3a93"><FONT COLOR="white"><B>Seance</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK id · uid (U)</TD></TR><TR><TD ALIGN="LEFT">chambre (an, senat)</TD></TR><TR><TD ALIGN="LEFT">FK legislature ? (Assemblée)</TD></TR><TR><TD ALIGN="LEFT">jour, url_compte_rendu</TD></TR></TABLE>>];
+  Occurrence [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#1f3a93"><FONT COLOR="white"><B>Occurrence</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK id · uid (U)</TD></TR><TR><TD ALIGN="LEFT">FK seance</TD></TR><TR><TD ALIGN="LEFT">forme, extrait, debut, fin</TD></TR><TR><TD ALIGN="LEFT">categorie (depute, senateur, gouvernement, autre)</TD></TR><TR><TD ALIGN="LEFT">qualite, orateur (parlementaires et Gouvernement)</TD></TR><TR><TD ALIGN="LEFT">groupe_sigle, FK groupe ?</TD></TR><TR><TD ALIGN="LEFT">acteur (uid AN ou matricule du Sénat)</TD></TR><TR><TD ALIGN="LEFT">interruption</TD></TR></TABLE>>];
+  OccurrenceExpression [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#1f3a93"><FONT COLOR="white"><B>OccurrenceExpression</B></FONT></TD></TR><TR><TD ALIGN="LEFT">FK occurrence, FK expression · U</TD></TR></TABLE>>];
+  Classement [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#1f3a93"><FONT COLOR="white"><B>Classement</B></FONT></TD></TR><TR><TD ALIGN="LEFT">FK occurrence (U)</TD></TR><TR><TD ALIGN="LEFT">classe (emploi, mise_a_distance, hors_sujet, indecis)</TD></TR><TR><TD ALIGN="LEFT">justification</TD></TR><TR><TD ALIGN="LEFT">consignes, empreinte_consignes, modele, effort</TD></TR><TR><TD ALIGN="LEFT">corrige, motif_correction</TD></TR></TABLE>>];
+  VolumeMensuel [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#1f3a93"><FONT COLOR="white"><B>VolumeMensuel</B></FONT></TD></TR><TR><TD ALIGN="LEFT">chambre, FK legislature ?, mois · U</TD></TR><TR><TD ALIGN="LEFT">mots, amendement, commission, article</TD></TR></TABLE>>];
+  ImportListes [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#1f3a93"><FONT COLOR="white"><B>ImportListes</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">date, consignes, occurrences</TD></TR><TR><TD ALIGN="LEFT">fichiers (nom, SHA-256), commit</TD></TR><TR><TD ALIGN="LEFT">sources (archives AN : adresse, date, MD5)</TD></TR><TR><TD ALIGN="LEFT">reception (taux de base par législature)</TD></TR></TABLE>>];
+  Legislature -> Seance [label="0,n"];
+  Seance -> Occurrence [label="1,n"];
+  GroupePolitique -> Occurrence [label="0,n"];
+  Occurrence -> OccurrenceExpression [label="1,n"];
+  Expression -> OccurrenceExpression [label="0,n"];
+  Occurrence -> Classement [label="1,1", arrowhead=none];
+  Legislature -> VolumeMensuel [label="0,n"];
+}
