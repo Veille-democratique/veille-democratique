@@ -1,5 +1,5 @@
 <script setup lang="ts">
-useSeoMeta({ title: 'Données et API', description: "Téléchargez les données du site (CSV) ou interrogez l'API publique en lecture." })
+useSeoMeta({ title: 'Données et API', description: "Téléchargez les données du site (CSV), interrogez l'API publique en lecture ou faites-la lire par un assistant d'IA." })
 const jeux = [
   { id: 'engagements', libelle: 'Engagements de responsabilité (49.3)' },
   { id: 'motions', libelle: 'Motions de censure' },
@@ -23,5 +23,16 @@ const jeux = [
         correction, orateur et groupe&nbsp;; sans le texte de l'extrait, lisible au compte rendu de la séance)</li></ul>
     <h2>API publique</h2>
     <p>Documentation interactive&nbsp;: <a href="/api/docs">/api/docs</a> (format OpenAPI&nbsp;: <a href="/api/openapi.json">/api/openapi.json</a>).</p>
+    <!-- Interroger l'observatoire avec un LLM, couches 1 et 2 (demande du porteur du 28/11/2026) -->
+    <h2>Interroger les données avec un assistant d'IA</h2>
+    <p>Un assistant conversationnel qui peut consulter le web peut répondre à une question sur ces données à partir de
+      l'API. Le fichier <a href="/llms.txt">/llms.txt</a>, destiné aux modèles de langue, lui indique les adresses utiles et
+      la façon de citer les chiffres&nbsp;: source, date du calcul et méthode.</p>
+    <p>Pour les agents qui écrivent et exécutent du code (Claude Code, par exemple), une fiche d'instructions prête à
+      l'emploi (un «&nbsp;skill&nbsp;») est publiée avec le code source du site&nbsp;:
+      <a :href="`${CODE_SOURCE.url}/tree/main/skill/veille-democratique`">skill/veille-democratique</a>.</p>
+    <p class="avertissement">Un assistant peut se tromper ou mal lire un chiffre&nbsp;: vérifiez toujours sur la page de
+      l'indicateur. Ce qu'il conclut de ces données n'engage que lui&nbsp;: le site publie des faits et sa méthode, pas
+      d'interprétation.</p>
   </div>
 </template>
