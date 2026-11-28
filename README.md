@@ -12,9 +12,14 @@ Ce dépôt est un **miroir** : il est republié à chaque mise en ligne du site,
 | `frontend/` | site (Nuxt 4, Vue, graphiques Apache ECharts), rendu côté serveur |
 | `explorations/` | scripts qui ont servi à inspecter les fichiers réels des sources avant d'écrire le code |
 | `verifications/` | comparaison des indicateurs publiés avec des sources externes indépendantes |
+| `skill/` | skill pour les agents (Claude Code et autres) : interroger l'API du site et citer ses chiffres correctement |
 | `docs/` | définitions des indicateurs, méthode des listes de mots, consignes de classement, registre, fiches des sources, modèle de données |
 
 La méthode de chaque indicateur est aussi publiée sur le site, dans les pages « Méthode ».
+
+## Interroger l'observatoire avec un agent
+
+L'API est publique, en lecture seule et sans clé (`https://veille-democratique.fr/api/docs`) ; `https://veille-democratique.fr/llms.txt` la présente aux modèles de langue. Le dossier `skill/veille-democratique/` contient un skill prêt à l'emploi : pour Claude Code, le copier dans `~/.claude/skills/`. Il explique les adresses utiles et la façon de citer les chiffres sans leur prêter d'interprétation.
 
 ## Lancer le site en local
 
