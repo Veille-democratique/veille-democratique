@@ -38,6 +38,9 @@ useSeoMeta({ title: 'Mentions légales', description: "Éditeur, hébergeur, con
       <a :href="LICENCE.urlCompatible">{{ LICENCE.compatible }}</a>&nbsp;: réutilisation libre, y compris commerciale,
       avec mention de la source et de la date de dernière mise à jour. Les extraits des comptes rendus de
       l'Assemblée nationale et du Sénat restent sous la licence de leur source.</p>
+    <p>Le code source du site est publié sous licence
+      <a :href="CODE_SOURCE.urlLicence">{{ CODE_SOURCE.licence }}</a> (GNU Affero General Public License, version 3)&nbsp;:
+      <a :href="CODE_SOURCE.url">dépôt public du code source</a>, mis à jour à chaque mise en ligne du site.</p>
     <p>Les images sont utilisées selon leurs licences respectives, détaillées sur la page
       <NuxtLink to="/credits">Crédits</NuxtLink>.</p>
 

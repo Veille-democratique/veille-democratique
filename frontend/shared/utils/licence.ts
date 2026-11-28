@@ -7,3 +7,10 @@ export const LICENCE = {
   compatible: 'CC BY 4.0',
   urlCompatible: 'https://creativecommons.org/licenses/by/4.0/deed.fr',
 }
+
+// Code source du site (dépôt public, miroir republié à chaque mise en ligne ; décisions du porteur des 23 et 28/11/2026)
+export const CODE_SOURCE = {
+  url: 'https://github.com/Veille-democratique/veille-democratique',
+  licence: 'GNU AGPL v3',
+  urlLicence: 'https://www.gnu.org/licenses/agpl-3.0.fr.html',
+}

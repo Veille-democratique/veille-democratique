@@ -43,6 +43,8 @@ useSeoMeta({ title: 'À propos', description: `Qui fait ${NOM_SITE}, pourquoi, a
         constitutionnel, à Légifrance ou au Sénat (<NuxtLink to="/sources-et-corrections">sources et corrections</NuxtLink>).</li>
       <li><strong>Données ouvertes</strong>&nbsp;: tout se télécharge (<NuxtLink to="/donnees">données et API</NuxtLink>),
         sous {{ LICENCE.nom }}.</li>
+      <li><strong>Code ouvert</strong>&nbsp;: le <a :href="CODE_SOURCE.url">code source du site</a> est publié sous
+        licence {{ CODE_SOURCE.licence }}, à chaque mise en ligne&nbsp;; on peut y relire chaque calcul.</li>
     </ul>
 
     <h2>Contact</h2>
