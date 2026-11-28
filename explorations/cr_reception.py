@@ -21,7 +21,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import cr_listes  # noqa: E402
+import cr_listes
 
 MOTS = (
     "Applaudissements", "Protestations", "Exclamations", "Huées", "Murmures",

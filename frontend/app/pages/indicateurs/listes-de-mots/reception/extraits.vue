@@ -48,6 +48,18 @@ useSeoMeta({
     : '',
   robots: 'noindex, follow',
 })
+// Canonique : le chemin seul (app.vue) ne désigne aucun extrait ; on garde la liste, la législature et la réaction,
+// sans la page (revue de nuit du 27/11/2026, S2). Unhead ne garde qu'un lien canonique : celui-ci remplace l'autre.
+const site = String(useRuntimeConfig().public.siteUrl).replace(/\/$/, '')
+useHead({
+  link: [{
+    rel: 'canonical',
+    href: () => data.value
+      ? `${site}/indicateurs/listes-de-mots/reception/extraits?${new URLSearchParams({
+        liste: q('liste'), leg: String(data.value.legislature), reaction: data.value.reaction })}`
+      : `${site}${route.path}`,
+  }],
+})
 </script>
 
 <template>
