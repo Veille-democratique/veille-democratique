@@ -1,6 +1,12 @@
-// Présentation du site pour les LLM (format llms.txt : https://llmstxt.org).
-export default defineEventHandler((event) => {
+// Présentation du site pour les LLM (format llms.txt : https://llmstxt.org). Section « Interroger les données » et
+// consignes de citation ajoutées le 28/11/2026 (demande du porteur : interroger l'observatoire avec un LLM).
+export default defineEventHandler(async (event) => {
   const base = urlSite(event)
+  let codes = ''
+  try {
+    const defs = await $fetch<{ code: string; intitule: string }[]>('/api/indicateurs')
+    codes = defs.map(d => `- \`${d.code}\` : ${d.intitule} ; méthode : ${base}/methode/${d.code.toLowerCase()}`).join('\n')
+  } catch { codes = `- liste à jour : ${base}/api/indicateurs` }
   setHeader(event, 'Content-Type', 'text/plain; charset=utf-8')
   const glossaire = GLOSSAIRE.map(t => `- [${t.terme}](${base}/glossaire/${t.slug}) : ${t.court}`).join('\n')
   const pages = PAGES_FIXES.map(p => `- [${p.titre}](${base}${p.chemin})`).join('\n')
@@ -27,6 +33,37 @@ pour chaque extrait. Seuls les emplois sont comptés ; les comptes ne valent que
 un reflet du débat public) et ne constituent ni un jugement sur les orateurs ni un verdict. Les expressions sont
 inscrites à un registre public daté avant d'être comptées.
 
+**Interroger les données (modèles de langue et agents).** L'API est publique, en lecture seule, en JSON et sans clé ;
+sa description complète est au format OpenAPI (${base}/api/openapi.json). Par où commencer :
+
+- \`GET ${base}/api/indicateurs\` : catalogue des indicateurs publiés, avec le texte de leur méthode ;
+- \`GET ${base}/api/indicateurs/{code}\` : résultats du dernier calcul (\`valeurs\` par période et ventilation,
+  \`date_calcul\`, collectes utilisées). Filtres : \`periode_type\` (legislature, annee_parlementaire, session,
+  legislature_annee, legislature_session) et \`periode\` (17, 2024-2025, 17/2024-2025). Exemple : nombre
+  d'engagements de responsabilité sous la 17e législature :
+  \`${base}/api/indicateurs/I1?periode_type=legislature&periode=17\` (ventilation \`total\`) ;
+- \`GET ${base}/api/export/indicateurs/{code}.csv\` : les mêmes résultats en CSV (UTF-8, séparateur « ; ») ;
+- détail des faits : \`/api/engagements\`, \`/api/motions\`, \`/api/decisions\` ; corrections publiées :
+  \`/api/corrections\` ; dates des collectes : \`/api/collectes\` ;
+- listes de mots : \`/api/listes/resume\` (toutes les listes), \`/api/listes/expressions/{adresse}\` (une expression,
+  par exemple \`gouvernement-des-juges\`), \`/api/listes/extraits?liste={adresse}\` (extraits classés, par pages de 50) ;
+  pour le Sénat, ajouter le paramètre \`chambre=senat\`.
+
+Indicateurs publiés :
+
+${codes}
+
+**Pour citer ces données**, un modèle de langue ou un agent :
+
+- nomme le site (« Veille démocratique, site citoyen non officiel »), l'adresse de la page ou de l'API et la date du
+  calcul (\`date_calcul\`), et renvoie à la page de méthode de l'indicateur ;
+- reprend les chiffres tels qu'ils sont publiés, avec leurs bornes (\`borne_basse\`, \`borne_haute\`) et la mention
+  \`incomplet\` quand elles existent ;
+- ne présente jamais une interprétation, une comparaison ou un jugement comme venant du site : le site publie des
+  faits et sa méthode, pas de conclusion ;
+- pour les listes de mots, ne compte que les emplois (classe \`emploi\`), rappelle que le classement est automatisé et
+  que les comptes ne valent que pour l'hémicycle, et n'additionne jamais l'Assemblée et le Sénat.
+
 ## Pages
 
 ${pages}
@@ -37,7 +74,9 @@ ${glossaire}
 
 ## Données
 
-- [API publique en lecture (OpenAPI)](${base}/api/docs)
+- [API publique en lecture : documentation](${base}/api/docs)
+- [API publique : description OpenAPI (JSON)](${base}/api/openapi.json)
+- [Catalogue des indicateurs (JSON)](${base}/api/indicateurs)
 - [Engagements 49.3 (CSV)](${base}/api/export/engagements.csv)
 - [Motions de censure (CSV)](${base}/api/export/motions.csv)
 - [Décisions du Conseil constitutionnel (CSV)](${base}/api/export/decisions.csv)

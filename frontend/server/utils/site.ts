@@ -25,6 +25,7 @@ export const PAGES_FIXES = [
   { chemin: '/indicateurs/listes-de-mots/familles', titre: 'Familles de termes concurrents pour nommer un même sujet' },
   { chemin: '/indicateurs/listes-de-mots/disqualifier-les-arbitres', titre: 'Disqualifier les arbitres' },
   { chemin: '/indicateurs/listes-de-mots/hors-de-la-communaute-politique', titre: 'Placer un adversaire hors de la communauté politique' },
+  { chemin: '/indicateurs/listes-de-mots/cadres-de-la-guerre-et-de-l-exception', titre: "Cadres de la guerre et de l'exception" },
   { chemin: '/indicateurs/listes-de-mots/reception', titre: 'Réception en séance : applaudissements et protestations après les expressions comptées' },
   { chemin: '/indicateurs/listes-de-mots/registre', titre: 'Registre des listes de mots' },
   { chemin: '/methodologie/listes-de-mots', titre: 'Listes de mots : méthode, fiabilité et limites' },

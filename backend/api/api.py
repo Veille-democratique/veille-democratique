@@ -404,7 +404,8 @@ def indicateurs(request):
 
 @api.get("/indicateurs/{code}", response=ResultatsIndicateur, tags=["indicateurs"])
 def indicateur(request, code: str, periode_type: str | None = None, periode: str | None = None):
-    """Résultats du dernier calcul de l'indicateur (I1, I2, I3), avec la méthode et les collectes utilisées.
+    """Résultats du dernier calcul de l'indicateur (codes : /api/indicateurs), avec la méthode et les
+    collectes utilisées.
 
     Filtres : `periode_type` (legislature, annee_parlementaire, session, legislature_annee,
     legislature_session) et `periode` (ex. 17, 2024-2025, 17/2024-2025, 17/2024-2025/ordinaire).
