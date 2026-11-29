@@ -44,7 +44,6 @@ export const SIGNES: readonly Signe[] = [
     origine: 'Levitsky et Ziblatt (retenue institutionnelle) ; van Lit et van Ham',
     nonMesure: [
       { texte: "Ordonnances prises sur habilitation (article 38 de la Constitution) et leur ratification", etat: 'prévu' },
-      { texte: 'Contexte de chaque 49.3 et de chaque motion (gouvernement, majorité, texte)', etat: 'prévu' },
     ],
   },
   {
