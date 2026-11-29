@@ -201,6 +201,7 @@ def objets_jorf_dissolutions(chemin: Path) -> Iterator[tuple[str, dict]]:
     article)."""
     with tarfile.open(chemin, "r|gz") as archive:
         for membre in archive:
+            archive.members = []  # tarfile en flux garde chaque fiche lue (oom-kill du 29/11)
             if not membre.isfile():
                 continue
             texte, article = _VERSION_JORF.search(membre.name), _ARTICLE_JORF.search(membre.name)
@@ -225,6 +226,7 @@ def objets_jade_dissolutions(chemin: Path) -> Iterator[tuple[str, dict]]:
     citent l'article L. 212-1 (identifiant CETATEXT…, adresse Légifrance des recours)."""
     with tarfile.open(chemin, "r|gz") as archive:
         for membre in archive:
+            archive.members = []  # voir objets_jorf_dissolutions
             if not membre.isfile() or "CETATEXT" not in membre.name:
                 continue
             fichier = archive.extractfile(membre)
