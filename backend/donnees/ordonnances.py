@@ -17,7 +17,7 @@ _CONSTITUTION = re.compile(r"Vu la Constitution[^;]*", re.IGNORECASE)
 _ARTICLE_CONSTITUTION = re.compile(r"\b(\d{1,2}(?:-\d)?)\b")
 _NUM_TITRE = re.compile(r"ordonnance\s+n[°o]\s*(\d{2,4}-\d+)", re.IGNORECASE)
 RATIFIEE = re.compile(r"\b(?:est|sont)\s+ratifiée?s?\b", re.IGNORECASE)
-HABILITATION = re.compile(r"(?:prendre|légiférer)\s+par\s+(?:voie\s+d.)?ordonnances?", re.IGNORECASE)
+HABILITATION = re.compile(r"(?:prendre|légiférer)\s*,?\s+par\s+(?:voie\s+d.)?ordonnances?", re.IGNORECASE)
 # numéro d'un texte cité (« n° 2005-389 », « nos 2005-389 ») et nature du texte qui le précède
 # (« nos 2000-372 et 2000-373 » : la suite de numéros sans « n° » est lue aussi)
 _NUMERO = re.compile(r"\bn(?:°|os|o)\s*s?\s*(\d{2,4}-\d+(?:\s*(?:,|et)\s*\d{2,4}-\d+)*)", re.IGNORECASE)

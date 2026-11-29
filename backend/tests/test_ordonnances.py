@@ -94,3 +94,90 @@ def test_lire_ordonnance():
     # numéro absent des métadonnées : lu dans le titre ; date 2999 : non renseignée
     sans = xml.replace("<NUM>2020-306</NUM>", "").replace("2020-03-25", "2999-01-01")
     assert o.lire_ordonnance(sans)["numero"] == "2020-306" and o.lire_ordonnance(sans)["date_texte"] is None
+
+
+@pytest.mark.parametrize(
+    "texte",
+    [
+        "le Gouvernement est autorisé à prendre, par ordonnance, les mesures",
+        "à légiférer par voie d'ordonnance",
+    ],
+)
+def test_habilitation_avec_virgules(texte):
+    assert o.HABILITATION.search(texte)
+
+
+# ---------- indicateur OR (code public G5) ----------
+
+from django.utils import timezone  # noqa: E402
+
+from collecte.models import Collecte, EnregistrementBrut, Source  # noqa: E402
+from donnees.models import ArticleLoiOrdonnances, Ordonnance  # noqa: E402
+from indicateurs import ordonnances as ind  # noqa: E402
+
+
+@pytest.fixture
+def trace(db):
+    c = Collecte.objects.create(source=Source.JORF_ORDONNANCES, url="https://x", nom_fichier="x", statut="ok")
+    brut = EnregistrementBrut.objects.create(
+        source=Source.JORF_ORDONNANCES, identifiant_source="x", empreinte="0" * 64, contenu={},
+        premiere_collecte=c, derniere_collecte=c,
+    )  # fmt: skip
+    return {"enregistrement_brut": brut, "date_verification": timezone.now()}
+
+
+def _article(trace, ident, jour, habilite=False, ratifie=True, loi="L1"):
+    return ArticleLoiOrdonnances.objects.create(
+        identifiant_source=ident, loi_cid=loi, loi_numero=loi, loi_date=jour, article="1",
+        habilite=habilite, ratifie=ratifie, **trace,
+    )  # fmt: skip
+
+
+def _ordonnance(trace, numero, jour, fondement="38", ratification=None):
+    return Ordonnance.objects.create(
+        identifiant_source=numero, numero=numero, date=jour, titre=numero, fondement=fondement,
+        ratification=ratification, **trace,
+    )  # fmt: skip
+
+
+def test_echeance():
+    assert ind.echeance(dt.date(2020, 2, 29)) == dt.date(2023, 2, 28)
+    assert ind.echeance(dt.date(2020, 3, 25)) == dt.date(2023, 3, 25)
+
+
+def test_resultats(trace):
+    dans_delai = _article(trace, "A1", dt.date(2023, 3, 25))
+    trop_tard = _article(trace, "A2", dt.date(2024, 1, 10))
+    _ordonnance(trace, "2020-306", dt.date(2020, 3, 25), ratification=dans_delai)
+    _ordonnance(trace, "2020-307", dt.date(2020, 3, 25), ratification=trop_tard)
+    _ordonnance(trace, "2020-308", dt.date(2020, 4, 1))
+    _ordonnance(trace, "2020-309", dt.date(2020, 5, 1), fondement="74-1", ratification=dans_delai)
+    _ordonnance(trace, "1999-1", dt.date(1999, 5, 1))  # avant 2000 : hors série
+    _article(trace, "H1", dt.date(2024, 6, 1), habilite=True, ratifie=False, loi="L2")
+    _article(trace, "H2", dt.date(2024, 6, 1), habilite=True, ratifie=False, loi="L2")
+    lignes = ind.resultats(*ind.charger(), dt.date(2025, 6, 1))
+    v = {(x["periode"], x["ventilation"]): x for x in lignes}
+    assert v[("2020", "ordonnances")]["numerateur"] == 3
+    assert (v[("2020", "ratifiees_3_ans")]["numerateur"], v[("2020", "ratifiees_3_ans")]["denominateur"]) == (
+        1,
+        3,
+    )
+    assert v[("2020", "ratifiees")]["numerateur"] == 2
+    assert not v[("2020", "ratifiees_3_ans")]["incomplet"]
+    # 2022 : délai de 3 ans encore ouvert le 1er juin 2025 ; 2025 : année en cours
+    assert v[("2022", "ratifiees_3_ans")]["incomplet"] and v[("2025", "ordonnances")]["incomplet"]
+    assert (
+        v[("2020", "ordonnances_74_1")]["numerateur"],
+        v[("2020", "ratifiees_3_ans_74_1")]["numerateur"],
+    ) == (1, 1)
+    assert (v[("2024", "habilitations")]["numerateur"], v[("2024", "lois_habilitation")]["numerateur"]) == (
+        2,
+        1,
+    )
+    assert ("1999", "ordonnances") not in v
+
+
+def test_api_fermee_tant_que_non_publiee(client, db):
+    assert client.get("/api/ordonnances").status_code == 404
+    assert client.get("/api/ordonnances/habilitations").status_code == 404
+    assert client.get("/api/export/ordonnances.csv").status_code == 404

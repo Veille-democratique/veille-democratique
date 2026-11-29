@@ -351,3 +351,22 @@ Mesure sur le stock du 08/11/2026 : 4 784 objets, 40 Mo de XML.
   - les habilitations de 2005 sont peu nombreuses (5 articles).
 
 Ces trois points sont à comparer aux bilans du Sénat avant toute publication.
+
+### 10.4 Indicateur OR (code public G5, 29/11/2026)
+
+Calcul `indicateurs/ordonnances.py`, définition datée dans `indicateurs/calcul.py` (`DEFINITIONS["OR"]`). Période `annee` (année civile), depuis 2000. Aucun champ nouveau.
+
+Ventilations par année :
+- `ordonnances` : ordonnances de l'article 38, par année de l'ordonnance ;
+- `ratifiees_3_ans` : part ratifiée par une loi signée au plus tard 3 ans après l'ordonnance (`numerateur` / `denominateur`). L'année reste marquée incomplète tant que le délai court pour l'une de ses ordonnances ;
+- `ratifiees` : part ratifiée à la date du calcul ;
+- `habilitations` : articles de loi d'habilitation, par année de la loi, et `lois_habilitation` : nombre de lois qui en contiennent ;
+- `ordonnances_74_1` et `ratifiees_3_ans_74_1` : série à part.
+
+L'année en cours est toujours incomplète.
+
+API, fermée tant que la page n'est pas publiée (`PUBLIES`) :
+- détail : `/api/ordonnances` et `/api/ordonnances/habilitations` ;
+- export : `/api/export/ordonnances.csv`.
+
+**Règle d'habilitation élargie** le même jour, avant toute collecte en production : « prendre, par ordonnance, » (avec des virgules) est reconnu, ce qui ajoute 27 articles au filtre. Mesure : 955 articles de loi en tout. Depuis 2003, il y a de 7 à 16 lois d'habilitation par an ; de 2000 à 2002, seulement 1 à 5, sans doute à cause des lacunes du stock. À comparer au Sénat avant publication.

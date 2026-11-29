@@ -17,6 +17,7 @@ from donnees import c5 as lecture_c5
 from donnees import censures as lecture_censures
 from donnees import correspondance, transformation
 from donnees import dissolutions as lecture_dissolutions
+from donnees import ordonnances as lecture_ordonnances
 from donnees.models import (
     Censure,
     ClassementCensure,
@@ -30,7 +31,7 @@ from donnees.models import (
     SaisineDC,
 )
 
-from . import c1, c3, c5, calcul, dissolutions, facteurs
+from . import c1, c3, c5, calcul, dissolutions, facteurs, ordonnances
 from .models import ResultatIndicateur
 
 # Sources primaires de chaque indicateur (cadrage 3.1)
@@ -62,6 +63,7 @@ SOURCES = {
     "C5": [Source.CONSTIT, Source.CC_DECISIONS],
     "FC": [Source.CONSTIT, Source.CC_DECISIONS, Source.DOLE, Source.AN_DOSSIERS, Source.SENAT_PROMULGUEES],
     "DS": [Source.JORF, Source.CE_DECISIONS],
+    "OR": [Source.JORF_ORDONNANCES],
 }
 ENTITES = {
     "I1": ["Engagement493"],
@@ -74,6 +76,7 @@ ENTITES = {
     "C5": ["DecisionCC"],
     "FC": ["DecisionCC", "Loi"],
     "DS": ["DecretDissolution", "GroupementDissous", "RecoursDissolution"],
+    "OR": ["Ordonnance", "ArticleLoiOrdonnances"],
 }
 # code tel qu'il est enregistré (« C3a ») à partir du code de l'adresse, mis en capitales
 CODES = {"C3A": "C3a", "C3B": "C3b"}
@@ -98,7 +101,7 @@ def _bloc_calcul(code: str) -> str:
         (
             i
             for i in range(debut + 1, len(lignes))
-            if re.match(rf"^ {{{retrait}}}(?:# (?:[IHCD]\d?\w*[ ,]|Facteurs)|collectes =)", lignes[i])
+            if re.match(rf"^ {{{retrait}}}(?:# (?:[IHCDO]\w*[ ,]|Facteurs)|collectes =)", lignes[i])
         ),
         len(lignes),
     )
@@ -157,6 +160,17 @@ def code_calcul(code: str) -> list[dict]:
             dissolutions.charger,
             dissolutions.resultats,
         ],
+        "OR": [
+            t.ordonnances,
+            lecture_ordonnances.lire_ordonnance,
+            lecture_ordonnances.fondement,
+            lecture_ordonnances.lire_article,
+            lecture_ordonnances.ratifiees,
+            lecture_ordonnances.ordonnances_citees,
+            ordonnances.charger,
+            ordonnances.echeance,
+            ordonnances.resultats,
+        ],
     }[code]
     bloc = {
         "nom": f"calculer() — bloc {BLOCS.get(code, code)}",
@@ -195,6 +209,8 @@ def _faits(code: str) -> list[dict]:
         ]
     if code == "DS":
         return _faits_ds()
+    if code == "OR":
+        return _faits_or()
     if code != "I3":
         return _faits_jalon2(code)
     toutes = DecisionCC.objects.filter(nature=DecisionCC.Nature.DC)
@@ -270,6 +286,51 @@ def _faits_ds() -> list[dict]:
             for m, n in sorted(
                 Counter(RecoursDissolution.objects.values_list("rattachement", flat=True)).items()
             )
+        ]
+    )
+
+
+def _faits_or() -> list[dict]:
+    """Volumes des ordonnances : textes lus au Journal officiel, retenus par fondement depuis 2000, ratifiés,
+    articles de loi d'habilitation."""
+    from donnees.models import ArticleLoiOrdonnances, Ordonnance
+
+    brut = EnregistrementBrut.objects.filter(source=Source.JORF_ORDONNANCES, est_courant=True)
+    serie = Ordonnance.objects.filter(date__year__gte=ordonnances.DEBUT)
+    fondements = dict(Ordonnance.Fondement.choices)
+    articles = ArticleLoiOrdonnances.objects.filter(loi_date__year__gte=ordonnances.DEBUT)
+    return (
+        [
+            {
+                "libelle": "textes de nature « ordonnance » lus au Journal officiel (toutes dates)",
+                "nombre": brut.filter(identifiant_source__startswith="JORFTEXT").count(),
+            },
+            {
+                "libelle": "ordonnances numérotées depuis 1958, un texte par numéro",
+                "nombre": Ordonnance.objects.count(),
+            },
+        ]
+        + [
+            {"libelle": f"depuis {ordonnances.DEBUT}, fondement : {fondements[f]}", "nombre": n}
+            for f, n in sorted(Counter(serie.values_list("fondement", flat=True)).items())
+        ]
+        + [
+            {
+                "libelle": f"ordonnances de l'article 38 depuis {ordonnances.DEBUT} ratifiées expressément",
+                "nombre": serie.filter(fondement="38").exclude(ratification=None).count(),
+            },
+            {
+                "libelle": "articles de loi lus au Journal officiel (ratification ou habilitation)",
+                "nombre": brut.filter(identifiant_source__startswith="JORFARTI").count(),
+            },
+            {
+                "libelle": f"articles d'habilitation depuis {ordonnances.DEBUT}",
+                "nombre": articles.filter(habilite=True).count(),
+            },
+            {
+                "libelle": f"articles de ratification depuis {ordonnances.DEBUT}",
+                "nombre": articles.filter(ratifie=True).count(),
+            },
         ]
     )
 

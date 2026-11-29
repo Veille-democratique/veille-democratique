@@ -16,7 +16,7 @@ from collecte.models import Collecte
 from donnees.models import DecisionCC, Engagement493, Legislature, Loi, MotionCensure
 from donnees.sessions import annee_parlementaire, type_session
 
-from . import c1, c3, c5, dissolutions, facteurs
+from . import c1, c3, c5, dissolutions, facteurs, ordonnances
 from .models import DefinitionIndicateur, ResultatIndicateur
 
 LEGISLATURES_JALON = (15, 16, 17)
@@ -104,6 +104,23 @@ DEFINITIONS = {
         "pas comptée. Le site ne classe pas les groupements selon leur orientation et ne juge pas les "
         "motifs.",
         "Plan d'action du 29/11/2026, phase D ; docs/synthese/sources.md, fiche 1 ; réponses du porteur "
+        "du 29/11/2026",
+    ),
+    "OR": (
+        "Ordonnances de l'article 38 de la Constitution et leur ratification",
+        "Nombre d'ordonnances prises par le Gouvernement sur habilitation du Parlement (article 38 de la "
+        "Constitution), par année civile de l'ordonnance, depuis le 1er janvier 2000. Source : Journal "
+        "officiel (fonds JORF de la DILA) ; texte de nature « ordonnance », avec un numéro, dont le visa "
+        "de la Constitution cite l'article 38 ; un même numéro publié deux fois (rectificatif) ne compte "
+        "qu'une fois. Ratification : première loi qui dit, dans une même phrase, que l'ordonnance « est "
+        "ratifiée » ou que des ordonnances « sont ratifiées » (listes comprises) ; une ratification "
+        "implicite ou partielle n'est pas comptée. Part ratifiée dans les 3 ans (loi signée au plus tard "
+        "3 ans après l'ordonnance), année marquée incomplète tant que ce délai court ; part ratifiée à la "
+        "date du calcul à côté. Habilitations : articles de loi qui autorisent le Gouvernement à « prendre"
+        " par ordonnances » des mesures, par année de la loi, et nombre de lois qui en contiennent. Les "
+        "ordonnances de l'article 74-1 (outre-mer, sans habilitation) forment une série à part, jamais "
+        "additionnée. Le site ne juge ni l'objet des ordonnances ni l'usage de la procédure.",
+        "Plan d'action du 29/11/2026, phase D ; docs/synthese/sources.md, fiche 2 ; réponses du porteur "
         "du 29/11/2026",
     ),
     "C3a": (
@@ -404,6 +421,9 @@ def calculer() -> uuid.UUID:
 
     # DS (G4) — dissolutions administratives par année du décret, et issue des recours (phase D, 29/11/2026)
     ajouter_lignes("DS", dissolutions.resultats(*dissolutions.charger(), dt.date.today()))
+
+    # OR (G5) — ordonnances de l'article 38, ratification dans les 3 ans, habilitations (phase D, 29/11/2026)
+    ajouter_lignes("OR", ordonnances.resultats(*ordonnances.charger(), dt.date.today()))
 
     # Facteurs confondants de H : taux de saisine, volume législatif, activité QPC (jalon 2)
     ajouter_lignes("FC", facteurs.resultats(*facteurs.charger(), periodes_c5))

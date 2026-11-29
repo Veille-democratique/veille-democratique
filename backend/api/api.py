@@ -620,10 +620,11 @@ class LoiC3bSortie(Schema):
 _DETAILS = {}  # {(code, lot du dernier calcul) : liste} : recalculée après chaque calcul
 
 
-def _detail_lois(code, charger, avec_lois=True):
-    """Liste des lois d'un indicateur avec titre et adresse, gardée jusqu'au calcul suivant."""
+def _detail_lois(code, charger, avec_lois=True, nom=""):
+    """Liste des lois d'un indicateur avec titre et adresse, gardée jusqu'au calcul suivant (`nom` : seconde
+    liste du même indicateur, comme les habilitations de OR)."""
     dernier = ResultatIndicateur.objects.filter(definition__code=code).order_by("-date_calcul").first()
-    cle = (code, str(dernier.lot) if dernier else "")
+    cle = (nom or code, str(dernier.lot) if dernier else "")
     if cle not in _DETAILS:
         detail = charger()
         objets = Loi.objects.in_bulk([x["cle"] for x in detail]) if avec_lois else {}
@@ -633,7 +634,7 @@ def _detail_lois(code, charger, avec_lois=True):
                 numero=loi.numero, titre=loi.titre, nature=loi.nature, date=loi.date_promulgation,
                 url=loi.url_legifrance or loi.url_source,
             )  # fmt: skip
-        for k in [k for k in _DETAILS if k[0] == code]:
+        for k in [k for k in _DETAILS if k[0] == cle[0]]:
             del _DETAILS[k]
         _DETAILS[cle] = detail
     return _DETAILS[cle]
@@ -766,6 +767,76 @@ def decrets_dissolution(request, annee: int | None = None, fondement: str | None
         x
         for x in decrets
         if (annee is None or x["date"].year == annee) and (fondement is None or x["fondement"] == fondement)
+    ]
+
+
+class RatificationSortie(Schema):
+    loi_numero: str
+    loi_date: dt.date | None
+    loi_titre: str
+    article: str
+    url: str
+
+
+class OrdonnanceSortie(Schema):
+    numero: str
+    date: dt.date
+    date_publication: dt.date | None
+    nor: str
+    titre: str
+    url: str
+    fondement: str
+    ratifiee_dans_le_delai: bool
+    ratification: RatificationSortie | None
+
+
+class HabilitationSortie(Schema):
+    loi_numero: str
+    loi_date: dt.date | None
+    loi_titre: str
+    article: str
+    url: str
+
+
+def _detail_ordonnances():
+    from indicateurs import ordonnances
+
+    return ordonnances.detail(ordonnances.charger()[0])
+
+
+def _detail_habilitations():
+    from indicateurs import ordonnances
+
+    return ordonnances.detail_habilitations(ordonnances.charger()[1])
+
+
+def _ordonnances_publiees():
+    if "OR" not in PUBLIES:
+        raise Http404("Indicateur non publié")
+
+
+@api.get("/ordonnances", response=list[OrdonnanceSortie], tags=["détail"])
+def ordonnances_article_38(request, annee: int | None = None, fondement: str | None = None):
+    """Ordonnances de l'article 38 et de l'article 74-1 depuis 2000 (OR, code public G5), de la plus récente
+    à la plus ancienne, avec la loi qui les ratifie expressément. Filtres : `annee` de l'ordonnance ;
+    `fondement` (38, 74-1)."""
+    _ordonnances_publiees()
+    return [
+        x
+        for x in _detail_lois("OR", _detail_ordonnances, avec_lois=False)
+        if (annee is None or x["date"].year == annee) and (fondement is None or x["fondement"] == fondement)
+    ]
+
+
+@api.get("/ordonnances/habilitations", response=list[HabilitationSortie], tags=["détail"])
+def habilitations_ordonnances(request, annee: int | None = None):
+    """Articles de loi qui autorisent le Gouvernement à prendre des ordonnances (article 38), depuis 2000,
+    du plus récent au plus ancien. Filtre : `annee` de la loi."""
+    _ordonnances_publiees()
+    return [
+        x
+        for x in _detail_lois("OR", _detail_habilitations, avec_lois=False, nom="OR/habilitations")
+        if annee is None or (x["loi_date"] and x["loi_date"].year == annee)
     ]
 
 
@@ -1174,6 +1245,34 @@ EXPORTS = {
             for g in d["groupements"]
         ),
         ["date", "date_publication", "nor", "fondement", "groupement", "nature", "titre", "url", "recours"],
+    ),  # fmt: skip
+    # une ligne par ordonnance (unité de OR), avec sa loi de ratification
+    "ordonnances": (
+        lambda: (
+            {
+                "numero": o["numero"],
+                "date": o["date"],
+                "fondement": o["fondement"],
+                "titre": o["titre"],
+                "url": o["url"],
+                "ratifiee_dans_le_delai": o["ratifiee_dans_le_delai"],
+                "loi_ratification": (o["ratification"] or {}).get("loi_numero", ""),
+                "date_ratification": (o["ratification"] or {}).get("loi_date"),
+                "url_ratification": (o["ratification"] or {}).get("url", ""),
+            }
+            for o in (_ordonnances_publiees(), _detail_lois("OR", _detail_ordonnances, avec_lois=False))[1]
+        ),
+        [
+            "numero",
+            "date",
+            "fondement",
+            "titre",
+            "url",
+            "ratifiee_dans_le_delai",
+            "loi_ratification",
+            "date_ratification",
+            "url_ratification",
+        ],
     ),  # fmt: skip
     "engagements": (
         lambda: (_engagement(e, ctx) for ctx in [Contexte()] for e in _engagements(None, None, None)),

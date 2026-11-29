@@ -227,7 +227,7 @@ def objets_jorf_dissolutions(chemin: Path) -> Iterator[tuple[str, dict]]:
 # ratifications lus à la transformation (donnees/ordonnances.py). Volume mesuré sur le stock du 08/11/2026 :
 # 3 343 ordonnances et 1 441 articles, 40 Mo de XML.
 
-_HABILITATION = re.compile(r"(?:prendre|légiférer)\s+par\s+(?:voie\s+d.)?ordonnances?", re.IGNORECASE)
+_HABILITATION = re.compile(r"(?:prendre|légiférer)\s*,?\s+par\s+(?:voie\s+d.)?ordonnances?", re.IGNORECASE)
 
 
 def article_loi_ordonnances(xml: str) -> bool:
