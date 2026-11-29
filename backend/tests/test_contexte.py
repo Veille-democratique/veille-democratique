@@ -65,3 +65,10 @@ def test_contexte(trace):
     assert r["groupes_hors_opposition"] == []
     # entre deux gouvernements (Attal, absent ici) : aucun gouvernement inventé
     assert c.a_la_date(dt.date(2024, 3, 1))["gouvernement"] is None
+
+
+def test_api_gouvernements(client, trace):
+    Gouvernement.objects.create(uid="PO2", nom="LECORNU II", date_debut=dt.date(2025, 10, 11), **trace)
+    assert client.get("/api/gouvernements").json() == [
+        {"uid": "PO2", "nom": "Lecornu II", "date_debut": "2025-10-11", "date_fin": None}
+    ]

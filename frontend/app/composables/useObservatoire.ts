@@ -188,6 +188,30 @@ export interface Collecte { source: string; legislature: number | null; nom_fich
 
 // Dates des législatures (API), pour les afficher sous le numéro dans les graphiques.
 export interface Legislature { numero: number; date_debut: string; date_fin: string | null }
+// Gouvernements publiés par l'Assemblée (/api/gouvernements) : repères des périodes (phase C, 29/11/2026)
+export interface Gouvernement { uid: string; nom: string; date_debut: string; date_fin: string | null }
+export function useGouvernements() {
+  return useFetch<Gouvernement[]>('/api/gouvernements', { key: 'gouvernements' })
+}
+// Bornes d'une période des pages 49.3 et motions : législature, année parlementaire (1er octobre – 30 septembre) ou
+// session (ordinaire : 1er octobre – 30 juin ; extraordinaire : juillet à septembre), dans les bornes de la législature
+export function bornesPeriode(legislature: number, liste: Legislature[] | null | undefined, annee?: string, session?: string): [string, string] {
+  const l = liste?.find(x => x.numero === legislature)
+  let debut = l?.date_debut ?? '0000-01-01'
+  let fin = l?.date_fin ?? '9999-12-31'
+  if (annee) {
+    const [a, b] = [annee.slice(0, 4), annee.slice(5)]
+    const [d, f] = session === 'extraordinaire' ? [`${b}-07-01`, `${b}-09-30`]
+      : session === 'ordinaire' ? [`${a}-10-01`, `${b}-06-30`] : [`${a}-10-01`, `${b}-09-30`]
+    debut = d > debut ? d : debut
+    fin = f < fin ? f : fin
+  }
+  return [debut, fin]
+}
+// Noms des gouvernements en place pendant une période (au moins un jour en commun), dans l'ordre
+export function gouvernementsDe(liste: Gouvernement[] | null | undefined, [debut, fin]: [string, string]): string {
+  return (liste ?? []).filter(g => g.date_debut <= fin && (g.date_fin ?? '9999-12-31') >= debut).map(g => g.nom).join(', ') || '—'
+}
 export function useLegislatures() {
   const r = useFetch<Legislature[]>('/api/legislatures', { key: 'legislatures' })
   // Filet de sécurité : si le rendu serveur (ou une page en cache) n'a pas obtenu les dates,

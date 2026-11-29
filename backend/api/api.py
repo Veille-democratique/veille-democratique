@@ -14,7 +14,7 @@ from django.db.models import Count, Max, Min, Q
 from django.http import Http404, HttpResponse
 from ninja import NinjaAPI, Schema
 
-from donnees.contexte import Contexte
+from donnees.contexte import Contexte, nom_gouvernement
 from donnees.models import (
     AppartenanceGroupe,
     AppartenanceGroupeSenat,
@@ -22,6 +22,7 @@ from donnees.models import (
     DecisionCC,
     Depute,
     Engagement493,
+    Gouvernement,
     GroupePolitique,
     GroupeSenat,
     Legislature,
@@ -200,6 +201,13 @@ class GroupeEffectif(Schema):
     couleur: str
     effectif: int
     place_moyenne: float | None
+
+
+class GouvernementSortie(Schema):
+    uid: str
+    nom: str
+    date_debut: dt.date
+    date_fin: dt.date | None
 
 
 class GroupeSenatEffectif(Schema):
@@ -957,6 +965,15 @@ def decisions(
 def traites(request):
     """Décisions sur des traités (article 54), présentées à part, hors taux de censure."""
     return [_decision(d) for d in _decisions(None, "DC01", None, True)]
+
+
+@api.get("/gouvernements", response=list[GouvernementSortie], tags=["contexte"])
+def gouvernements(request):
+    """Gouvernements publiés par l'Assemblée (AMO30), avec leurs dates (repères de la phase C, 29/11/2026)."""
+    return [
+        {"uid": g.uid, "nom": nom_gouvernement(g.nom), "date_debut": g.date_debut, "date_fin": g.date_fin}
+        for g in Gouvernement.objects.order_by("date_debut")
+    ]
 
 
 @api.get("/composition", response=list[GroupeEffectif], tags=["contexte"])

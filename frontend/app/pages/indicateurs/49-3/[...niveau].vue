@@ -12,6 +12,7 @@ const annee = computed(() => niveau.value[1])
 
 const { data: i1, error: erreurI1 } = await useIndicateur('I1', 'legislature')
 const { data: legislatures } = await useLegislatures()
+const { data: gouvernements } = await useGouvernements()
 const { data: engagements, error: erreurEngagements } = await useEngagements(legislature)
 
 const valeur = (periode: string, ventilation: string) =>
@@ -38,6 +39,13 @@ const graphique = computed(() => {
   const compte = (c: string, b: boolean) => selection.value.filter(e => cle(e) === c && e.budgetaire === b).length
   return { categories: cles, cles, budget: cles.map(c => compte(c, true)), autres: cles.map(c => compte(c, false)) }
 })
+
+// Gouvernements en place pendant chaque période du tableau, et pendant la période affichée (phase C)
+const gouvCle = (cle: string) => gouvernementsDe(gouvernements.value, legislature.value
+  ? bornesPeriode(legislature.value, legislatures.value, annee.value ?? cle, annee.value ? cle : undefined)
+  : bornesPeriode(Number(cle), legislatures.value))
+const gouvPeriode = computed(() => legislature.value
+  ? gouvernementsDe(gouvernements.value, bornesPeriode(legislature.value, legislatures.value, annee.value)) : '')
 
 function choisir(categorie: string) {
   if (annee.value) return
@@ -84,6 +92,7 @@ useSeoMeta({
         <GraphiqueBarres :titre="`Engagements 49.3 ${parNiveau}`" :categories="graphique.categories" :cliquable="!annee" @choisir="choisir"
           :series="[{ nom: 'Textes budgétaires', valeurs: graphique.budget, couleur: 'principale' },
                     { nom: 'Autres textes', valeurs: graphique.autres, couleur: 'secondaire' }]" />
+        <p v-if="gouvPeriode" class="source">Gouvernements de la période&nbsp;: {{ gouvPeriode }}.</p>
         <ActionsGraphique :parent="parent" :tableau="legislature ? '#detail' : '#donnees'" methode="/methodologie#indicateur-I1" />
       </section>
       <aside>
@@ -94,17 +103,17 @@ useSeoMeta({
     <TableauDefilant id="donnees" :libelle="`Engagements 49.3 ${parNiveau}`">
       <caption>Engagements 49.3 {{ parNiveau }}</caption>
       <thead><tr><th>{{ annee ? 'Session' : legislature ? 'Année parlementaire' : 'Législature' }}</th>
-        <th class="nombre serie-principale"><span class="pastille-serie" aria-hidden="true" />Textes budgétaires</th><th class="nombre serie-secondaire"><span class="pastille-serie" aria-hidden="true" />Autres textes</th><th class="nombre">Total</th></tr></thead>
+        <th class="nombre serie-principale"><span class="pastille-serie" aria-hidden="true" />Textes budgétaires</th><th class="nombre serie-secondaire"><span class="pastille-serie" aria-hidden="true" />Autres textes</th><th class="nombre">Total</th><th>Gouvernements</th></tr></thead>
       <tbody>
         <tr v-for="(c, i) in graphique.categories" :key="c">
           <td><NuxtLink v-if="!annee" :to="`/indicateurs/49-3/${[...niveau, graphique.cles[i]].join('/')}`">{{ c }}</NuxtLink><span v-else>{{ c }}</span></td>
           <td class="nombre serie-principale">{{ graphique.budget[i] }}</td><td class="nombre serie-secondaire">{{ graphique.autres[i] }}</td>
-          <td class="nombre">{{ graphique.budget[i]! + graphique.autres[i]! }}</td>
+          <td class="nombre">{{ graphique.budget[i]! + graphique.autres[i]! }}</td><td>{{ gouvCle(graphique.cles[i]!) }}</td>
         </tr>
       </tbody>
       <tfoot v-if="graphique.categories.length > 1"><tr><th scope="row">Total</th>
         <td class="nombre">{{ somme(graphique.budget) }}</td><td class="nombre">{{ somme(graphique.autres) }}</td>
-        <td class="nombre">{{ total }}</td></tr></tfoot>
+        <td class="nombre">{{ total }}</td><td /></tr></tfoot>
     </TableauDefilant>
 
     <template v-if="legislature">

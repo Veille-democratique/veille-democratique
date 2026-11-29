@@ -14,6 +14,7 @@ const annee = computed(() => niveau.value[1])
 const { data: i2, error: erreurI2 } = await useIndicateur('I2', 'legislature')
 const { data: i2Annees, error: erreurI2Annees } = await useIndicateur('I2', 'legislature_annee')
 const { data: legislatures } = await useLegislatures()
+const { data: gouvernements } = await useGouvernements()
 const { data: motions, error: erreurMotions } = await useFetch<Motion[]>('/api/motions', { query: { legislature }, key: computed(() => `motions-${legislature.value ?? 'toutes'}`) })
 exigerDonnees(erreurI2, erreurI2Annees, erreurMotions)
 exigerNiveau(() => !annee.value || (motions.value ?? []).some(m => m.annee_parlementaire === annee.value), motions)
@@ -30,6 +31,11 @@ const v = (p: string, x: string) => nombre(legislature.value ? i2Annees.value : 
 const somme = (x: string) => niveaux.value.reduce((t, n) => t + v(n.periode, x), 0)
 const selection = computed(() => (motions.value ?? []).filter(m => !annee.value || m.annee_parlementaire === annee.value))
 const votees = computed(() => selection.value.filter(m => m.scrutin))
+// Gouvernements en place pendant chaque période du tableau, et pendant la période affichée (phase C)
+const gouvCle = (cle: string) => gouvernementsDe(gouvernements.value, legislature.value
+  ? bornesPeriode(legislature.value, legislatures.value, cle) : bornesPeriode(Number(cle), legislatures.value))
+const gouvPeriode = computed(() => legislature.value
+  ? gouvernementsDe(gouvernements.value, bornesPeriode(legislature.value, legislatures.value, annee.value)) : '')
 const lien = (cle: string) => `${BASE}/${[...niveau.value, cle].join('/')}`
 function choisir(categorie: string) {
   const n = niveaux.value.find(x => x.libelle === categorie)
@@ -73,24 +79,25 @@ const libelleRattachement: Record<string, string> = { structurel: 'lu dans la so
       </template>
       <GraphiqueSeuil v-else :titre="`Voix pour et seuil d'adoption — motions votées en ${annee}`" :etiquettes="votees.map(m => dateCourte(m.scrutin!.date))" :pour="votees.map(m => m.scrutin!.pour)"
         :seuils="votees.map(m => m.scrutin!.seuil)" :adoptees="votees.map(m => m.scrutin!.sort === 'adopté')" />
+      <p v-if="gouvPeriode" class="source">Gouvernements de la période&nbsp;: {{ gouvPeriode }}.</p>
       <ActionsGraphique :parent="parent" :tableau="annee ? '#detail' : '#donnees'" methode="/methodologie#indicateur-I2" />
     </section><aside><CompositionContexte :date="dateReference" /></aside></div>
 
     <TableauDefilant v-if="!annee" id="donnees" :libelle="`Motions de censure ${parNiveau}`">
       <caption>Motions de censure {{ parNiveau }}</caption>
-      <thead><tr><th>{{ legislature ? 'Année parlementaire' : 'Législature' }}</th><th class="nombre serie-secondaire"><span class="pastille-serie" aria-hidden="true" />Spontanées</th><th class="nombre serie-principale"><span class="pastille-serie" aria-hidden="true" />Provoquées</th><th class="nombre">Déposées</th><th class="nombre">Votées</th><th class="nombre">Adoptées</th></tr></thead>
+      <thead><tr><th>{{ legislature ? 'Année parlementaire' : 'Législature' }}</th><th class="nombre serie-secondaire"><span class="pastille-serie" aria-hidden="true" />Spontanées</th><th class="nombre serie-principale"><span class="pastille-serie" aria-hidden="true" />Provoquées</th><th class="nombre">Déposées</th><th class="nombre">Votées</th><th class="nombre">Adoptées</th><th>Gouvernements</th></tr></thead>
       <tbody>
         <tr v-for="n in niveaux" :key="n.cle">
           <td><NuxtLink :to="lien(n.cle)">{{ legislature ? n.cle : `${n.cle}e` }}</NuxtLink></td>
           <td class="nombre serie-secondaire">{{ v(n.periode, 'deposees_alinea_2') }}</td><td class="nombre serie-principale">{{ v(n.periode, 'deposees_alinea_3') }}</td>
           <td class="nombre">{{ v(n.periode, 'deposees_alinea_2') + v(n.periode, 'deposees_alinea_3') }}</td>
-          <td class="nombre">{{ v(n.periode, 'votees') }}</td><td class="nombre">{{ v(n.periode, 'adoptees') }}</td>
+          <td class="nombre">{{ v(n.periode, 'votees') }}</td><td class="nombre">{{ v(n.periode, 'adoptees') }}</td><td>{{ gouvCle(n.cle) }}</td>
         </tr>
       </tbody>
       <tfoot v-if="niveaux.length > 1"><tr><th scope="row">Total</th>
         <td class="nombre">{{ somme('deposees_alinea_2') }}</td><td class="nombre">{{ somme('deposees_alinea_3') }}</td>
         <td class="nombre">{{ somme('deposees_alinea_2') + somme('deposees_alinea_3') }}</td>
-        <td class="nombre">{{ somme('votees') }}</td><td class="nombre">{{ somme('adoptees') }}</td></tr></tfoot>
+        <td class="nombre">{{ somme('votees') }}</td><td class="nombre">{{ somme('adoptees') }}</td><td /></tr></tfoot>
     </TableauDefilant>
 
     <template v-if="legislature">
