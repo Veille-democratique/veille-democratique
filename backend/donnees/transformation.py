@@ -50,6 +50,7 @@ from .models import (
     DossierLegislatif,
     Engagement493,
     FamilleNorme,
+    Gouvernement,
     GroupementDissous,
     GroupePolitique,
     GroupeSenat,
@@ -205,6 +206,7 @@ def _par_uid_archive_recente(source: str, cle: str) -> dict[str, tuple[Enregistr
 
 # Faits supprimés puis recréés à chaque transformation, dans cet ordre (dépendances d'abord)
 FAITS_RECONSTRUITS = (
+    Gouvernement,  # contexte des 49.3 et des motions (phase C, 29/11/2026)
     # dissolutions administratives (phase D, 29/11/2026)
     RecoursDissolution,
     GroupementDissous,
@@ -287,6 +289,26 @@ class Transformation:
             )
         return self.sessions[cle]
 
+    def gouvernements(self):
+        """Gouvernements publiés par l'AN (AMO30), avec leurs dates (phase C, 29/11/2026)."""
+        objets = []
+        for brut in _bruts(Source.AN_ACTEURS, "organe"):
+            o = brut.contenu["organe"]
+            vd = o.get("viMoDe") or {}
+            if o.get("codeType") != "GOUVERNEMENT" or not vd.get("dateDebut"):
+                continue
+            objets.append(
+                Gouvernement(
+                    uid=o["uid"],
+                    nom=o.get("libelleAbrege") or o.get("libelle") or "",
+                    date_debut=_jour(vd["dateDebut"]),
+                    date_fin=_jour(vd.get("dateFin")),
+                    **_trace(brut, o["uid"]),
+                )
+            )
+        Gouvernement.objects.bulk_create(objets)
+        self.rapport.comptes["gouvernements"] = len(objets)
+
     # ---------- groupes et composition (AMO30) ----------
 
     def groupes(self):
@@ -305,6 +327,7 @@ class Transformation:
                     date_debut=_jour(vd.get("dateDebut")),
                     date_fin=_jour(vd.get("dateFin")),
                     legislature=self.legs.get(int(o["legislature"])) if o.get("legislature") else None,
+                    position=o.get("positionPolitique") or "",
                     **_trace(brut, o["uid"]),
                 )
             )
@@ -1757,6 +1780,7 @@ class Transformation:
             modele.objects.all().delete()
         Correction.objects.filter(justification__startswith="Automatique").delete()
         self.legislatures()
+        self.gouvernements()
         self.groupes()
         self.rattacher_groupes(liens)
         self.composition_senat()

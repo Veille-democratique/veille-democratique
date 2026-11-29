@@ -97,10 +97,11 @@ const libelleRattachement: Record<string, string> = { structurel: 'lu dans la so
       <h2 id="detail">Liste des motions</h2>
       <TableauDefilant class="large" libelle="Liste des motions">
         <caption>Motions de censure {{ annee ? `déposées en ${annee}` : `de la ${legislature}e législature` }}</caption>
-        <thead><tr><th>Dépôt</th><th>Type</th><th>Vote</th><th class="nombre">Pour</th><th class="nombre">Seuil</th><th class="nombre">Manque</th><th>Issue</th><th>Rattachement du scrutin</th><th>Source</th></tr></thead>
+        <thead><tr><th>Dépôt</th><th>Gouvernement</th><th class="nombre">Sièges des groupes non déclarés d'opposition</th><th>Type</th><th>Vote</th><th class="nombre">Pour</th><th class="nombre">Seuil</th><th class="nombre">Manque</th><th>Issue</th><th>Rattachement du scrutin</th><th>Source</th></tr></thead>
         <tbody>
           <tr v-for="m in selection" :key="m.source.identifiant">
-            <td class="date">{{ dateCourte(m.date_depot) }}</td><td>{{ m.alinea === 3 ? '49.3 (al. 3)' : 'Spontanée (al. 2)' }}</td>
+            <td class="date">{{ dateCourte(m.date_depot) }}</td><td>{{ m.gouvernement ?? '—' }}</td>
+            <td class="nombre">{{ horsOpposition(m) }}</td><td>{{ m.alinea === 3 ? '49.3 (al. 3)' : 'Spontanée (al. 2)' }}</td>
             <td class="date"><a v-if="m.scrutin?.url" :href="m.scrutin.url" rel="external" :title="`Scrutin n° ${m.scrutin.numero} sur le site de l'Assemblée`">{{ dateCourte(m.scrutin.date) }}</a><span v-else>non votée</span></td>
             <td class="nombre">{{ m.scrutin?.pour ?? '—' }}</td><td class="nombre">{{ m.scrutin?.seuil ?? '—' }}</td>
             <td class="nombre">{{ m.scrutin?.ecart_au_seuil != null ? Math.max(m.scrutin.ecart_au_seuil, 0) : '—' }}</td>
@@ -116,6 +117,7 @@ const libelleRattachement: Record<string, string> = { structurel: 'lu dans la so
       <li>Une <Terme slug="motion-de-censure">motion de censure</Terme> est déposée soit à l'initiative des députés (article 49, alinéa 2), soit en réponse à un <Terme slug="article-49-alinea-3">engagement de responsabilité</Terme> du Gouvernement (alinéa 3).</li>
       <li>Elle n'est adoptée que si elle réunit la majorité absolue des membres de l'Assemblée&nbsp;; le seuil est lu dans chaque scrutin, jamais fixé à l'avance.</li>
       <li>Une motion adoptée renverse le Gouvernement.</li>
+      <li>Gouvernement en place au dépôt de la motion, tel que l'Assemblée le publie. Sièges des groupes non déclarés d'opposition&nbsp;: députés des groupes que l'Assemblée publie comme «&nbsp;majoritaire&nbsp;» ou «&nbsp;minoritaire&nbsp;» (article 19 de son règlement), à cette date. L'Assemblée ne publie pas ces positions pour la 17e législature&nbsp;: rien n'est déduit.</li>
       <li>Pour la 15e législature, les données de l'Assemblée relient mal les motions à leur engagement&nbsp;: le rattachement est fait par dossier et par date.</li>
     </CommentLire>
     <PiedIndicateur :indicateur="i2" donnees="dossiers législatifs et scrutins de l'Assemblée nationale" csv="/api/export/motions.csv" />

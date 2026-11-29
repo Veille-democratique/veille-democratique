@@ -14,6 +14,7 @@ from django.db.models import Count, Max, Min, Q
 from django.http import Http404, HttpResponse
 from ninja import NinjaAPI, Schema
 
+from donnees.contexte import Contexte
 from donnees.models import (
     AppartenanceGroupe,
     AppartenanceGroupeSenat,
@@ -126,6 +127,9 @@ class EngagementSortie(Schema):
     lois: list[str]
     nombre_motions: int
     themes: list[ThemeSortie]
+    gouvernement: str | None
+    sieges_hors_opposition: int | None
+    groupes_hors_opposition: list[str]
     source: Source
 
 
@@ -151,6 +155,9 @@ class MotionSortie(Schema):
     rattachement_engagement: str
     scrutin: ScrutinSortie | None
     rattachement_scrutin: str
+    gouvernement: str | None
+    sieges_hors_opposition: int | None
+    groupes_hors_opposition: list[str]
     source: Source
 
 
@@ -246,7 +253,13 @@ def _source(fait) -> dict:
     }
 
 
-def _engagement(e: Engagement493) -> dict:
+def _contexte(ctx: Contexte | None, jour: dt.date) -> dict:
+    """Gouvernement en place et sièges des groupes non déclarés d'opposition (donnees/contexte.py)."""
+    c = (ctx or Contexte()).a_la_date(jour)
+    return {k: c[k] for k in ("gouvernement", "sieges_hors_opposition", "groupes_hors_opposition")}
+
+
+def _engagement(e: Engagement493, ctx: Contexte | None = None) -> dict:
     return {
         "uid": e.uid,
         "date": e.date,
@@ -268,11 +281,12 @@ def _engagement(e: Engagement493) -> dict:
         )
         if e.dossier_texte
         else [],
+        **_contexte(ctx, e.date),
         "source": _source(e),
     }
 
 
-def _motion(m: MotionCensure) -> dict:
+def _motion(m: MotionCensure, ctx: Contexte | None = None) -> dict:
     s = m.scrutin
     return {
         "identifiant": m.identifiant,
@@ -296,6 +310,7 @@ def _motion(m: MotionCensure) -> dict:
         if s
         else None,
         "rattachement_scrutin": m.mode_rattachement_scrutin,
+        **_contexte(ctx, m.date_depot),
         "source": _source(m),
     }
 
@@ -914,13 +929,15 @@ def engagements(
     request, legislature: int | None = None, annee: str | None = None, session: str | None = None
 ):
     """Engagements 49.3 (indicateur I1), filtrables par législature, année parlementaire, session."""
-    return [_engagement(e) for e in _engagements(legislature, annee, session)]
+    ctx = Contexte()
+    return [_engagement(e, ctx) for e in _engagements(legislature, annee, session)]
 
 
 @api.get("/motions", response=list[MotionSortie], tags=["détail"])
 def motions(request, legislature: int | None = None, alinea: int | None = None):
     """Motions de censure (indicateur I2), avec scrutin, seuil et mode de rattachement."""
-    return [_motion(m) for m in _motions(legislature, alinea)]
+    ctx = Contexte()
+    return [_motion(m, ctx) for m in _motions(legislature, alinea)]
 
 
 @api.get("/decisions", response=list[DecisionSortie], tags=["détail"])
@@ -1142,7 +1159,7 @@ EXPORTS = {
         ["date", "date_publication", "nor", "fondement", "groupement", "nature", "titre", "url", "recours"],
     ),  # fmt: skip
     "engagements": (
-        lambda: (_engagement(e) for e in _engagements(None, None, None)),
+        lambda: (_engagement(e, ctx) for ctx in [Contexte()] for e in _engagements(None, None, None)),
         [
             "uid",
             "date",
@@ -1153,10 +1170,12 @@ EXPORTS = {
             "lecture",
             "texte",
             "nombre_motions",
+            "gouvernement",
+            "sieges_hors_opposition",
         ],
     ),
     "motions": (
-        lambda: (_motion(m) for m in _motions(None, None)),
+        lambda: (_motion(m, ctx) for ctx in [Contexte()] for m in _motions(None, None)),
         [
             "identifiant",
             "date_depot",
@@ -1166,6 +1185,8 @@ EXPORTS = {
             "engagement",
             "rattachement_engagement",
             "rattachement_scrutin",
+            "gouvernement",
+            "sieges_hors_opposition",
         ],
     ),
     "decisions": (

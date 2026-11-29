@@ -44,7 +44,14 @@ export interface ResultatsIndicateur {
   collectes: { source: string; nom_fichier: string; date_collecte: string; md5_calcule: string; url: string }[]
   valeurs: Valeur[]
 }
-export interface Engagement {
+// Contexte à la date d'un 49.3 ou d'une motion (phase C, 29/11/2026) : gouvernement en place, et sièges des groupes
+// qui ne se sont pas déclarés d'opposition quand l'AN publie leur position (15e et 16e législatures seulement)
+export interface ContexteGouvernement { gouvernement: string | null; sieges_hors_opposition: number | null; groupes_hors_opposition: string[] }
+export function horsOpposition(c: ContexteGouvernement): string {
+  if (c.sieges_hors_opposition == null) return 'non publiée'
+  return `${c.sieges_hors_opposition}\u00a0(${c.groupes_hors_opposition.join(', ')})`
+}
+export interface Engagement extends ContexteGouvernement {
   uid: string; date: string; legislature: number; annee_parlementaire: string; session: string
   budgetaire: boolean; lecture: string; texte: string | null; texte_url: string | null; texte_uid: string | null; lois: string[]; nombre_motions: number
   themes: ThemeSenat[]
@@ -163,7 +170,7 @@ export function dateCourte(iso: string): string {
 // Accord en nombre : singulier pour 0 et 1 (usage français), pluriel au-delà.
 export const pl = (n: number, mot: string, pluriel = `${mot}s`) => (Math.abs(n) < 2 ? mot : pluriel)
 
-export interface Motion {
+export interface Motion extends ContexteGouvernement {
   identifiant: string; date_depot: string; legislature: number; alinea: number; statut: string
   engagement: string | null; rattachement_engagement: string; rattachement_scrutin: string
   scrutin: { uid: string; numero: number; url: string; date: string; sort: string; pour: number; seuil: number | null; ecart_au_seuil: number | null } | null

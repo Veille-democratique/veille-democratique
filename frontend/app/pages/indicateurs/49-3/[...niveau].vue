@@ -111,10 +111,10 @@ useSeoMeta({
       <h2 id="detail">Liste des engagements</h2>
       <FiltreTheme v-model="theme" :lignes="selection" />
       <TableauDefilant class="large" libelle="Liste des engagements">
-        <thead><tr><th>Date</th><th>Type de texte</th><th>Texte</th><th><Terme slug="lecture">Lecture</Terme></th><th><Terme slug="session">Session</Terme></th><th class="nombre">Motions</th><th>Source</th></tr></thead>
+        <thead><tr><th>Date</th><th>Gouvernement</th><th>Type de texte</th><th>Texte</th><th><Terme slug="lecture">Lecture</Terme></th><th><Terme slug="session">Session</Terme></th><th class="nombre">Sièges des groupes non déclarés d'opposition</th><th class="nombre">Motions</th><th>Source</th></tr></thead>
         <tbody>
           <tr v-for="e in liste" :key="e.uid">
-            <td class="date">{{ dateCourte(e.date) }}</td>
+            <td class="date">{{ dateCourte(e.date) }}</td><td>{{ e.gouvernement ?? '—' }}</td>
             <!-- Type aux couleurs de l'histogramme : pastille de la série + texte contrasté -->
             <td :class="e.budgetaire ? 'serie-principale' : 'serie-secondaire'" class="type-texte">
               <span class="pastille-serie" aria-hidden="true" />{{ e.budgetaire ? 'Budgétaire' : 'Autre texte' }}</td>
@@ -122,6 +122,7 @@ useSeoMeta({
             <td><a v-if="e.texte_url" :href="e.texte_url" rel="external">{{ e.texte }}</a><span v-else>{{ e.texte ?? '—' }}</span>
               <EtiquettesThemes :themes="e.themes" /></td>
             <td>{{ e.lecture }}</td><td>{{ e.annee_parlementaire }}, {{ e.session }}</td>
+            <td class="nombre">{{ horsOpposition(e) }}</td>
             <td class="nombre">{{ e.nombre_motions }}</td>
             <CelluleSource :source="e.source" />
           </tr>
@@ -133,6 +134,7 @@ useSeoMeta({
       <li>Chaque engagement de responsabilité est compté une fois&nbsp;; un même texte peut en recevoir plusieurs, à des lectures différentes.</li>
       <li>Le texte engagé est considéré comme adopté sans vote, sauf si une <Terme slug="motion-de-censure">motion de censure</Terme> est adoptée.</li>
       <li>Textes budgétaires&nbsp;: <Terme slug="loi-de-finances">lois de finances</Terme> et <Terme slug="loi-de-financement-de-la-securite-sociale">de financement de la sécurité sociale</Terme>, y compris rectificatives, d'après la procédure du dossier législatif.</li>
+      <li>Gouvernement en place à la date de l'engagement, tel que l'Assemblée le publie. Sièges des groupes non déclarés d'opposition&nbsp;: députés des groupes que l'Assemblée publie comme «&nbsp;majoritaire&nbsp;» ou «&nbsp;minoritaire&nbsp;» (article 19 de son règlement), à cette date, à comparer à la majorité absolue (289 sièges quand les 577 sont pourvus). L'Assemblée ne publie pas ces positions pour la 17e législature&nbsp;: rien n'est déduit.</li>
       <li>Les législatures n'ont pas la même durée (la 16e a duré deux ans, la 17e est en cours)&nbsp;: les totaux ne se comparent pas directement.</li>
     </CommentLire>
     <PiedIndicateur :indicateur="i1" donnees="dossiers législatifs de l'Assemblée nationale" csv="/api/export/engagements.csv" />

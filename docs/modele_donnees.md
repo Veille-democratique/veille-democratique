@@ -298,3 +298,11 @@ Source nouvelle **JADE** (fonds de jurisprudence administrative de la DILA, celu
 
 Champ nouveau **`DecretDissolution.alineas`** (migration `donnees` 0019) : alinéas de l'article L. 212-1 du code de la sécurité intérieure que le décret invoque explicitement, séparés par des virgules (« 1,6 »), vide hors de ce code (loi de 1936, code du sport). Règle (`donnees/dissolutions.alineas`) : union des alinéas cités dans les visas, dans la citation de l'article par un considérant (où seuls les alinéas retenus sont cités) et dans les phrases « au sens du », « sur le fondement des », « en application du ». Contrôle sur la liste du ministère de l'Intérieur (avis AN n° 471) : 23 décrets sur 23 ; les 46 décrets pris sur le code de la sécurité intérieure ont au moins un alinéa lu. Ventilations nouvelles de DS : `decrets/alinea_1` à `decrets/alinea_7`, par année.
 
+
+## 9. Phase C : contexte des 49.3 et des motions (29/11/2026)
+
+Réponse du porteur du 29/11/2026 : des faits seuls, sans « soutiens » du gouvernement calculés (aucune source ne les donne sans interprétation). Migration `donnees` 0020.
+
+- **Gouvernement** (nouveau, `FaitSource`) : `uid` (organe AN de type `GOUVERNEMENT`, ex. `PO873634`), `nom` (`libelleAbrege` publié par l'AN, ex. `LECORNU II`, affiché « Lecornu II »), `date_debut`, `date_fin`. Source : AMO30, 17 gouvernements depuis 2007. Reconstruit à chaque transformation.
+- **GroupePolitique.position** (nouveau champ) : `positionPolitique` publiée par l'AN (`Majoritaire`, `Minoritaire`, `Opposition`, au sens de l'article 19 du règlement de l'Assemblée), vide quand l'AN ne la publie pas (toute la 17e législature, et les non-inscrits). Une seule valeur par groupe : un changement de déclaration en cours de législature n'est pas suivi.
+- **Non stocké, calculé à la lecture** (`donnees/contexte.py`) : pour un 49.3 (date de l'engagement) ou une motion (date du dépôt), le gouvernement en place et les sièges des groupes publiés « majoritaire » ou « minoritaire » à cette date ; rien quand aucune position n'est publiée pour les groupes en place. Exposé par `/api/engagements`, `/api/motions` et leurs exports CSV.

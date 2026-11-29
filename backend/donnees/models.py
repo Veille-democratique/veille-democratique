@@ -63,9 +63,31 @@ class GroupePolitique(FaitSource):
     date_debut = models.DateField(null=True, blank=True)
     date_fin = models.DateField(null=True, blank=True)
     legislature = models.ForeignKey(Legislature, on_delete=models.PROTECT, null=True, blank=True)
+    position = models.CharField(
+        max_length=20,
+        blank=True,
+        help_text="Position déclarée publiée par l'AN (positionPolitique : Majoritaire, Minoritaire, "
+        "Opposition ; article 19 du règlement), vide si non publiée (17e législature)",
+    )
 
     def __str__(self):
         return self.libelle_abrege or self.libelle
+
+
+class Gouvernement(FaitSource):
+    """Gouvernement (organe AMO30 de type GOUVERNEMENT), nommé comme l'AN le publie (« LECORNU II ») ;
+    phase C du plan du 29/11/2026 : contexte des 49.3 et des motions."""
+
+    uid = models.CharField(max_length=20, unique=True, help_text="Organe AN, ex. PO873634")
+    nom = models.CharField(max_length=60, help_text="libelleAbrege de l'AN, ex. LECORNU II")
+    date_debut = models.DateField()
+    date_fin = models.DateField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["date_debut"]
+
+    def __str__(self):
+        return self.nom
 
 
 class Depute(FaitSource):
