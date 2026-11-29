@@ -27,7 +27,8 @@ useSeoMeta({ title: 'Accueil', description: "Données sourcées et vérifiables 
         <h2>{{ entree('C').libelle }}</h2>
         <p class="question">{{ entree('C').question }}</p>
         <p><strong>{{ pourcent(c.partCensures.value) }}</strong> des lois soumises au Conseil pendant la
-          17e législature ont été censurées au moins en partie.</p>
+          17e législature ont été censurées au moins en partie,
+          contre {{ pourcent(c.partCensures15.value) }} pendant la 15e et {{ pourcent(c.partCensures16.value) }} pendant la 16e.</p>
       </NuxtLink>
       <NuxtLink :to="entree('D').chemin" class="carte">
         <Pictogramme nom="mots" />

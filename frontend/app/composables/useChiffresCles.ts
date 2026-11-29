@@ -13,6 +13,10 @@ export async function useChiffresCles() {
     motionsDeposees: computed(() => nombre(g2.value, '17', 'deposees')),
     motionsAdoptees: computed(() => nombre(g2.value, '17', 'adoptees')),
     partCensures: computed(() => nombre(c1.value, '17', 'part_censures_deferees')),
+    /** Même part pour les deux législatures précédentes : le chiffre de la 17e se lit par comparaison (épreuve de
+     *  lecture du 29/11/2026 : seul, il passait pour une alarme alors qu'il est le plus bas des trois). */
+    partCensures15: computed(() => nombre(c1.value, '15', 'part_censures_deferees')),
+    partCensures16: computed(() => nombre(c1.value, '16', 'part_censures_deferees')),
     /** Date du plus ancien des calculs utilisés (les chiffres sont « au moins à jour à cette date »). */
     dateDonnees: computed(() => (dates.value.length ? dateFr(dates.value.sort()[0]!) : '')),
   }

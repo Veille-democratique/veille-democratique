@@ -15,7 +15,8 @@ useSeoMeta({ title: entree.libelle, description: entree.question })
       promulgation et après (question prioritaire de constitutionnalité), à jour au {{ c.dateDonnees.value }}.</p>
     <RubriqueIndicateurs rubrique="C">
       <template #C1><strong>{{ pourcent(c.partCensures.value) }}</strong> des lois soumises au Conseil pendant la
-        17e législature ont été censurées au moins en partie.</template>
+        17e législature ont été censurées au moins en partie,
+          contre {{ pourcent(c.partCensures15.value) }} pendant la 15e et {{ pourcent(c.partCensures16.value) }} pendant la 16e.</template>
     </RubriqueIndicateurs>
   </div>
 </template>
