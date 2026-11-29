@@ -61,7 +61,7 @@ useSeoMeta({ title: 'Lois censurées en QPC sans contrôle préalable', descript
       :categories="EPOQUES.map(e => e.nom.replace(' – ', '–\n'))" :max="1" cliquable
       @choisir="ouvrir"
       :series="SERIES.map(s => ({ nom: s.nom, couleur: s.couleur, points: EPOQUES.map(e => p(e.cle, s.serie)) }))" />
-    <ActionsGraphique tableau="#donnees" methode="/methodologie#indicateur-C3b" />
+    <ActionsGraphique tableau="#donnees" methode="/methodologie#indicateur-censures-sans-controle-prealable" />
 
     <TableauDefilant id="donnees" class="large" libelle="Lois censurées en QPC par époque">
       <caption>Lois censurées au fond en QPC, par époque de la loi&nbsp;: déférées ou non au Conseil avant leur promulgation</caption>

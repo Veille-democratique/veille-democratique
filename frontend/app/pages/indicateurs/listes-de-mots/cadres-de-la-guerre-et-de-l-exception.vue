@@ -199,7 +199,7 @@ useSeoMeta({
 
     <GraphiqueClasses titre="Fiabilité du classement : occurrences par classe"
       sujet="Cadres de la guerre et de l'exception" :comptes="data" :par-legislature="data.par_legislature"
-      :par-annee="data.par_annee_orateurs" tableau="#par-cadre" methode="/methodologie#indicateur-L9"
+      :par-annee="data.par_annee_orateurs" tableau="#par-cadre" methode="/methodologie#indicateur-cadres-de-la-guerre-et-de-l-exception"
       extraits="/indicateurs/listes-de-mots/cadres-de-la-guerre-et-de-l-exception/extraits" />
     <LienExtraits liste="cadres-de-la-guerre-et-de-l-exception" :total="occurrencesTotal" />
     <PiedListes :contexte="data" />

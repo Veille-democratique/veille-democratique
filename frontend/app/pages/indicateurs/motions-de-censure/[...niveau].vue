@@ -80,7 +80,7 @@ const libelleRattachement: Record<string, string> = { structurel: 'lu dans la so
       <GraphiqueSeuil v-else :titre="`Voix pour et seuil d'adoption — motions votées en ${annee}`" :etiquettes="votees.map(m => dateCourte(m.scrutin!.date))" :pour="votees.map(m => m.scrutin!.pour)"
         :seuils="votees.map(m => m.scrutin!.seuil)" :adoptees="votees.map(m => m.scrutin!.sort === 'adopté')" />
       <p v-if="gouvPeriode" class="source">Gouvernements de la période&nbsp;: {{ gouvPeriode }}.</p>
-      <ActionsGraphique :parent="parent" :tableau="annee ? '#detail' : '#donnees'" methode="/methodologie#indicateur-I2" />
+      <ActionsGraphique :parent="parent" :tableau="annee ? '#detail' : '#donnees'" methode="/methodologie#indicateur-motions-de-censure" />
     </section><aside><CompositionContexte :date="dateReference" /></aside></div>
 
     <TableauDefilant v-if="!annee" id="donnees" :libelle="`Motions de censure ${parNiveau}`">

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Definition } from '~/composables/useObservatoire'
-import { indicateurParAncien } from '#shared/utils/indicateurs'
+import { ancienneAncre, ancreIndicateur, indicateurParAncien, cheminMethode } from '#shared/utils/indicateurs'
 const { data: definitions, error: erreurDefinitions } = await useFetch<Definition[]>('/api/indicateurs', { key: 'definitions' })
 exigerDonnees(erreurDefinitions)
 // Jalon 1 : parcours « comment ce chiffre est produit » ; jalon 2 : méthode publiée avant les résultats.
@@ -43,9 +43,9 @@ useSeoMeta({ title: 'Méthodologie', description: "Définitions des indicateurs,
     <p>Chaque définition porte sa version et sa date&nbsp;; les changements de méthode sont datés et justifiés dans
       l'<NuxtLink to="/comprendre/historique-des-methodes">historique des méthodes</NuxtLink>.</p>
     <article v-for="d in jalon1" :key="d.code" class="carte definition">
-      <h3 :id="`indicateur-${d.code}`"><NuxtLink v-if="pageDefinition(d)" :to="pageDefinition(d)!">{{ titreDefinition(d) }}</NuxtLink><template v-else>{{ titreDefinition(d) }}</template> <span class="source">(version {{ d.version }} du {{ dateFr(d.date) }})</span></h3>
+      <h3 :id="ancreIndicateur(d.code)"><span v-if="ancienneAncre(d.code) !== ancreIndicateur(d.code)" :id="ancienneAncre(d.code)" /><NuxtLink v-if="pageDefinition(d)" :to="pageDefinition(d)!">{{ titreDefinition(d) }}</NuxtLink><template v-else>{{ titreDefinition(d) }}</template> <span class="source">(version {{ d.version }} du {{ dateFr(d.date) }})</span></h3>
       <p><TexteMethode :texte="d.texte_methode" /></p>
-      <p><NuxtLink v-if="pageDefinition(d)" :to="pageDefinition(d)!">Voir les chiffres</NuxtLink><template v-if="pageDefinition(d)"> · </template><NuxtLink :to="`/methode/${d.code.toLowerCase()}`">Comment ce chiffre est produit&nbsp;: parcours des données et code du calcul</NuxtLink></p>
+      <p><NuxtLink v-if="pageDefinition(d)" :to="pageDefinition(d)!">Voir les chiffres</NuxtLink><template v-if="pageDefinition(d)"> · </template><NuxtLink :to="cheminMethode(d.code)">Comment ce chiffre est produit&nbsp;: parcours des données et code du calcul</NuxtLink></p>
     </article>
 
     <template v-if="jalon2.length">
@@ -54,9 +54,9 @@ useSeoMeta({ title: 'Méthodologie', description: "Définitions des indicateurs,
         avant leurs séries&nbsp;: la question étudiée, l'hypothèse, l'hypothèse contraire et les facteurs confondants
         sont présentés sur la page <NuxtLink to="/methodologie/droits-et-libertes">question étudiée et hypothèse</NuxtLink>.</p>
       <article v-for="d in jalon2" :key="d.code" class="carte definition">
-        <h3 :id="`indicateur-${d.code}`"><NuxtLink v-if="pageDefinition(d)" :to="pageDefinition(d)!">{{ titreDefinition(d) }}</NuxtLink><template v-else>{{ titreDefinition(d) }}</template> <span class="source">(version {{ d.version }} du {{ dateFr(d.date) }})</span></h3>
+        <h3 :id="ancreIndicateur(d.code)"><span v-if="ancienneAncre(d.code) !== ancreIndicateur(d.code)" :id="ancienneAncre(d.code)" /><NuxtLink v-if="pageDefinition(d)" :to="pageDefinition(d)!">{{ titreDefinition(d) }}</NuxtLink><template v-else>{{ titreDefinition(d) }}</template> <span class="source">(version {{ d.version }} du {{ dateFr(d.date) }})</span></h3>
         <p><TexteMethode :texte="d.texte_methode" /></p>
-          <p><NuxtLink v-if="pageDefinition(d)" :to="pageDefinition(d)!">Voir les chiffres</NuxtLink><template v-if="pageDefinition(d)"> · </template><NuxtLink :to="`/methode/${d.code.toLowerCase()}`">Comment ce chiffre est produit&nbsp;: parcours des données et code du calcul</NuxtLink></p>
+          <p><NuxtLink v-if="pageDefinition(d)" :to="pageDefinition(d)!">Voir les chiffres</NuxtLink><template v-if="pageDefinition(d)"> · </template><NuxtLink :to="cheminMethode(d.code)">Comment ce chiffre est produit&nbsp;: parcours des données et code du calcul</NuxtLink></p>
       </article>
     </template>
 
@@ -66,9 +66,9 @@ useSeoMeta({ title: 'Méthodologie', description: "Définitions des indicateurs,
         Parlement. Ce qu'on devrait observer en cas de glissement autoritaire, et sinon, est écrit en tête de chaque
         page et sur la <NuxtLink to="/synthese">synthèse</NuxtLink>.</p>
       <article v-for="d in actes" :key="d.code" class="carte definition">
-        <h3 :id="`indicateur-${d.code}`"><NuxtLink v-if="pageDefinition(d)" :to="pageDefinition(d)!">{{ titreDefinition(d) }}</NuxtLink><template v-else>{{ titreDefinition(d) }}</template> <span class="source">(version {{ d.version }} du {{ dateFr(d.date) }})</span></h3>
+        <h3 :id="ancreIndicateur(d.code)"><span v-if="ancienneAncre(d.code) !== ancreIndicateur(d.code)" :id="ancienneAncre(d.code)" /><NuxtLink v-if="pageDefinition(d)" :to="pageDefinition(d)!">{{ titreDefinition(d) }}</NuxtLink><template v-else>{{ titreDefinition(d) }}</template> <span class="source">(version {{ d.version }} du {{ dateFr(d.date) }})</span></h3>
         <p><TexteMethode :texte="d.texte_methode" /></p>
-        <p><NuxtLink v-if="pageDefinition(d)" :to="pageDefinition(d)!">Voir les chiffres</NuxtLink><template v-if="pageDefinition(d)"> · </template><NuxtLink :to="`/methode/${d.code.toLowerCase()}`">Comment ce chiffre est produit&nbsp;: parcours des données et code du calcul</NuxtLink></p>
+        <p><NuxtLink v-if="pageDefinition(d)" :to="pageDefinition(d)!">Voir les chiffres</NuxtLink><template v-if="pageDefinition(d)"> · </template><NuxtLink :to="cheminMethode(d.code)">Comment ce chiffre est produit&nbsp;: parcours des données et code du calcul</NuxtLink></p>
       </article>
     </template>
 

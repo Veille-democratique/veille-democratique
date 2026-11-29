@@ -94,6 +94,25 @@ export const INDICATEURS: readonly Indicateur[] = [
 export const indicateurParCode = (code: string) => INDICATEURS.find(i => i.code === code)
 export const indicateurParAncien = (ancien: string) => INDICATEURS.find(i => i.ancien === ancien)
 
+// Adresses des pages de méthode et ancres des définitions, en mots (phase A du plan du 29/11/2026, réponse du
+// porteur) : ni code de travail ni code public, car les deux se recouvrent (l'ancien C1 est le C3 public). Les
+// anciennes adresses (/methode/i1) sont redirigées, les anciennes ancres (#indicateur-I1) gardées à côté.
+export const SLUGS_METHODE: Record<string, string> = {
+  I1: '49-3', I2: 'motions-de-censure', I3: 'controle-des-lois', H: 'droits-et-libertes', C1: 'familles-de-normes',
+  C3a: 'lois-jamais-examinees', C3b: 'censures-sans-controle-prealable', C5: 'cavaliers', FC: 'facteurs-confondants',
+  DS: 'dissolutions', L1: 'premier-emploi', L3: 'emplois-comptes', L4: 'nombre-de-groupes', L6: 'familles-de-termes',
+  L7: 'disqualifier-les-arbitres', L8a: 'hors-de-la-communaute-politique', L9: 'cadres-de-la-guerre-et-de-l-exception',
+}
+const compact = (ancien: string) => ancien.replace(/\s/g, '')
+export const slugMethode = (ancien: string) => SLUGS_METHODE[compact(ancien)] ?? compact(ancien).toLowerCase()
+export const ancreIndicateur = (ancien: string) => `indicateur-${slugMethode(ancien)}`
+export const ancienneAncre = (ancien: string) => `indicateur-${compact(ancien)}`
+// Indicateurs qui ont une page « Comment ce chiffre est produit » propre ; les listes de mots en ont une commune
+export const AVEC_METHODE = ['I1', 'I2', 'I3', 'H', 'C1', 'C3a', 'C3b', 'C5', 'FC', 'DS']
+export const cheminMethode = (ancien: string) =>
+  AVEC_METHODE.includes(compact(ancien)) ? `/methode/${slugMethode(ancien)}` : '/methode/listes-de-mots'
+export const ancienDeSlug = (slug: string) => Object.entries(SLUGS_METHODE).find(([, s]) => s === slug)?.[0]
+
 // Textes datés (définitions fixées a priori, lues dans l'API) : on ne les réécrit pas, mais leurs codes de
 // travail sont traduits à l'affichage en codes publics, en un seul passage (C1 → C3 ne doit pas redevenir C3 → …).
 // Hypothèses et facteurs confondants : nommés en mots (§ 3.4).

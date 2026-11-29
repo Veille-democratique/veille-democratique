@@ -54,7 +54,7 @@ useSeoMeta({ title: "Articles censurés parce qu'ils n'avaient pas leur place da
     <GraphiqueBarres titre="Articles censurés comme cavaliers ou pour la règle de l'entonnoir (total des trois motifs), par législature"
       :categories="LEGS.map(libelle)" :series="[{ nom: 'Articles censurés (total)', valeurs: LEGS.map(l => n(l, 'articles/total')), couleur: 'principale' }]"
       cliquable @choisir="choisir" />
-    <ActionsGraphique tableau="#donnees" methode="/methodologie#indicateur-C5" />
+    <ActionsGraphique tableau="#donnees" methode="/methodologie#indicateur-cavaliers" />
     <p class="source">Les législatures n'ont pas la même durée (13e comptée à partir de 2010, 16e de deux ans, 17e en cours)&nbsp;:
       les nombres d'articles ne se comparent pas directement d'une législature à l'autre. La part des lois déférées,
       plus bas, est rapportée au nombre de lois de chaque législature.</p>
@@ -85,7 +85,7 @@ useSeoMeta({ title: "Articles censurés parce qu'ils n'avaient pas leur place da
     <GraphiqueIntervalles titre="Part des lois déférées avec au moins un article censuré comme cavalier ou pour la règle de l'entonnoir, par législature"
       :categories="LEGS.map(libelle)" :max="1" cliquable @choisir="ouvrirPart"
       :series="[{ nom: 'Lois déférées concernées', couleur: 'principale', points: LEGS.map(l => p(l, 'lois_avec/total/part_deferees')) }]" />
-    <ActionsGraphique tableau="#donnees" methode="/methodologie#indicateur-C5" />
+    <ActionsGraphique tableau="#donnees" methode="/methodologie#indicateur-cavaliers" />
     <p class="source">Marge à 95&nbsp;% (<Terme slug="marge-d-incertitude">méthode de Wilson</Terme>). La part des cavaliers parmi
       toutes les censures n'est pas encore publiée&nbsp;: les censures pour d'autres motifs ne sont pas encore comptées par
       article.</p>

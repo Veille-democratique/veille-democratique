@@ -84,7 +84,7 @@ useSeoMeta({
 
     <GraphiqueClasses titre="Fiabilité du classement : occurrences par classe" sujet="Disqualifier les arbitres"
       :comptes="data" :par-legislature="data.par_legislature"
-      :par-annee="senat ? data.par_annee_orateurs : null" tableau="#par-legislature" methode="/methodologie#indicateur-L7"
+      :par-annee="senat ? data.par_annee_orateurs : null" tableau="#par-legislature" methode="/methodologie#indicateur-disqualifier-les-arbitres"
       extraits="/indicateurs/listes-de-mots/disqualifier-les-arbitres/extraits" />
     <LienExtraits liste="disqualifier-les-arbitres" :total="occurrencesTotal" />
     <PiedListes :contexte="data" />

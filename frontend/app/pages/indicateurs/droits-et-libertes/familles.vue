@@ -90,7 +90,7 @@ useSeoMeta({ title: 'Lois censurées au fond, par famille de normes', descriptio
           @choisir="(i, j) => ouvrir(f.cle, i, j)" />
       </section>
     </div>
-    <ActionsGraphique :parent="BASE" tableau="#donnees" methode="/methodologie#indicateur-C1" />
+    <ActionsGraphique :parent="BASE" tableau="#donnees" methode="/methodologie#indicateur-familles-de-normes" />
 
     <h2>Données</h2>
     <fieldset v-if="controle !== 'dc'" class="bascule">

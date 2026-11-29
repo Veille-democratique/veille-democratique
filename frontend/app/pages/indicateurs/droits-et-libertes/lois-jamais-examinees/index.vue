@@ -58,7 +58,7 @@ useSeoMeta({ title: 'Lois jamais examinées par le Conseil constitutionnel', des
     <p class="invite">Cliquez sur un point ou sur une année pour afficher la liste des lois.</p>
     <GraphiqueIntervalles titre="Part des lois jamais examinées par le Conseil constitutionnel (QPC à 5 ans), par année de promulgation"
       :categories="annees" :max="1" cliquable @choisir="ouvrir" :series="SERIES.map(s => ({ nom: s.nom, couleur: s.couleur, points: annees.map(a => p(a, 'jamais_5ans', s.serie)) }))" />
-    <ActionsGraphique tableau="#donnees" methode="/methodologie#indicateur-C3a" />
+    <ActionsGraphique tableau="#donnees" methode="/methodologie#indicateur-lois-jamais-examinees" />
 
     <TableauDefilant id="donnees" class="large" libelle="Lois jamais examinées par année">
       <caption>Lois par année de promulgation&nbsp;: examen par le Conseil constitutionnel (QPC à 5 ans, puis à la date du calcul)</caption>

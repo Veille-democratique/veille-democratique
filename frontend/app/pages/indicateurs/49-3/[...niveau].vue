@@ -93,7 +93,7 @@ useSeoMeta({
           :series="[{ nom: 'Textes budgétaires', valeurs: graphique.budget, couleur: 'principale' },
                     { nom: 'Autres textes', valeurs: graphique.autres, couleur: 'secondaire' }]" />
         <p v-if="gouvPeriode" class="source">Gouvernements de la période&nbsp;: {{ gouvPeriode }}.</p>
-        <ActionsGraphique :parent="parent" :tableau="legislature ? '#detail' : '#donnees'" methode="/methodologie#indicateur-I1" />
+        <ActionsGraphique :parent="parent" :tableau="legislature ? '#detail' : '#donnees'" methode="/methodologie#indicateur-49-3" />
       </section>
       <aside>
         <CompositionContexte :date="dateReference" />

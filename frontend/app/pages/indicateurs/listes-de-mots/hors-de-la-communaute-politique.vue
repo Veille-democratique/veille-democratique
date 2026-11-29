@@ -159,7 +159,7 @@ useSeoMeta({
 
     <GraphiqueClasses titre="Fiabilité du classement : occurrences par classe"
       sujet="Hors de la communauté politique" :comptes="data" :par-legislature="data.par_legislature"
-      :par-annee="data.par_annee_orateurs" tableau="#par-expression" methode="/methodologie#indicateur-L8a"
+      :par-annee="data.par_annee_orateurs" tableau="#par-expression" methode="/methodologie#indicateur-hors-de-la-communaute-politique"
       extraits="/indicateurs/listes-de-mots/hors-de-la-communaute-politique/extraits" />
     <LienExtraits liste="hors-de-la-communaute-politique" :total="occurrencesTotal" />
     <PiedListes :contexte="data" />

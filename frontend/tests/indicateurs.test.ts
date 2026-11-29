@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { INDICATEURS, RUBRIQUES, codesPublics, indicateursDeRubrique, indicateurParAncien } from '#shared/utils/indicateurs'
+import { INDICATEURS, RUBRIQUES, SLUGS_METHODE, ancienDeSlug, ancienneAncre, ancreIndicateur, cheminMethode, codesPublics, indicateursDeRubrique, indicateurParAncien } from '#shared/utils/indicateurs'
 import { aUnFilAriane, ecartsCuisine, ecartsTypo, texteVisible } from '#shared/utils/cuisineInterne'
 
 describe('codes publics des indicateurs (§ 3.4)', () => {
@@ -143,5 +143,20 @@ describe('texte cité', () => {
   it('ignore les paroles citées et les textes du modèle', () => {
     const html = '<body><blockquote>les premiers jalons</blockquote><p class="source" data-texte-cite="">il conteste ce cadrage</p><p>Le porteur</p></body>'
     expect(ecartsCuisine(texteVisible(html)).map(e => e.regle)).toEqual(['mot « porteur »'])
+  })
+})
+
+describe('adresses de méthode en mots (phase A, 29/11/2026)', () => {
+  it('ne se recouvrent pas entre codes de travail', () => {
+    const slugs = Object.values(SLUGS_METHODE)
+    expect(new Set(slugs).size).toBe(slugs.length)
+    for (const s of slugs) expect(ancienDeSlug(s)).toBeDefined()
+  })
+  it('traduisent les anciens codes', () => {
+    expect(cheminMethode('I1')).toBe('/methode/49-3')
+    expect(cheminMethode('C1')).toBe('/methode/familles-de-normes')
+    expect(cheminMethode('L7')).toBe('/methode/listes-de-mots')
+    expect(ancreIndicateur('L8 a')).toBe('indicateur-hors-de-la-communaute-politique')
+    expect(ancienneAncre('L8 a')).toBe('indicateur-L8a')
   })
 })

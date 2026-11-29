@@ -75,7 +75,7 @@ useSeoMeta({
       </section>
       <GraphiqueClasses :sujet="`«\u00a0${f.expression}\u00a0»`" :comptes="f" :par-legislature="f.par_legislature"
         :par-annee="f.par_annee"
-        tableau="#par-legislature" methode="/methodologie#indicateur-L1" />
+        tableau="#par-legislature" methode="/methodologie#indicateur-premier-emploi" />
       </div>
       <section class="carte" aria-labelledby="fiche">
         <h2 id="fiche">Fiche du registre</h2>

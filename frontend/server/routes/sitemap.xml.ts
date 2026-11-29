@@ -2,7 +2,7 @@
 export default defineEventHandler(async (event) => {
   const base = urlSite(event)
   const chemins = PAGES_FIXES.map(p => p.chemin)
-  chemins.push(...['i1', 'i2', 'i3', 'h', 'c1', 'c3a', 'c3b', 'c5', 'fc', 'listes-de-mots'].map(c => `/methode/${c}`))
+  chemins.push(...AVEC_METHODE.map(cheminMethode), '/methode/listes-de-mots')
   chemins.push('/glossaire', ...GLOSSAIRE.map(t => `/glossaire/${t.slug}`))
   for (const l of LEGISLATURES) {
     chemins.push(`/indicateurs/49-3/${l}`, `/indicateurs/motions-de-censure/${l}`, `/indicateurs/conseil-constitutionnel/${l}`)

@@ -68,7 +68,7 @@ const versTerme = (nom: string) => {
       comptes et tous ses extraits.</p>
     <GraphiqueBarres pourcent toutes-etiquettes sans-legende cliquable @choisir-serie="versTerme($event)" :titre="`Famille « ${f.famille} » : part de chaque terme dans les emplois de l'année`"
       :categories="g.annees.map(String)" :series="g.series" />
-    <ActionsGraphique :tableau="`#tableau-${f.slug}`" methode="/methodologie#indicateur-L6" />
+    <ActionsGraphique :tableau="`#tableau-${f.slug}`" methode="/methodologie#indicateur-familles-de-termes" />
     <p class="source fin-graphique">Part de chaque terme dans les emplois de la famille, année par année<template
       v-if="g.sansPart.length">&nbsp;; sans {{ g.sansPart.join(', ') }}, années de moins de
       {{ seuilFamille }} emplois</template>. «&nbsp;Autres termes&nbsp;»&nbsp;: termes de moins de {{ seuilTerme }}
@@ -77,7 +77,7 @@ const versTerme = (nom: string) => {
     <GraphiqueBarres courbes :decimales="1" toutes-etiquettes sans-legende cliquable @choisir-serie="versTerme($event)"
       :titre="`Famille « ${f.famille} » : emplois de chaque terme pour un million de mots prononcés en séance, par année`"
       :categories="g.toutes.map(String)" :series="g.volumes" />
-    <ActionsGraphique :tableau="`#tableau-${f.slug}`" methode="/methodologie#indicateur-L6" />
+    <ActionsGraphique :tableau="`#tableau-${f.slug}`" methode="/methodologie#indicateur-familles-de-termes" />
     <p class="source fin-graphique">Emplois de chaque terme pour un million de mots prononcés en séance dans l'année, toutes les
       années&nbsp;: une part qui baisse peut aller avec un emploi plus fréquent. Mêmes couleurs que le graphique des
       parts&nbsp;; volume de parole mesuré sur les comptes rendus (<NuxtLink to="/methodologie/listes-de-mots#volume">mots

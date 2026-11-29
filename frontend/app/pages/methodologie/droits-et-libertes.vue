@@ -3,7 +3,7 @@
 // AVANT les séries (définitions du jalon 2 v0.6, § 1 ; décision du porteur du 08/11/2026 : aucun verdict).
 // Texte de référence : docs/jalon2/jalon2-definitions.md ; textes de méthode des indicateurs lus dans l'API.
 import type { Definition } from '~/composables/useObservatoire'
-import { indicateurParAncien } from '#shared/utils/indicateurs'
+import { ancienneAncre, ancreIndicateur, indicateurParAncien } from '#shared/utils/indicateurs'
 
 const { data: definitions, error } = await useFetch<Definition[]>('/api/indicateurs', { key: 'definitions' })
 const { data: correspondance, error: eCorr } = await useFetch<{ titre: string; chemin: string; famille: string; note: string }[]>(
@@ -214,7 +214,7 @@ useSeoMeta({
 
     <h2>Définitions</h2>
     <article v-for="d in indicateurs" :key="d.code" class="carte definition">
-      <h3 :id="`indicateur-${d.code}`"><NuxtLink :to="indicateurParAncien(d.code)?.page ?? '/indicateurs/droits-et-libertes#facteurs'">{{ intitule(d) }}<template v-if="codePublic(d)"> ({{ codePublic(d) }})</template></NuxtLink> <span class="source">(version {{ d.version }} du {{ dateFr(d.date) }})</span></h3>
+      <h3 :id="ancreIndicateur(d.code)"><span v-if="ancienneAncre(d.code) !== ancreIndicateur(d.code)" :id="ancienneAncre(d.code)" /><NuxtLink :to="indicateurParAncien(d.code)?.page ?? '/indicateurs/droits-et-libertes#facteurs'">{{ intitule(d) }}<template v-if="codePublic(d)"> ({{ codePublic(d) }})</template></NuxtLink> <span class="source">(version {{ d.version }} du {{ dateFr(d.date) }})</span></h3>
       <p><TexteMethode :texte="d.texte_methode" /></p>
     </article>
   </div>

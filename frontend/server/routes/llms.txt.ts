@@ -5,7 +5,7 @@ export default defineEventHandler(async (event) => {
   let codes = ''
   try {
     const defs = await $fetch<{ code: string; intitule: string }[]>('/api/indicateurs')
-    codes = defs.map(d => `- \`${d.code}\` : ${d.intitule} ; méthode : ${base}/methode/${d.code.toLowerCase()}`).join('\n')
+    codes = defs.map(d => `- \`${d.code}\` : ${d.intitule} ; méthode : ${base}${cheminMethode(d.code)}`).join('\n')
   } catch { codes = `- liste à jour : ${base}/api/indicateurs` }
   setHeader(event, 'Content-Type', 'text/plain; charset=utf-8')
   const glossaire = GLOSSAIRE.map(t => `- [${t.terme}](${base}/glossaire/${t.slug}) : ${t.court}`).join('\n')

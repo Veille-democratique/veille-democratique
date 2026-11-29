@@ -42,7 +42,7 @@ const liste = (as: string[]) => `${pl(as.length, 'article')} ${as.join(', ')}`
       </tbody>
     </TableauDefilant>
     <p class="source">Unité&nbsp;: l'article de la loi déférée visé au dispositif. Un article relevé pour deux motifs compte
-      une fois dans le total. <NuxtLink to="/methodologie#indicateur-C5">Méthode</NuxtLink>.</p>
+      une fois dans le total. <NuxtLink to="/methodologie#indicateur-cavaliers">Méthode</NuxtLink>.</p>
   </div>
 </template>
 

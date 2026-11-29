@@ -1,10 +1,20 @@
 <script setup lang="ts">
-import { INDICATEURS, codesPublics, indicateurParAncien } from '#shared/utils/indicateurs'
+import { AVEC_METHODE, INDICATEURS, ancienDeSlug, codesPublics, indicateurParAncien, slugMethode } from '#shared/utils/indicateurs'
 // « Comment ce chiffre est produit » (transparence, demande du porteur du 06/11/2026) : parcours des données de la
 // source jusqu'au résultat, volumes réels lus dans la base, et code Python réellement exécuté en production
 // (extrait par l'API, avec la version déployée). URL : /methode/i1, /methode/i2, /methode/i3 ; jalon 2 (demande du
 // porteur du 15/11/2026, même transparence) : /methode/h, c1, c3a, c3b, c5, fc.
-definePageMeta({ validate: route => ['i1', 'i2', 'i3', 'h', 'c1', 'c3a', 'c3b', 'c5', 'fc', 'ds'].includes(String(route.params.code).toLowerCase()) })
+// Depuis le 29/11/2026 (phase A), adresses en mots (/methode/49-3) ; les anciennes sont redirigées (301).
+// « c3a » → « C3a » (code enregistré), « i1 » → « I1 »
+const ancienCode = (x: string) => x.toUpperCase().replace(/^C3([AB])$/, (_, y: string) => `C3${y.toLowerCase()}`)
+definePageMeta({
+  validate: (route) => {
+    const x = String(route.params.code)
+    const codes = ['I1', 'I2', 'I3', 'H', 'C1', 'C3a', 'C3b', 'C5', 'FC', 'DS']
+    const ancien = x.toUpperCase().replace(/^C3([AB])$/, (_, y: string) => `C3${y.toLowerCase()}`)
+    return codes.includes(ancienDeSlug(x) ?? '') || codes.includes(ancien)
+  },
+})
 
 interface Production {
   code: string; version: string
@@ -16,8 +26,9 @@ interface Production {
   code_source: { nom: string; module: string; lignes: string; source: string }[]
 }
 const route = useRoute()
-// « c3a » → « C3a » (code enregistré), « i1 » → « I1 »
-const code = computed(() => String(route.params.code).toUpperCase().replace(/^C3([AB])$/, (_, x: string) => `C3${x.toLowerCase()}`))
+const code = computed(() => ancienDeSlug(String(route.params.code)) ?? ancienCode(String(route.params.code)))
+if (!ancienDeSlug(String(route.params.code)) && AVEC_METHODE.includes(code.value))
+  await navigateTo(`/methode/${slugMethode(code.value)}`, { redirectCode: 301, replace: true })
 const { data: p, error } = await useFetch<Production>(() => `/api/indicateurs/${code.value}/production`, { key: computed(() => `production-${code.value}`) })
 exigerDonnees(error)
 // Noms et codes publics (jalon 4, § 3.4) ; l'adresse et l'API gardent le code de travail

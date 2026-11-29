@@ -54,7 +54,7 @@ useSeoMeta({ title: titre, description: () => `Articles censurés comme cavalier
     <GraphiqueBarres :titre="`Articles censurés comme cavaliers ou pour la règle de l'entonnoir (total), ${legislature}e législature, par année parlementaire`"
       :categories="annees" :series="[{ nom: 'Articles censurés (total)', valeurs: annees.map(a => n(a, 'articles/total')), couleur: 'principale' }]"
       cliquable @choisir="choisir" />
-    <ActionsGraphique :parent="BASE" tableau="#donnees" methode="/methodologie#indicateur-C5" />
+    <ActionsGraphique :parent="BASE" tableau="#donnees" methode="/methodologie#indicateur-cavaliers" />
 
     <TableauDefilant id="donnees" class="large" libelle="Articles censurés par année">
       <caption>Articles censurés par année parlementaire, {{ legislature }}e législature (part limitée à la législature)</caption>
@@ -82,7 +82,7 @@ useSeoMeta({ title: titre, description: () => `Articles censurés comme cavalier
       :categories="annees" :max="1" cliquable @choisir="ouvrir"
       :series="[{ nom: 'Lois déférées concernées', couleur: 'principale', points: annees.map(a => p(a)) }]" />
     <!-- remonter depuis le second graphique : page des législatures, au niveau de son second graphique -->
-    <ActionsGraphique :parent="`${BASE}#part`" tableau="#donnees" methode="/methodologie#indicateur-C5" />
+    <ActionsGraphique :parent="`${BASE}#part`" tableau="#donnees" methode="/methodologie#indicateur-cavaliers" />
 
     <h2 id="detail">Liste des décisions</h2>
     <ListeCavaliers :decisions="decisions ?? []" :periode="`de la ${legislature}e législature`" />

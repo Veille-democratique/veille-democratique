@@ -85,7 +85,7 @@ useSeoMeta({ title: titre, description: () => `Lois ordinaires promulguées en $
     </TableauDefilant>
     <p class="source">Examen en DC&nbsp;: loi déférée selon le fonds CONSTIT ou la liste des lois promulguées du Sénat (une loi
       examinée en DC n'est pas comptée en QPC). Une QPC qui seulement vise la loi ne compte que dans la seconde série.
-      <NuxtLink to="/methodologie#indicateur-C3a">Méthode</NuxtLink>.</p>
+      <NuxtLink to="/methodologie#indicateur-lois-jamais-examinees">Méthode</NuxtLink>.</p>
   </div>
 </template>
 

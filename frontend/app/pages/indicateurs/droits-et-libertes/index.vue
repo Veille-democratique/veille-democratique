@@ -83,7 +83,7 @@ useSeoMeta({ title: 'Lois censurées pour atteinte aux droits et libertés', des
     <p class="invite">Cliquez sur un point ou sur une législature pour afficher la liste des lois concernées.</p>
     <GraphiqueIntervalles titre="Part des lois promulguées censurées pour atteinte aux droits et libertés, DC et QPC à 5 ans, par législature"
       :categories="categories" :series="seriesDe('ensemble_5ans/part_promulguees')" :max="maxParts" cliquable @choisir="(i, j) => ouvrir(i, j)" />
-    <ActionsGraphique tableau="#donnees" methode="/methodologie#indicateur-H" />
+    <ActionsGraphique tableau="#donnees" methode="/methodologie#indicateur-droits-et-libertes" />
 
     <TableauDefilant id="donnees" class="large" libelle="Lois censurées par législature">
       <caption>Lois censurées pour atteinte aux droits et libertés (DC et QPC à 5 ans), par législature de promulgation</caption>

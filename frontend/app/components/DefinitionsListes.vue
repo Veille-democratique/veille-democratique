@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { indicateurParCode } from '#shared/utils/indicateurs'
+import { ancienneAncre, ancreIndicateur, indicateurParCode } from '#shared/utils/indicateurs'
 // Définitions des indicateurs des listes de mots (jalon 3), source unique pour la page de méthode (liste)
 // et la page Méthodologie (encadrés, comme les autres indicateurs) : relecture du porteur du 20/11/2026.
 const props = defineProps<{ forme: 'liste' | 'cartes' }>()
@@ -82,7 +82,6 @@ const INDICATEURS: { code: string; ancien: string; intitule: string; texte: stri
 ]
 // Page des chiffres (D1 à D5 ; d1 à d3 n'ont pas de page propre)
 const pageDe = (code: string) => indicateurParCode(code)?.page ?? null
-const ancre = (ancien: string) => `indicateur-${ancien.replace(/\s/g, '')}`
 </script>
 
 <template>
@@ -94,7 +93,7 @@ const ancre = (ancien: string) => `indicateur-${ancien.replace(/\s/g, '')}`
   </dl>
   <template v-else>
     <article v-for="i in INDICATEURS" :key="i.code" class="carte definition">
-      <h3 :id="ancre(i.ancien)"><NuxtLink v-if="pageDe(i.code)" :to="pageDe(i.code)!">{{ i.code }} — {{ i.intitule }}</NuxtLink><template v-else>{{ i.code }} — {{ i.intitule }}</template></h3>
+      <h3 :id="ancreIndicateur(i.ancien)"><span v-if="ancienneAncre(i.ancien) !== ancreIndicateur(i.ancien)" :id="ancienneAncre(i.ancien)" /><NuxtLink v-if="pageDe(i.code)" :to="pageDe(i.code)!">{{ i.code }} — {{ i.intitule }}</NuxtLink><template v-else>{{ i.code }} — {{ i.intitule }}</template></h3>
       <p>{{ typo(i.texte) }}<template v-if="i.relu"> (<NuxtLink :to="fiabilite">{{ i.relu }}</NuxtLink>).</template></p>
       <p><NuxtLink to="/methode/listes-de-mots">Comment ce chiffre est produit&nbsp;: parcours des données et fichiers
         sources</NuxtLink></p>

@@ -138,7 +138,7 @@ useSeoMeta({ title: "Dissolutions d'associations et de groupements", description
     <p class="invite">Cliquez sur une barre, ou sur un nombre des tableaux, pour afficher les décrets qu'il compte.</p>
     <GraphiqueBarres titre="Associations et groupements de fait dissous par décret, par année du décret, depuis 2000"
       :categories="annees" :series="SERIES" cliquable @choisir="choisirAnnee" @choisir-serie="choisirSerie" />
-    <ActionsGraphique tableau="#donnees" methode="/methodologie#indicateur-DS" />
+    <ActionsGraphique tableau="#donnees" methode="/methodologie#indicateur-dissolutions" />
     <p class="source">L'année {{ ANNEE_EN_COURS }} est en cours. Un décret peut dissoudre plusieurs groupements (sept en avril 2019). Avant 2012, les décrets ne
       nomment pas les groupements dans leurs articles&nbsp;: chacun compte pour un, de nature non lue.</p>
 

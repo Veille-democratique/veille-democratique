@@ -93,7 +93,7 @@ useSeoMeta({ title: titre, description: () => `Lois ${EPOQUES[epoque.value]} don
     </TableauDefilant>
     <p class="source">Déférée&nbsp;: d'après le fonds CONSTIT (depuis 1959) et la liste des lois promulguées du Sénat.
       Les rattachements probables sont justes dans 72 à 80&nbsp;% des cas relus.
-      <NuxtLink to="/methodologie#indicateur-C3b">Méthode</NuxtLink>.</p>
+      <NuxtLink to="/methodologie#indicateur-censures-sans-controle-prealable">Méthode</NuxtLink>.</p>
   </div>
 </template>
 

@@ -102,7 +102,7 @@ useSeoMeta({ title: titre, description: () => `Décisions de conformité (DC) du
     <p v-if="!annee" class="invite">{{ invite }}</p>
     <GraphiqueBarres :titre="`Décisions sur les lois par issue, ${parNiveau}`" :categories="niveaux.map(n => n.libelle)" :cliquable="!annee" @choisir="choisir"
       :series="['conformite', 'nc_partielle', 'nc_totale'].map(i => ({ nom: ISSUES[i]!.libelle, valeurs: niveaux.map(n => v(n.periode, i)), couleur: ISSUES[i]!.couleur }))" />
-    <ActionsGraphique :parent="parent" tableau="#donnees" methode="/methodologie#indicateur-I3" />
+    <ActionsGraphique :parent="parent" tableau="#donnees" methode="/methodologie#indicateur-controle-des-lois" />
     </section><aside><CompositionContexte :date="dateReference" /></aside></div>
 
     <h2>Part des censures</h2>
@@ -120,7 +120,7 @@ useSeoMeta({ title: titre, description: () => `Décisions de conformité (DC) du
       :categories="niveaux.map(n => n.libelle)" pourcent :cliquable="!annee" @choisir="choisir"
       :series="[{ nom: `Part des lois ${nomPart} censurées (%)`,
                   valeurs: niveaux.map(n => Math.round(part(n.periode) * 1000) / 10), couleur: 'nc_partielle' }]" />
-    <ActionsGraphique :parent="parent" tableau="#donnees" methode="/methodologie#indicateur-I3" />
+    <ActionsGraphique :parent="parent" tableau="#donnees" methode="/methodologie#indicateur-controle-des-lois" />
 
     <TableauDefilant id="donnees" :libelle="`Décisions par ${entete.toLowerCase()}`">
       <caption>Décisions sur les lois {{ parNiveau }} (lois ordinaires et organiques, hors décisions annexes)</caption>
