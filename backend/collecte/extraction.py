@@ -181,3 +181,53 @@ def texte_pdf(chemin: Path) -> str:
         check=True,
         timeout=600,
     ).stdout.decode("utf-8", errors="replace")
+
+
+# ---------- Dissolutions administratives (phase D, docs/synthese/sources.md, fiche 1) ----------
+# Filtres larges à la collecte : seuls les décrets « portant dissolution » du Journal officiel et leurs
+# articles,
+# et les décisions du Conseil d'État qui parlent de dissolution en citant l'article L. 212-1 du code de la
+# sécurité intérieure, sont gardés ; le classement (fondement, rattachement) se fait à la transformation
+# (donnees/dissolutions.py), pour rester reproductible depuis le brut.
+
+_VERSION_JORF = re.compile(r"texte/version/.*(JORFTEXT\d+)\.xml$")
+_ARTICLE_JORF = re.compile(r"/article/.*(JORFARTI\d+)\.xml$")
+_DISSOLUTION = re.compile(r"portant\s+dissolution", re.IGNORECASE)
+
+
+def objets_jorf_dissolutions(chemin: Path) -> Iterator[tuple[str, dict]]:
+    """Fonds JORF (tar.gz de la DILA), lu en flux : versions des décrets dont le titre contient « portant
+    dissolution », et articles de ces décrets (le titre et la nature du texte figurent dans chaque
+    article)."""
+    with tarfile.open(chemin, "r|gz") as archive:
+        for membre in archive:
+            if not membre.isfile():
+                continue
+            texte, article = _VERSION_JORF.search(membre.name), _ARTICLE_JORF.search(membre.name)
+            if not (texte or article):
+                continue
+            fichier = archive.extractfile(membre)
+            if fichier is None:
+                continue
+            xml = fichier.read().decode("utf-8", "replace")
+            if texte:
+                titre = re.search(r"<TITREFULL>([^<]*)", xml)
+                if "<NATURE>DECRET</NATURE>" in xml and titre and _DISSOLUTION.search(titre.group(1)):
+                    yield texte.group(1), {"xml": xml}
+            else:
+                contexte = re.search(r'<TEXTE [^>]*nature="DECRET"[^>]*>\s*<TITRE_TXT[^>]*>([^<]*)', xml)
+                if contexte and _DISSOLUTION.search(contexte.group(1)):
+                    yield article.group(1), {"xml": xml}
+
+
+def objets_ce_dissolutions(chemin: Path) -> Iterator[tuple[str, dict]]:
+    """Archive mensuelle des décisions du Conseil d'État (zip de XML, opendata.justice-administrative.fr) :
+    décisions qui parlent de dissolution et citent l'article L. 212-1 ; identifiant = nom du fichier
+    (ex. DCE_476384_20231109)."""
+    with zipfile.ZipFile(chemin) as archive:
+        for nom in archive.namelist():
+            if not nom.endswith(".xml"):
+                continue
+            xml = archive.read(nom).decode("utf-8", "replace")
+            if "dissolution" in xml and re.search(r"L\.?\s*212-1\b", xml):
+                yield Path(nom).stem, {"xml": xml}

@@ -51,7 +51,7 @@ Les diagrammes `mcd_jalon2` et `mcd_jalon3` gardent les propositions validées a
 ### 3.1 Provenance
 
 **Collecte** : un téléchargement d'un fichier source.
-- `source` (AN_DOSSIERS, AN_SCRUTINS, AN_ACTEURS, CONSTIT, DOLE), `legislature` (si applicable), `url`, `nom_fichier`
+- `source` (AN_DOSSIERS, AN_SCRUTINS, AN_ACTEURS, CONSTIT, DOLE ; depuis : SENAT_*, CC_*, LEGIFRANCE, JORF et CE_DECISIONS, § 8), `legislature` (si applicable), `url`, `nom_fichier`
 - `date_collecte`, `last_modified` (en-tête HTTP), `md5_publie` (AN uniquement), `md5_calcule`, `taille`
 - `chemin_local` (archive conservée hors Git, décision du 01/11/2026), `statut` (ok, échec, MD5 discordant)
 
@@ -256,3 +256,33 @@ Chaque fait porte : `identifiant_source`, `url_source`, `enregistrement_brut` (v
 3. **Une seule version du classement en base**, celle en vigueur. Les versions précédentes (v1 à v6, v8) ont servi à mettre au point les consignes : elles relèvent de la documentation du projet (définitions, § 7 ; fichiers sur le poste), pas des pages publiées. Une v7 écrite directement aurait donné les mêmes résultats et la même lecture. La page /methode décrit la méthode en vigueur et sa fiabilité mesurée, et renvoie à la documentation pour l'historique.
 
 **Mis en œuvre le 19/11/2026** : application `listes` (modèles, migration `listes` 0001, commande `importer_listes`, `listes/importation.py`), tests (`tests/test_listes.py`), MCD vérifié par `test_mcd_a_jour` (alors `docs/mcd/mcd_jalon3.dot` ; aujourd'hui `docs/mcd/mcd.dot`, généré). Import réel en local : 16 050 occurrences (les 2 238 occurrences de la seule sous-liste I8 b ne sont pas importées), 1 891 séances, 4 classements corrigés par la relecture ; tous les sigles de groupe reconnus ; 25 Mo en base ; 8 secondes. Les tables restent vides sur le VPS jusqu'à la mise en place de la chaîne d'import (§ 7.3).
+
+## 8. Phase D : dissolutions administratives (29/11/2026)
+
+*Plan d'action du 29/11/2026, phase D ; source instruite dans `docs/synthese/sources.md`, fiche 1 ; réponses du porteur du même jour : unité = le groupement, depuis 1990, recours dès la première version, supporters à part. Le porteur a été prévenu du changement de modèle le 29/11/2026.*
+
+### 8.1 Sources nouvelles (provenance)
+
+- **JORF** (DILA, fonds du Journal officiel) : stock complet et archives quotidiennes, lus en flux. Seuls sont gardés dans le brut les **versions des décrets dont le titre contient « portant dissolution »** (`JORFTEXT…`) et **leurs articles** (`JORFARTI…`). L'archive est supprimée après intégration (`FONDS_FILTRES`). Mesure sur le stock du 08/11/2026 : 2 090 objets.
+- **CE_DECISIONS** (open data de la justice administrative, une archive zip par mois depuis septembre 2021) : seules sont gardées les **décisions qui parlent de dissolution et citent l'article L. 212-1** (`DCE_<numéro>_<date>`). Les deux derniers mois sont retéléchargés chaque nuit et réintégrés seulement si leur MD5 change. L'archive est supprimée après intégration.
+
+### 8.2 Faits (application `donnees`, migration 0018)
+
+**DecretDissolution** (`FaitSource` : identifiant `JORFTEXT…`, lien Légifrance) : un décret de dissolution publié depuis 1990.
+- `nor`, `date` (du décret), `date_publication`, `titre` ;
+- `fondement`, lu dans les visas : `csi` (article L. 212-1 du code de la sécurité intérieure), `loi_1936` (loi du 10 janvier 1936, avant le code de 2012) ou `sport` (article L. 332-18 du code du sport, série à part, jamais additionnée). Un décret « portant dissolution » sans l'un de ces fondements (conseil municipal, établissement public…) n'est pas gardé ;
+- `noms_lus` : faux si aucun article ne nomme les groupements (décrets anciens). Le décret compte alors pour un groupement, sans nom.
+
+**GroupementDissous** : une association ou un groupement de fait dissous, **unité principale de la série**.
+- `decret`, `ordre`, `nom` (entre guillemets dans l'article qui dit « … est (sont) dissous »), `nature` (`association`, `groupement de fait`, ou vide si non lue).
+
+**RecoursDissolution** (`FaitSource` : identifiant `DCE_…`) : une décision du Conseil d'État sur un décret de dissolution.
+- `numero`, `date_lecture`, `formation`, `refere` (juge des référés), `type_recours`, `ecli` ;
+- `solution` **telle que publiée** dans les métadonnées (« Rejet », « Satisfaction totale »…), vide si non renseignée, jamais déduite du texte ;
+- `decrets` (plusieurs à plusieurs : en cas d'ambiguïté, tous les décrets possibles) et `rattachement` : `date` (un seul décret à la date citée), `nom` (plusieurs décrets le même jour, départagés par les mots du nom du groupement dans les conclusions, même pseudonymisé), `ambigu` (signalé dans le rapport de transformation, jamais tranché au hasard).
+- Une décision dont le décret n'est pas dans la série (avant 1990) n'est pas gardée ; elle est comptée dans le rapport (`recours_dissolution_sans_decret`).
+
+### 8.3 Mesure sur les données réelles (poste, 29/11/2026)
+
+64 décrets (dont 12 de supporters), 80 groupements, noms lus pour tous les décrets depuis 2012 ; 21 recours rattachés (13 par la date, 8 par le nom, aucun ambigu) ; une décision sans décret dans la série (décret de 1963). Avant 2000, les visas manquent souvent au Journal officiel : la profondeur fiable de la série est à vérifier avant publication (fiche 1, § 3).
+

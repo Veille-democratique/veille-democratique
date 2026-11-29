@@ -14,16 +14,20 @@ from .extraction import (
     fiches_senateurs,
     objets_archive_an,
     objets_archive_dila,
+    objets_ce_dissolutions,
     objets_csv_senat,
+    objets_jorf_dissolutions,
     objets_senateurs,
     texte_pdf,
 )
 from .models import Collecte, Source
 from .sources import (
     BASES_SENATEURS,
+    CE_DECISIONS,
     FICHIERS_AN,
     FICHIERS_SENAT,
     FONDS_DILA,
+    FONDS_FILTRES,
     LISTES_SENATEURS,
     SENAT_SENATEURS,
     TABLES_CC_DEBUT,
@@ -179,13 +183,62 @@ def collecter_fonds_dila(source: str) -> list[Collecte]:
     for nom in a_traiter:
         collecte, chemin = telecharger(source, url + nom)
         if chemin is not None:
+            extraire = objets_jorf_dissolutions if source == Source.JORF else objets_archive_dila
             try:
-                _finaliser(collecte, enregistrer(collecte, objets_archive_dila(chemin)))
+                _finaliser(collecte, enregistrer(collecte, extraire(chemin)))
             except Exception as erreur:  # noqa: BLE001
                 _echec(collecte, erreur)
+            if source in FONDS_FILTRES:
+                chemin.unlink(
+                    missing_ok=True
+                )  # seul le filtre est gardé (brut) : l'archive ne reste pas sur le disque
         resultats.append(collecte)
         if collecte.statut != Collecte.Statut.OK:
             break  # ne pas appliquer un incrément plus récent après un échec
+    return resultats
+
+
+def mois_ce(index: str) -> list[str]:
+    """Adresses relatives des archives mensuelles listées par l'index du Conseil d'État, triées."""
+    return sorted(set(re.findall(r'href="(/DCE/\d{4}/\d\d/CE_\d{6}\.zip)"', index)))
+
+
+def collecter_decisions_ce(pause: float = 3.0) -> list[Collecte]:
+    """Décisions du Conseil d'État sur les décrets de dissolution (29/11/2026). Chaque archive mensuelle
+    non encore
+    intégrée est téléchargée ; les deux plus récentes le sont chaque nuit (le mois en cours s'enrichit chaque
+    jour) et ne sont réintégrées que si leur MD5 change. Une archive à la fois, avec une pause ; archive
+    supprimée
+    après intégration (seules les décisions filtrées sont gardées)."""
+    racine = CE_DECISIONS.split("/DCE/")[0]
+    try:
+        liens = mois_ce(requests.get(CE_DECISIONS, headers=ENTETES, timeout=60).text)
+    except requests.RequestException as erreur:
+        collecte = Collecte.objects.create(
+            source=Source.CE_DECISIONS, url=CE_DECISIONS, nom_fichier="index", statut=Collecte.Statut.ECHEC,
+            message=f"index illisible : {erreur}"[:2000],
+        )  # fmt: skip
+        return [collecte]
+    deja = set(
+        Collecte.objects.filter(
+            source=Source.CE_DECISIONS, statut=Collecte.Statut.OK, message__startswith="intégré"
+        ).values_list("nom_fichier", flat=True)
+    )
+    a_traiter = [lien for lien in liens if lien.rsplit("/", 1)[1] not in deja] + liens[-2:]
+    resultats = []
+    for lien in dict.fromkeys(a_traiter):
+        collecte, chemin = telecharger(Source.CE_DECISIONS, racine + lien)
+        if chemin is not None:
+            if deja_traite(collecte.source, collecte.nom_fichier, collecte.md5_calcule):
+                _finaliser(collecte, None, "archive identique à une collecte déjà intégrée")
+            else:
+                try:
+                    _finaliser(collecte, enregistrer(collecte, objets_ce_dissolutions(chemin)))
+                except Exception as erreur:  # noqa: BLE001
+                    _echec(collecte, erreur)
+            chemin.unlink(missing_ok=True)
+        resultats.append(collecte)
+        time.sleep(pause)
     return resultats
 
 
@@ -377,6 +430,8 @@ def collecter(source: str | None = None) -> list[Collecte]:
     for fonds in FONDS_DILA:
         if source in (None, fonds):
             resultats += collecter_fonds_dila(fonds)
+    if source in (None, Source.CE_DECISIONS):
+        resultats += collecter_decisions_ce()
     if source in (None, Source.SENAT_PROMULGUEES):
         resultats += [collecter_themes_senat(url) for url in FICHIERS_SENAT]
     if source in (None, Source.SENAT_SENATEURS):

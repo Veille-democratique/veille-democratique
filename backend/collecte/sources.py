@@ -91,7 +91,15 @@ FICHIERS_AN = [
 FONDS_DILA = {
     Source.CONSTIT: f"{DILA}/CONSTIT/",
     Source.DOLE: f"{DILA}/DOLE/",
+    # Journal officiel (29/11/2026) : seuls les décrets de dissolution sont gardés ; stock de 1,7 Go lu en
+    # flux puis
+    # supprimé, comme chaque archive quotidienne (docs/synthese/sources.md, fiche 1, § 2)
+    Source.JORF: f"{DILA}/JORF/",
 }
+# Fonds dont l'archive est supprimée après intégration (seul un filtre en est gardé dans le brut)
+FONDS_FILTRES = {Source.JORF}
+# Décisions du Conseil d'État en open data : une archive zip par mois (DCE/AAAA/MM/CE_AAAAMM.zip), depuis 2021
+CE_DECISIONS = "https://opendata.justice-administrative.fr/DCE/"
 
 # Adresse publique d'une source sans fichier à télécharger (16/11/2026, alerte de observatoire-liens) : l'API
 # Légifrance (PISTE) répond 400 à une simple visite ; le site cite donc Légifrance, comme l'exige la licence

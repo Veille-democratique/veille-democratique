@@ -667,3 +667,92 @@ class PresenceDecision(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["decision", "membre"], name="presence_unique")]
+
+
+# ---------- Dissolutions administratives (phase D, 29/11/2026 ; docs/synthese/sources.md, fiche 1) ----------
+
+
+class DecretDissolution(FaitSource):
+    """Décret de dissolution d'associations ou de groupements de fait publié au Journal officiel (fonds
+    JORF de
+    la DILA), depuis 1990. `identifiant_source` = identifiant du texte (JORFTEXT…)."""
+
+    class Fondement(models.TextChoices):
+        CSI = "csi", "article L. 212-1 du code de la sécurité intérieure"
+        LOI_1936 = "loi_1936", "loi du 10 janvier 1936"
+        SPORT = "sport", "article L. 332-18 du code du sport (supporters)"
+
+    nor = models.CharField(max_length=20, blank=True)
+    date = models.DateField(help_text="Date du décret")
+    date_publication = models.DateField(null=True, blank=True)
+    titre = models.TextField()
+    fondement = models.CharField(max_length=10, choices=Fondement.choices, help_text="Lu dans les visas")
+    noms_lus = models.BooleanField(
+        default=True,
+        help_text="Faux si aucun article ne nomme les groupements (décrets anciens) : un seul compté",
+    )
+
+    class Meta:
+        ordering = ["date", "identifiant_source"]
+        constraints = [
+            models.UniqueConstraint(fields=["identifiant_source"], name="decret_dissolution_unique")
+        ]
+
+    def __str__(self):
+        return self.titre
+
+
+class GroupementDissous(models.Model):
+    """Association ou groupement de fait dissous par un décret (unité principale de la série, réponse 1 du
+    porteur du 29/11/2026), lu dans l'article qui dit « … est (sont) dissous »."""
+
+    class Nature(models.TextChoices):
+        ASSOCIATION = "association", "Association"
+        GROUPEMENT = "groupement de fait", "Groupement de fait"
+        INCONNUE = "", "Non lue"
+
+    decret = models.ForeignKey(DecretDissolution, on_delete=models.CASCADE, related_name="groupements")
+    ordre = models.PositiveSmallIntegerField()
+    nom = models.CharField(
+        max_length=300, blank=True, help_text="Vide si le décret ne le nomme pas dans un article"
+    )
+    nature = models.CharField(max_length=20, choices=Nature.choices, blank=True)
+
+    class Meta:
+        ordering = ["decret", "ordre"]
+        constraints = [models.UniqueConstraint(fields=["decret", "ordre"], name="groupement_dissous_unique")]
+
+    def __str__(self):
+        return self.nom or f"groupement non nommé ({self.decret})"
+
+
+class RecoursDissolution(FaitSource):
+    """Décision du Conseil d'État sur un décret de dissolution (open data de la justice administrative, depuis
+    le 30/09/2021). Solution lue dans les métadonnées, jamais déduite du texte. `identifiant_source` = nom du
+    fichier (DCE_<numéro>_<date>)."""
+
+    class Rattachement(models.TextChoices):
+        DATE = "date", "par la date du décret attaqué"
+        NOM = "nom", "par la date et le nom du groupement"
+        AMBIGU = "ambigu", "plusieurs décrets le même jour, non départagés"
+
+    numero = models.CharField(max_length=20)
+    date_lecture = models.DateField()
+    formation = models.CharField(max_length=100)
+    refere = models.BooleanField(help_text="Décision du juge des référés")
+    type_recours = models.CharField(max_length=60, blank=True)
+    solution = models.CharField(
+        max_length=100, blank=True, help_text="Telle que publiée ; vide si non renseignée"
+    )
+    ecli = models.CharField(max_length=60, blank=True)
+    decrets = models.ManyToManyField(DecretDissolution, related_name="recours")
+    rattachement = models.CharField(max_length=10, choices=Rattachement.choices)
+
+    class Meta:
+        ordering = ["date_lecture", "numero"]
+        constraints = [
+            models.UniqueConstraint(fields=["identifiant_source"], name="recours_dissolution_unique")
+        ]
+
+    def __str__(self):
+        return f"CE n° {self.numero} du {self.date_lecture:%d/%m/%Y}"

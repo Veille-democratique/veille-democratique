@@ -441,6 +441,7 @@ def test_md5_discordant_nouvelle_tentative(settings, monkeypatch):
     monkeypatch.setattr(service, "FONDS_DILA", {})
     monkeypatch.setattr(service, "FICHIERS_SENAT", [])
     monkeypatch.setattr(service, "BASES_SENATEURS", [])
+    monkeypatch.setattr(service, "collecter_decisions_ce", lambda: [])
     appels = []
 
     def collecte_factice(f):

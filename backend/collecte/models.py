@@ -16,6 +16,11 @@ class Source(models.TextChoices):
     LEGIFRANCE = "LEGIFRANCE", "DILA — API Légifrance (PISTE)"
     # décisions de la liste du Conseil absentes de CONSTIT (décision du porteur du 12/11/2026)
     CC_DECISIONS = "CC_DECISIONS", "Conseil constitutionnel — pages des décisions"
+    # dissolutions administratives (phase D, 29/11/2026) : décrets « portant dissolution » du Journal
+    # officiel et
+    # leurs articles, seuls gardés ; décisions du Conseil d'État sur ces décrets
+    JORF = "JORF", "DILA — JORF (décrets de dissolution)"
+    CE_DECISIONS = "CE_DECISIONS", "Conseil d'État — décisions (open data)"
 
 
 class Collecte(models.Model):

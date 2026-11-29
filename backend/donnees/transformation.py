@@ -22,7 +22,17 @@ from collecte import legifrance as api_legifrance
 from collecte import site_cc as site_cc_collecte
 from collecte.models import EnregistrementBrut, Source
 
-from . import an, c5, composition_conseil, correspondance, lois_anciennes, qpc, site_cc, tables_cc
+from . import (
+    an,
+    c5,
+    composition_conseil,
+    correspondance,
+    dissolutions,
+    lois_anciennes,
+    qpc,
+    site_cc,
+    tables_cc,
+)
 from . import legifrance as historique
 from .censures import MOTIFS_MODELE, REGLES_VERSION, censures, normaliser
 from .models import (
@@ -34,11 +44,13 @@ from .models import (
     Correction,
     CorrespondanceRubrique,
     DecisionCC,
+    DecretDissolution,
     Depute,
     DispositionCensuree,
     DossierLegislatif,
     Engagement493,
     FamilleNorme,
+    GroupementDissous,
     GroupePolitique,
     GroupeSenat,
     Legislature,
@@ -50,6 +62,7 @@ from .models import (
     ModeRattachement,
     MotionCensure,
     PresenceDecision,
+    RecoursDissolution,
     RubriqueTable,
     SaisineDC,
     Scrutin,
@@ -184,6 +197,10 @@ def _par_uid_archive_recente(source: str, cle: str) -> dict[str, tuple[Enregistr
 
 # Faits supprimés puis recréés à chaque transformation, dans cet ordre (dépendances d'abord)
 FAITS_RECONSTRUITS = (
+    # dissolutions administratives (phase D, 29/11/2026)
+    RecoursDissolution,
+    GroupementDissous,
+    DecretDissolution,
     # jalon 2 : faits dérivés des décisions et des lois, reconstruits avec elles
     LoiCiteeQPC,
     SaisineDC,
@@ -1652,6 +1669,68 @@ class Transformation:
             if perdus:
                 self.rapport.alerte(f"{perdus} {cle} dont le groupe a disparu de la collecte : lien retiré")
 
+    def dissolutions(self):
+        """Décrets de dissolution depuis 1990 (fonds JORF), groupements nommés dans leurs articles, et
+        décisions
+        du Conseil d'État qui les jugent (donnees/dissolutions.py ; docs/synthese/sources.md, fiche 1)."""
+        textes, articles = {}, defaultdict(list)
+        for brut in _bruts(Source.JORF, "xml"):
+            if brut.identifiant_source.startswith("JORFARTI"):
+                a = dissolutions.lire_article(brut.contenu["xml"])
+                articles[a["cid"]].append(a)
+            else:
+                textes[brut.identifiant_source] = brut
+        lus = []
+        for cid, brut in textes.items():
+            d = dissolutions.lire_decret(brut.contenu["xml"])
+            if not d["fondement"] or d["date_texte"] is None or d["date_texte"] < dissolutions.DEBUT:
+                continue
+            groupes = [
+                g
+                for a in sorted(articles[cid], key=lambda a: a["num"])
+                for g in dissolutions.groupements(a["texte"])
+            ]
+            decret = DecretDissolution.objects.create(
+                nor=d["nor"], date=d["date_texte"], date_publication=d["date_publication"], titre=d["titre"],
+                fondement=d["fondement"], noms_lus=bool(groupes),
+                **_trace(brut, cid, f"https://www.legifrance.gouv.fr/jorf/id/{cid}"),
+            )  # fmt: skip
+            GroupementDissous.objects.bulk_create(
+                [
+                    GroupementDissous(decret=decret, ordre=i, **g)
+                    for i, g in enumerate(groupes or [{"nom": "", "nature": ""}])
+                ]
+            )
+            lus.append({"cid": cid, "date_texte": d["date_texte"], "groupements": groupes, "objet": decret,
+                        "fondement": d["fondement"]})  # fmt: skip
+        par_cid = {d["cid"]: d["objet"] for d in lus}
+        sans_decret = 0
+        for brut in _bruts(Source.CE_DECISIONS, "xml"):
+            r = dissolutions.lire_decision(brut.contenu["xml"])
+            if r is None:
+                continue
+            # recours retenus : sur l'article L. 212-1 ; les décrets de supporters (code du sport)
+            # n'y entrent pas
+            cids, mode = dissolutions.rattacher(r, [d for d in lus if d["fondement"] != "sport"])
+            if not cids:
+                sans_decret += 1  # décret antérieur à 1990 ou hors série : décision non retenue
+                continue
+            recours = RecoursDissolution.objects.create(
+                numero=r["numero"], date_lecture=r["date_lecture"], formation=r["formation"],
+                refere=r["refere"], type_recours=r["type_recours"], solution=r["solution"],
+                ecli=r["ecli"], rattachement=mode,
+                **_trace(brut, brut.identifiant_source, ""),
+            )  # fmt: skip
+            recours.decrets.set([par_cid[c] for c in cids])
+            if mode == "ambigu":
+                self.rapport.alerte(
+                    f"recours {r['numero']} : décret attaqué ambigu ({len(cids)} décrets le même jour)"
+                )
+        self.rapport.comptes["decrets_dissolution"] = len(lus)
+        self.rapport.comptes["groupements_dissous"] = GroupementDissous.objects.count()
+        self.rapport.comptes["recours_dissolution"] = RecoursDissolution.objects.count()
+        self.rapport.comptes["recours_dissolution_sans_decret"] = sans_decret
+
     @transaction.atomic
     def executer(self) -> Rapport:
         liens = self.detacher_groupes()
@@ -1670,6 +1749,7 @@ class Transformation:
         self.decisions()
         self.tables_cc()
         self.classements_c1()
+        self.dissolutions()
         return self.rapport
 
 
