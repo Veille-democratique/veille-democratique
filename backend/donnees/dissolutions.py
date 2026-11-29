@@ -103,7 +103,9 @@ def lire_decret(xml: str) -> dict:
         "date_publication": _date(_champ(xml, "DATE_PUBLI")),
         "titre": _champ(xml, "TITREFULL"),
         "fondement": fondement(_champ(xml, "VISAS")),
-        "alineas": alineas(_champ(xml, "VISAS")) if fondement(_champ(xml, "VISAS")) == "csi" else [],
+        # considérants dans les visas, ou depuis novembre 2026 dans un article sans numéro : la transformation
+        # lit les motifs dans les deux (alineas(visas + articles))
+        "visas": _champ(xml, "VISAS"),
     }
 
 
@@ -123,6 +125,11 @@ _NOM = re.compile(r"«\s*([^»]+?)\s*»")
 _DENOMME = re.compile(
     r"(groupement de fait|association)\s+dénommée?\s+(?:les\s+|le\s+|la\s+|l')?(.+?)\s+(?:est|sont)\s+dissou",
     re.IGNORECASE,
+)
+
+
+_SANS_GUILLEMETS = re.compile(
+    r"^(?:L'|Le\s+|La\s+)?(groupement de fait|association)\s+([^«»]+?)\s+est\s+dissou", re.IGNORECASE
 )
 
 
@@ -151,6 +158,10 @@ def groupements(texte_article: str) -> list[dict]:
     if not res and (
         d := _DENOMME.search(phrase)
     ):  # « Le groupement de fait dénommé les Zouaves Paris est dissous »
+        res.append({"nom": d.group(2).strip(), "nature": _nature(d.group(1))})
+    if not res and (
+        d := _SANS_GUILLEMETS.search(phrase)
+    ):  # « L'association Siratouna est dissoute » (25/11/2026)
         res.append({"nom": d.group(2).strip(), "nature": _nature(d.group(1))})
     return res
 

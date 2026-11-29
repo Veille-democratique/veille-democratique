@@ -1698,9 +1698,13 @@ class Transformation:
                 for a in sorted(articles[cid], key=lambda a: a["num"])
                 for g in dissolutions.groupements(a["texte"])
             ]
+            textes_articles = " ".join(a["texte"] for a in articles[cid])
+            motifs = (
+                dissolutions.alineas(f"{d['visas']} {textes_articles}") if d["fondement"] == "csi" else []
+            )
             decret = DecretDissolution.objects.create(
                 nor=d["nor"], date=d["date_texte"], date_publication=d["date_publication"], titre=d["titre"],
-                fondement=d["fondement"], noms_lus=bool(groupes), alineas=",".join(d["alineas"]),
+                fondement=d["fondement"], noms_lus=bool(groupes), alineas=",".join(motifs),
                 **_trace(brut, cid, f"https://www.legifrance.gouv.fr/jorf/id/{cid}"),
             )  # fmt: skip
             GroupementDissous.objects.bulk_create(

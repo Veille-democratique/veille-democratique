@@ -47,6 +47,8 @@ from donnees.transformation import Transformation
             "Le groupement de fait « Défense collective » est dissout.",
             [("Défense collective", "groupement de fait")],
         ),
+        # nom sans guillemets (décret du 25/11/2026)
+        ("L'association Siratouna est dissoute.", [("Siratouna", "association")]),
         # article qui cite la loi (« Sont dissous… ») sans rien dissoudre lui-même
         (
             "Considérant qu'aux termes de l'article L. 212-1 du code de la sécurité intérieure : « Sont dissous, par "
@@ -257,6 +259,14 @@ def test_transformation():
     _brut(Source.CE_DECISIONS, "DCE_458602_20230420", _decision(
         "458602", "d'annuler le décret du 5 novembre 1963 portant dissolution"))  # fmt: skip
 
+    # considérants dans un article sans numéro, visas sans alinéa (rédaction de novembre 2026)
+    t6 = "Décret du 25 novembre 2026 portant dissolution de l'association Siratouna"
+    _brut(Source.JORF, "JORFTEXT6", _texte("JORFTEXT6", t6, date="2026-11-25"))
+    _brut(Source.JORF, "JORFARTI61", ARTICLE.format(num="", cid="JORFTEXT6", nature="DECRET", titre=t6,
+          texte="Considérant qu'aux termes de l'article L. 212-1 du code de la sécurité intérieure : « Sont dissous […] : "
+          "[…] 6° […] qui, soit provoquent ; 7° […] qui se livrent » ;"))  # fmt: skip
+    _brut(Source.JORF, "JORFARTI62", ARTICLE.format(num="1", cid="JORFTEXT6", nature="DECRET", titre=t6,
+          texte="L'association Siratouna est dissoute."))  # fmt: skip
     # adresse Légifrance (fonds JADE), par numéro et date
     _brut(Source.JADE, "CETATEXT000049961808", "<TEXTE_JURI_ADMIN><META_JURI><DATE_DEC>2024-07-10</DATE_DEC>"
           "<JURIDICTION>Conseil d'État</JURIDICTION><NUMERO>494846</NUMERO></META_JURI></TEXTE_JURI_ADMIN>")  # fmt: skip
@@ -264,9 +274,11 @@ def test_transformation():
     t.dissolutions()
 
     assert list(DecretDissolution.objects.values_list("identifiant_source", "fondement")) == [
-        ("JORFTEXT1", "csi"), ("JORFTEXT5", "sport"), ("JORFTEXT2", "csi"),
+        ("JORFTEXT1", "csi"), ("JORFTEXT5", "sport"), ("JORFTEXT2", "csi"), ("JORFTEXT6", "csi"),
     ]  # fmt: skip
     assert DecretDissolution.objects.get(identifiant_source="JORFTEXT5").noms_lus is False
+    siratouna = DecretDissolution.objects.get(identifiant_source="JORFTEXT6")
+    assert siratouna.alineas == "6,7" and [g.nom for g in siratouna.groupements.all()] == ["Siratouna"]
     assert list(GroupementDissous.objects.filter(decret__identifiant_source="JORFTEXT2").values_list("nom", "nature")) == [
         ("Les Remparts", "groupement de fait"), ("La Traboule", "association"), ("Top Sport Rhône", "association"),
     ]  # fmt: skip
