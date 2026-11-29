@@ -220,6 +220,25 @@ def objets_jorf_dissolutions(chemin: Path) -> Iterator[tuple[str, dict]]:
                     yield article.group(1), {"xml": xml}
 
 
+def objets_jade_dissolutions(chemin: Path) -> Iterator[tuple[str, dict]]:
+    """Fonds JADE (tar.gz de la DILA), lu en flux : décisions du Conseil d'État qui parlent de dissolution et
+    citent l'article L. 212-1 (identifiant CETATEXT…, adresse Légifrance des recours)."""
+    with tarfile.open(chemin, "r|gz") as archive:
+        for membre in archive:
+            if not membre.isfile() or "CETATEXT" not in membre.name:
+                continue
+            fichier = archive.extractfile(membre)
+            if fichier is None:
+                continue
+            xml = fichier.read().decode("utf-8", "replace")
+            if (
+                "<JURIDICTION>Conseil d'État</JURIDICTION>" in xml
+                and "dissolution" in xml
+                and re.search(r"L\.?\s*212-1\b", xml)
+            ):
+                yield Path(membre.name).stem, {"xml": xml}
+
+
 def objets_ce_dissolutions(chemin: Path) -> Iterator[tuple[str, dict]]:
     """Archive mensuelle des décisions du Conseil d'État (zip de XML, opendata.justice-administrative.fr) :
     décisions qui parlent de dissolution et citent l'article L. 212-1 ; identifiant = nom du fichier

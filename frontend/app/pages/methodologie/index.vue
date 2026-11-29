@@ -13,7 +13,10 @@ const titreDefinition = (d: Definition) => {
 const pageDefinition = (d: Definition) => indicateurParAncien(d.code)?.page ?? (d.code === 'FC' ? '/indicateurs/droits-et-libertes#facteurs' : null)
 const JALON1 = ['I1', 'I2', 'I3']
 const jalon1 = computed(() => (definitions.value ?? []).filter(d => JALON1.includes(d.code)))
-const jalon2 = computed(() => (definitions.value ?? []).filter(d => !JALON1.includes(d.code)))
+// Actes du Gouvernement (phase D, 29/11/2026) : section à part, hors des droits et libertés
+const ACTES = ['DS']
+const jalon2 = computed(() => (definitions.value ?? []).filter(d => !JALON1.includes(d.code) && !ACTES.includes(d.code)))
+const actes = computed(() => (definitions.value ?? []).filter(d => ACTES.includes(d.code)))
 useSeoMeta({ title: 'Méthodologie', description: "Définitions des indicateurs, règles de calcul, sources, corrections et principes de présentation du site." })
 </script>
 
@@ -54,6 +57,18 @@ useSeoMeta({ title: 'Méthodologie', description: "Définitions des indicateurs,
         <h3 :id="`indicateur-${d.code}`"><NuxtLink v-if="pageDefinition(d)" :to="pageDefinition(d)!">{{ titreDefinition(d) }}</NuxtLink><template v-else>{{ titreDefinition(d) }}</template> <span class="source">(version {{ d.version }} du {{ dateFr(d.date) }})</span></h3>
         <p><TexteMethode :texte="d.texte_methode" /></p>
           <p><NuxtLink v-if="pageDefinition(d)" :to="pageDefinition(d)!">Voir les chiffres</NuxtLink><template v-if="pageDefinition(d)"> · </template><NuxtLink :to="`/methode/${d.code.toLowerCase()}`">Comment ce chiffre est produit&nbsp;: parcours des données et code du calcul</NuxtLink></p>
+      </article>
+    </template>
+
+    <template v-if="actes.length">
+      <h2>Actes du Gouvernement</h2>
+      <p>Ces indicateurs portent sur des actes du Gouvernement lui-même, publiés au Journal officiel, hors du
+        Parlement. Ce qu'on devrait observer en cas de glissement autoritaire, et sinon, est écrit en tête de chaque
+        page et sur la <NuxtLink to="/synthese">synthèse</NuxtLink>.</p>
+      <article v-for="d in actes" :key="d.code" class="carte definition">
+        <h3 :id="`indicateur-${d.code}`"><NuxtLink v-if="pageDefinition(d)" :to="pageDefinition(d)!">{{ titreDefinition(d) }}</NuxtLink><template v-else>{{ titreDefinition(d) }}</template> <span class="source">(version {{ d.version }} du {{ dateFr(d.date) }})</span></h3>
+        <p><TexteMethode :texte="d.texte_methode" /></p>
+        <p><NuxtLink v-if="pageDefinition(d)" :to="pageDefinition(d)!">Voir les chiffres</NuxtLink><template v-if="pageDefinition(d)"> · </template><NuxtLink :to="`/methode/${d.code.toLowerCase()}`">Comment ce chiffre est produit&nbsp;: parcours des données et code du calcul</NuxtLink></p>
       </article>
     </template>
 

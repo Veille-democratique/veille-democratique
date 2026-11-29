@@ -95,9 +95,12 @@ FONDS_DILA = {
     # flux puis
     # supprimé, comme chaque archive quotidienne (docs/synthese/sources.md, fiche 1, § 2)
     Source.JORF: f"{DILA}/JORF/",
+    # Jurisprudence administrative (29/11/2026) : seules les décisions du Conseil d'État sur une dissolution
+    # sont gardées, pour leur adresse sur Légifrance ; stock de 1,2 Go lu en flux puis supprimé
+    Source.JADE: f"{DILA}/JADE/",
 }
 # Fonds dont l'archive est supprimée après intégration (seul un filtre en est gardé dans le brut)
-FONDS_FILTRES = {Source.JORF}
+FONDS_FILTRES = {Source.JORF, Source.JADE}
 # Décisions du Conseil d'État en open data : une archive zip par mois (DCE/AAAA/MM/CE_AAAAMM.zip), depuis 2021
 CE_DECISIONS = "https://opendata.justice-administrative.fr/DCE/"
 

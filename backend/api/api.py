@@ -382,10 +382,10 @@ def legislatures(request):
 
 # Indicateurs publiés. Jalon 2 : ouverts page par page sur la branche d'intégration `jalon2`, publiée en une
 # fois (décision du porteur du 14/11/2026) ; les autres restent hors de l'API
-PUBLIES = ("I1", "I2", "I3", "H", "C1", "C3a", "C3b", "C5", "FC")
+PUBLIES = ("I1", "I2", "I3", "H", "C1", "C3a", "C3b", "C5", "FC", "DS")
 # Méthodes publiées avant les résultats (définitions du jalon 2, § 1 : question, hypothèses, définitions et
 # facteurs confondants sont publiés avant les séries) : définitions seules, résultats toujours en 404
-METHODES_PUBLIEES = ("I1", "I2", "I3", "H", "C1", "C3a", "C3b", "C5", "FC")
+METHODES_PUBLIEES = ("I1", "I2", "I3", "H", "C1", "C3a", "C3b", "C5", "FC", "DS")
 
 
 def _code(code: str) -> str:
@@ -692,6 +692,56 @@ def decisions_c5(request, legislature: int | None = None, annee: str | None = No
         x
         for x in decisions
         if (legislature is None or x["legislature"] == legislature) and (annee is None or x["annee"] == annee)
+    ]
+
+
+class GroupementSortie(Schema):
+    nom: str
+    nature: str
+
+
+class RecoursSortie(Schema):
+    numero: str
+    url: str
+    date: dt.date
+    refere: bool
+    formation: str
+    solution: str
+    rattachement: str
+    ecli: str
+
+
+class DecretDissolutionSortie(Schema):
+    cid: str
+    date: dt.date
+    date_publication: dt.date | None
+    nor: str
+    titre: str
+    url: str
+    fondement: str
+    noms_lus: bool
+    groupements: list[GroupementSortie]
+    recours: list[RecoursSortie]
+
+
+def _detail_dissolutions():
+    from indicateurs import dissolutions
+
+    return dissolutions.detail(dissolutions.charger()[0])
+
+
+@api.get("/dissolutions", response=list[DecretDissolutionSortie], tags=["détail"])
+def decrets_dissolution(request, annee: int | None = None, fondement: str | None = None):
+    """Décrets de dissolution d'associations et de groupements de fait depuis 2000 (DS, code public G4),
+    du plus récent au plus ancien, avec les groupements dissous et les décisions du Conseil d'État qui les
+    jugent. Filtres : `annee` du décret ; `fondement` (csi, loi_1936, sport)."""
+    if "DS" not in PUBLIES:
+        raise Http404("Indicateur non publié")
+    decrets = _detail_lois("DS", _detail_dissolutions, avec_lois=False)
+    return [
+        x
+        for x in decrets
+        if (annee is None or x["date"].year == annee) and (fondement is None or x["fondement"] == fondement)
     ]
 
 
@@ -1067,6 +1117,29 @@ def corrections(request):
 # ---------- exports CSV ----------
 
 EXPORTS = {
+    # une ligne par groupement dissous (unité de DS), recours résumés
+    "dissolutions": (
+        lambda: (
+            {
+                "date": d["date"],
+                "date_publication": d["date_publication"],
+                "nor": d["nor"],
+                "fondement": d["fondement"],
+                "groupement": g["nom"],
+                "nature": g["nature"],
+                "titre": d["titre"],
+                "url": d["url"],
+                "recours": " ; ".join(
+                    f"CE n° {r['numero']} du {r['date']:%d/%m/%Y} ({'référé' if r['refere'] else 'fond'}) : "
+                    f"{r['solution'] or 'solution non renseignée'}"
+                    for r in d["recours"]
+                ),
+            }
+            for d in _detail_lois("DS", _detail_dissolutions, avec_lois=False)
+            for g in d["groupements"]
+        ),
+        ["date", "date_publication", "nor", "fondement", "groupement", "nature", "titre", "url", "recours"],
+    ),  # fmt: skip
     "engagements": (
         lambda: (_engagement(e) for e in _engagements(None, None, None)),
         [

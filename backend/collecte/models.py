@@ -21,6 +21,9 @@ class Source(models.TextChoices):
     # leurs articles, seuls gardés ; décisions du Conseil d'État sur ces décrets
     JORF = "JORF", "DILA — JORF (décrets de dissolution)"
     CE_DECISIONS = "CE_DECISIONS", "Conseil d'État — décisions (open data)"
+    # adresse Légifrance (CETATEXT) des décisions du Conseil d'État sur les dissolutions (demande du
+    # porteur du 29/11/2026) : fonds JADE de la DILA, filtré comme le JORF
+    JADE = "JADE", "DILA — JADE (décisions du Conseil d'État sur les dissolutions)"
 
 
 class Collecte(models.Model):

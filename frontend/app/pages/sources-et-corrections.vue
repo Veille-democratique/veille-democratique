@@ -14,6 +14,12 @@ useSeoMeta({ title: 'Sources et corrections', description: "Fichiers sources col
     <ul>
       <li>Assemblée nationale — dossiers législatifs, scrutins, acteurs, mandats et organes, comptes rendus intégraux de la séance publique (data.assemblee-nationale.fr), Licence ouverte.</li>
       <li>DILA — fonds CONSTIT (décisions du Conseil constitutionnel) et DOLE (dossiers législatifs), Licence ouverte 2.0.</li>
+      <li>DILA — fonds JORF (textes publiés au Journal officiel)&nbsp;: seuls les décrets de dissolution d'associations et de
+        groupements de fait et leurs articles sont gardés, Licence ouverte 2.0.</li>
+      <li>Conseil d'État — décisions en données ouvertes (opendata.justice-administrative.fr, depuis le 30 septembre 2021)&nbsp;:
+        seules les décisions sur un décret de dissolution sont gardées, Licence ouverte 2.0.</li>
+      <li>DILA — fonds JADE (jurisprudence administrative publiée sur Légifrance)&nbsp;: adresse sur Légifrance des mêmes
+        décisions, Licence ouverte 2.0.</li>
       <li>DILA — <a href="https://www.legifrance.gouv.fr/" rel="external">Légifrance</a>, via l'API Légifrance (plateforme
         PISTE), Licence ouverte 2.0&nbsp;: versions des articles de code, consultées au fil des collectes de nuit pour les
         rattachements probables&nbsp;; la date de consultation et le lien vers l'article figurent à côté de chacun.</li>

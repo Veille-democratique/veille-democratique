@@ -9,14 +9,25 @@ import type { ParAnnee, ParLegislature } from '~/utils/listes'
 import { constat, formatValeur, incomplet, nomAnnee, nomLegislature, valeur, type Carte } from '~/utils/synthese'
 
 type Liste = { par_legislature: ParLegislature[]; par_annee?: ParAnnee[]; import: string }
-const [i1, i2, i3, h, c1, c3a, c5, l7, l8a, l9] = await Promise.all([
-  useIndicateur('I1'), useIndicateur('I2'), useIndicateur('I3'), useIndicateur('H'), useIndicateur('C1'),
-  useIndicateur('C3a', 'annee_promulgation'), useIndicateur('C5'),
-  useFetch<Liste>('/api/listes/disqualifier-les-arbitres', { key: 'listes-l7-an' }),
-  useFetch<Liste>('/api/listes/hors-de-la-communaute-politique', { key: 'listes-l8a-an' }),
-  useFetch<Liste>('/api/listes/cadres-de-la-guerre-et-de-l-exception', { key: 'listes-l9-an' }),
+// Seules les séries affichées sont gardées dans la page (avertissement NUXT_E8006 : 361 Ko embarqués sinon)
+const CITE_ = 'decision_cite_loi'
+const garder = (ventilations: string[], serie = '') => (v: { ventilation: string; serie?: string }) =>
+  ventilations.includes(v.ventilation) && (v.serie ?? '') === serie
+const resume = (l: Liste) => ({ par_legislature: l.par_legislature, par_annee: l.par_annee, import: l.import }) as Liste
+const [i1, i2, i3, h, c1, c3a, c5, l7, l8a, l9, ds] = await Promise.all([
+  useIndicateur('I1', 'legislature', garder(['autres', 'budgetaire', 'total']), 'synthese'),
+  useIndicateur('I2', 'legislature', garder(['deposees', 'adoptees']), 'synthese'),
+  useIndicateur('I3', 'legislature', garder(['deferees', 'lois_promulguees']), 'synthese'),
+  useIndicateur('H', 'legislature', garder(['ensemble_5ans/part_promulguees'], CITE_), 'synthese'),
+  useIndicateur('C1', 'legislature', garder(['ensemble_5ans/1/part_promulguees', 'ensemble_5ans/6/part_promulguees'], CITE_), 'synthese'),
+  useIndicateur('C3a', 'annee_promulgation', garder(['jamais_5ans'], CITE_), 'synthese'),
+  useIndicateur('C5', 'legislature', garder(['lois_avec/total/part_deferees']), 'synthese'),
+  useFetch<Liste>('/api/listes/disqualifier-les-arbitres', { key: 'listes-l7-an-synthese', transform: resume }),
+  useFetch<Liste>('/api/listes/hors-de-la-communaute-politique', { key: 'listes-l8a-an-synthese', transform: resume }),
+  useFetch<Liste>('/api/listes/cadres-de-la-guerre-et-de-l-exception', { key: 'listes-l9-an-synthese', transform: resume }),
+  useIndicateur('DS', 'annee', garder(['groupements', 'decrets']), 'synthese'),
 ])
-exigerDonnees(...[i1, i2, i3, h, c1, c3a, c5, l7, l8a, l9].map(x => x.error))
+exigerDonnees(...[i1, i2, i3, h, c1, c3a, c5, l7, l8a, l9, ds].map(x => x.error))
 
 const CITE = 'decision_cite_loi'
 const LEGS = ['13', '14', '15', '16', '17']
@@ -86,6 +97,20 @@ const CARTES = computed<Record<string, Carte>>(() => ({
     { nom: 'Lois avec au moins un tel article', v: l => valeur(c5.data.value, l, 'lois_avec/total/part_deferees') },
   ], { note: 'Décisions depuis 2010 (13e législature à partir de 2010).' }),
   D5: parAnnee('D5', "Cadres de la guerre et de l'exception appliqués à la vie civile, à l'Assemblée nationale", l9.data.value, 'Par année, depuis juin 2017 ; l’année en cours et 2017 sont incomplètes.'),
+  G4: (() => {
+    const r = ds.data.value
+    const periodes = [...new Set((r?.valeurs ?? []).map(v => v.periode))].sort()
+    const c = {
+      code: 'G4', mesure: "Associations et groupements de fait dissous par décret, par année du décret", unite: 'nombre' as const, periodes,
+      incompletes: periodes.map(p => incomplet(r, p, 'groupements')),
+      series: [
+        { nom: 'Groupements dissous', valeurs: periodes.map(p => valeur(r, p, 'groupements')) },
+        { nom: 'Décrets', valeurs: periodes.map(p => valeur(r, p, 'decrets')), tableauSeul: true },
+      ],
+      note: 'Depuis 2000, hors associations de supporters (série à part). Recours devant le Conseil d’État : sur la page de l’indicateur.',
+    }
+    return { ...c, constat: constat(c, nomAnnee) }
+  })(),
   D3: parAnnee('D3', "Expressions qui placent un adversaire hors de la communauté politique, à l'Assemblée nationale", l8a.data.value, 'Par année, depuis juin 2017 ; l’année en cours et 2017 sont incomplètes.'),
 }))
 
@@ -93,7 +118,7 @@ const pageDe = (code: string) => indicateurParCode(code)?.page ?? '/'
 const nomDe = (code: string) => indicateurParCode(code)?.nom ?? code
 const libellePeriode = (c: Carte, p: string) => (c.periodes[0]?.length === 4 ? p : `${p}e`)
 // Séries « dont … » : comprises dans la première, jamais empilées sur elle (tableau seulement)
-const graphiques = (c: Carte) => c.series.filter((x, i) => i === 0 || (c.unite !== 'par_million' && !x.nom.startsWith('dont ')))
+const graphiques = (c: Carte) => c.series.filter((x, i) => i === 0 || (c.unite !== 'par_million' && !x.nom.startsWith('dont ') && !x.tableauSeul))
 const valeursGraphique = (c: Carte, v: (number | null)[]) => c.unite === 'part' ? v.map(x => x === null ? null : Math.round(1000 * x) / 10) : v
 const cellule = (c: Carte, _j: number, v: number | null | undefined) =>
   formatValeur(v ?? null, c.unite === 'par_million' ? 'nombre' : c.unite)

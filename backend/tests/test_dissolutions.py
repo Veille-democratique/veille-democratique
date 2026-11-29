@@ -200,6 +200,22 @@ def test_filtre_jorf(tmp_path):
     assert [i for i, _ in objets_jorf_dissolutions(tmp_path / "j.tar.gz")] == ["JORFTEXT1", "JORFARTI1"]
 
 
+def test_filtre_jade(tmp_path):
+    from collecte.extraction import objets_jade_dissolutions
+
+    ce = "<TEXTE_JURI_ADMIN><JURIDICTION>Conseil d'État</JURIDICTION><CONTENU>dissolution ; article L. 212-1</CONTENU>"
+    caa = "<TEXTE_JURI_ADMIN><JURIDICTION>CAA de PARIS</JURIDICTION><CONTENU>dissolution ; article L. 212-1</CONTENU>"
+    _tar(
+        tmp_path / "j.tar.gz",
+        {
+            "x/jade/global/CETATEXT1.xml": ce,
+            "x/jade/global/CETATEXT2.xml": caa,
+            "x/jade/global/CETATEXT3.xml": ce.replace("dissolution", "permis"),
+        },
+    )
+    assert [i for i, _ in objets_jade_dissolutions(tmp_path / "j.tar.gz")] == ["CETATEXT1"]
+
+
 def test_filtre_ce(tmp_path):
     with zipfile.ZipFile(tmp_path / "CE_202407.zip", "w") as z:
         z.writestr(
@@ -241,6 +257,9 @@ def test_transformation():
     _brut(Source.CE_DECISIONS, "DCE_458602_20230420", _decision(
         "458602", "d'annuler le décret du 5 novembre 1963 portant dissolution"))  # fmt: skip
 
+    # adresse Légifrance (fonds JADE), par numéro et date
+    _brut(Source.JADE, "CETATEXT000049961808", "<TEXTE_JURI_ADMIN><META_JURI><DATE_DEC>2024-07-10</DATE_DEC>"
+          "<JURIDICTION>Conseil d'État</JURIDICTION><NUMERO>494846</NUMERO></META_JURI></TEXTE_JURI_ADMIN>")  # fmt: skip
     t = Transformation()
     t.dissolutions()
 
@@ -254,6 +273,7 @@ def test_transformation():
     r = RecoursDissolution.objects.get()
     assert (r.numero, r.refere, r.solution, r.rattachement) == ("494846", True, "Satisfaction totale", "date")
     assert [d.identifiant_source for d in r.decrets.all()] == ["JORFTEXT1"]
+    assert r.url_source == "https://www.legifrance.gouv.fr/ceta/id/CETATEXT000049961808"
     assert r.decrets.get().url_source == "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT1"
     assert t.rapport.comptes["recours_dissolution_sans_decret"] == 1
 
@@ -269,3 +289,47 @@ def test_index_des_archives_ce():
         "/DCE/2021/06/CE_202106.zip",
         "/DCE/2023/11/CE_202311.zip",
     ]
+
+
+@pytest.mark.django_db
+def test_indicateur_ds():
+    from django.utils import timezone
+
+    from indicateurs import dissolutions as DS
+
+    b = _brut(Source.JORF, "x", "")
+    trace = {"enregistrement_brut": b, "date_verification": timezone.now()}
+
+    def decret(cid, jour, fondement="csi", noms=("A",)):
+        d = DecretDissolution.objects.create(
+            identifiant_source=cid, date=jour, titre=cid, fondement=fondement, **trace
+        )
+        for i, n in enumerate(noms):
+            GroupementDissous.objects.create(decret=d, ordre=i, nom=n, nature="association")
+        return d
+
+    def recours(num, d, refere, solution, rattachement="date"):
+        r = RecoursDissolution.objects.create(
+            identifiant_source=num, numero=num, date_lecture=dt.date(2024, 1, 1), formation="", refere=refere,
+            solution=solution, rattachement=rattachement, **trace,
+        )  # fmt: skip
+        r.decrets.set([d])
+
+    decret("ancien", dt.date(1999, 5, 1))  # avant 2000 : hors série
+    a = decret("a", dt.date(2022, 3, 9), noms=("A", "B", "C"))
+    b2 = decret("b", dt.date(2022, 5, 1))
+    decret("s", dt.date(2022, 6, 1), fondement="sport")
+    recours("1", a, True, "Satisfaction totale")
+    recours("2", a, False, "Satisfaction partielle")
+    recours("3", b2, False, "Rejet")
+    recours("4", b2, False, "Satisfaction totale", rattachement="ambigu")  # ignoré
+    lignes = DS.resultats(*DS.charger(), dt.date(2026, 11, 29))
+    v = {(x["periode"], x["ventilation"]): (x["numerateur"], x["incomplet"]) for x in lignes}
+    assert v[("2022", "groupements")] == (4, False) and v[("2022", "decrets")] == (2, False)
+    assert v[("2022", "groupements_sport")] == (1, False)
+    assert v[("2022", "decrets_attaques")] == (2, False)
+    assert (v[("2022", "decrets_suspendus")], v[("2022", "decrets_annules")], v[("2022", "decrets_confirmes")]) == (
+        (1, False), (1, False), (1, False),
+    )  # fmt: skip
+    assert ("1999", "groupements") not in v and ("2019", "decrets_attaques") not in v
+    assert v[("2026", "groupements")] == (0, True) and v[("2021", "decrets_attaques")] == (0, True)

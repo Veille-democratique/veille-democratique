@@ -39,6 +39,8 @@ class ResultatIndicateur(models.Model):
         # jalon 2 (11/11/2026) : C3a par année de promulgation, C3b par époque de la loi
         ANNEE_PROMULGATION = "annee_promulgation", "Année de promulgation"
         EPOQUE_LOI = "epoque_loi", "Époque de la loi"
+        # dissolutions administratives (DS, code public G4, 29/11/2026) : année civile du décret
+        ANNEE = "annee", "Année civile"
 
     class Serie(models.TextChoices):
         # QPC qui ne citent qu'un article de code : deux séries côte à côte (décision du 10/11/2026)

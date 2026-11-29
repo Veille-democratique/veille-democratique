@@ -58,7 +58,6 @@ export const SIGNES: readonly Signe[] = [
     question: "Peut-on encore s'opposer, s'associer, manifester ?",
     origine: "Amnesty International France (signe 2) ; Levitsky et Ziblatt (restreindre les libertés de l'opposition)",
     nonMesure: [
-      { texte: "Dissolutions administratives d'associations et de groupements, avec les recours et leur issue", etat: 'prévu' },
       { texte: 'Interdictions de manifester', etat: "à l'étude" },
     ],
   },
@@ -132,6 +131,12 @@ export const PREDICTIONS: readonly Prediction[] = [
     siGlissement: 'les cadres de la guerre et de l’exception appliqués à la vie civile augmentent au banc du Gouvernement',
     sinon: 'ils varient sans tendance',
     confondants: ['événements (attentats, crise sanitaire, Jeux olympiques)', 'liste récente'],
+  },
+  {
+    code: 'G4', signe: 'S4',
+    siGlissement: "le nombre de groupements dissous augmente, les motifs invoqués s'élargissent, des groupements sans violence sont visés, et le Conseil d'État suspend ou annule une part croissante des décrets",
+    sinon: 'les dissolutions restent rares, leurs motifs constants, et presque toutes sont confirmées par le juge',
+    confondants: ["loi du 24 août 2021, qui a ajouté des motifs de dissolution", 'attentats et violences qui précèdent certaines dissolutions', 'décrets qui dissolvent plusieurs groupements à la fois'],
   },
   {
     code: 'D3', signe: 'S5',

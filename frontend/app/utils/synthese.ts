@@ -5,7 +5,8 @@ import type { ResultatsIndicateur } from '~/composables/useObservatoire'
 
 export type Unite = 'nombre' | 'part' | 'par_million'
 
-export interface SerieCarte { nom: string; valeurs: (number | null)[] }
+/** `tableauSeul` : série d'une autre unité ou comprise dans la première (« dont »), jamais empilée dans le graphique. */
+export interface SerieCarte { nom: string; valeurs: (number | null)[]; tableauSeul?: boolean }
 export interface Carte {
   code: string
   /** Ce que montre la série, en une ligne (titre du petit graphique et légende du tableau). */

@@ -16,7 +16,7 @@ from collecte.models import Collecte
 from donnees.models import DecisionCC, Engagement493, Legislature, Loi, MotionCensure
 from donnees.sessions import annee_parlementaire, type_session
 
-from . import c1, c3, c5, facteurs
+from . import c1, c3, c5, dissolutions, facteurs
 from .models import DefinitionIndicateur, ResultatIndicateur
 
 LEGISLATURES_JALON = (15, 16, 17)
@@ -83,6 +83,26 @@ DEFINITIONS = {
         " le 1er janvier 2010, rattachées à la période de leur date (législatures 13 à 17, années "
         "parlementaires). Indicateur de qualité de la procédure législative, hors de l'hypothèse H.",
         "Définitions du jalon 2 v0.6 (§ 4, 7, 8) ; cadrage §9, 08/11 et 11/11/2026",
+    ),
+    "DS": (
+        "Dissolutions administratives d'associations et de groupements de fait",
+        "Nombre d'associations et de groupements de fait dissous par décret, par année civile du décret, "
+        "depuis le 1er janvier 2000. Source : Journal officiel (fonds JORF de la DILA) ; décret dont le "
+        "titre contient « portant dissolution » et dont les visas citent l'article L. 212-1 du code de la"
+        " sécurité intérieure ou la loi du 10 janvier 1936 sur les groupes de combat et milices privées. "
+        "Unité : le groupement, lu dans l'article qui dit « … est dissous » ou « … sont dissous » (un "
+        "décret peut en dissoudre plusieurs) ; nombre de décrets à côté ; nature (association, groupement"
+        " de fait) telle qu'écrite dans le décret. Les dissolutions d'associations de supporters (article"
+        " L. 332-18 du code du sport) forment une série à part, jamais additionnée. Recours : décisions "
+        "du Conseil d'État en données ouvertes (depuis le 30 septembre 2021, donc décrets depuis 2021, "
+        "année 2021 incomplète), rattachées au décret attaqué par sa date puis par le nom du groupement ;"
+        " solution telle que publiée par la juridiction. Un décret compte comme suspendu si un juge des "
+        "référés a fait droit à la demande, annulé si une décision au fond l'a fait en tout ou partie, "
+        "confirmé si une décision au fond a rejeté la requête ; une décision dont le décret attaqué reste"
+        " ambigu n'est pas comptée. Le site ne classe pas les groupements selon leur orientation et ne "
+        "juge pas les motifs.",
+        "Plan d'action du 29/11/2026, phase D ; docs/synthese/sources.md, fiche 1 ; réponses du porteur "
+        "du 29/11/2026",
     ),
     "C3a": (
         "Lois jamais examinées par le Conseil constitutionnel",
@@ -379,6 +399,9 @@ def calculer() -> uuid.UUID:
     # C3a, C3b — lois jamais examinées ; lois censurées en QPC sans contrôle préalable (jalon 2)
     ajouter_lignes("C3a", c3.resultats_c3a(*c3.charger_c3a(), dt.date.today()))
     ajouter_lignes("C3b", c3.resultats_c3b(*c3.charger_c3b()))
+
+    # DS (G4) — dissolutions administratives par année du décret, et issue des recours (phase D, 29/11/2026)
+    ajouter_lignes("DS", dissolutions.resultats(*dissolutions.charger(), dt.date.today()))
 
     # Facteurs confondants de H : taux de saisine, volume législatif, activité QPC (jalon 2)
     ajouter_lignes("FC", facteurs.resultats(*facteurs.charger(), periodes_c5))

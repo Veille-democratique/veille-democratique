@@ -50,7 +50,7 @@ export const MENU: readonly EntreeMenu[] = [
 // Préfixes d'adresse rattachés à chaque entrée du menu (entrée active) ; le plus long préfixe l'emporte.
 const PREFIXES: readonly [string, EntreeMenu['cle']][] = [
   ['/synthese', 'S'],
-  ['/gouvernement-et-parlement', 'G'], ['/indicateurs/49-3', 'G'], ['/indicateurs/motions-de-censure', 'G'], ['/composition', 'G'],
+  ['/gouvernement-et-parlement', 'G'], ['/indicateurs/49-3', 'G'], ['/indicateurs/dissolutions', 'G'], ['/indicateurs/motions-de-censure', 'G'], ['/composition', 'G'],
   ['/conseil-constitutionnel', 'C'], ['/indicateurs/conseil-constitutionnel', 'C'], ['/indicateurs/droits-et-libertes', 'C'],
   ['/debats', 'D'], ['/indicateurs/listes-de-mots', 'D'],
   ['/themes', 'T'],
@@ -73,6 +73,7 @@ export const INDICATEURS: readonly Indicateur[] = [
   { code: 'G2', rubrique: 'G', nom: 'Motions de censure', page: '/indicateurs/motions-de-censure', ancien: 'I2', resume: "Motions de censure déposées par les députés pour renverser le Gouvernement, et leur résultat." },
   { code: 'G3', rubrique: 'G', nom: "Composition de l'Assemblée et du Sénat", page: '/composition', ancien: null, resume: "Effectifs des groupes politiques de l'Assemblée nationale et du Sénat, à la date de votre choix.",
     aussi: { C: { nom: 'Composition du Conseil constitutionnel', page: '/composition#conseil', resume: "Membres du Conseil constitutionnel en fonction à la date de votre choix, avec l'autorité qui les a nommés." } } },
+  { code: 'G4', rubrique: 'G', nom: "Dissolutions d'associations et de groupements", page: '/indicateurs/dissolutions', ancien: 'DS', resume: "Associations et groupements de fait dissous par décret du Gouvernement depuis 2000, et issue des recours devant le Conseil d'État." },
   { code: 'C1', rubrique: 'C', nom: 'Contrôle des lois avant leur promulgation', page: '/indicateurs/conseil-constitutionnel', ancien: 'I3', resume: "Lois soumises au Conseil constitutionnel avant leur promulgation, et part de celles qui ont été censurées au moins en partie." },
   { code: 'C2', rubrique: 'C', nom: 'Atteintes aux droits et libertés', page: '/indicateurs/droits-et-libertes', ancien: 'H', resume: "Lois promulguées depuis 2010 dont au moins une disposition a été censurée pour atteinte aux droits et libertés." },
   { code: 'C3', rubrique: 'C', nom: 'Censures par famille de normes', page: '/indicateurs/droits-et-libertes/familles', ancien: 'C1', resume: "Lois censurées sur le fond, classées selon ce que protège la règle méconnue (libertés, égalité, garanties pénales…)." },

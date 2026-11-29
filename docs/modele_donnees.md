@@ -286,3 +286,11 @@ Chaque fait porte : `identifiant_source`, `url_source`, `enregistrement_brut` (v
 
 64 décrets (dont 12 de supporters), 80 groupements, noms lus pour tous les décrets depuis 2012 ; 21 recours rattachés (13 par la date, 8 par le nom, aucun ambigu) ; une décision sans décret dans la série (décret de 1963). Avant 2000, les visas manquent souvent au Journal officiel : la profondeur fiable de la série est à vérifier avant publication (fiche 1, § 3).
 
+### 8.4 Indicateur DS (code public G4, 29/11/2026)
+
+Calcul `indicateurs/dissolutions.py`, définition datée dans `indicateurs/calcul.py` (`DEFINITIONS["DS"]`). **Une valeur nouvelle de `ResultatIndicateur.periode_type`** : `annee` (année civile du décret ; migration `indicateurs` 0007). Ventilations par année, depuis 2000 (réponse du porteur du 29/11/2026) : `groupements`, `decrets`, `groupements/<nature>`, `groupements_sport`, `decrets_sport`, et depuis 2021 `decrets_attaques`, `decrets_suspendus`, `decrets_annules`, `decrets_confirmes` (2021 et l'année en cours marquées incomplètes). API : `/api/indicateurs/DS?periode_type=annee`, détail `/api/dissolutions`, exports `/api/export/indicateurs/DS.csv` et `/api/export/dissolutions.csv`.
+
+### 8.5 Adresse Légifrance des recours (29/11/2026, demande du porteur)
+
+Source nouvelle **JADE** (fonds de jurisprudence administrative de la DILA, celui de Légifrance), filtrée comme le JORF : seules les décisions du Conseil d'État qui parlent de dissolution et citent l'article L. 212-1 sont gardées (identifiant `CETATEXT…`) ; archive supprimée après intégration (migration `collecte` 0009). La transformation rattache chaque `RecoursDissolution` à sa décision JADE par le numéro de dossier et la date, et met dans `url_source` l'adresse `https://www.legifrance.gouv.fr/ceta/id/CETATEXT…` (vide si JADE ne publie pas la décision). Aucun champ nouveau. Mesure du 29/11/2026 : 22 décisions sur 22 retrouvées dans le stock JADE du 08/11/2026.
+

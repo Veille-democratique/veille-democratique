@@ -135,6 +135,14 @@ def _trace(brut: EnregistrementBrut, identifiant: str, url: str = "") -> dict:
     }
 
 
+def _url_ceta(legifrance: dict, decision: dict) -> str:
+    """Adresse Légifrance d'une décision du Conseil d'État (fonds JADE), ou vide si JADE ne la publie pas."""
+    cid = legifrance.get(
+        (decision["numero"], decision["date_lecture"].isoformat() if decision["date_lecture"] else "")
+    )
+    return f"https://www.legifrance.gouv.fr/ceta/id/{cid}" if cid else ""
+
+
 def _texte(valeur) -> str:
     """Champ texte AMO30 ; les valeurs absentes sont publiées comme {"@xsi:nil": "true"}."""
     return valeur.strip() if isinstance(valeur, str) else ""
@@ -1704,6 +1712,13 @@ class Transformation:
             lus.append({"cid": cid, "date_texte": d["date_texte"], "groupements": groupes, "objet": decret,
                         "fondement": d["fondement"]})  # fmt: skip
         par_cid = {d["cid"]: d["objet"] for d in lus}
+        # adresse Légifrance de chaque décision (fonds JADE), par numéro de dossier et date
+        legifrance = {}
+        for brut in _bruts(Source.JADE, "xml"):
+            x = brut.contenu["xml"]
+            numero, date = re.search(r"<NUMERO>([^<]*)", x), re.search(r"<DATE_DEC>([^<]*)", x)
+            if numero and date:
+                legifrance[(numero.group(1).strip(), date.group(1).strip())] = brut.identifiant_source
         sans_decret = 0
         for brut in _bruts(Source.CE_DECISIONS, "xml"):
             r = dissolutions.lire_decision(brut.contenu["xml"])
@@ -1719,7 +1734,7 @@ class Transformation:
                 numero=r["numero"], date_lecture=r["date_lecture"], formation=r["formation"],
                 refere=r["refere"], type_recours=r["type_recours"], solution=r["solution"],
                 ecli=r["ecli"], rattachement=mode,
-                **_trace(brut, brut.identifiant_source, ""),
+                **_trace(brut, brut.identifiant_source, _url_ceta(legifrance, r)),
             )  # fmt: skip
             recours.decrets.set([par_cid[c] for c in cids])
             if mode == "ambigu":

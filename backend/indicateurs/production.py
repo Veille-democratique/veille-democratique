@@ -16,6 +16,7 @@ from collecte.models import EnregistrementBrut, Source
 from donnees import c5 as lecture_c5
 from donnees import censures as lecture_censures
 from donnees import correspondance, transformation
+from donnees import dissolutions as lecture_dissolutions
 from donnees.models import (
     Censure,
     ClassementCensure,
@@ -29,7 +30,7 @@ from donnees.models import (
     SaisineDC,
 )
 
-from . import c1, c3, c5, calcul, facteurs
+from . import c1, c3, c5, calcul, dissolutions, facteurs
 from .models import ResultatIndicateur
 
 # Sources primaires de chaque indicateur (cadrage 3.1)
@@ -60,6 +61,7 @@ SOURCES = {
     "C3B": _DROITS,
     "C5": [Source.CONSTIT, Source.CC_DECISIONS],
     "FC": [Source.CONSTIT, Source.CC_DECISIONS, Source.DOLE, Source.AN_DOSSIERS, Source.SENAT_PROMULGUEES],
+    "DS": [Source.JORF, Source.CE_DECISIONS],
 }
 ENTITES = {
     "I1": ["Engagement493"],
@@ -71,6 +73,7 @@ ENTITES = {
     "C3B": ["DecisionCC", "Loi"],
     "C5": ["DecisionCC"],
     "FC": ["DecisionCC", "Loi"],
+    "DS": ["DecretDissolution", "GroupementDissous", "RecoursDissolution"],
 }
 # code tel qu'il est enregistré (« C3a ») à partir du code de l'adresse, mis en capitales
 CODES = {"C3A": "C3a", "C3B": "C3b"}
@@ -95,7 +98,7 @@ def _bloc_calcul(code: str) -> str:
         (
             i
             for i in range(debut + 1, len(lignes))
-            if re.match(rf"^ {{{retrait}}}(?:# (?:[IHC]\d?\w*[ ,]|Facteurs)|collectes =)", lignes[i])
+            if re.match(rf"^ {{{retrait}}}(?:# (?:[IHCD]\d?\w*[ ,]|Facteurs)|collectes =)", lignes[i])
         ),
         len(lignes),
     )
@@ -144,6 +147,16 @@ def code_calcul(code: str) -> list[dict]:
             c5.resultats,
         ],
         "FC": [t.saisines_dc, facteurs.charger, facteurs.resultats],
+        "DS": [
+            t.dissolutions,
+            lecture_dissolutions.lire_decret,
+            lecture_dissolutions.fondement,
+            lecture_dissolutions.groupements,
+            lecture_dissolutions.lire_decision,
+            lecture_dissolutions.rattacher,
+            dissolutions.charger,
+            dissolutions.resultats,
+        ],
     }[code]
     bloc = {
         "nom": f"calculer() — bloc {BLOCS.get(code, code)}",
@@ -180,6 +193,8 @@ def _faits(code: str) -> list[dict]:
             {"libelle": f"scrutin rattaché par : {mode}", "nombre": n}
             for mode, n in sorted(rattachements.items())
         ]
+    if code == "DS":
+        return _faits_ds()
     if code != "I3":
         return _faits_jalon2(code)
     toutes = DecisionCC.objects.filter(nature=DecisionCC.Nature.DC)
@@ -206,6 +221,57 @@ def _faits(code: str) -> list[dict]:
             "nombre": sum(1 for lo in promulguees.only("date_promulgation") if dans(lo.date_promulgation)),
         },
     ]
+
+
+def _faits_ds() -> list[dict]:
+    """Volumes des dissolutions : décrets lus au Journal officiel, retenus par fondement depuis 2000,
+    groupements, décisions du Conseil d'État lues et rattachées."""
+    from donnees.models import DecretDissolution, GroupementDissous, RecoursDissolution
+
+    textes = EnregistrementBrut.objects.filter(source=Source.JORF, est_courant=True)
+    serie = DecretDissolution.objects.filter(date__year__gte=dissolutions.DEBUT)
+    fondements = dict(DecretDissolution.Fondement.choices)
+    modes = dict(RecoursDissolution.Rattachement.choices)
+    return (
+        [
+            {
+                "libelle": "décrets « portant dissolution » lus au Journal officiel (toutes dates)",
+                "nombre": textes.filter(identifiant_source__startswith="JORFTEXT").count(),
+            },
+            {
+                "libelle": "décrets retenus, depuis 1990 (fondement reconnu dans les visas)",
+                "nombre": DecretDissolution.objects.count(),
+            },
+        ]
+        + [
+            {"libelle": f"depuis {dissolutions.DEBUT}, fondement : {fondements[f]}", "nombre": n}
+            for f, n in sorted(Counter(serie.values_list("fondement", flat=True)).items())
+        ]
+        + [
+            {
+                "libelle": f"groupements dissous depuis {dissolutions.DEBUT} (hors supporters)",
+                "nombre": GroupementDissous.objects.filter(decret__in=serie)
+                .exclude(decret__fondement="sport")
+                .count(),
+            },
+            {
+                "libelle": "décrets dont les articles ne nomment pas les groupements",
+                "nombre": serie.filter(noms_lus=False).count(),
+            },
+            {
+                "libelle": "décisions du Conseil d'État lues (dissolution, article L. 212-1)",
+                "nombre": EnregistrementBrut.objects.filter(
+                    source=Source.CE_DECISIONS, est_courant=True
+                ).count(),
+            },
+        ]
+        + [
+            {"libelle": f"décisions rattachées {modes[m]}", "nombre": n}
+            for m, n in sorted(
+                Counter(RecoursDissolution.objects.values_list("rattachement", flat=True)).items()
+            )
+        ]
+    )
 
 
 def _faits_jalon2(code: str) -> list[dict]:

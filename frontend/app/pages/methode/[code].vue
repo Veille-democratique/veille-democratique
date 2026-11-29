@@ -4,7 +4,7 @@ import { INDICATEURS, codesPublics, indicateurParAncien } from '#shared/utils/in
 // source jusqu'au résultat, volumes réels lus dans la base, et code Python réellement exécuté en production
 // (extrait par l'API, avec la version déployée). URL : /methode/i1, /methode/i2, /methode/i3 ; jalon 2 (demande du
 // porteur du 15/11/2026, même transparence) : /methode/h, c1, c3a, c3b, c5, fc.
-definePageMeta({ validate: route => ['i1', 'i2', 'i3', 'h', 'c1', 'c3a', 'c3b', 'c5', 'fc'].includes(String(route.params.code).toLowerCase()) })
+definePageMeta({ validate: route => ['i1', 'i2', 'i3', 'h', 'c1', 'c3a', 'c3b', 'c5', 'fc', 'ds'].includes(String(route.params.code).toLowerCase()) })
 
 interface Production {
   code: string; version: string
@@ -32,6 +32,7 @@ const PAGES: Record<string, string> = {
   C3a: '/indicateurs/droits-et-libertes/lois-jamais-examinees',
   C3b: '/indicateurs/droits-et-libertes/censures-qpc-sans-controle-prealable',
   C5: '/indicateurs/conseil-constitutionnel/cavaliers', FC: '/indicateurs/droits-et-libertes#facteurs',
+  DS: '/indicateurs/dissolutions',
 }
 // niveaux de calcul décrits à l'étape 4
 const NIVEAUX: Record<string, string> = {
@@ -39,7 +40,7 @@ const NIVEAUX: Record<string, string> = {
   I3: 'par législature, année parlementaire et session', H: 'par législature de promulgation et année parlementaire',
   C1: 'par législature de promulgation, année parlementaire et famille de normes', C3a: 'par année de promulgation',
   C3b: 'par époque de la loi', C5: 'par législature et année parlementaire de la décision',
-  FC: 'par législature et année parlementaire',
+  FC: 'par législature et année parlementaire', DS: 'par année civile du décret, depuis 2000',
 }
 const titre = computed(() => `Comment ce chiffre est produit : ${NOMS[code.value]}`)
 const n = (x: number) => x.toLocaleString('fr-FR')
