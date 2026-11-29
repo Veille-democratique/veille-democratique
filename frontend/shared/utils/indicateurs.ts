@@ -34,9 +34,11 @@ export const RUBRIQUES: Record<Rubrique, string> = {
   D: 'Débats',
 }
 
-/** Entrées du menu principal (§ 3.1) : trois rubriques d'indicateurs, les thèmes, et « Comprendre ». */
-export interface EntreeMenu { cle: Rubrique | 'T' | 'X'; libelle: string; chemin: string; question: string }
+/** Entrées du menu principal (§ 3.1) : la synthèse (première entrée, décision du porteur du 29/11/2026), trois
+ * rubriques d'indicateurs, les thèmes, et « Comprendre ». */
+export interface EntreeMenu { cle: Rubrique | 'S' | 'T' | 'X'; libelle: string; chemin: string; question: string }
 export const MENU: readonly EntreeMenu[] = [
+  { cle: 'S', libelle: 'Synthèse', chemin: '/synthese', question: 'Que montrent les indicateurs, signe par signe\u00a0?' },
   { cle: 'G', libelle: RUBRIQUES.G, chemin: '/gouvernement-et-parlement',
     question: "Comment le Gouvernement fait-il adopter ses textes, et comment l'Assemblée le contrôle-t-elle ?" },
   { cle: 'C', libelle: RUBRIQUES.C, chemin: '/conseil-constitutionnel', question: 'Les lois respectent-elles la Constitution ?' },
@@ -47,6 +49,7 @@ export const MENU: readonly EntreeMenu[] = [
 
 // Préfixes d'adresse rattachés à chaque entrée du menu (entrée active) ; le plus long préfixe l'emporte.
 const PREFIXES: readonly [string, EntreeMenu['cle']][] = [
+  ['/synthese', 'S'],
   ['/gouvernement-et-parlement', 'G'], ['/indicateurs/49-3', 'G'], ['/indicateurs/motions-de-censure', 'G'], ['/composition', 'G'],
   ['/conseil-constitutionnel', 'C'], ['/indicateurs/conseil-constitutionnel', 'C'], ['/indicateurs/droits-et-libertes', 'C'],
   ['/debats', 'D'], ['/indicateurs/listes-de-mots', 'D'],

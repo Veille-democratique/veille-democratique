@@ -47,6 +47,7 @@ useSeoMeta({ title: "Articles censurés parce qu'ils n'avaient pas leur place da
       <Terme slug="conseil-constitutionnel">Conseil constitutionnel</Terme>, non pour leur contenu, mais parce qu'ils
       n'avaient pas leur place dans la loi ou y avaient été introduits trop tard.
     </ReponseIndicateur>
+    <PredictionsIndicateur code="C6" />
 
     <h2>Articles censurés, par législature</h2>
     <p class="invite">Cliquez sur une barre pour afficher les années de cette législature.</p>

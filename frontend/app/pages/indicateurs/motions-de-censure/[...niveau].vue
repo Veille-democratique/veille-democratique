@@ -62,6 +62,7 @@ const libelleRattachement: Record<string, string> = { structurel: 'lu dans la so
       {{ pl(deposees, 'a', 'ont') }} été {{ pl(deposees, 'déposée') }} à l'Assemblée nationale, et <strong>{{ adoptees }}</strong>
       {{ pl(adoptees, 'adoptée') }}.
     </ReponseIndicateur>
+    <PredictionsIndicateur v-if="!legislature" code="G2" />
 
     <div class="grille"><section aria-label="Graphique">
       <template v-if="!annee">

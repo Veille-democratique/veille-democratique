@@ -13,6 +13,11 @@ useSeoMeta({ title: 'Accueil', description: "Données sourcées et vérifiables 
     <h1>{{ NOM_SITE }}</h1>
     <p class="chapo">Des données publiques, sourcées et vérifiables sur les décisions de l'Assemblée nationale et du
       Conseil constitutionnel, et sur les mots des débats de l'Assemblée et du Sénat, depuis 2017 (depuis 2010 pour les censures). Chiffres à jour au {{ c.dateDonnees.value }}.</p>
+    <p class="vers-synthese">
+      <NuxtLink :to="entree('S').chemin"><strong>{{ entree('S').libelle }}&nbsp;:</strong> {{ entree('S').question }}</NuxtLink>
+      Pour cinq signes d'un glissement autoritaire du pouvoir, ce qu'on devrait observer s'il a lieu, ce qu'on devrait
+      observer sinon, et ce que montrent les indicateurs. Le site ne conclut pas&nbsp;: il vous donne de quoi le faire.
+    </p>
     <div class="cartes">
       <NuxtLink :to="entree('G').chemin" class="carte">
         <Pictogramme nom="engagement" />
@@ -58,4 +63,5 @@ a.carte:hover { border-color: var(--accent); }
 .question { color: var(--encre-douce); font-style: italic; margin-top: 0; }
 .pictogramme { color: var(--accent); }
 .comprendre { margin-top: 1.5rem; }
+.vers-synthese { max-width: 50rem; border-left: 3px solid var(--accent); padding: .3rem 0 .3rem .8rem; margin: 0 0 1.4rem; }
 </style>

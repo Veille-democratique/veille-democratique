@@ -21,6 +21,7 @@ const props = defineProps<{
   toutesEtiquettes?: boolean // une étiquette par barre, même sur petit écran (police réduite)
   courbes?: boolean // courbes non empilées (une par série) au lieu de barres empilées
   decimales?: number // chiffres après la virgule dans l'infobulle (valeurs non entières)
+  hauteur?: string // hauteur du graphique (petits graphiques de la synthèse) ; 340px par défaut
 }>()
 // choisir : catégorie cliquée (drill-down) ; choisirSerie : série cliquée (page du terme, L6)
 const emit = defineEmits<{ choisir: [categorie: string]; choisirSerie: [serie: string] }>()
@@ -96,8 +97,8 @@ function surClic(p: { name?: string; seriesName?: string }) {
 
 <template>
   <ClientOnly>
-    <VChart :option="option" :autoresize="true" class="graphique" :class="{ cliquable }" :aria-label="titre" @click="surClic" />
-    <template #fallback><div class="graphique" aria-hidden="true" /></template>
+    <VChart :option="option" :autoresize="true" class="graphique" :class="{ cliquable }" :style="hauteur && { height: hauteur }" :aria-label="titre" @click="surClic" />
+    <template #fallback><div class="graphique" :style="hauteur && { height: hauteur }" aria-hidden="true" /></template>
   </ClientOnly>
 </template>
 

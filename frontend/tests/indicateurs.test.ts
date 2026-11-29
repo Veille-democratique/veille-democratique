@@ -78,7 +78,9 @@ describe('entrée du menu active selon l\'adresse', async () => {
   })
   it('chaque page d\'indicateur relève de l\'entrée de sa rubrique', () => {
     for (const i of INDICATEURS) if (i.page) expect(entreeDuChemin(i.page), i.code).toBe(i.rubrique)
-    expect(MENU).toHaveLength(5)
+    expect(MENU).toHaveLength(6)
+    expect(MENU[0]!.chemin).toBe('/synthese')
+    expect(entreeDuChemin('/synthese')).toBe('S')
   })
 })
 

@@ -70,6 +70,7 @@ useSeoMeta({ title: 'Lois censurées au fond, par famille de normes', descriptio
       sur le fond, selon ce que protège la règle méconnue&nbsp;: libertés, garanties pénales, égalité, droits
       économiques, droits sociaux, organisation des pouvoirs.
     </ReponseIndicateur>
+    <PredictionsIndicateur code="C3" />
     <p>Les familles marquées «&nbsp;droits et libertés&nbsp;» forment la page
       <NuxtLink :to="BASE">atteintes aux droits et libertés</NuxtLink>&nbsp;; les autres sont publiées ici sans y entrer.</p>
 

@@ -68,6 +68,7 @@ useSeoMeta({ title: 'Lois censurées pour atteinte aux droits et libertés', des
         pour la {{ l }}e législature<template v-if="l === '13'"> (depuis 2010)</template></template>.
       Les lois des législatures suivantes n'ont pas encore toutes 5 ans.
     </ReponseIndicateur>
+    <PredictionsIndicateur code="C2" />
     <p v-if="incompletes.length" class="avertissement" role="note"><strong>Partie QPC incomplète</strong> pour les
       {{ enumeration(incompletes) }} législatures&nbsp;: leurs lois n'ont pas toutes atteint 5 ans, et peuvent encore
       être censurées en QPC. Les points de ces législatures sont creux. Leur partie DC est complète.</p>

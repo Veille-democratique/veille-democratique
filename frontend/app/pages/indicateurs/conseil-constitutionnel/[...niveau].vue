@@ -96,6 +96,7 @@ useSeoMeta({ title: titre, description: () => `Décisions de conformité (DC) du
       </template>
       <template v-else>{{ periodeAffichee(legislature, annee) }}, aucune loi n'a été soumise au Conseil constitutionnel.</template>
     </ReponseIndicateur>
+    <PredictionsIndicateur v-if="!legislature" code="C1" />
 
     <div class="grille"><section aria-label="Graphique">
     <p v-if="!annee" class="invite">{{ invite }}</p>
