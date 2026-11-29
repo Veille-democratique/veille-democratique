@@ -93,14 +93,16 @@ DEFINITIONS = {
         "Unité : le groupement, lu dans l'article qui dit « … est dissous » ou « … sont dissous » (un "
         "décret peut en dissoudre plusieurs) ; nombre de décrets à côté ; nature (association, groupement"
         " de fait) telle qu'écrite dans le décret. Les dissolutions d'associations de supporters (article"
-        " L. 332-18 du code du sport) forment une série à part, jamais additionnée. Recours : décisions "
-        "du Conseil d'État en données ouvertes (depuis le 30 septembre 2021, donc décrets depuis 2021, "
-        "année 2021 incomplète), rattachées au décret attaqué par sa date puis par le nom du groupement ;"
-        " solution telle que publiée par la juridiction. Un décret compte comme suspendu si un juge des "
-        "référés a fait droit à la demande, annulé si une décision au fond l'a fait en tout ou partie, "
-        "confirmé si une décision au fond a rejeté la requête ; une décision dont le décret attaqué reste"
-        " ambigu n'est pas comptée. Le site ne classe pas les groupements selon leur orientation et ne "
-        "juge pas les motifs.",
+        " L. 332-18 du code du sport) forment une série à part, jamais additionnée. Motifs : alinéas de "
+        "l'article L. 212-1 que le décret invoque explicitement (visas, citation de l'article, « au sens "
+        "du », « sur le fondement des »), comptés par décret. Recours : décisions du Conseil d'État en "
+        "données ouvertes (depuis le 30 septembre 2021, donc décrets depuis 2021, année 2021 incomplète),"
+        " rattachées au décret attaqué par sa date puis par le nom du groupement ; solution telle que "
+        "publiée par la juridiction. Un décret compte comme suspendu si un juge des référés a fait droit "
+        "à la demande, annulé si une décision au fond l'a fait en tout ou partie, confirmé si une "
+        "décision au fond a rejeté la requête ; une décision dont le décret attaqué reste ambigu n'est "
+        "pas comptée. Le site ne classe pas les groupements selon leur orientation et ne juge pas les "
+        "motifs.",
         "Plan d'action du 29/11/2026, phase D ; docs/synthese/sources.md, fiche 1 ; réponses du porteur "
         "du 29/11/2026",
     ),

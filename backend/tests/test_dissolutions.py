@@ -333,3 +333,36 @@ def test_indicateur_ds():
     )  # fmt: skip
     assert ("1999", "groupements") not in v and ("2019", "decrets_attaques") not in v
     assert v[("2026", "groupements")] == (0, True) and v[("2021", "decrets_attaques")] == (0, True)
+
+
+@pytest.mark.parametrize(
+    ("visas", "attendu"),
+    [
+        # visas explicites (Soulèvements de la Terre, 21/06/2023)
+        (
+            "Vu le code de la sécurité intérieure, notamment le 1° de l'article L. 212-1 et l'article L. 212-1-1 ;",
+            ["1"],
+        ),
+        # citation partielle de l'article et conclusion plus complète (Blood and Honour Hexagone, 24/07/2019)
+        (
+            "Vu le code de la sécurité intérieure, notamment son article L. 212-1 ; Considérant qu'aux termes de "
+            "l'article L. 212-1 du code de la sécurité intérieure : « Sont dissous, par décret en conseil des ministres,"
+            " toutes les associations ou groupements de fait : […] 2° […] qui présentent, par leur forme et leur "
+            "organisation militaires, le caractère de groupes de combat ou de milices privées » ; Considérant [...] "
+            "il y a lieu de prononcer la dissolution sur le fondement des 2° et 6° de l'article L. 212-1 du code ;",
+            ["2", "6"],
+        ),
+        # citation seule (Ligue de défense noire africaine, 29/09/2021 : visas sans alinéa)
+        (
+            "Vu le code de la sécurité intérieure ; Considérant qu'aux termes de l'article L. 212-1 du code de la "
+            "sécurité intérieure : « Sont dissous […] : 1° Qui provoquent à des manifestations armées ; 6° […] qui, "
+            "soit provoquent ; 7° […] qui se livrent » ;",
+            ["1", "6", "7"],
+        ),
+        ("Vu la loi du 10 janvier 1936 sur les groupes de combat et milices privées ;", []),
+        # « L. 212-1-1 » n'est pas un alinéa
+        ("Vu le code de la sécurité intérieure, notamment son article L. 212-1-1 ;", []),
+    ],
+)
+def test_alineas_invoques(visas, attendu):
+    assert D.alineas(visas) == attendu

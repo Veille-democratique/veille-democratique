@@ -1700,7 +1700,7 @@ class Transformation:
             ]
             decret = DecretDissolution.objects.create(
                 nor=d["nor"], date=d["date_texte"], date_publication=d["date_publication"], titre=d["titre"],
-                fondement=d["fondement"], noms_lus=bool(groupes),
+                fondement=d["fondement"], noms_lus=bool(groupes), alineas=",".join(d["alineas"]),
                 **_trace(brut, cid, f"https://www.legifrance.gouv.fr/jorf/id/{cid}"),
             )  # fmt: skip
             GroupementDissous.objects.bulk_create(

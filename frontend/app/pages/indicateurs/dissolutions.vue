@@ -10,10 +10,14 @@ interface Groupement { nom: string; nature: string }
 interface Recours { numero: string; url: string; date: string; refere: boolean; formation: string; solution: string; rattachement: string; ecli: string }
 interface Decret {
   cid: string; date: string; date_publication: string | null; nor: string; titre: string; url: string
-  fondement: string; noms_lus: boolean; groupements: Groupement[]; recours: Recours[]
+  fondement: string; alineas: string[]; noms_lus: boolean; groupements: Groupement[]; recours: Recours[]
 }
 
-const { data: ds, error: e1 } = await useIndicateur('DS', 'annee')
+// Lignes utiles seulement (avertissement NUXT_E8006 : 69 Ko embarqués sinon) : valeurs non nulles, lignes
+// incomplètes, et la ligne « groupements » de chaque année (liste complète des années, zéros compris) ;
+// une valeur absente se lit 0 (nombre())
+const { data: ds, error: e1 } = await useIndicateur('DS', 'annee',
+  v => v.ventilation === 'groupements' || !!v.incomplet || Number(v.valeur) !== 0, 'page')
 const { data: decrets, error: e2 } = await useFetch<Decret[]>('/api/dissolutions', { key: 'dissolutions' })
 exigerDonnees(e1, e2)
 
@@ -24,7 +28,8 @@ const somme = (v: string) => annees.value.reduce((t, a) => t + n(a, v), 0)
 // Total du tableau des recours : années depuis 2021 seulement (données ouvertes du Conseil d'État)
 const sommeRecours = (v: string) => anneesRecours.value.reduce((t, a) => t + n(a, v), 0)
 const ANNEE_EN_COURS = aujourdhuiParis().slice(0, 4)
-const anneesRecours = computed(() => annees.value.filter(a => ds.value?.valeurs.some(x => x.periode === a && x.ventilation === 'decrets_attaques')))
+// Recours : décrets depuis 2021 (données ouvertes du Conseil d'État depuis le 30/09/2021 ; indicateurs/dissolutions.py)
+const anneesRecours = computed(() => annees.value.filter(a => a >= '2021'))
 // Nature non lue : décrets anciens dont les articles ne nomment pas les groupements (un groupement compté par décret)
 const nonLue = (a: string) => n(a, 'groupements') - n(a, 'groupements/association') - n(a, 'groupements/groupement de fait')
 const SERIES = computed(() => [
@@ -49,7 +54,22 @@ const nomGroupement = (g: Groupement) => g.nom ? guillemets(`« ${g.nom} »`) : 
 // pour que la liste filtrée compte ce que montre le nombre cliqué.
 type Nature = 'association' | 'groupement de fait' | 'non lue'
 type Issue = 'attaque' | 'suspendu' | 'annule' | 'confirme'
-interface Filtres { annee?: string; depuis?: string; nature?: Nature; recours?: Issue }
+// Motifs : alinéas de l'article L. 212-1 du code de la sécurité intérieure, tels que les décrets les citent
+// (texte relevé dans les décrets de la série le 29/11/2026 ; le 4° n'est invoqué par aucun d'eux)
+const ALINEAS = [
+  { n: '1', court: 'Manifestations armées, agissements violents', texte: "Qui provoquent à des manifestations armées ou à des agissements violents à l'encontre des personnes ou des biens" },
+  { n: '2', court: 'Groupe de combat, milice privée', texte: "qui présentent, par leur forme et leur organisation militaires, le caractère de groupes de combat ou de milices privées" },
+  { n: '3', court: 'Intégrité du territoire, forme républicaine', texte: "dont l'objet ou l'action tend à porter atteinte à l'intégrité du territoire national ou à attenter par la force à la forme républicaine du Gouvernement" },
+  { n: '4', court: '', texte: '' },
+  { n: '5', court: 'Collaboration avec l’ennemi', texte: "qui ont pour but soit de rassembler des individus ayant fait l'objet de condamnation du chef de collaboration avec l'ennemi, soit d'exalter cette collaboration" },
+  { n: '6', court: 'Discrimination, haine, violence', texte: "qui, soit provoquent à la discrimination, à la haine ou à la violence envers une personne ou un groupe de personnes à raison de leur origine ou de leur appartenance ou de leur non-appartenance à une ethnie, une nation, une race ou une religion déterminée, soit propagent des idées ou théories tendant à justifier ou encourager cette discrimination, cette haine ou cette violence" },
+  { n: '7', court: 'Terrorisme', texte: "qui se livrent, sur le territoire français ou à partir de ce territoire, à des agissements en vue de provoquer des actes de terrorisme en France ou à l'étranger" },
+] as const
+// Colonnes : alinéas invoqués au moins une fois ; années depuis la première invocation lue (code de 2012)
+const alineasCites = computed(() => ALINEAS.filter(a => somme(`decrets/alinea_${a.n}`) > 0))
+const anneesMotifs = computed(() => annees.value.filter(a => a >= '2012'))
+const motifs = (d: Decret) => d.alineas.length ? d.alineas.map(a => `${a}°`).join(', ') : (d.fondement === 'loi_1936' ? 'loi de 1936 (non découpée en alinéas)' : '—')
+interface Filtres { annee?: string; depuis?: string; nature?: Nature; recours?: Issue; alinea?: string }
 const route = useRoute()
 const q = (k: string) => typeof route.query[k] === 'string' ? route.query[k] as string : undefined
 const filtres = computed<Filtres>(() => ({
@@ -57,6 +77,7 @@ const filtres = computed<Filtres>(() => ({
   depuis: q('depuis'),
   nature: (['association', 'groupement de fait', 'non lue'] as const).find(x => x === q('nature')),
   recours: (['attaque', 'suspendu', 'annule', 'confirme'] as const).find(x => x === q('recours')),
+  alinea: ALINEAS.find(a => a.n === q('alinea'))?.n,
 }))
 const vers = (f: Filtres) => ({ query: Object.fromEntries(Object.entries(f).filter(([, v]) => v)), hash: '#decrets' })
 const avec = (f: Filtres) => vers({ ...f })
@@ -69,6 +90,7 @@ const actifs = computed(() => {
   if (f.depuis) res.push({ nom: `depuis ${f.depuis}`, sans: { ...f, depuis: undefined } })
   if (f.nature) res.push({ nom: NOMS_NATURE[f.nature], sans: { ...f, nature: undefined } })
   if (f.recours) res.push({ nom: `décrets ${NOMS_ISSUE[f.recours]}`, sans: { ...f, recours: undefined } })
+  if (f.alinea) res.push({ nom: `motif ${f.alinea}°`, sans: { ...f, alinea: undefined } })
   return res
 })
 const issues = (d: Decret) => {
@@ -86,6 +108,7 @@ const filtres_ok = (d: Decret) => {
   return (!f.annee || d.date.startsWith(f.annee)) && (!f.depuis || d.date >= f.depuis)
     && (!f.nature || d.groupements.some(g => natureDe(g) === f.nature))
     && (!f.recours || issues(d).has(f.recours))
+    && (!f.alinea || d.alineas.includes(f.alinea))
 }
 const listes = computed(() => principaux.value.filter(filtres_ok))
 const groupementsListes = computed(() => listes.value.reduce((t, d) => t + d.groupements.filter(g => !filtres.value.nature || natureDe(g) === filtres.value.nature).length, 0))
@@ -138,6 +161,36 @@ useSeoMeta({ title: "Dissolutions d'associations et de groupements", description
         <td class="nombre"><LienNombre :n="somme('decrets')" :to="avec({})" quoi="filtrer les décrets" /></td></tr></tfoot>
     </TableauDefilant>
 
+    <h2 id="motifs">Motifs invoqués</h2>
+    <p>Chaque décret dit sur quels alinéas de l'article L. 212-1 du code de la sécurité intérieure il s'appuie&nbsp;:
+      dans ses visas, dans sa citation de l'article, ou en concluant «&nbsp;sur le fondement des…&nbsp;». Un décret
+      invoque souvent plusieurs alinéas&nbsp;: les colonnes ne s'additionnent pas. Avant 2012, les décrets visent la loi de
+      1936, qui n'est pas découpée de la même façon.</p>
+    <TableauDefilant id="motifs-donnees" libelle="Motifs invoqués par année">
+      <caption>Décrets de dissolution par alinéa de l'article L. 212-1 invoqué, par année du décret</caption>
+      <thead><tr><th>Année</th><th class="nombre">Décrets</th>
+        <th v-for="a in alineasCites" :key="a.n" class="nombre" :title="a.court">{{ a.n }}°<br><span class="source">{{ a.court }}</span></th></tr></thead>
+      <tbody>
+        <tr v-for="a in anneesMotifs" :key="a">
+          <td>{{ a }}<span v-if="incomplete(a)" class="source"> (en cours)</span></td>
+          <td class="nombre"><LienNombre :n="n(a, 'decrets')" :to="avec({ annee: a })" quoi="filtrer les décrets" /></td>
+          <td v-for="x in alineasCites" :key="x.n" class="nombre"><LienNombre :n="n(a, `decrets/alinea_${x.n}`)" :to="avec({ annee: a, alinea: x.n })" quoi="filtrer les décrets" /></td>
+        </tr>
+      </tbody>
+      <tfoot><tr><th scope="row">Total depuis 2012</th>
+        <td class="nombre"><LienNombre :n="anneesMotifs.reduce((t, a) => t + n(a, 'decrets'), 0)" :to="avec({ depuis: '2012' })" quoi="filtrer les décrets" /></td>
+        <td v-for="x in alineasCites" :key="x.n" class="nombre"><LienNombre :n="somme(`decrets/alinea_${x.n}`)" :to="avec({ alinea: x.n })" quoi="filtrer les décrets" /></td></tr></tfoot>
+    </TableauDefilant>
+    <details class="alineas">
+      <summary>Texte des alinéas, tel que les décrets le citent</summary>
+      <dl>
+        <template v-for="a in alineasCites" :key="a.n"><dt>{{ a.n }}°</dt><dd>« {{ a.texte }} »</dd></template>
+      </dl>
+      <p class="source">Les associations et groupements de fait « qui » répondent à l'un de ces alinéas « sont dissous, par
+        décret en conseil des ministres » (article L. 212-1). La loi du 24 août 2021 a modifié l'article&nbsp;; le texte
+        ci-dessus est celui que citent les décrets récents. Le 4° n'est invoqué par aucun décret de la série.</p>
+    </details>
+
     <h2 id="recours">Recours devant le Conseil d'État</h2>
     <p>Les décisions du Conseil d'État sont publiées en données ouvertes depuis le
       30 septembre 2021&nbsp;: les recours ne sont donc comptés que pour les décrets depuis 2021, et 2021 est
@@ -179,13 +232,13 @@ useSeoMeta({ title: "Dissolutions d'associations et de groupements", description
     </div>
     <TableauDefilant libelle="Décrets de dissolution">
       <caption>Décrets de dissolution d'associations et de groupements de fait depuis 2000</caption>
-      <thead><tr><th>Date du décret</th><th>Groupements dissous</th><th>Fondement</th><th>Recours devant le Conseil d'État</th></tr></thead>
+      <thead><tr><th>Date du décret</th><th>Groupements dissous</th><th>Fondement et motifs</th><th>Recours devant le Conseil d'État</th></tr></thead>
       <tbody>
         <tr v-if="!listes.length"><td colspan="4">Aucun décret ne correspond à ces filtres.</td></tr>
         <tr v-for="d in listes" :key="d.cid">
           <td><a :href="d.url" rel="external">{{ dateCourte(d.date) }}</a></td>
           <td><span v-for="(g, i) in d.groupements" :key="i" class="groupement">{{ nomGroupement(g) }}<span v-if="g.nature" class="source"> ({{ NATURES[g.nature] }})</span></span></td>
-          <td class="source">{{ FONDEMENTS[d.fondement] }}</td>
+          <td class="source">{{ FONDEMENTS[d.fondement] }}<template v-if="d.alineas.length"><br>motifs&nbsp;: <span class="motifs">{{ motifs(d) }}</span></template></td>
           <td><span v-for="r in d.recours" :key="r.numero + r.date" class="groupement"><a v-if="r.url" :href="r.url" rel="external" :title="`Décision n° ${r.numero} sur Légifrance`">{{ issue(r) }}</a><template v-else>{{ issue(r) }}</template> <span class="source">(n°&nbsp;{{ r.numero }})</span></span>
             <span v-if="!d.recours.length" class="source">aucune décision publiée{{ d.date < '2021-10-01' ? ' (données ouvertes depuis le 30/09/2021)' : '' }}</span></td>
         </tr>
@@ -225,6 +278,10 @@ useSeoMeta({ title: "Dissolutions d'associations et de groupements", description
 
 <style scoped>
 .groupement { display: block; }
+.motifs { color: var(--encre); white-space: nowrap; }
+.alineas { margin: .6rem 0 1rem; max-width: 50rem; }
+.alineas dt { font-weight: 600; margin-top: .4rem; }
+.alineas dd { margin: 0; }
 .filtres-actifs { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin: .6rem 0 0; }
 .filtre { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .6rem; border: 1px solid var(--accent);
   border-radius: .4rem; background: var(--accent-clair); color: var(--accent); text-decoration: none; min-height: 2rem; }

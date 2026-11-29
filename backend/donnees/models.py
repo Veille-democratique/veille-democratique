@@ -687,6 +687,10 @@ class DecretDissolution(FaitSource):
     date_publication = models.DateField(null=True, blank=True)
     titre = models.TextField()
     fondement = models.CharField(max_length=10, choices=Fondement.choices, help_text="Lu dans les visas")
+    alineas = models.CharField(
+        max_length=20, blank=True,
+        help_text="Alinéas de l'article L. 212-1 invoqués (motifs), ex. « 1,6 » ; vide hors de ce code",
+    )  # fmt: skip
     noms_lus = models.BooleanField(
         default=True,
         help_text="Faux si aucun article ne nomme les groupements (décrets anciens) : un seul compté",

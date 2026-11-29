@@ -2,7 +2,6 @@
 // expression : chaque nombre des tableaux mène aux extraits qu'il compte (relecture du porteur du 20/11/2026).
 import { CLASSES, NOMS_CATEGORIES, lireCategorie, type CategorieOrateur, type Classe } from '~/utils/listes'
 
-export { NOMS_CATEGORIES, type CategorieOrateur }
 
 export type OrateurFiltre = 'gouvernement' | 'interruptions'
 export interface FiltresExtraits {

@@ -719,6 +719,7 @@ class DecretDissolutionSortie(Schema):
     titre: str
     url: str
     fondement: str
+    alineas: list[str]
     noms_lus: bool
     groupements: list[GroupementSortie]
     recours: list[RecoursSortie]

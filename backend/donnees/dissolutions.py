@@ -67,6 +67,33 @@ def fondement(visas: str) -> str:
     return ""
 
 
+_ALINEA = re.compile(r"\b([1-7])°")
+_VISA_CSI = re.compile(
+    r"Vu le code de la sécurité intérieure[^;]*?((?:\b[1-7]°[^;]*?)+)de l.article L\.\s?212-1"
+)
+_CITATION = re.compile(r"Considérant qu.aux termes de l.article L\.\s?212-1[^«]*«\s*Sont dissous(.*?)»")
+_MENTION = re.compile(
+    r"(?:au sens|sur le fondement|en application) (?:du|des) "
+    r"((?:[1-7]°(?:,| et| ou)? ?)+)de l.article L\.\s?212-1"
+)
+
+
+def alineas(visas: str) -> list[str]:
+    """Alinéas de l'article L. 212-1 que le décret invoque explicitement (motifs de la dissolution) : union
+    des visas (« notamment les 6° et 7° de l'article L. 212-1 »), de la citation de l'article dans un
+    considérant (« Sont dissous […] : 1° … ; 6° […] », où seuls les alinéas retenus sont cités) et des phrases
+    « au sens du », « sur le fondement des », « en application du ». Règle du 29/11/2026, contrôlée sur la
+    liste du ministère de l'Intérieur (avis AN n° 471) : 23 décrets sur 23."""
+    trouves: set[str] = set()
+    if m := _VISA_CSI.search(visas):
+        trouves |= set(_ALINEA.findall(m.group(1)))
+    if m := _CITATION.search(visas):
+        trouves |= set(_ALINEA.findall(m.group(1)))
+    for m in _MENTION.finditer(visas):
+        trouves |= set(_ALINEA.findall(m.group(1)))
+    return sorted(trouves)
+
+
 def lire_decret(xml: str) -> dict:
     """Version d'un texte du fonds JORF : identifiant, NOR, dates, titre, fondement lu dans les visas."""
     return {
@@ -76,6 +103,7 @@ def lire_decret(xml: str) -> dict:
         "date_publication": _date(_champ(xml, "DATE_PUBLI")),
         "titre": _champ(xml, "TITREFULL"),
         "fondement": fondement(_champ(xml, "VISAS")),
+        "alineas": alineas(_champ(xml, "VISAS")) if fondement(_champ(xml, "VISAS")) == "csi" else [],
     }
 
 

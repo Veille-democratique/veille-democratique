@@ -19,6 +19,7 @@ from donnees.models import DecretDissolution, RecoursDissolution
 
 DEBUT = 2000  # réponse du porteur du 29/11/2026 : repérage complet vérifié depuis 2000
 DEBUT_RECOURS = 2021  # données ouvertes du Conseil d'État depuis le 30/09/2021
+ALINEAS = ["1", "2", "3", "4", "5", "6", "7"]  # article L. 212-1 du code de la sécurité intérieure
 PERIODE = "annee"
 
 
@@ -49,6 +50,8 @@ def resultats(decrets, recours, aujourdhui: dt.date) -> list[dict]:
             continue
         c["decrets"] += 1
         c["groupements"] += len(groupements)
+        for a in filter(None, d.alineas.split(",")):
+            c[f"decrets/alinea_{a}"] += 1
         for g in groupements:
             if g.nature:
                 c[f"groupements/{g.nature}"] += 1
@@ -72,6 +75,7 @@ def resultats(decrets, recours, aujourdhui: dt.date) -> list[dict]:
     lignes = []
     ventilations = ["groupements", "decrets", "groupements/association", "groupements/groupement de fait"]
     ventilations += ["groupements_sport", "decrets_sport"]
+    ventilations += [f"decrets/alinea_{a}" for a in ALINEAS]
     recours_v = ["decrets_attaques", "decrets_suspendus", "decrets_annules", "decrets_confirmes"]
     for annee, c in comptes.items():
         en_cours = annee == aujourdhui.year
@@ -108,6 +112,7 @@ def detail(decrets) -> list[dict]:
                 "titre": d.titre,
                 "url": d.url_source,
                 "fondement": d.fondement,
+                "alineas": [a for a in d.alineas.split(",") if a],
                 "noms_lus": d.noms_lus,
                 "groupements": [{"nom": g.nom, "nature": g.nature} for g in d.groupements.all()],
                 "recours": [

@@ -66,7 +66,7 @@ const option = computed(() => {
       : { type: 'value', min: 0, ...(props.decimales ? {} : { minInterval: 1 }), ...style.value.axe },
     series: props.series.map(s => props.courbes
       ? { type: 'line', name: s.nom, data: s.valeurs, symbol: 'circle', symbolSize: 8, lineStyle: { width: 2 },
-          triggerLineEvent: true, cursor: curseur(s),
+          triggerEvent: true, cursor: curseur(s),
           itemStyle: { color: s.couleur ? palette[s.couleur] : undefined, borderColor: style.value.fond, borderWidth: 2 },
           emphasis: { focus: 'series' } }
       : {

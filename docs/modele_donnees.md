@@ -294,3 +294,7 @@ Calcul `indicateurs/dissolutions.py`, définition datée dans `indicateurs/calcu
 
 Source nouvelle **JADE** (fonds de jurisprudence administrative de la DILA, celui de Légifrance), filtrée comme le JORF : seules les décisions du Conseil d'État qui parlent de dissolution et citent l'article L. 212-1 sont gardées (identifiant `CETATEXT…`) ; archive supprimée après intégration (migration `collecte` 0009). La transformation rattache chaque `RecoursDissolution` à sa décision JADE par le numéro de dossier et la date, et met dans `url_source` l'adresse `https://www.legifrance.gouv.fr/ceta/id/CETATEXT…` (vide si JADE ne publie pas la décision). Aucun champ nouveau. Mesure du 29/11/2026 : 22 décisions sur 22 retrouvées dans le stock JADE du 08/11/2026.
 
+### 8.6 Motifs invoqués (29/11/2026)
+
+Champ nouveau **`DecretDissolution.alineas`** (migration `donnees` 0019) : alinéas de l'article L. 212-1 du code de la sécurité intérieure que le décret invoque explicitement, séparés par des virgules (« 1,6 »), vide hors de ce code (loi de 1936, code du sport). Règle (`donnees/dissolutions.alineas`) : union des alinéas cités dans les visas, dans la citation de l'article par un considérant (où seuls les alinéas retenus sont cités) et dans les phrases « au sens du », « sur le fondement des », « en application du ». Contrôle sur la liste du ministère de l'Intérieur (avis AN n° 471) : 23 décrets sur 23 ; les 46 décrets pris sur le code de la sécurité intérieure ont au moins un alinéa lu. Ventilations nouvelles de DS : `decrets/alinea_1` à `decrets/alinea_7`, par année.
+
