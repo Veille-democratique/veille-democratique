@@ -7,6 +7,10 @@ const props = defineProps<{ code: string }>()
 const p = computed(() => predictionDe(props.code))
 const signe = computed(() => p.value ? signeDe(p.value.signe) : null)
 const titre = `predictions-${props.code}`
+// Phrase de comparaison de la synthèse (phase C, 29/11/2026) : même calcul que la carte de /synthese
+const { cartes } = await useCartesSynthese([props.code])
+const observe = computed(() => cartes.value[props.code]?.constat ?? '')
+const mesure = computed(() => cartes.value[props.code]?.mesure ?? '')
 </script>
 
 <template>
@@ -20,9 +24,13 @@ const titre = `predictions-${props.code}`
       <dd>{{ p.sinon }}.</dd>
       <dt>Ce qui peut faire varier la série</dt>
       <dd>{{ p.confondants.join(' ; ') }}.</dd>
+      <template v-if="observe">
+        <dt>Observé</dt>
+        <dd>{{ mesure }}.<br>{{ observe }}</dd>
+      </template>
     </dl>
     <p class="source">Prédictions écrites avant de lire les données nouvelles (version {{ VERSION_PREDICTIONS.version }}
-      du {{ dateFr(VERSION_PREDICTIONS.date) }}). Le site ne conclut pas&nbsp;: comparez-les à la série ci-dessous.
+      du {{ dateFr(VERSION_PREDICTIONS.date) }}). Le site ne conclut pas&nbsp;: comparez-les à ce qui est observé et à la série ci-dessous.
       <NuxtLink :to="`/synthese#${p.signe.toLowerCase()}`">Tous les indicateurs de ce signe</NuxtLink>.</p>
   </section>
 </template>
