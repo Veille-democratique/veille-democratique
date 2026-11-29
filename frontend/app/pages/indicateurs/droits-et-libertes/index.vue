@@ -13,6 +13,8 @@ function ouvrir(i: number, serie?: number, controle?: string) {
   const query = { ...(controle && { controle }), ...(serie != null && SERIES[serie] && SERIES[serie]!.serie !== PROBABLES && { serie: SERIES[serie]!.serie }) }
   navigateTo({ path: `${BASE}/${LEGS[i]}`, query })
 }
+// Initiale en minuscule, sauf sigle (« QPC dont… » restait « qPC », épreuve de lecture du 29/11/2026)
+const minusculeInitiale = (t: string) => /^\p{Lu}{2}/u.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1)
 const CITE = 'decision_cite_loi', PROBABLES = 'avec_rattachements_probables'
 const SERIES = [
   { serie: CITE, nom: 'QPC dont la décision cite la loi', couleur: 'principale' as const },
@@ -142,7 +144,7 @@ useSeoMeta({ title: 'Lois censurées pour atteinte aux droits et libertés', des
       <caption>Lois censurées pour atteinte aux droits et libertés, DC et QPC séparément (effectifs, part et marge à 95&nbsp;%)</caption>
       <thead>
         <tr><th rowspan="2">Législature</th><th colspan="2">DC, parmi les lois déférées</th><th colspan="2">DC, parmi les lois promulguées</th>
-          <th v-for="s in SERIES" :key="s.serie" colspan="2">QPC à 5 ans, {{ s.nom.charAt(0).toLowerCase() + s.nom.slice(1) }}</th></tr>
+          <th v-for="s in SERIES" :key="s.serie" colspan="2">QPC à 5 ans, {{ minusculeInitiale(s.nom) }}</th></tr>
         <tr><th class="nombre">Lois</th><th class="nombre">Part (marge)</th><th class="nombre">Lois</th><th class="nombre">Part (marge)</th>
           <template v-for="s in SERIES" :key="s.serie"><th class="nombre">Lois</th><th class="nombre">Part (marge)</th></template></tr>
       </thead>

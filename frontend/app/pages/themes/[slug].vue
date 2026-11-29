@@ -65,7 +65,7 @@ useSeoMeta({ title: () => `Thème « ${t.value?.libelle ?? ''} »`, descriptio
     </TableauDefilant>
     <p class="source">Thèmes&nbsp;: Sénat (<a href="https://data.senat.fr/dosleg/" rel="external">data.senat.fr</a>, Licence ouverte), rattachés par le
       numéro de la loi. 49.3 et motions&nbsp;: dossiers législatifs de l'Assemblée nationale&nbsp;; décisions&nbsp;: fonds CONSTIT (DILA)
-      (<NuxtLink to="/methodologie">méthodologie</NuxtLink>). Cavaliers&nbsp;: articles comptés par l'indicateur «&nbsp;
+      (<NuxtLink to="/methodologie">méthodologie</NuxtLink>). Cavaliers&nbsp;: articles comptés par l'indicateur
       «&nbsp;<NuxtLink to="/indicateurs/conseil-constitutionnel/cavaliers">Cavaliers législatifs</NuxtLink>&nbsp;»&nbsp;; censures en QPC&nbsp;: lois comptées par l'indicateur
       «&nbsp;<NuxtLink to="/indicateurs/droits-et-libertes/censures-qpc-sans-controle-prealable">Lois censurées sans contrôle préalable</NuxtLink>&nbsp;», le rattachement probable
       venant de l'historique des articles sur Légifrance quand la décision ne désigne pas la loi.</p>
