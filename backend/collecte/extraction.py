@@ -221,6 +221,44 @@ def objets_jorf_dissolutions(chemin: Path) -> Iterator[tuple[str, dict]]:
                     yield article.group(1), {"xml": xml}
 
 
+# ---------- Ordonnances de l'article 38 (phase D, docs/synthese/sources.md, fiche 2) ----------
+# Filtre large : toutes les versions de textes de nature ORDONNANCE, et les articles de loi qui parlent de
+# ratifier une ordonnance ou habilitent le Gouvernement à en prendre ; fondement (article 38 ou 74-1) et
+# ratifications lus à la transformation (donnees/ordonnances.py). Volume mesuré sur le stock du 08/11/2026 :
+# 3 343 ordonnances et 1 441 articles, 40 Mo de XML.
+
+_HABILITATION = re.compile(r"(?:prendre|légiférer)\s+par\s+(?:voie\s+d.)?ordonnances?", re.IGNORECASE)
+
+
+def article_loi_ordonnances(xml: str) -> bool:
+    """Article d'une loi qui parle de ratifier une ordonnance, ou qui habilite le Gouvernement à en
+    prendre."""
+    if 'nature="LOI"' not in xml:
+        return False
+    return ("ratifi" in xml and "rdonnance" in xml) or bool(_HABILITATION.search(xml))
+
+
+def objets_jorf_ordonnances(chemin: Path) -> Iterator[tuple[str, dict]]:
+    """Fonds JORF lu en flux (comme objets_jorf_dissolutions) : versions des ordonnances et articles de loi
+    retenus par article_loi_ordonnances."""
+    with tarfile.open(chemin, "r|gz") as archive:
+        for membre in archive:
+            archive.members = []  # voir objets_jorf_dissolutions
+            if not membre.isfile():
+                continue
+            texte, article = _VERSION_JORF.search(membre.name), _ARTICLE_JORF.search(membre.name)
+            if not (texte or article):
+                continue
+            fichier = archive.extractfile(membre)
+            if fichier is None:
+                continue
+            xml = fichier.read().decode("utf-8", "replace")
+            if texte and "<NATURE>ORDONNANCE</NATURE>" in xml:
+                yield texte.group(1), {"xml": xml}
+            elif article and article_loi_ordonnances(xml):
+                yield article.group(1), {"xml": xml}
+
+
 def objets_jade_dissolutions(chemin: Path) -> Iterator[tuple[str, dict]]:
     """Fonds JADE (tar.gz de la DILA), lu en flux : décisions du Conseil d'État qui parlent de dissolution et
     citent l'article L. 212-1 (identifiant CETATEXT…, adresse Légifrance des recours)."""

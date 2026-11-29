@@ -18,6 +18,7 @@ from .extraction import (
     objets_csv_senat,
     objets_jade_dissolutions,
     objets_jorf_dissolutions,
+    objets_jorf_ordonnances,
     objets_senateurs,
     texte_pdf,
 )
@@ -184,9 +185,11 @@ def collecter_fonds_dila(source: str) -> list[Collecte]:
     for nom in a_traiter:
         collecte, chemin = telecharger(source, url + nom)
         if chemin is not None:
-            extraire = {Source.JORF: objets_jorf_dissolutions, Source.JADE: objets_jade_dissolutions}.get(
-                source, objets_archive_dila
-            )
+            extraire = {
+                Source.JORF: objets_jorf_dissolutions,
+                Source.JADE: objets_jade_dissolutions,
+                Source.JORF_ORDONNANCES: objets_jorf_ordonnances,
+            }.get(source, objets_archive_dila)
             try:
                 _finaliser(collecte, enregistrer(collecte, extraire(chemin)))
             except Exception as erreur:  # noqa: BLE001

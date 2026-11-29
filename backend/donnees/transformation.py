@@ -29,6 +29,7 @@ from . import (
     correspondance,
     dissolutions,
     lois_anciennes,
+    ordonnances,
     qpc,
     site_cc,
     tables_cc,
@@ -38,6 +39,7 @@ from .censures import MOTIFS_MODELE, REGLES_VERSION, censures, normaliser
 from .models import (
     AppartenanceGroupe,
     AppartenanceGroupeSenat,
+    ArticleLoiOrdonnances,
     Censure,
     ClassementCensure,
     ClassementTable,
@@ -62,6 +64,7 @@ from .models import (
     MembreConseil,
     ModeRattachement,
     MotionCensure,
+    Ordonnance,
     PresenceDecision,
     RecoursDissolution,
     RubriqueTable,
@@ -207,6 +210,9 @@ def _par_uid_archive_recente(source: str, cle: str) -> dict[str, tuple[Enregistr
 # Faits supprimés puis recréés à chaque transformation, dans cet ordre (dépendances d'abord)
 FAITS_RECONSTRUITS = (
     Gouvernement,  # contexte des 49.3 et des motions (phase C, 29/11/2026)
+    # ordonnances de l'article 38 (phase D, fiche 2, 29/11/2026)
+    Ordonnance,
+    ArticleLoiOrdonnances,
     # dissolutions administratives (phase D, 29/11/2026)
     RecoursDissolution,
     GroupementDissous,
@@ -1773,6 +1779,79 @@ class Transformation:
         self.rapport.comptes["recours_dissolution"] = RecoursDissolution.objects.count()
         self.rapport.comptes["recours_dissolution_sans_decret"] = sans_decret
 
+    def ordonnances(self):
+        """Ordonnances publiées depuis la Constitution de 1958 (fonds JORF), articles de loi qui les ratifient
+        ou habilitent le Gouvernement à en prendre, et première ratification expresse de chacune
+        (donnees/ordonnances.py ; docs/synthese/sources.md, fiche 2)."""
+        par_numero = defaultdict(list)
+        articles = []
+        for brut in _bruts(Source.JORF_ORDONNANCES, "xml"):
+            cid = brut.identifiant_source
+            if cid.startswith("JORFARTI"):
+                a = ordonnances.lire_article(brut.contenu["xml"])
+                if a["ratifiees"] or a["habilite"]:
+                    articles.append((brut, a))
+                continue
+            o = ordonnances.lire_ordonnance(brut.contenu["xml"])
+            # ordonnances de juges (sans numéro) et textes antérieurs à 1958 : hors série
+            if not o["numero"] or o["date_texte"] is None or o["date_texte"] < ordonnances.CONSTITUTION_1958:
+                continue
+            par_numero[o["numero"]].append(
+                Ordonnance(
+                    numero=o["numero"], nor=o["nor"], date=o["date_texte"],
+                    date_publication=o["date_publication"], titre=o["titre"], fondement=o["fondement"],
+                    **_trace(brut, cid, f"https://www.legifrance.gouv.fr/jorf/id/{cid}"),
+                )
+            )  # fmt: skip
+        # même numéro publié deux fois (rectificatif au NOR terminé par « Z » ou « F », sans visa ; texte
+        # publié deux fois) : le texte qui porte le visa de la Constitution, sinon le premier publié, est
+        # gardé (mesure du 29/11/2026 : 89 doublons, tous dans ce cas)
+        doublons = 0
+        for numero, liste in par_numero.items():
+            if len(liste) > 1:
+                liste.sort(
+                    key=lambda x: (not x.fondement, x.date_publication or dt.date.max, x.identifiant_source)
+                )
+                doublons += len(liste) - 1
+                par_numero[numero] = liste[:1]
+        Ordonnance.objects.bulk_create([o for liste in par_numero.values() for o in liste])
+        ArticleLoiOrdonnances.objects.bulk_create(
+            [
+                ArticleLoiOrdonnances(
+                    loi_cid=a["loi_cid"], loi_numero=a["loi_numero"], loi_date=a["loi_date"],
+                    loi_titre=a["loi_titre"], article=a["article"], habilite=a["habilite"],
+                    ratifie=bool(a["ratifiees"]),
+                    **_trace(brut, brut.identifiant_source,
+                             f"https://www.legifrance.gouv.fr/jorf/article_jo/{brut.identifiant_source}"),
+                )
+                for brut, a in articles
+            ]
+        )  # fmt: skip
+        objets = {x.identifiant_source: x for x in ArticleLoiOrdonnances.objects.all()}
+        inconnues, ratifiees = set(), {}
+
+        # première ratification : la loi la plus ancienne, jamais antérieure à l'ordonnance
+        def ordre(x):
+            return (x[1]["loi_date"] or dt.date.max, x[0].identifiant_source)
+
+        for brut, a in sorted(articles, key=ordre):
+            for numero in a["ratifiees"]:
+                candidates = par_numero.get(numero, [])
+                if not candidates:
+                    inconnues.add(numero)
+                    continue
+                o = candidates[0]
+                if o.pk not in ratifiees and (a["loi_date"] is None or a["loi_date"] >= o.date):
+                    ratifiees[o.pk] = objets[brut.identifiant_source]
+        for pk, article in ratifiees.items():
+            Ordonnance.objects.filter(pk=pk).update(ratification=article)
+        self.rapport.comptes["ordonnances"] = Ordonnance.objects.count()
+        self.rapport.comptes["ordonnances_ratifiees"] = len(ratifiees)
+        self.rapport.comptes["ordonnances_doublons"] = doublons
+        self.rapport.comptes["articles_loi_ordonnances"] = len(articles)
+        # numéros cités sans ordonnance connue : lacunes du stock avant 2000, ordonnances de 1958 (article 92)
+        self.rapport.comptes["ratifications_sans_ordonnance"] = len(inconnues)
+
     @transaction.atomic
     def executer(self) -> Rapport:
         liens = self.detacher_groupes()
@@ -1793,6 +1872,7 @@ class Transformation:
         self.tables_cc()
         self.classements_c1()
         self.dissolutions()
+        self.ordonnances()
         return self.rapport
 
 

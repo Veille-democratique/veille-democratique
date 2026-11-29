@@ -24,6 +24,9 @@ class Source(models.TextChoices):
     # adresse Légifrance (CETATEXT) des décisions du Conseil d'État sur les dissolutions (demande du
     # porteur du 29/11/2026) : fonds JADE de la DILA, filtré comme le JORF
     JADE = "JADE", "DILA — JADE (décisions du Conseil d'État sur les dissolutions)"
+    # ordonnances de l'article 38 (phase D, fiche 2, 29/11/2026) : même fonds que JORF, filtre à part
+    # (ordonnances, articles de loi qui les ratifient ou habilitent le Gouvernement à les prendre)
+    JORF_ORDONNANCES = "JORF_ORDONNANCES", "DILA — JORF (ordonnances, ratifications et habilitations)"
 
 
 class Collecte(models.Model):

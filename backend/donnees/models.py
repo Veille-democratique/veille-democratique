@@ -782,3 +782,63 @@ class RecoursDissolution(FaitSource):
 
     def __str__(self):
         return f"CE n° {self.numero} du {self.date_lecture:%d/%m/%Y}"
+
+
+# ---------- Ordonnances de l'article 38 (phase D, docs/synthese/sources.md, fiche 2, 29/11/2026) ----------
+
+
+class ArticleLoiOrdonnances(FaitSource):
+    """Article d'une loi publiée au Journal officiel qui ratifie des ordonnances ou habilite le Gouvernement à
+    en prendre (fonds JORF de la DILA). `identifiant_source` = identifiant de l'article (JORFARTI…)."""
+
+    loi_cid = models.CharField(max_length=20, help_text="Identifiant de la loi au JO (JORFTEXT…)")
+    loi_numero = models.CharField(max_length=20, blank=True)
+    loi_date = models.DateField(null=True, blank=True, help_text="Date de la loi (signature)")
+    loi_titre = models.TextField(blank=True)
+    article = models.CharField(max_length=20, blank=True, help_text="Numéro de l'article")
+    habilite = models.BooleanField(
+        help_text="L'article autorise le Gouvernement à « prendre par ordonnances » des mesures"
+    )
+    ratifie = models.BooleanField(
+        help_text="Une phrase de l'article dit « est ratifiée » ou « sont ratifiées »"
+    )
+
+    class Meta:
+        ordering = ["loi_date", "loi_cid", "identifiant_source"]
+        constraints = [
+            models.UniqueConstraint(fields=["identifiant_source"], name="article_loi_ordonnances_unique")
+        ]
+
+    def __str__(self):
+        return f"article {self.article} de la loi n° {self.loi_numero}"
+
+
+class Ordonnance(FaitSource):
+    """Ordonnance publiée au Journal officiel (fonds JORF de la DILA), avec sa première ratification expresse
+    lue dans un article de loi. `identifiant_source` = identifiant du texte (JORFTEXT…)."""
+
+    class Fondement(models.TextChoices):
+        ARTICLE_38 = "38", "article 38 de la Constitution"
+        ARTICLE_74_1 = "74-1", "article 74-1 de la Constitution (outre-mer, série à part)"
+        AUTRE = "", "autre ou non lu (jamais compté)"
+
+    numero = models.CharField(max_length=20)
+    nor = models.CharField(max_length=20, blank=True)
+    date = models.DateField(help_text="Date de l'ordonnance")
+    date_publication = models.DateField(null=True, blank=True)
+    titre = models.TextField()
+    fondement = models.CharField(
+        max_length=5, choices=Fondement.choices, blank=True, help_text="Lu dans le visa de la Constitution"
+    )
+    ratification = models.ForeignKey(
+        ArticleLoiOrdonnances, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="ordonnances_ratifiees",
+        help_text="Premier article de loi qui la ratifie expressément ; vide si non ratifiée",
+    )  # fmt: skip
+
+    class Meta:
+        ordering = ["date", "numero"]
+        constraints = [models.UniqueConstraint(fields=["identifiant_source"], name="ordonnance_unique")]
+
+    def __str__(self):
+        return f"ordonnance n° {self.numero}"

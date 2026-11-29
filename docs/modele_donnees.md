@@ -306,3 +306,48 @@ Réponse du porteur du 29/11/2026 : des faits seuls, sans « soutiens » du gouv
 - **Gouvernement** (nouveau, `FaitSource`) : `uid` (organe AN de type `GOUVERNEMENT`, ex. `PO873634`), `nom` (`libelleAbrege` publié par l'AN, ex. `LECORNU II`, affiché « Lecornu II »), `date_debut`, `date_fin`. Source : AMO30, 17 gouvernements depuis 2007. Reconstruit à chaque transformation.
 - **GroupePolitique.position** (nouveau champ) : `positionPolitique` publiée par l'AN (`Majoritaire`, `Minoritaire`, `Opposition`, au sens de l'article 19 du règlement de l'Assemblée), vide quand l'AN ne la publie pas (toute la 17e législature, et les non-inscrits). Une seule valeur par groupe : un changement de déclaration en cours de législature n'est pas suivi.
 - **Non stocké, calculé à la lecture** (`donnees/contexte.py`) : pour un 49.3 (date de l'engagement) ou une motion (date du dépôt), le gouvernement en place et les sièges des groupes publiés « majoritaire » ou « minoritaire » à cette date ; rien quand aucune position n'est publiée pour les groupes en place. Exposé par `/api/engagements`, `/api/motions` et leurs exports CSV.
+
+## 10. Phase D : ordonnances de l'article 38 (29/11/2026)
+
+*Source instruite dans `docs/synthese/sources.md`, fiche 2 ; réponses du porteur du même jour : par an depuis 2000, ratification dans les 3 ans, habilitations dès la première version, article 74-1 en série à part. Le porteur a été prévenu du changement de modèle le 29/11/2026. Migrations `collecte` 0010 et `donnees` 0021.*
+
+### 10.1 Source nouvelle (provenance)
+
+**JORF_ORDONNANCES** : le même fonds que **JORF** (§ 8.1), relu avec son propre filtre, pour ne pas toucher aux dissolutions. Le stock est intégré une fois, puis les archives quotidiennes ; chaque archive est supprimée après intégration (`FONDS_FILTRES`). Sont gardées dans le brut :
+- les **versions des textes de nature ORDONNANCE** (`JORFTEXT…`) ;
+- les **articles de loi** (`JORFARTI…`) qui parlent de ratifier une ordonnance, ou qui autorisent le Gouvernement à « prendre par ordonnances » des mesures (`collecte/extraction.article_loi_ordonnances`).
+
+Mesure sur le stock du 08/11/2026 : 4 784 objets, 40 Mo de XML.
+
+### 10.2 Faits (application `donnees`)
+
+**Ordonnance** (`FaitSource` : identifiant `JORFTEXT…`, lien Légifrance) : une ordonnance publiée depuis le 4 octobre 1958, avec un numéro. Les ordonnances de juges, qui n'ont pas de numéro, ne sont pas gardées.
+- `numero` (métadonnée `NUM`, sinon lu dans le titre), `nor`, `date`, `date_publication`, `titre` ;
+- `fondement`, lu dans le visa « Vu la Constitution, notamment son article … » :
+  - `38` si l'article 38 est cité, même avec l'article 74-1 (l'ordonnance est alors prise sur une loi d'habilitation, par exemple l'ordonnance n° 2020-1733) ;
+  - `74-1` si seul l'article 74-1 est cité (outre-mer, série à part) ;
+  - vide sinon (article 92 en 1958, article 47…), et jamais compté ;
+- `ratification` : le premier article de loi qui la ratifie expressément, jamais antérieur à l'ordonnance ; vide si l'ordonnance n'est pas ratifiée.
+- Doublons : quand un même numéro est publié deux fois (rectificatif au NOR terminé par « Z » ou « F », sans visa), le texte qui porte le visa est gardé, sinon le premier publié. Ces doublons sont comptés dans le rapport de transformation (`ordonnances_doublons`).
+
+**ArticleLoiOrdonnances** (`FaitSource` : identifiant `JORFARTI…`, lien Légifrance) : un article de loi qui ratifie des ordonnances ou habilite le Gouvernement à en prendre.
+- `loi_cid`, `loi_numero`, `loi_date` (signature), `loi_titre`, `article` ;
+- `habilite` : l'article autorise le Gouvernement à « prendre par ordonnances » (ou « par voie d'ordonnance ») des mesures ;
+- `ratifie` : une phrase de l'article dit « est ratifiée » ou « sont ratifiées ». Les ordonnances ratifiées sont les numéros cités dans cette phrase après le mot « ordonnance » (`donnees/ordonnances.ratifiees`). Une liste « Sont ratifiées : 1° … ; 2° … » compte en entier, de même qu'une suite « nos 2000-372 et 2000-373 ». Une ordonnance citée dans une autre phrase de l'article (« II.- L'ordonnance n° … est modifiée ») ne compte pas. Un « projet de loi de ratification » n'est pas une ratification.
+
+### 10.3 Mesure sur les données réelles (poste, 29/11/2026)
+
+- **Volumes :** 1 691 ordonnances depuis 1958, dont 1 085 sur l'article 38 depuis 2000 ; 900 articles de loi, dont 631 habilitent et 278 ratifient ; 649 ordonnances ratifiées ; 89 doublons ; 3 numéros ratifiés sans ordonnance connue (lacunes du stock).
+- **Contrôle sur le Sénat** (étude des ordonnances de mai 2007 à mai 2022 ; Ordonnances infos, 1er semestre 2023) :
+
+| Quinquennat | Ordonnances (nous) | Ratifiées (nous) | Ordonnances (Sénat) | Ratifiées (Sénat) |
+|---|---|---|---|---|
+| 2012-2017, ratifications avant mai 2022 | 264 | 159 (60,2 %) | 271 | 166 (61,3 %) |
+| 2017-2022, ratifications avant juillet 2023 | 347 | 106 (30,5 %) | — | 29 % |
+
+- **Limites, à contrôler à l'étape de l'indicateur :**
+  - avant 2009, les comptes annuels sont irréguliers, car le stock a des lacunes ;
+  - les ordonnances de l'article 74-1 sont peu nombreuses (39 depuis 2000) ;
+  - les habilitations de 2005 sont peu nombreuses (5 articles).
+
+Ces trois points sont à comparer aux bilans du Sénat avant toute publication.
