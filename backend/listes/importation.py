@@ -16,6 +16,7 @@ import json
 from pathlib import Path
 
 from django.db import transaction
+from django.utils import timezone
 
 from donnees.models import GroupePolitique, Legislature
 from listes.models import (
@@ -114,15 +115,23 @@ def _cle(texte):
 
 def marquer_propositions(registre, traitees=None):
     """Propositions du formulaire traitées (plafond de 100 non traitées, décision du porteur du 28/11/2026) :
-    mot inscrit au registre (expression ou variante, quel que soit le statut), ou proposition écartée dans
-    `traitees` (CSV id,decision,date, tenu par l'agent sur la réponse du porteur). Renvoie le nombre
-    marqué."""
+    mot au registre (expression ou variante, quel que soit le statut), ou proposition écartée dans
+    `traitees` (CSV id,decision,date, tenu par l'agent sur la réponse du porteur). Un mot inscrit le jour de
+    la proposition ou après est « inscrite au registre » ; un mot qui y était déjà est « déjà au registre »
+    (revue n° 23, F2 : la revue de nuit les liste quand même, `cr_propositions.py --marquees-depuis`).
+    Renvoie le nombre marqué."""
     fiches = json.loads(Path(registre).read_text(encoding="utf-8"))["fiches"]
-    inscrits = {_cle(x) for f in fiches for x in [f["expression"], *f["variantes"]]}
+    inscrits = {}
+    for f in fiches:
+        for x in [f["expression"], *f["variantes"]]:
+            inscrits[_cle(x)] = min(inscrits.get(_cle(x), f["inscription"]), f["inscription"])
     n = 0
     for p in PropositionMot.objects.filter(traitee=False):
-        if _cle(p.expression) in inscrits:
-            p.traitee, p.decision = True, "inscrite au registre"
+        date = inscrits.get(_cle(p.expression))
+        if date is not None:
+            recue = timezone.localdate(p.recue).isoformat()
+            p.traitee = True
+            p.decision = "inscrite au registre" if date >= recue else "déjà au registre"
             p.save(update_fields=["traitee", "decision"])
             n += 1
     if traitees and Path(traitees).is_file():

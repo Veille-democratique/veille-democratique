@@ -206,7 +206,21 @@ def test_marquer_propositions(listes_ok, fichiers):
     (fichiers / "traitees.csv").write_text(f"id,decision,date\n{b.pk},écartée,2026-11-29\n")
     assert marquer_propositions(fichiers / "registre.json", fichiers / "traitees.csv") == 2
     a.refresh_from_db(), b.refresh_from_db(), c.refresh_from_db()
-    assert (a.traitee, a.decision) == (True, "inscrite au registre")  # variante, casse et espaces ignorés
+    # mot inscrit avant la proposition (17/11) : « déjà au registre » ; variante, casse et espaces ignorés
+    assert (a.traitee, a.decision) == (True, "déjà au registre")
     assert (b.traitee, b.decision) == (True, "écartée")
     assert not c.traitee
     assert marquer_propositions(fichiers / "registre.json", fichiers / "absent.csv") == 0
+
+
+def test_mot_inscrit_apres_la_proposition(listes_ok, fichiers):
+    from django.utils import timezone
+
+    from listes.importation import marquer_propositions
+
+    p = PropositionMot.objects.create(expression="Mot Neuf", liste="I7 disqualifier les arbitres")
+    fiche = dict(ATTENTE, inscription=timezone.localdate().isoformat())
+    (fichiers / "registre.json").write_text(json.dumps({"fiches": REGISTRE["fiches"] + [fiche]}))
+    assert marquer_propositions(fichiers / "registre.json") == 1
+    p.refresh_from_db()
+    assert (p.traitee, p.decision) == (True, "inscrite au registre")

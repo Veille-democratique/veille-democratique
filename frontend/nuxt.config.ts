@@ -49,7 +49,12 @@ export default defineNuxtConfig({
     // Cache des pages en production seulement : en développement, il servait des pages périmées
     // (par exemple calculées pendant une erreur de l'API) jusqu'à une heure.
     ...(process.env.NODE_ENV === 'production'
-      ? { '/methodologie': { swr: 86400 }, '/indicateurs/**': { swr: 3600 } }
+      ? {
+          '/methodologie': { swr: 86400 },
+          '/indicateurs/**': { swr: 3600 },
+          // Formulaire : menu des listes et état « ouvert / fermé » toujours à jour (revue n° 23, F1)
+          '/indicateurs/listes-de-mots/proposer': { cache: false },
+        }
       : {}),
   },
 })
