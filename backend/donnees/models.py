@@ -842,3 +842,42 @@ class Ordonnance(FaitSource):
 
     def __str__(self):
         return f"ordonnance n° {self.numero}"
+
+
+class ActeRegimeException(FaitSource):
+    """Déclaration, prorogation ou fin d'un état d'urgence (loi n° 55-385 du 3 avril 1955) ou d'un état
+    d'urgence sanitaire (code de la santé publique), lue dans une phrase d'un article de loi ou de décret du
+    fonds JORF (donnees/regimes.py ; docs/synthese/sources.md, fiche 3). `identifiant_source` = identifiant de
+    l'article (JORFARTI…), suivi de « #n » pour la n-ième phrase qui porte un acte."""
+
+    class Acte(models.TextChoices):
+        DECLARATION = "declaration", "déclaration"
+        PROROGATION = "prorogation", "prorogation"
+        FIN = "fin", "fin"
+
+    class Regime(models.TextChoices):
+        URGENCE = "urgence", "état d'urgence (loi du 3 avril 1955)"
+        SANITAIRE = "sanitaire", "état d'urgence sanitaire (série à part)"
+
+    texte_cid = models.CharField(max_length=20, help_text="Identifiant du texte au JO (JORFTEXT…)")
+    nature = models.CharField(max_length=20, help_text="LOI ou DECRET")
+    numero = models.CharField(max_length=20, blank=True)
+    date = models.DateField(null=True, blank=True, help_text="Date du texte (signature)")
+    date_publication = models.DateField(null=True, blank=True)
+    titre = models.TextField(blank=True)
+    article = models.CharField(max_length=20, blank=True, help_text="Numéro de l'article")
+    acte = models.CharField(max_length=12, choices=Acte.choices)
+    regime = models.CharField(max_length=10, choices=Regime.choices)
+    debut = models.DateField(null=True, blank=True, help_text="« à compter du … » (ou la publication)")
+    fin = models.DateField(null=True, blank=True, help_text="« jusqu'au … » ou fin de la durée écrite")
+    territoire = models.TextField(blank=True, help_text="Complément « sur le territoire … » de la phrase")
+    cites = models.JSONField(default=list, help_text="Numéros des décrets et lois cités dans la phrase")
+    phrase = models.TextField()
+
+    class Meta:
+        ordering = ["date", "texte_cid", "identifiant_source"]
+        constraints = [models.UniqueConstraint(fields=["identifiant_source"], name="acte_regime_unique")]
+
+    def __str__(self):
+        texte = f"{self.nature.lower()} n° {self.numero}"
+        return f"{self.get_acte_display()} ({self.get_regime_display()}), {texte}"

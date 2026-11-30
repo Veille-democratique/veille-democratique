@@ -31,12 +31,14 @@ from . import (
     lois_anciennes,
     ordonnances,
     qpc,
+    regimes,
     site_cc,
     tables_cc,
 )
 from . import legifrance as historique
 from .censures import MOTIFS_MODELE, REGLES_VERSION, censures, normaliser
 from .models import (
+    ActeRegimeException,
     AppartenanceGroupe,
     AppartenanceGroupeSenat,
     ArticleLoiOrdonnances,
@@ -212,6 +214,8 @@ FAITS_RECONSTRUITS = (
     Gouvernement,  # contexte des 49.3 et des motions (phase C, 29/11/2026)
     # ordonnances de l'article 38 (phase D, fiche 2, 29/11/2026)
     Ordonnance,
+    # régimes d'exception (phase D, fiche 3, 30/11/2026)
+    ActeRegimeException,
     ArticleLoiOrdonnances,
     # dissolutions administratives (phase D, 29/11/2026)
     RecoursDissolution,
@@ -1852,6 +1856,27 @@ class Transformation:
         # numéros cités sans ordonnance connue : lacunes du stock avant 2000, ordonnances de 1958 (article 92)
         self.rapport.comptes["ratifications_sans_ordonnance"] = len(inconnues)
 
+    def regimes(self):
+        """Déclarations, prorogations et fins de l'état d'urgence et de l'état d'urgence sanitaire, lues
+        phrase par phrase dans les articles du fonds JORF (donnees/regimes.py ; docs/synthese/sources.md,
+        fiche 3)."""
+        actes = []
+        for brut in _bruts(Source.JORF_REGIMES, "xml"):
+            a = regimes.lire_article(brut.contenu["xml"])
+            url = f"https://www.legifrance.gouv.fr/jorf/article_jo/{brut.identifiant_source}"
+            for n, x in enumerate(a["actes"], 1):
+                actes.append(
+                    ActeRegimeException(
+                        texte_cid=a["texte_cid"], nature=a["nature"], numero=a["numero"], date=a["date"],
+                        date_publication=a["date_publication"], titre=a["titre"], article=a["article"],
+                        acte=x["acte"], regime=x["regime"], debut=x["debut"], fin=x["fin"],
+                        territoire=x["territoire"], cites=x["cites"], phrase=x["phrase"],
+                        **_trace(brut, f"{brut.identifiant_source}#{n}", url),
+                    )
+                )  # fmt: skip
+        ActeRegimeException.objects.bulk_create(actes)
+        self.rapport.comptes["actes_regimes"] = len(actes)
+
     @transaction.atomic
     def executer(self) -> Rapport:
         liens = self.detacher_groupes()
@@ -1873,6 +1898,7 @@ class Transformation:
         self.classements_c1()
         self.dissolutions()
         self.ordonnances()
+        self.regimes()
         return self.rapport
 
 

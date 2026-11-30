@@ -27,6 +27,9 @@ class Source(models.TextChoices):
     # ordonnances de l'article 38 (phase D, fiche 2, 29/11/2026) : même fonds que JORF, filtre à part
     # (ordonnances, articles de loi qui les ratifient ou habilitent le Gouvernement à les prendre)
     JORF_ORDONNANCES = "JORF_ORDONNANCES", "DILA — JORF (ordonnances, ratifications et habilitations)"
+    # régimes d'exception (phase D, fiche 3, 30/11/2026) : même fonds, filtre à part (articles qui déclarent,
+    # prorogent ou font cesser l'état d'urgence ou l'état d'urgence sanitaire)
+    JORF_REGIMES = "JORF_REGIMES", "DILA — JORF (état d'urgence et état d'urgence sanitaire)"
 
 
 class Collecte(models.Model):

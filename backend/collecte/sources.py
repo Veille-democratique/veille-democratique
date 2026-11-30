@@ -101,9 +101,11 @@ FONDS_DILA = {
     # Ordonnances (29/11/2026, fiche 2) : le même fonds, relu avec son propre filtre (stock intégré une fois,
     # puis les incréments quotidiens, quelques Mo)
     Source.JORF_ORDONNANCES: f"{DILA}/JORF/",
+    # Régimes d'exception (30/11/2026, fiche 3) : le même fonds, relu avec son propre filtre
+    Source.JORF_REGIMES: f"{DILA}/JORF/",
 }
 # Fonds dont l'archive est supprimée après intégration (seul un filtre en est gardé dans le brut)
-FONDS_FILTRES = {Source.JORF, Source.JADE, Source.JORF_ORDONNANCES}
+FONDS_FILTRES = {Source.JORF, Source.JADE, Source.JORF_ORDONNANCES, Source.JORF_REGIMES}
 # Décisions du Conseil d'État en open data : une archive zip par mois (DCE/AAAA/MM/CE_AAAAMM.zip), depuis 2021
 CE_DECISIONS = "https://opendata.justice-administrative.fr/DCE/"
 

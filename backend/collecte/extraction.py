@@ -259,6 +259,39 @@ def objets_jorf_ordonnances(chemin: Path) -> Iterator[tuple[str, dict]]:
                 yield article.group(1), {"xml": xml}
 
 
+# ---------- Régimes d'exception (phase D, docs/synthese/sources.md, fiche 3) ----------
+# Filtre large : articles de loi ou de décret qui parlent de l'état d'urgence et disent qu'il est déclaré,
+# prorogé ou qu'il y est mis fin ; les actes et leurs dates sont lus à la transformation (donnees/regimes.py).
+
+_ETAT_URGENCE = re.compile(r"état\s+d['’]urgence", re.IGNORECASE)
+_ACTE_REGIME = re.compile(r"\best\s+(?:déclaré|prorogé)\b|\bmis\s+fin\b", re.IGNORECASE)
+
+
+def article_regime(xml: str) -> bool:
+    """Article d'une loi ou d'un décret qui déclare, proroge ou fait cesser un état d'urgence."""
+    if 'nature="LOI"' not in xml and 'nature="DECRET"' not in xml:
+        return False
+    return bool(_ETAT_URGENCE.search(xml) and _ACTE_REGIME.search(xml))
+
+
+def objets_jorf_regimes(chemin: Path) -> Iterator[tuple[str, dict]]:
+    """Fonds JORF lu en flux (comme objets_jorf_dissolutions) : articles retenus par article_regime."""
+    with tarfile.open(chemin, "r|gz") as archive:
+        for membre in archive:
+            archive.members = []  # voir objets_jorf_dissolutions
+            if not membre.isfile():
+                continue
+            article = _ARTICLE_JORF.search(membre.name)
+            if not article:
+                continue
+            fichier = archive.extractfile(membre)
+            if fichier is None:
+                continue
+            xml = fichier.read().decode("utf-8", "replace")
+            if article_regime(xml):
+                yield article.group(1), {"xml": xml}
+
+
 def objets_jade_dissolutions(chemin: Path) -> Iterator[tuple[str, dict]]:
     """Fonds JADE (tar.gz de la DILA), lu en flux : décisions du Conseil d'État qui parlent de dissolution et
     citent l'article L. 212-1 (identifiant CETATEXT…, adresse Légifrance des recours)."""

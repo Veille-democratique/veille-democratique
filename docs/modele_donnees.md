@@ -368,3 +368,31 @@ API, fermée tant que la page n'est pas publiée (`PUBLIES`) :
 - export : `/api/export/ordonnances.csv`.
 
 **Règle d'habilitation élargie** le même jour, avant toute collecte en production : « prendre, par ordonnance, » (avec des virgules) est reconnu, ce qui ajoute 27 articles au filtre. Mesure : 955 articles de loi en tout. Depuis 2003, il y a de 7 à 16 lois d'habilitation par an ; de 2000 à 2002, seulement 1 à 5, sans doute à cause des lacunes du stock. À comparer au Sénat avant publication.
+
+## 11. Phase D : régimes d'exception (30/11/2026)
+
+*Source instruite dans `docs/synthese/sources.md`, fiche 3 (revue de nuit n° 24) ; réponses du porteur du 30/11/2026 : liste des épisodes et jours par an, état d'urgence sanitaire en série à part, série depuis 1990, mesures passées dans le droit commun plus tard. Le porteur a été prévenu du changement de modèle.*
+
+### 11.1 Source nouvelle (provenance)
+
+**JORF_REGIMES** : le même fonds que **JORF** (§ 8.1), relu avec son propre filtre ; stock intégré une fois, puis les archives quotidiennes, supprimées après intégration (`FONDS_FILTRES`). Sont gardés dans le brut les **articles de loi ou de décret** (`JORFARTI…`) qui parlent de l'« état d'urgence » et disent qu'il « est déclaré », qu'il « est prorogé » ou qu'il y est « mis fin » (`collecte/extraction.article_regime`). Les deux formes de l'apostrophe (' et ’) sont lues.
+
+Mesure sur le stock du 08/11/2026 : 46 articles, moins de 200 Ko.
+
+### 11.2 Faits (application `donnees`)
+
+**ActeRegimeException** (`FaitSource` : identifiant `JORFARTI…#n`, lien Légifrance vers l'article) : une déclaration, une prorogation ou une fin, lue dans **une phrase** d'un article (`donnees/regimes.py`) :
+- le texte qui porte l'article : `texte_cid`, `nature` (LOI, DECRET), `numero`, `date`, `date_publication`, `titre`, `article` ;
+- `acte` : `declaration` (« est déclaré », sauf « lorsque… » et « est déclaré par décret », qui sont des règles générales), `prorogation` (« est prorogé », sauf les mandats et « sont prorogées de plein droit »), `fin` (« il est mis fin ») ;
+- `regime` : `urgence` (loi du 3 avril 1955) ou `sanitaire` (série à part, jamais additionnée) ;
+- `debut` : « à compter du … » ; « de l'entrée en vigueur de la présente loi » ou « du lendemain de la publication » donnent le lendemain de la publication ; sans date écrite, une déclaration ou une fin vaut à la publication ;
+- `fin` : « jusqu'au … », ou dernier jour d'une durée écrite (« pour une période de trois mois à compter du … ») ;
+- `territoire` : le complément « sur le territoire … » de la phrase, tel quel ;
+- `cites` : numéros des décrets et lois cités (rattachement de la prorogation ou de la fin à sa déclaration, à l'étape de l'indicateur) ;
+- `phrase` : la phrase lue, pour la vérification.
+
+Les épisodes (début, fin, territoire) et les jours par an seront calculés par l'indicateur, à partir de ces actes ; les durées légales par défaut (12 jours pour l'état d'urgence, un mois pour l'état d'urgence sanitaire) s'appliquent quand aucune prorogation n'est lue.
+
+### 11.3 Mesure sur les données réelles (poste, 30/11/2026)
+
+33 actes, tous depuis 2005 : 15 déclarations (dont deux par la loi, en 2021, pour un territoire), 14 prorogations, 4 fins. Les six épisodes de la fiche 3 sont couverts. La lecture des articles trouve en plus ce que les titres manquaient : la fin de 2005 (décret n° 2006-2 du 3 janvier 2006), la déclaration par la loi n° 2020-290, les prorogations outre-mer par les lois n° 2021-1040 et 2022-46. **Limite** : la fin de l'état d'urgence en Nouvelle-Calédonie en 2024 n'est pas lue (le décret qui y met fin ne dit pas « il est mis fin ») ; la durée légale de 12 jours s'applique.
