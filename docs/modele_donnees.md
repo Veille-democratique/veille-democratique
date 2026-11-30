@@ -375,15 +375,15 @@ API, fermée tant que la page n'est pas publiée (`PUBLIES`) :
 
 ### 11.1 Source nouvelle (provenance)
 
-**JORF_REGIMES** : le même fonds que **JORF** (§ 8.1), relu avec son propre filtre ; stock intégré une fois, puis les archives quotidiennes, supprimées après intégration (`FONDS_FILTRES`). Sont gardés dans le brut les **articles de loi ou de décret** (`JORFARTI…`) qui parlent de l'« état d'urgence » et disent qu'il « est déclaré », qu'il « est prorogé » ou qu'il y est « mis fin » (`collecte/extraction.article_regime`). Les deux formes de l'apostrophe (' et ’) sont lues.
+**JORF_REGIMES** : le même fonds que **JORF** (§ 8.1), relu avec son propre filtre ; stock intégré une fois, puis les archives quotidiennes, supprimées après intégration (`FONDS_FILTRES`). Sont gardés dans le brut les **articles de loi ou de décret** (`JORFARTI…`) qui parlent de l'« état d'urgence » et disent qu'il « est déclaré », qu'il « est prorogé », qu'il y est « mis fin », ou qui remplacent une date (« la date : « … » est remplacée par la date : « … » », forme de la prorogation par la loi n° 2021-160 ; ajout du 30/11/2026, avant la première collecte en production) (`collecte/extraction.article_regime`). Les deux formes de l'apostrophe (' et ’) sont lues.
 
-Mesure sur le stock du 08/11/2026 : 46 articles, moins de 200 Ko.
+Mesure sur le stock du 08/11/2026 : 70 articles, moins de 300 Ko.
 
 ### 11.2 Faits (application `donnees`)
 
 **ActeRegimeException** (`FaitSource` : identifiant `JORFARTI…#n`, lien Légifrance vers l'article) : une déclaration, une prorogation ou une fin, lue dans **une phrase** d'un article (`donnees/regimes.py`) :
 - le texte qui porte l'article : `texte_cid`, `nature` (LOI, DECRET), `numero`, `date`, `date_publication`, `titre`, `article` ;
-- `acte` : `declaration` (« est déclaré », sauf « lorsque… » et « est déclaré par décret », qui sont des règles générales), `prorogation` (« est prorogé », sauf les mandats et « sont prorogées de plein droit »), `fin` (« il est mis fin ») ;
+- `acte` : `declaration` (« est déclaré », sauf « lorsque… » et « est déclaré par décret », qui sont des règles générales), `prorogation` (« est prorogé », sauf les mandats et « sont prorogées de plein droit » ; ou date de l'article 1er d'une loi de prorogation remplacée par une autre), `fin` (« il est mis fin ») ;
 - `regime` : `urgence` (loi du 3 avril 1955) ou `sanitaire` (série à part, jamais additionnée) ;
 - `debut` : « à compter du … » ; « de l'entrée en vigueur de la présente loi » ou « du lendemain de la publication » donnent le lendemain de la publication ; sans date écrite, une déclaration ou une fin vaut à la publication ;
 - `fin` : « jusqu'au … », ou dernier jour d'une durée écrite (« pour une période de trois mois à compter du … ») ;
@@ -395,4 +395,4 @@ Les épisodes (début, fin, territoire) et les jours par an seront calculés par
 
 ### 11.3 Mesure sur les données réelles (poste, 30/11/2026)
 
-33 actes, tous depuis 2005 : 15 déclarations (dont deux par la loi, en 2021, pour un territoire), 14 prorogations, 4 fins. Les six épisodes de la fiche 3 sont couverts. La lecture des articles trouve en plus ce que les titres manquaient : la fin de 2005 (décret n° 2006-2 du 3 janvier 2006), la déclaration par la loi n° 2020-290, les prorogations outre-mer par les lois n° 2021-1040 et 2022-46. **Limite** : la fin de l'état d'urgence en Nouvelle-Calédonie en 2024 n'est pas lue (le décret qui y met fin ne dit pas « il est mis fin ») ; la durée légale de 12 jours s'applique.
+34 actes, tous depuis 2005 : 15 déclarations (dont deux par la loi, en 2021, pour un territoire), 15 prorogations, 4 fins. Les six épisodes de la fiche 3 sont couverts. La lecture des articles trouve en plus ce que les titres manquaient : la fin de 2005 (décret n° 2006-2 du 3 janvier 2006), la déclaration par la loi n° 2020-290, les prorogations outre-mer par les lois n° 2021-1040 et 2022-46, et la prorogation jusqu'au 1er juin 2021 écrite comme un remplacement de date (loi n° 2021-160). **Limite** : la fin de l'état d'urgence en Nouvelle-Calédonie en 2024 n'est pas lue (le décret qui y met fin ne dit pas « il est mis fin ») ; la durée légale de 12 jours s'applique.

@@ -6,7 +6,9 @@ Fonctions pures, sans base, testées dans tests/test_regimes.py ; la transformat
 de la source JORF_REGIMES. Règle écrite le 30/11/2026 avant le calcul des épisodes, sur les phrases lues dans
 le stock JORF du 08/11/2026 :
 - une phrase compte si elle parle de l'« état d'urgence » (ou de l'« état d'urgence sanitaire ») et dit qu'il
-  « est déclaré », qu'il « est prorogé » ou qu'« il est mis fin » à lui ;
+  « est déclaré », qu'il « est prorogé » ou qu'« il est mis fin » à lui ; une prorogation peut aussi s'écrire
+  comme la modification de la date de l'article 1er de la loi qui prorogeait (« la date : « … » est remplacée
+  par la date : « … » ») ;
 - les règles générales ne comptent pas : « lorsque l'état d'urgence est déclaré », « est déclaré par
   décret » ;
 - le début est lu dans « à compter du … » (ou « de l'entrée en vigueur de la présente loi », « du lendemain de
@@ -50,8 +52,17 @@ JUSQU_AU = re.compile(rf"jusqu{APOS}au\s+{_DATE}", re.IGNORECASE)
 DUREE = re.compile(r"pour\s+une\s+(?:durée|période)\s+de\s+(\w+)\s+(mois|jours)", re.IGNORECASE)
 NOMBRES = {"un": 1, "une": 1, "deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "six": 6, "huit": 8, "douze": 12}
 TERRITOIRE = re.compile(
-    rf"\bsur\s+(?:l{APOS}ensemble\s+du\s+|le\s+seul\s+|le\s+|les\s+)?territoires?\b[^;.]*", re.IGNORECASE
+    rf"\bsur\s+(?:l{APOS}ensemble\s+du\s+|(?:le|les)\s+seuls?\s+|le\s+|les\s+)?territoires?\b[^;.]*",
+    re.IGNORECASE,
 )
+# prorogation écrite comme une modification de l'article 1er de la loi qui prorogeait : « A l'article 1er
+# de la loi n° 2020-1379 … autorisant la prorogation de l'état d'urgence sanitaire …, la date :
+# « 16 février 2021 » est remplacée par la date : « 1er juin 2021 » » (loi n° 2021-160)
+REMPLACE = re.compile(
+    rf"la\s+date\s*:\s*«\s*{_DATE}\s*»\s+est\s+remplacée\s+par\s+la\s+date\s*:\s*«\s*{_DATE}\s*»",
+    re.IGNORECASE,
+)
+ARTICLE_1ER_LOI = re.compile(r"article\s+1er\s+de\s+la\s+loi\s+n[°o]", re.IGNORECASE)
 CITE = re.compile(r"\b(?:décret|loi)\s+n[°o]\s*(\d{2,4}-\d+)", re.IGNORECASE)
 # fin de phrase : un point ou un point-virgule suivi d'un espace (« L. 3131-13 » reste entier)
 _PHRASE = re.compile(r"(?<=[.;])\s+(?=[-–«A-ZÉÈÀÂ0-9IV]|\w)")
@@ -90,7 +101,10 @@ def lire_phrase(phrase: str, publication: dt.date | None) -> dict | None:
     etat = ETAT.search(phrase)
     if not etat:
         return None
-    if FIN.search(phrase):
+    remplace = REMPLACE.search(phrase)
+    if remplace and ARTICLE_1ER_LOI.search(phrase) and re.search(r"prorog", phrase, re.IGNORECASE):
+        acte = "prorogation"
+    elif FIN.search(phrase):
         acte = "fin"
     elif (d := DECLARE.search(phrase)) and not CONDITION.search(phrase[max(0, d.start() - 25) : d.start()]):
         acte = "declaration"
@@ -106,7 +120,9 @@ def lire_phrase(phrase: str, publication: dt.date | None) -> dict | None:
     elif acte != "prorogation" and publication:
         debut = publication  # sans date écrite : déclaration ou fin en vigueur à la publication
     fin = None
-    if m := JUSQU_AU.search(phrase):
+    if acte == "prorogation" and remplace:
+        fin = dt.date(int(remplace.group(6)), MOIS[remplace.group(5).lower()], int(remplace.group(4)))
+    elif m := JUSQU_AU.search(phrase):
         fin = date_fr(m)
     elif (m := DUREE.search(phrase)) and debut and m.group(1).lower() in NOMBRES:
         fin = ajouter(debut, NOMBRES[m.group(1).lower()], m.group(2).lower())

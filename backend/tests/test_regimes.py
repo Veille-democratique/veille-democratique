@@ -102,3 +102,31 @@ def test_lire_article():
     assert article_regime(ARTICLE)
     assert not article_regime(ARTICLE.replace('nature="DECRET"', 'nature="ARRETE"'))
     assert not article_regime(ARTICLE.replace("est déclaré", "a été évoqué"))
+
+
+def test_prorogation_par_remplacement_de_date():
+    phrase = "A l'article 1er de la loi n° 2020-1379 du 14 novembre 2020 autorisant la prorogation de l'état d'urgence sanitaire et portant diverses mesures de gestion de la crise sanitaire, la date : « 16 février 2021 » est remplacée par la date : « 1er juin 2021 »."
+    a = r.lire_phrase(phrase, PUB)
+    assert (a["acte"], a["regime"], a["fin"], a["cites"]) == (
+        "prorogation",
+        "sanitaire",
+        dt.date(2021, 6, 1),
+        ["2020-1379"],
+    )
+    # une autre date de la même loi (article 11 : conservation des données) n'est pas une prorogation
+    autre = "Au premier alinéa du I de l'article 11 de la loi n° 2020-546 du 11 mai 2020 prorogeant l'état d'urgence sanitaire et complétant ses dispositions, la date : « 1er avril 2021 » est remplacée par la date : « 31 décembre 2021 »."
+    assert r.lire_phrase(autre, PUB) is None
+    assert article_regime(
+        ARTICLE.replace(
+            "est déclaré, à compter du 14 novembre 2015,",
+            "a été évoqué ; la date : « 1er avril 2021 » est remplacée par la date : « 31 décembre 2021 »",
+        )
+    )
+
+
+def test_territoire_les_seuls():
+    a = r.lire_phrase(
+        "L'état d'urgence sanitaire, déclaré par l'article 4 de la loi n° 2020-290 du 23 mars 2020, est prorogé jusqu'au 30 octobre 2020 inclus sur les seuls territoires de la Guyane et de Mayotte.",
+        PUB,
+    )
+    assert a["territoire"] == "sur les seuls territoires de la Guyane et de Mayotte"

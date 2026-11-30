@@ -264,7 +264,11 @@ def objets_jorf_ordonnances(chemin: Path) -> Iterator[tuple[str, dict]]:
 # prorogé ou qu'il y est mis fin ; les actes et leurs dates sont lus à la transformation (donnees/regimes.py).
 
 _ETAT_URGENCE = re.compile(r"état\s+d['’]urgence", re.IGNORECASE)
-_ACTE_REGIME = re.compile(r"\best\s+(?:déclaré|prorogé)\b|\bmis\s+fin\b", re.IGNORECASE)
+# « la date : « 16 février 2021 » est remplacée par la date : « 1er juin 2021 » » : prorogation écrite
+# comme une modification de la loi qui prorogeait (loi n° 2021-160, 30/11/2026)
+_ACTE_REGIME = re.compile(
+    r"\best\s+(?:déclaré|prorogé)\b|\bmis\s+fin\b|\best\s+remplacée\s+par\s+la\s+date\b", re.IGNORECASE
+)
 
 
 def article_regime(xml: str) -> bool:
