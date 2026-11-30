@@ -405,10 +405,10 @@ def legislatures(request):
 
 # Indicateurs publiés. Jalon 2 : ouverts page par page sur la branche d'intégration `jalon2`, publiée en une
 # fois (décision du porteur du 14/11/2026) ; les autres restent hors de l'API
-PUBLIES = ("I1", "I2", "I3", "H", "C1", "C3a", "C3b", "C5", "FC", "DS")
+PUBLIES = ("I1", "I2", "I3", "H", "C1", "C3a", "C3b", "C5", "FC", "DS", "OR")
 # Méthodes publiées avant les résultats (définitions du jalon 2, § 1 : question, hypothèses, définitions et
 # facteurs confondants sont publiés avant les séries) : définitions seules, résultats toujours en 404
-METHODES_PUBLIEES = ("I1", "I2", "I3", "H", "C1", "C3a", "C3b", "C5", "FC", "DS")
+METHODES_PUBLIEES = ("I1", "I2", "I3", "H", "C1", "C3a", "C3b", "C5", "FC", "DS", "OR")
 
 
 def _code(code: str) -> str:

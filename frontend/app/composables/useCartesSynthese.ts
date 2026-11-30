@@ -31,6 +31,7 @@ const SOURCES = {
   l8a: liste('hors-de-la-communaute-politique', 'l8a'),
   l9: liste('cadres-de-la-guerre-et-de-l-exception', 'l9'),
   ds: () => useIndicateur('DS', 'annee', garder(['groupements', 'decrets']), 'synthese'),
+  or: () => useIndicateur('OR', 'annee', garder(['ordonnances', 'ratifiees_3_ans']), 'synthese'),
 }
 type Cle = keyof typeof SOURCES
 type Lu = Partial<Record<Cle, Donnee>>
@@ -112,6 +113,24 @@ const CARTES: Record<string, { besoins: Cle[]; carte: (d: Lu) => Carte }> = {
         { nom: 'Décrets', valeurs: periodes.map(p => valeur(r, p, 'decrets')), tableauSeul: true },
       ],
       note: 'Depuis 2000, hors associations de supporters (série à part). Recours devant le Conseil d’État : sur la page de l’indicateur.',
+    }
+    return { ...c, constat: constat(c, nomAnnee) }
+  } },
+  // G5 : nombre d'ordonnances, et part ratifiée dans les 3 ans en tableau seul (autre unité ; délai encore ouvert
+  // pour les années récentes, écrit dans la note)
+  G5: { besoins: ['or'], carte: (d) => {
+    const r = R(d.or)
+    const periodes = [...new Set((r?.valeurs ?? []).map(v => v.periode))].sort()
+    const delai = (p: string) => incomplet(r, p, 'ratifiees_3_ans')
+    const pct = (x: number | null) => x === null ? null : Math.round(1000 * x) / 10
+    const c = {
+      code: 'G5', mesure: "Ordonnances de l'article 38, par année de l'ordonnance", unite: 'nombre' as const, periodes,
+      incompletes: periodes.map(p => incomplet(r, p, 'ordonnances')),
+      series: [
+        { nom: 'Ordonnances', valeurs: periodes.map(p => valeur(r, p, 'ordonnances')) },
+        { nom: 'Part ratifiée dans les 3 ans (%)', valeurs: periodes.map(p => delai(p) ? null : pct(valeur(r, p, 'ratifiees_3_ans'))), tableauSeul: true },
+      ],
+      note: 'Depuis 2000, hors outre-mer (article 74-1, série à part). Part ratifiée : années dont le délai de 3 ans est écoulé.',
     }
     return { ...c, constat: constat(c, nomAnnee) }
   } },

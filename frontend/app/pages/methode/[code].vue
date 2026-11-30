@@ -10,7 +10,7 @@ const ancienCode = (x: string) => x.toUpperCase().replace(/^C3([AB])$/, (_, y: s
 definePageMeta({
   validate: (route) => {
     const x = String(route.params.code)
-    const codes = ['I1', 'I2', 'I3', 'H', 'C1', 'C3a', 'C3b', 'C5', 'FC', 'DS']
+    const codes = ['I1', 'I2', 'I3', 'H', 'C1', 'C3a', 'C3b', 'C5', 'FC', 'DS', 'OR']
     const ancien = x.toUpperCase().replace(/^C3([AB])$/, (_, y: string) => `C3${y.toLowerCase()}`)
     return codes.includes(ancienDeSlug(x) ?? '') || codes.includes(ancien)
   },
@@ -43,7 +43,7 @@ const PAGES: Record<string, string> = {
   C3a: '/indicateurs/droits-et-libertes/lois-jamais-examinees',
   C3b: '/indicateurs/droits-et-libertes/censures-qpc-sans-controle-prealable',
   C5: '/indicateurs/conseil-constitutionnel/cavaliers', FC: '/indicateurs/droits-et-libertes#facteurs',
-  DS: '/indicateurs/dissolutions',
+  DS: '/indicateurs/dissolutions', OR: '/indicateurs/ordonnances',
 }
 // niveaux de calcul décrits à l'étape 4
 const NIVEAUX: Record<string, string> = {
@@ -52,6 +52,7 @@ const NIVEAUX: Record<string, string> = {
   C1: 'par législature de promulgation, année parlementaire et famille de normes', C3a: 'par année de promulgation',
   C3b: 'par époque de la loi', C5: 'par législature et année parlementaire de la décision',
   FC: 'par législature et année parlementaire', DS: 'par année civile du décret, depuis 2000',
+  OR: "par année civile de l'ordonnance (habilitations : de la loi), depuis 2000",
 }
 const titre = computed(() => `Comment ce chiffre est produit : ${NOMS[code.value]}`)
 const n = (x: number) => x.toLocaleString('fr-FR')

@@ -177,7 +177,14 @@ def test_resultats(trace):
     assert ("1999", "ordonnances") not in v
 
 
-def test_api_fermee_tant_que_non_publiee(client, db):
-    assert client.get("/api/ordonnances").status_code == 404
-    assert client.get("/api/ordonnances/habilitations").status_code == 404
-    assert client.get("/api/export/ordonnances.csv").status_code == 404
+def test_api_ordonnances(client, trace):
+    loi = _article(trace, "A1", dt.date(2023, 3, 25))
+    _ordonnance(trace, "2020-306", dt.date(2020, 3, 25), ratification=loi)
+    _ordonnance(trace, "2021-1", dt.date(2021, 1, 6))
+    _article(trace, "H1", dt.date(2024, 6, 1), habilite=True, ratifie=False, loi="L2")
+    r = client.get("/api/ordonnances", {"annee": 2020}).json()
+    assert [x["numero"] for x in r] == ["2020-306"]
+    assert r[0]["ratifiee_dans_le_delai"] and r[0]["ratification"]["loi_numero"] == "L1"
+    assert [x["loi_numero"] for x in client.get("/api/ordonnances/habilitations").json()] == ["L2"]
+    csv = client.get("/api/export/ordonnances.csv").content.decode("utf-8-sig")
+    assert csv.splitlines()[0].startswith("numero;date;fondement") and "2021-1" in csv

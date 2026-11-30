@@ -14,7 +14,7 @@ const pageDefinition = (d: Definition) => indicateurParAncien(d.code)?.page ?? (
 const JALON1 = ['I1', 'I2', 'I3']
 const jalon1 = computed(() => (definitions.value ?? []).filter(d => JALON1.includes(d.code)))
 // Actes du Gouvernement (phase D, 29/11/2026) : section à part, hors des droits et libertés
-const ACTES = ['DS']
+const ACTES = ['DS', 'OR']
 const jalon2 = computed(() => (definitions.value ?? []).filter(d => !JALON1.includes(d.code) && !ACTES.includes(d.code)))
 const actes = computed(() => (definitions.value ?? []).filter(d => ACTES.includes(d.code)))
 useSeoMeta({ title: 'Méthodologie', description: "Définitions des indicateurs, règles de calcul, sources, corrections et principes de présentation du site." })

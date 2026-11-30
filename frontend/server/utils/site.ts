@@ -14,6 +14,7 @@ export const PAGES_FIXES = [
   { chemin: '/comprendre/historique-des-methodes', titre: 'Historique des méthodes' },
   { chemin: '/indicateurs/49-3', titre: 'Engagements de responsabilité du Gouvernement (article 49, alinéa 3)' },
   { chemin: '/indicateurs/motions-de-censure', titre: 'Motions de censure' },
+  { chemin: '/indicateurs/ordonnances', titre: "Ordonnances de l'article 38 de la Constitution, ratification et lois d'habilitation" },
   { chemin: '/indicateurs/dissolutions', titre: "Dissolutions d'associations et de groupements de fait par décret, et recours devant le Conseil d'État" },
   { chemin: '/indicateurs/conseil-constitutionnel', titre: 'Contrôle des lois avant leur promulgation (Conseil constitutionnel)' },
   { chemin: '/indicateurs/droits-et-libertes', titre: 'Lois censurées pour atteinte aux droits et libertés' },

@@ -345,12 +345,10 @@ Mesure sur le stock du 08/11/2026 : 4 784 objets, 40 Mo de XML.
 | 2012-2017, ratifications avant mai 2022 | 264 | 159 (60,2 %) | 271 | 166 (61,3 %) |
 | 2017-2022, ratifications avant juillet 2023 | 347 | 106 (30,5 %) | — | 29 % |
 
-- **Limites, à contrôler à l'étape de l'indicateur :**
-  - avant 2009, les comptes annuels sont irréguliers, car le stock a des lacunes ;
-  - les ordonnances de l'article 74-1 sont peu nombreuses (39 depuis 2000) ;
-  - les habilitations de 2005 sont peu nombreuses (5 articles).
-
-Ces trois points sont à comparer aux bilans du Sénat avant toute publication.
+- **Contrôle annuel** (bilan du Sénat au 31 décembre 2007, étude du Sénat de 2014), fait le 29/11/2026 :
+  - ordonnances : 52, 83, 24, 11 et 27 de 2004 à 2008, identiques au Sénat ; 354 sur 2004-2013, contre 357 ;
+  - lois d'habilitation : 7 en 2004 et 9 en 2008, contre 9 et 11 au Sénat. Le compte est un peu bas, car certaines habilitations sont écrites autrement (« autorisé à modifier par ordonnance »…) : la limite est écrite sur la page ;
+  - les ordonnances de l'article 74-1 (39 depuis 2000) restent à comparer.
 
 ### 10.4 Indicateur OR (code public G5, 29/11/2026)
 

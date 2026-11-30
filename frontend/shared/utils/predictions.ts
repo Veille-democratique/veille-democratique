@@ -42,9 +42,7 @@ export const SIGNES: readonly Signe[] = [
     code: 'S2', titre: 'Le Parlement',
     question: 'Le Parlement délibère-t-il et contrôle-t-il encore le Gouvernement ?',
     origine: 'Levitsky et Ziblatt (retenue institutionnelle) ; van Lit et van Ham',
-    nonMesure: [
-      { texte: "Ordonnances prises sur habilitation (article 38 de la Constitution) et leur ratification", etat: 'prévu' },
-    ],
+    nonMesure: [],
   },
   {
     code: 'S3', titre: "L'exception",
@@ -124,6 +122,12 @@ export const PREDICTIONS: readonly Prediction[] = [
     siGlissement: 'les articles censurés parce qu’ils n’avaient pas leur place dans la loi augmentent',
     sinon: 'leur nombre reste stable',
     confondants: ['taille des textes'],
+  },
+  {
+    code: 'G5', signe: 'S2',
+    siGlissement: "le nombre d'ordonnances augmente et leur ratification par le Parlement devient rare",
+    sinon: "le nombre d'ordonnances et la part ratifiée restent stables",
+    confondants: ['crises (122 ordonnances en 2020, crise sanitaire)', 'grandes recodifications', "fin de législature (moins de temps pour ratifier)", "délai de ratification encore ouvert pour les ordonnances récentes"],
   },
   {
     code: 'D5', signe: 'S3',
