@@ -18,6 +18,7 @@ from donnees import censures as lecture_censures
 from donnees import correspondance, transformation
 from donnees import dissolutions as lecture_dissolutions
 from donnees import ordonnances as lecture_ordonnances
+from donnees import regimes as lecture_regimes
 from donnees.models import (
     Censure,
     ClassementCensure,
@@ -31,7 +32,7 @@ from donnees.models import (
     SaisineDC,
 )
 
-from . import c1, c3, c5, calcul, dissolutions, facteurs, ordonnances
+from . import c1, c3, c5, calcul, dissolutions, facteurs, ordonnances, regimes
 from .models import ResultatIndicateur
 
 # Sources primaires de chaque indicateur (cadrage 3.1)
@@ -64,6 +65,7 @@ SOURCES = {
     "FC": [Source.CONSTIT, Source.CC_DECISIONS, Source.DOLE, Source.AN_DOSSIERS, Source.SENAT_PROMULGUEES],
     "DS": [Source.JORF, Source.CE_DECISIONS],
     "OR": [Source.JORF_ORDONNANCES],
+    "RE": [Source.JORF_REGIMES],
 }
 ENTITES = {
     "I1": ["Engagement493"],
@@ -77,6 +79,7 @@ ENTITES = {
     "FC": ["DecisionCC", "Loi"],
     "DS": ["DecretDissolution", "GroupementDissous", "RecoursDissolution"],
     "OR": ["Ordonnance", "ArticleLoiOrdonnances"],
+    "RE": ["ActeRegimeException"],
 }
 # code tel qu'il est enregistré (« C3a ») à partir du code de l'adresse, mis en capitales
 CODES = {"C3A": "C3a", "C3B": "C3b"}
@@ -171,6 +174,16 @@ def code_calcul(code: str) -> list[dict]:
             ordonnances.echeance,
             ordonnances.resultats,
         ],
+        "RE": [
+            t.regimes,
+            lecture_regimes.lire_article,
+            lecture_regimes.lire_phrase,
+            regimes.charger,
+            regimes.periodes,
+            regimes.episodes,
+            regimes.jours_par_an,
+            regimes.resultats,
+        ],
     }[code]
     bloc = {
         "nom": f"calculer() — bloc {BLOCS.get(code, code)}",
@@ -211,6 +224,8 @@ def _faits(code: str) -> list[dict]:
         return _faits_ds()
     if code == "OR":
         return _faits_or()
+    if code == "RE":
+        return _faits_re()
     if code != "I3":
         return _faits_jalon2(code)
     toutes = DecisionCC.objects.filter(nature=DecisionCC.Nature.DC)
@@ -333,6 +348,27 @@ def _faits_or() -> list[dict]:
             },
         ]
     )
+
+
+def _faits_re() -> list[dict]:
+    """Volumes des régimes d'exception : articles lus au Journal officiel, actes lus, par acte et par régime
+    depuis 1990."""
+    from donnees.models import ActeRegimeException
+
+    brut = EnregistrementBrut.objects.filter(source=Source.JORF_REGIMES, est_courant=True)
+    serie = ActeRegimeException.objects.filter(date__year__gte=regimes.DEBUT)
+    actes = dict(ActeRegimeException.Acte.choices)
+    noms = dict(ActeRegimeException.Regime.choices)
+    return [
+        {"libelle": "articles de loi ou de décret lus au Journal officiel", "nombre": brut.count()},
+        {
+            "libelle": "actes lus (une phrase par acte, toutes dates)",
+            "nombre": ActeRegimeException.objects.count(),
+        },
+    ] + [
+        {"libelle": f"depuis {regimes.DEBUT}, {noms[r]} : {actes[a]}", "nombre": n}
+        for (r, a), n in sorted(Counter(serie.values_list("regime", "acte")).items())
+    ]
 
 
 def _faits_jalon2(code: str) -> list[dict]:

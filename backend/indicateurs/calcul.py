@@ -16,7 +16,7 @@ from collecte.models import Collecte
 from donnees.models import DecisionCC, Engagement493, Legislature, Loi, MotionCensure
 from donnees.sessions import annee_parlementaire, type_session
 
-from . import c1, c3, c5, dissolutions, facteurs, ordonnances
+from . import c1, c3, c5, dissolutions, facteurs, ordonnances, regimes
 from .models import DefinitionIndicateur, ResultatIndicateur
 
 LEGISLATURES_JALON = (15, 16, 17)
@@ -122,6 +122,24 @@ DEFINITIONS = {
         "additionnée. Le site ne juge ni l'objet des ordonnances ni l'usage de la procédure.",
         "Plan d'action du 29/11/2026, phase D ; docs/synthese/sources.md, fiche 2 ; réponses du porteur "
         "du 29/11/2026",
+    ),
+    "RE": (
+        "Régimes d'exception : état d'urgence et état d'urgence sanitaire",
+        "Nombre de jours, par année civile depuis 1990, pendant lesquels l'état d'urgence (loi n° 55-385 du "
+        "3 avril 1955) s'appliquait sur tout ou partie du territoire, et, en série à part jamais "
+        "additionnée, l'état d'urgence sanitaire (articles L. 3131-12 et suivants du code de la santé "
+        "publique). Source : Journal officiel (fonds JORF de la DILA) ; actes lus phrase par phrase dans "
+        "les articles des lois et des décrets : déclaration (« est déclaré »), prorogation (« est prorogé », "
+        "ou date de l'article 1er d'une loi de prorogation remplacée par une autre), fin (« il est mis "
+        "fin »). Une déclaration vaut de son début écrit à sa fin écrite, sinon pour la durée légale (12 "
+        "jours pour l'état d'urgence, un mois pour l'état d'urgence sanitaire) ; une prorogation repousse "
+        "la fin des déclarations qu'elle cite ; une fin arrête celles qu'elle cite, ou celles dont tout le "
+        "territoire y est nommé. Les périodes qui se chevauchent forment un épisode ; le territoire est "
+        "écrit à chaque épisode, jamais additionné. Nombre de déclarations et de lois de prorogation par "
+        "année à côté. Les épisodes antérieurs à 1990 sont cités sans compte. Le site ne juge ni les motifs "
+        "ni les mesures prises pendant ces régimes.",
+        "Plan d'action du 29/11/2026, phase D ; docs/synthese/sources.md, fiche 3 ; réponses du porteur "
+        "du 30/11/2026",
     ),
     "C3a": (
         "Lois jamais examinées par le Conseil constitutionnel",
@@ -424,6 +442,10 @@ def calculer() -> uuid.UUID:
 
     # OR (G5) — ordonnances de l'article 38, ratification dans les 3 ans, habilitations (phase D, 29/11/2026)
     ajouter_lignes("OR", ordonnances.resultats(*ordonnances.charger(), dt.date.today()))
+
+    # RE (G6) — régimes d'exception : jours par an sous l'état d'urgence, et sous l'état d'urgence sanitaire
+    # (phase D, 30/11/2026)
+    ajouter_lignes("RE", regimes.resultats(regimes.charger(), dt.date.today()))
 
     # Facteurs confondants de H : taux de saisine, volume législatif, activité QPC (jalon 2)
     ajouter_lignes("FC", facteurs.resultats(*facteurs.charger(), periodes_c5))

@@ -840,6 +840,54 @@ def habilitations_ordonnances(request, annee: int | None = None):
     ]
 
 
+class TexteRegimeSortie(Schema):
+    acte: str
+    nature: str
+    numero: str
+    date: dt.date | None
+    titre: str
+    article: str
+    debut: dt.date | None
+    fin: dt.date | None
+    territoire: str
+    url: str
+
+
+class EpisodeRegimeSortie(Schema):
+    regime: str
+    debut: dt.date
+    fin: dt.date
+    en_cours: bool
+    jours: int
+    territoires: list[str]
+    textes: list[TexteRegimeSortie]
+
+
+def _detail_regimes():
+    from indicateurs import regimes
+
+    return regimes.detail(regimes.charger(), dt.date.today())
+
+
+def _regimes_publies():
+    if "RE" not in PUBLIES:
+        raise Http404("Indicateur non publié")
+
+
+@api.get("/regimes-exception", response=list[EpisodeRegimeSortie], tags=["détail"])
+def episodes_regimes(request, regime: str | None = None):
+    """Épisodes d'état d'urgence et d'état d'urgence sanitaire depuis 1990 (RE, code public G6), du plus
+    récent au plus ancien, avec leurs territoires et les textes qui les déclarent, les prorogent ou y
+    mettent fin.
+    Filtre : `regime` (urgence, sanitaire)."""
+    _regimes_publies()
+    return [
+        x
+        for x in _detail_lois("RE", _detail_regimes, avec_lois=False)
+        if regime is None or x["regime"] == regime
+    ]
+
+
 class CorrespondanceSortie(Schema):
     titre: str
     chemin: str
@@ -1245,6 +1293,39 @@ EXPORTS = {
             for g in d["groupements"]
         ),
         ["date", "date_publication", "nor", "fondement", "groupement", "nature", "titre", "url", "recours"],
+    ),  # fmt: skip
+    # une ligne par texte d'un épisode de régime d'exception (RE)
+    "regimes-exception": (
+        lambda: (
+            {
+                "regime": e["regime"],
+                "episode_debut": e["debut"],
+                "episode_fin": e["fin"],
+                "acte": t["acte"],
+                "nature": t["nature"],
+                "numero": t["numero"],
+                "date": t["date"],
+                "debut": t["debut"],
+                "fin": t["fin"],
+                "territoire": t["territoire"],
+                "url": t["url"],
+            }
+            for e in (_regimes_publies(), _detail_lois("RE", _detail_regimes, avec_lois=False))[1]
+            for t in e["textes"]
+        ),
+        [
+            "regime",
+            "episode_debut",
+            "episode_fin",
+            "acte",
+            "nature",
+            "numero",
+            "date",
+            "debut",
+            "fin",
+            "territoire",
+            "url",
+        ],
     ),  # fmt: skip
     # une ligne par ordonnance (unité de OR), avec sa loi de ratification
     "ordonnances": (

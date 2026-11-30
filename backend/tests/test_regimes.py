@@ -130,3 +130,126 @@ def test_territoire_les_seuls():
         PUB,
     )
     assert a["territoire"] == "sur les seuls territoires de la Guyane et de Mayotte"
+
+
+# ---------- indicateur RE (code public G6) ----------
+
+from django.utils import timezone  # noqa: E402
+
+from collecte.models import Collecte, EnregistrementBrut, Source  # noqa: E402
+from donnees.models import ActeRegimeException  # noqa: E402
+from indicateurs import regimes as ind  # noqa: E402
+
+
+@pytest.fixture
+def trace(db):
+    c = Collecte.objects.create(source=Source.JORF_REGIMES, url="https://x", nom_fichier="x", statut="ok")
+    brut = EnregistrementBrut.objects.create(
+        source=Source.JORF_REGIMES, identifiant_source="x", empreinte="0" * 64, contenu={},
+        premiere_collecte=c, derniere_collecte=c,
+    )  # fmt: skip
+    return {"enregistrement_brut": brut, "date_verification": timezone.now()}
+
+
+def _acte(
+    trace,
+    ident,
+    numero,
+    jour,
+    acte,
+    regime="urgence",
+    debut=None,
+    fin=None,
+    cites=(),
+    territoire="",
+    phrase="",
+):
+    return ActeRegimeException.objects.create(
+        identifiant_source=ident, texte_cid=f"T{numero}", nature="LOI", numero=numero, date=jour,
+        date_publication=jour, acte=acte, regime=regime, debut=debut, fin=fin, cites=list(cites),
+        territoire=territoire, phrase=phrase or ident, **trace,
+    )  # fmt: skip
+
+
+def test_episodes_et_jours(trace):
+    # état d'urgence : déclaration, deux prorogations en chaîne (la seconde cite la première), fin citée
+    _acte(trace, "D1", "2015-1", dt.date(2015, 11, 14), "declaration", debut=dt.date(2015, 11, 14))
+    _acte(
+        trace,
+        "P1",
+        "2015-2",
+        dt.date(2015, 11, 20),
+        "prorogation",
+        debut=dt.date(2015, 11, 26),
+        fin=dt.date(2016, 2, 25),
+        cites=["2015-1"],
+    )
+    _acte(
+        trace, "P2", "2016-1", dt.date(2016, 2, 19), "prorogation", fin=dt.date(2016, 5, 25), cites=["2015-2"]
+    )
+    _acte(trace, "F1", "2016-2", dt.date(2016, 3, 1), "fin", debut=dt.date(2016, 3, 2), cites=["2015-1"])
+    # état d'urgence sans prorogation : durée légale de 12 jours
+    _acte(trace, "D2", "2024-1", dt.date(2024, 5, 15), "declaration", debut=dt.date(2024, 5, 15))
+    # sanitaire : prorogation pour deux territoires ; fin partielle (un seul) sans effet, fin des deux effective
+    _acte(
+        trace,
+        "S1",
+        "2020-1",
+        dt.date(2020, 3, 23),
+        "declaration",
+        regime="sanitaire",
+        debut=dt.date(2020, 3, 24),
+        fin=dt.date(2020, 5, 23),
+    )
+    _acte(
+        trace,
+        "S2",
+        "2020-2",
+        dt.date(2020, 7, 9),
+        "prorogation",
+        regime="sanitaire",
+        fin=dt.date(2020, 10, 30),
+        cites=["2020-1"],
+        territoire="sur les seuls territoires de la Guyane et de Mayotte",
+    )
+    _acte(
+        trace,
+        "S3",
+        "2020-3",
+        dt.date(2020, 8, 1),
+        "fin",
+        regime="sanitaire",
+        debut=dt.date(2020, 8, 2),
+        phrase="Il est mis fin, en Guyane, à l'état d'urgence sanitaire",
+    )
+    _acte(
+        trace,
+        "S4",
+        "2020-4",
+        dt.date(2020, 9, 16),
+        "fin",
+        regime="sanitaire",
+        debut=dt.date(2020, 9, 17),
+        phrase="Il est mis fin, en Guyane et à Mayotte, à l'état d'urgence sanitaire",
+    )
+    eps = {(e["regime"], e["debut"]): e for e in ind.detail(ind.charger(), dt.date(2026, 11, 30))}
+    assert eps[("urgence", dt.date(2015, 11, 14))]["fin"] == dt.date(2016, 3, 1)
+    assert eps[("urgence", dt.date(2024, 5, 15))]["fin"] == dt.date(2024, 5, 26)
+    assert eps[("sanitaire", dt.date(2020, 3, 24))]["fin"] == dt.date(2020, 9, 16)
+    lignes = ind.resultats(ind.charger(), dt.date(2026, 11, 30))
+    v = {(x["periode"], x["ventilation"]): x for x in lignes}
+    assert v[("2015", "jours_urgence")]["numerateur"] == 48  # 14 novembre au 31 décembre
+    assert v[("2016", "jours_urgence")]["numerateur"] == 61  # 1er janvier au 1er mars
+    assert v[("2024", "jours_urgence")]["numerateur"] == 12
+    assert v[("2020", "jours_sanitaire")]["numerateur"] == 177  # 24 mars au 16 septembre
+    assert v[("2020", "jours_urgence")]["numerateur"] == 0  # deux séries jamais additionnées
+    assert (
+        v[("2016", "prorogations_urgence")]["numerateur"],
+        v[("2015", "declarations_urgence")]["numerateur"],
+    ) == (1, 1)
+    assert v[("2026", "jours_urgence")]["incomplet"] and not v[("2024", "jours_urgence")]["incomplet"]
+    assert ("1989", "jours_urgence") not in v
+
+
+def test_api_fermee_tant_que_non_publie(client, trace):
+    assert client.get("/api/regimes-exception").status_code == 404

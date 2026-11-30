@@ -396,3 +396,14 @@ Les épisodes (début, fin, territoire) et les jours par an seront calculés par
 ### 11.3 Mesure sur les données réelles (poste, 30/11/2026)
 
 34 actes, tous depuis 2005 : 15 déclarations (dont deux par la loi, en 2021, pour un territoire), 15 prorogations, 4 fins. Les six épisodes de la fiche 3 sont couverts. La lecture des articles trouve en plus ce que les titres manquaient : la fin de 2005 (décret n° 2006-2 du 3 janvier 2006), la déclaration par la loi n° 2020-290, les prorogations outre-mer par les lois n° 2021-1040 et 2022-46, et la prorogation jusqu'au 1er juin 2021 écrite comme un remplacement de date (loi n° 2021-160). **Limite** : la fin de l'état d'urgence en Nouvelle-Calédonie en 2024 n'est pas lue (le décret qui y met fin ne dit pas « il est mis fin ») ; la durée légale de 12 jours s'applique.
+
+### 11.4 Indicateur RE (code public G6, 30/11/2026)
+
+Calcul : `backend/indicateurs/regimes.py` (règle des épisodes écrite en tête du module avant le premier calcul). Période `annee`, depuis 1990 ; ventilations, chacune pour `urgence` et pour `sanitaire` (deux séries jamais additionnées) :
+- `jours_<régime>` : jours de l'année couverts par au moins une période du régime, sur tout ou partie du territoire ;
+- `declarations_<régime>` : actes de déclaration, par année du texte ;
+- `prorogations_<régime>` : textes qui prorogent, par année du texte.
+
+Année en cours, ou année d'un épisode encore ouvert : incomplète. API de détail `/api/regimes-exception` (épisodes, territoires, textes) et export `regimes-exception.csv`, fermés tant que RE n'est pas publié (`PUBLIES`).
+
+**Mesure locale (30/11/2026)** : six épisodes, dates de début et de fin conformes à la chronologie des textes : état d'urgence du 9 novembre 2005 au 3 janvier 2006, du 14 novembre 2015 au 1er novembre 2017, en Nouvelle-Calédonie du 15 au 26 mai 2024 (durée légale : la fin n'est pas lue) ; état d'urgence sanitaire du 25 mars au 16 septembre 2020, du 17 octobre 2020 au 15 novembre 2021, du 28 décembre 2021 au 31 mars 2022. Jours : 366 en 2016, 305 en 2017 (état d'urgence) ; 252 en 2020, 323 en 2021, 90 en 2022 (sanitaire). **Écarts connus**, faute de texte qui les dise dans la phrase lue : la loi n° 2020-290 est entrée en vigueur le 24 mars 2020 (la règle « entrée en vigueur de la présente loi » donne le lendemain de la publication, le 25) ; le « jusqu'au 1er novembre 2017 » est compté inclus.
