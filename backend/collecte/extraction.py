@@ -8,6 +8,7 @@ Chaque objet est renvoyé sous la forme (identifiant_source, contenu JSON).
   (ex. CONSTEXT000039795179) ; le XML est conservé tel quel dans {"xml": ...}.
 """
 
+import html
 import json
 import re
 import tarfile
@@ -327,3 +328,43 @@ def objets_ce_dissolutions(chemin: Path) -> Iterator[tuple[str, dict]]:
             xml = archive.read(nom).decode("utf-8", "replace")
             if "dissolution" in xml and re.search(r"L\.?\s*212-1\b", xml):
                 yield Path(nom).stem, {"xml": xml}
+
+
+_ROMAIN = {"I": 1, "V": 5, "X": 10}
+_TITRE_LEGISLATURE = re.compile(
+    r"([XVI]+)\s*(?:è|&egrave;|é|&eacute;)(?:me|re)\s+l(?:é|&eacute;)gislature([\s\S]*?)</table>"
+)
+_MISE_A_JOUR = re.compile(r"Mise\s+(?:à|&agrave;)\s+jour\s*:\s*([\d/]+)")
+
+
+def _romain(s: str) -> int:
+    valeurs = [_ROMAIN[c] for c in s]
+    return sum(-v if i + 1 < len(valeurs) and valeurs[i + 1] > v else v for i, v in enumerate(valeurs))
+
+
+def _cellules(tr: str) -> list[list[str]]:
+    """Cellules d'une ligne de tableau ; chaque cellule est une liste de valeurs (les motions d'un même
+    engagement sont écrites l'une sous l'autre, séparées par <br> ou par des paragraphes)."""
+    res = []
+    for td in re.findall(r"<td[^>]*>([\s\S]*?)</td>", tr):
+        morceaux = re.split(r"<br\s*/?>|</p>\s*<p[^>]*>", td)
+        valeurs = [" ".join(html.unescape(re.sub(r"<[^>]+>", " ", m)).split()) for m in morceaux]
+        res.append([v for v in valeurs if v])
+    return res
+
+
+def lignes_historique_49(page: str) -> dict:
+    """Page « … depuis 1958 » de l'Assemblée (article 49, alinéa 2 ou 3) : date de mise à jour et lignes
+    des tableaux par législature, cellules brutes (interprétées dans donnees/historique49.py). Le bilan par
+    Premier ministre, qui suit les tableaux, n'est pas repris."""
+    corps = page[page.find("richtext") :]
+    lignes = []
+    for m in _TITRE_LEGISLATURE.finditer(corps):
+        legislature = _romain(m.group(1))
+        for tr in re.findall(r"<tr[^>]*>([\s\S]*?)</tr>", m.group(2)):
+            cellules = _cellules(tr)
+            # en-têtes (« Gouvernement », « Dépôt ») et lignes « Néant » écartés
+            if len(cellules) >= 5 and cellules[0][:1] not in (["Gouvernement"], ["Dépôt"]):
+                lignes.append({"legislature": legislature, "cellules": cellules})
+    maj = _MISE_A_JOUR.search(corps)
+    return {"mise_a_jour": maj.group(1) if maj else "", "lignes": lignes}

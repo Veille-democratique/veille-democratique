@@ -120,11 +120,14 @@ const libelleRattachement: Record<string, string> = { structurel: 'lu dans la so
       </TableauDefilant>
     </template>
 
+    <Depuis1958 v-if="!legislature" quoi="motions" />
+
     <CommentLire>
       <li>Une <Terme slug="motion-de-censure">motion de censure</Terme> est déposée soit à l'initiative des députés (article 49, alinéa 2), soit en réponse à un <Terme slug="article-49-alinea-3">engagement de responsabilité</Terme> du Gouvernement (alinéa 3).</li>
       <li>Elle n'est adoptée que si elle réunit la majorité absolue des membres de l'Assemblée&nbsp;; le seuil est lu dans chaque scrutin, jamais fixé à l'avance.</li>
       <li>Une motion adoptée renverse le Gouvernement.</li>
       <li>Gouvernement en place au dépôt de la motion, tel que l'Assemblée le publie. Sièges des groupes non déclarés d'opposition&nbsp;: députés des groupes que l'Assemblée publie comme «&nbsp;majoritaire&nbsp;» ou «&nbsp;minoritaire&nbsp;» (article 19 de son règlement), à cette date. L'Assemblée ne publie pas ces positions pour la 17e législature&nbsp;: rien n'est déduit.</li>
+      <li>Depuis 1958&nbsp;: avant 2017, la série vient de la liste tenue par l'Assemblée sur son site, lue telle qu'elle est écrite. Une motion y est adoptée quand ses voix pour atteignent la majorité requise. Avant 2017, une seule l'a été, le 4 octobre 1962.</li>
       <li>Pour la 15e législature, les données de l'Assemblée relient mal les motions à leur engagement&nbsp;: le rattachement est fait par dossier et par date.</li>
     </CommentLire>
     <PiedIndicateur :indicateur="i2" donnees="dossiers législatifs et scrutins de l'Assemblée nationale" csv="/api/export/motions.csv" />

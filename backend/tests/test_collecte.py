@@ -42,6 +42,8 @@ def _sans_site_cc(monkeypatch):
     monkeypatch.setattr(service, "collecter_site_cc", lambda *a, **k: [])
     # Légifrance : testée à part (test_legifrance.py), API simulée
     monkeypatch.setattr(service, "collecter_legifrance", lambda *a, **k: [])
+    # pages de l'Assemblée « depuis 1958 » : testées à part (test_historique49.py)
+    monkeypatch.setattr(service, "collecter_historique_49", lambda *a, **k: [])
 
 
 def _zip(tmp_path, fichiers):

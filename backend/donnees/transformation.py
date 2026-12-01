@@ -28,6 +28,7 @@ from . import (
     composition_conseil,
     correspondance,
     dissolutions,
+    historique49,
     lois_anciennes,
     ordonnances,
     qpc,
@@ -53,6 +54,7 @@ from .models import (
     DispositionCensuree,
     DossierLegislatif,
     Engagement493,
+    EngagementHistorique,
     FamilleNorme,
     Gouvernement,
     GroupementDissous,
@@ -66,6 +68,7 @@ from .models import (
     MembreConseil,
     ModeRattachement,
     MotionCensure,
+    MotionHistorique,
     Ordonnance,
     PresenceDecision,
     RecoursDissolution,
@@ -211,6 +214,9 @@ def _par_uid_archive_recente(source: str, cle: str) -> dict[str, tuple[Enregistr
 
 # Faits supprimés puis recréés à chaque transformation, dans cet ordre (dépendances d'abord)
 FAITS_RECONSTRUITS = (
+    # historique du 49.3 et des motions depuis 1958 (phase E, fiche 5, 30/11/2026)
+    MotionHistorique,
+    EngagementHistorique,
     Gouvernement,  # contexte des 49.3 et des motions (phase C, 29/11/2026)
     # ordonnances de l'article 38 (phase D, fiche 2, 29/11/2026)
     Ordonnance,
@@ -1877,6 +1883,61 @@ class Transformation:
         ActeRegimeException.objects.bulk_create(actes)
         self.rapport.comptes["actes_regimes"] = len(actes)
 
+    def historique_49(self):
+        """Engagements et motions des législatures 1 à 14, lus dans les pages « depuis 1958 » de l'Assemblée
+        (donnees/historique49.py ; docs/synthese/sources.md, fiche 5), avec leurs corrections datées."""
+        pages = {b.identifiant_source: b for b in _bruts(Source.AN_HISTORIQUE_49, "lignes")}
+        appliquees = set()
+
+        def corriger(alinea, fait):
+            c = historique49.correction(alinea, fait)
+            if not c:
+                return
+            champ, valeur, justification, preuve = c
+            self._correction(
+                "MotionHistorique" if alinea == "49-2" else "EngagementHistorique",
+                fait["cle"], champ, str(fait[champ]), valeur, justification, preuve,
+            )  # fmt: skip
+            fait[champ] = dt.date.fromisoformat(valeur)
+            appliquees.add(fait["cle"])
+
+        motions = []
+        if brut := pages.get("49-3"):
+            for e in historique49.engagements(brut.contenu["lignes"]):
+                corriger("49-3", e)
+                engagement = EngagementHistorique.objects.create(
+                    legislature=e["legislature"], gouvernement=e["gouvernement"][:60], texte=e["texte"],
+                    date=e["date"], budgetaire=e["budgetaire"], **_trace(brut, e["cle"], brut.contenu["url"]),
+                )  # fmt: skip
+                for n, m in enumerate(e["motions"], 1):
+                    motions.append(
+                        MotionHistorique(
+                            alinea=3, legislature=e["legislature"], engagement=engagement,
+                            date_depot=m["date_depot"], date_vote=m["date_vote"],
+                            majorite_requise=m["majorite_requise"], voix_pour=m["voix_pour"],
+                            adoptee=m["adoptee"], **_trace(brut, f"{e['cle']}#{n}", brut.contenu["url"]),
+                        )
+                    )  # fmt: skip
+        if brut := pages.get("49-2"):
+            for m in historique49.motions_spontanees(brut.contenu["lignes"]):
+                corriger("49-2", m)
+                motions.append(
+                    MotionHistorique(
+                        alinea=2, legislature=m["legislature"], date_depot=m["date_depot"],
+                        date_vote=m["date_vote"], auteurs=m["auteurs"], objet=m["objet"],
+                        premier_ministre=m["premier_ministre"][:60], majorite_requise=m["majorite_requise"],
+                        voix_pour=m["voix_pour"], adoptee=m["adoptee"],
+                        **_trace(brut, m["cle"], brut.contenu["url"]),
+                    )
+                )  # fmt: skip
+        MotionHistorique.objects.bulk_create(motions)
+        if pages and len(appliquees) < len(historique49.CORRECTIONS):
+            # la page a été corrigée par l'Assemblée, ou la ligne a changé : la correction est à revoir
+            n = len(historique49.CORRECTIONS) - len(appliquees)
+            self.rapport.alerte(f"Historique du 49.3 : {n} correction(s) sans objet")
+        self.rapport.comptes["engagements_historiques"] = EngagementHistorique.objects.count()
+        self.rapport.comptes["motions_historiques"] = len(motions)
+
     @transaction.atomic
     def executer(self) -> Rapport:
         liens = self.detacher_groupes()
@@ -1899,6 +1960,7 @@ class Transformation:
         self.dissolutions()
         self.ordonnances()
         self.regimes()
+        self.historique_49()
         return self.rapport
 
 

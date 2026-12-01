@@ -3,11 +3,11 @@
 // animation sobre, réglage « réduire les animations » respecté. Couleurs : palette de la charte, selon le thème.
 import { use } from 'echarts/core'
 import { BarChart, LineChart } from 'echarts/charts'
-import { AriaComponent, GridComponent, LegendComponent, TooltipComponent } from 'echarts/components'
+import { AriaComponent, GridComponent, LegendComponent, MarkLineComponent, TooltipComponent } from 'echarts/components'
 import { SVGRenderer } from 'echarts/renderers'
 import VChart from 'vue-echarts'
 
-use([AriaComponent, BarChart, LineChart, GridComponent, LegendComponent, TooltipComponent, SVGRenderer])
+use([AriaComponent, BarChart, LineChart, GridComponent, LegendComponent, MarkLineComponent, TooltipComponent, SVGRenderer])
 
 const props = defineProps<{
   titre: string
@@ -22,6 +22,8 @@ const props = defineProps<{
   courbes?: boolean // courbes non empilées (une par série) au lieu de barres empilées
   decimales?: number // chiffres après la virgule dans l'infobulle (valeurs non entières)
   hauteur?: string // hauteur du graphique (petits graphiques de la synthèse) ; 340px par défaut
+  // repères verticaux tiretés, avant une catégorie (révision constitutionnelle de 2008 sur la série depuis 1958)
+  reperes?: { categorie: string; libelle: string }[]
 }>()
 // choisir : catégorie cliquée (drill-down) ; choisirSerie : série cliquée (page du terme, L6)
 const emit = defineEmits<{ choisir: [categorie: string]; choisirSerie: [serie: string] }>()
@@ -74,7 +76,10 @@ const option = computed(() => {
       // Filet de la couleur du fond entre segments empilés : lisibilité des couleurs voisines
       itemStyle: { color: s.couleur ? palette[s.couleur] : undefined, borderColor: style.value.fond, borderWidth: 1 },
       emphasis: { focus: 'series' },
-    }),
+    }).map((x, j) => j === 0 && props.reperes?.length ? { ...x, markLine: { silent: true, symbol: 'none',
+      lineStyle: { color: style.value.axe.axisLabel.color, type: 'dashed', width: 1.5 },
+      label: { position: 'insideEndTop', color: style.value.axe.axisLabel.color, formatter: '{b}' },
+      data: props.reperes.map(r => ({ xAxis: r.categorie, name: r.libelle })) } } : x),
     // Petit écran : années abrégées (« ’17 ») pour qu'aucune étiquette ne soit masquée (revue UX du jalon 3, 19/11/2026)
     // et, si la légende est dessinée par ECharts, place pour elle sur deux lignes (relecture du 20/11/2026)
     media: [{ query: { maxWidth: 480 }, option: {

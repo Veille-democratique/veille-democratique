@@ -23,7 +23,18 @@ const { data: legislatures } = await useLegislatures()
 const { data: decisions, error: erreurDecisions } = await useFetch<Decision[]>('/api/decisions', {
   query: { legislature }, key: computed(() => `decisions-${legislature.value ?? 'toutes'}`), immediate: !!legislature.value,
 })
-exigerDonnees(erreurI3, erreurI3Annees, erreurI3Sessions, erreurDecisions)
+// Dispositions censurées puis adoptées de nouveau (fiche 4, réponses du porteur du 30/11/2026 : liste dans
+// cette page, au premier niveau) ; filtre « reprise » dans l'adresse, étiquette retirable
+interface Reprise { numero: string; date: string; titre: string; url: string; statut: 'jugee' | 'invoquee'; phrase: string; decisions_citees: string[] }
+const { data: reprises, error: erreurReprises } = await useFetch<Reprise[]>('/api/conseil-constitutionnel/reprises',
+  { key: 'reprises-censures' })
+exigerDonnees(erreurI3, erreurI3Annees, erreurI3Sessions, erreurDecisions, erreurReprises)
+const filtreReprise = computed(() => (['jugee', 'invoquee'] as const).find(x => x === route.query.reprise))
+const NOMS_REPRISE = { jugee: 'reprises jugées contraires', invoquee: 'reprises invoquées et écartées' } as const
+const repriseVers = (statut?: Reprise['statut']) => ({ query: statut ? { reprise: statut } : {}, hash: '#reprises' })
+const toutesReprises = computed(() => reprises.value ?? [])
+const reprisesListe = computed(() => toutesReprises.value.filter(x => !filtreReprise.value || x.statut === filtreReprise.value))
+const nbReprises = (statut: Reprise['statut']) => toutesReprises.value.filter(x => x.statut === statut).length
 exigerNiveau(() => !annee.value || (i3Annees.value?.valeurs ?? []).some(x => x.periode === `${legislature.value}/${annee.value}`), i3Annees)
 
 // Catégories du niveau affiché : clé dans l'URL, période de l'indicateur, libellé du graphique
@@ -166,6 +177,39 @@ useSeoMeta({ title: titre, description: () => `Décisions de conformité (DC) du
       </TableauDefilant>
     </template>
 
+    <template v-if="!legislature">
+      <h2 id="reprises">Dispositions censurées puis adoptées de nouveau</h2>
+      <p>Quand une loi reprend une disposition que le Conseil a déjà censurée, les requérants l'invoquent, ou le
+        Conseil le relève lui-même, en citant «&nbsp;l'autorité qui s'attache&nbsp;» à sa décision antérieure
+        (article 62 de la Constitution). Depuis 1958, le Conseil a jugé
+        <strong><LienNombre :n="nbReprises('jugee')" :to="repriseVers('jugee')" quoi="filtrer la liste" /></strong>
+        fois qu'une reprise méconnaissait sa décision&nbsp;; dans
+        <LienNombre :n="nbReprises('invoquee')" :to="repriseVers('invoquee')" quoi="filtrer la liste" /> autres
+        décisions, il a écarté ce grief.</p>
+      <div class="filtres-actifs" role="group" aria-label="Filtres appliqués">
+        <span>{{ reprisesListe.length }} décision{{ reprisesListe.length > 1 ? 's' : '' }}<template v-if="filtreReprise">&nbsp;; filtre&nbsp;:</template></span>
+        <NuxtLink v-if="filtreReprise" :to="repriseVers()" class="filtre" :title="`Retirer le filtre ${NOMS_REPRISE[filtreReprise]}`">
+          {{ NOMS_REPRISE[filtreReprise] }} <span aria-hidden="true">×</span><span class="visuellement-cache"> (retirer)</span></NuxtLink>
+      </div>
+      <TableauDefilant libelle="Dispositions censurées puis adoptées de nouveau">
+        <caption>Décisions sur une disposition déjà censurée puis adoptée de nouveau, de la plus récente à la plus ancienne</caption>
+        <thead><tr><th>Décision</th><th>Loi</th><th>Décision antérieure citée</th><th>Ce que dit la décision</th></tr></thead>
+        <tbody>
+          <tr v-for="x in reprisesListe" :key="x.numero">
+            <td><a :href="x.url" rel="external" class="numero">n°&nbsp;{{ x.numero }}&nbsp;DC</a><br><span class="source">{{ dateCourte(x.date) }}</span></td>
+            <td>{{ x.titre }}</td>
+            <td>{{ x.decisions_citees.join(', ') || '—' }}</td>
+            <td><strong>{{ x.statut === 'jugee' ? 'Reprise jugée contraire' : 'Grief invoqué, écarté' }}</strong>
+              <span class="source">&nbsp;: «&nbsp;{{ x.phrase }}&nbsp;»</span></td>
+          </tr>
+        </tbody>
+      </TableauDefilant>
+      <p class="source">Repérage par les mots de la décision, dans le fonds CONSTIT&nbsp;: seules les reprises de
+        nouveau soumises au Conseil sont vues. Les articles censurés parce qu'ils n'avaient pas leur place dans la loi
+        (cavaliers) peuvent être adoptés de nouveau dans un autre texte, légalement&nbsp;: ils ne sont pas comptés
+        ici.</p>
+    </template>
+
     <CommentLire>
       <li>Avant leur <Terme slug="promulgation">promulgation</Terme>, les lois peuvent être <Terme slug="saisine">soumises</Terme> au Conseil (obligatoirement pour les <Terme slug="loi-organique">lois organiques</Terme>), qui rend une <Terme slug="decision-dc">décision DC</Terme>.</li>
       <li>Censure au moins partielle&nbsp;: au moins une disposition est déclarée <Terme slug="non-conformite">non conforme</Terme> à la Constitution.</li>
@@ -180,5 +224,10 @@ useSeoMeta({ title: titre, description: () => `Décisions de conformité (DC) du
 </template>
 
 <style scoped>
+.numero { white-space: nowrap; }
+.filtres-actifs { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin: .6rem 0 0; }
+.filtre { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .6rem; border: 1px solid var(--accent);
+  border-radius: .4rem; background: var(--accent-clair); color: var(--accent); text-decoration: none; min-height: 2rem; }
+.filtre:hover { text-decoration: underline; }
 .bascule { border: 1px solid var(--bordure); border-radius: .4rem; margin: 1rem 0; display: flex; gap: 1.2rem; flex-wrap: wrap; }
 </style>

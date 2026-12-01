@@ -21,6 +21,8 @@ export interface Carte {
   constat: string
   /** Précision sur la série (unité, période couverte). */
   note?: string
+  /** Séries dessinées en courbes côte à côte, jamais empilées (deux grandeurs qui ne s'additionnent pas, G6). */
+  courbes?: boolean
 }
 
 const nb = (x: number) => x.toLocaleString('fr-FR', { maximumFractionDigits: 1 })

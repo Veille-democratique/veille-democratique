@@ -63,6 +63,11 @@ REMPLACE = re.compile(
     re.IGNORECASE,
 )
 ARTICLE_1ER_LOI = re.compile(r"article\s+1er\s+de\s+la\s+loi\s+n[°o]", re.IGNORECASE)
+# le territoire s'arrête avant la suite de la phrase (« … par le décret n° … », « , à compter du … »)
+FIN_TERRITOIRE = re.compile(
+    rf"\s*,?\s+(?:par\s+(?:le|la|l{APOS}|les)\b|à\s+compter\b|est\s+|sont\s+|jusqu|pour\s+une\b|et\s+jusqu)",
+    re.IGNORECASE,
+)
 CITE = re.compile(r"\b(?:décret|loi)\s+n[°o]\s*(\d{2,4}-\d+)", re.IGNORECASE)
 # fin de phrase : un point ou un point-virgule suivi d'un espace (« L. 3131-13 » reste entier)
 _PHRASE = re.compile(r"(?<=[.;])\s+(?=[-–«A-ZÉÈÀÂ0-9IV]|\w)")
@@ -127,12 +132,13 @@ def lire_phrase(phrase: str, publication: dt.date | None) -> dict | None:
     elif (m := DUREE.search(phrase)) and debut and m.group(1).lower() in NOMBRES:
         fin = ajouter(debut, NOMBRES[m.group(1).lower()], m.group(2).lower())
     territoire = TERRITOIRE.search(phrase)
+    territoire = FIN_TERRITOIRE.split(territoire.group(0), maxsplit=1)[0].strip(" ,") if territoire else ""
     return {
         "acte": acte,
         "regime": "sanitaire" if etat.group(1) else "urgence",
         "debut": debut,
         "fin": fin,
-        "territoire": territoire.group(0).strip()[:300] if territoire else "",
+        "territoire": territoire[:300],
         "cites": list(dict.fromkeys(CITE.findall(phrase))),
         "phrase": phrase[:1000],
     }

@@ -405,10 +405,10 @@ def legislatures(request):
 
 # Indicateurs publiés. Jalon 2 : ouverts page par page sur la branche d'intégration `jalon2`, publiée en une
 # fois (décision du porteur du 14/11/2026) ; les autres restent hors de l'API
-PUBLIES = ("I1", "I2", "I3", "H", "C1", "C3a", "C3b", "C5", "FC", "DS", "OR")
+PUBLIES = ("I1", "I2", "I3", "H", "C1", "C3a", "C3b", "C5", "FC", "DS", "OR", "RE", "HI")
 # Méthodes publiées avant les résultats (définitions du jalon 2, § 1 : question, hypothèses, définitions et
 # facteurs confondants sont publiés avant les séries) : définitions seules, résultats toujours en 404
-METHODES_PUBLIEES = ("I1", "I2", "I3", "H", "C1", "C3a", "C3b", "C5", "FC", "DS", "OR")
+METHODES_PUBLIEES = ("I1", "I2", "I3", "H", "C1", "C3a", "C3b", "C5", "FC", "DS", "OR", "RE", "HI")
 
 
 def _code(code: str) -> str:
@@ -704,6 +704,58 @@ def _charger_detail_c5():
     return detail
 
 
+class RepriseSortie(Schema):
+    numero: str
+    date: dt.date
+    titre: str
+    url: str
+    statut: str
+    phrase: str
+    decisions_citees: list[str]
+
+
+def _charger_reprises():
+    """Décisions DC du fonds CONSTIT sur une disposition déjà censurée puis adoptée de nouveau
+    (donnees/reprises.py ; docs/synthese/sources.md, fiche 4) : le filtre sur le texte se fait dans la
+    base."""
+    from collecte.models import EnregistrementBrut, Source
+    from donnees import reprises
+
+    bruts = EnregistrementBrut.objects.filter(source=Source.CONSTIT, est_courant=True).extra(
+        where=["contenu->>'xml' LIKE %s", "contenu->>'xml' ~* %s"],
+        params=["%<NATURE>DC</NATURE>%", "autorit[ée] (qui s.attache|de (la )?chose jug)"],
+    )
+    urls = {
+        d.numero: d.url_source
+        for d in DecisionCC.objects.filter(nature=DecisionCC.Nature.DC).only("numero", "url_source")
+    }
+    res = []
+    for b in bruts:
+        r = reprises.lire(reprises.texte(b.contenu["xml"]))
+        if r is None:
+            continue
+        d = reprises.decision(b.contenu["xml"])
+        res.append(
+            {
+                **d, **r, "date": dt.date.fromisoformat(d["date"]),
+                "url": urls.get(d["numero"]) or f"https://www.legifrance.gouv.fr/cons/id/{b.identifiant_source}",
+            }
+        )  # fmt: skip
+    return sorted(res, key=lambda x: x["date"], reverse=True)
+
+
+@api.get("/conseil-constitutionnel/reprises", response=list[RepriseSortie], tags=["détail"])
+def reprises_censures(request, statut: str | None = None):
+    """Décisions DC sur une disposition déjà censurée puis adoptée de nouveau, depuis 1958 : reprise
+    **jugée** (le Conseil écrit que la disposition méconnaît l'autorité de sa décision antérieure) ou
+    **invoquée** (grief des requérants, écarté). Filtre : `statut` (jugee, invoquee)."""
+    return [
+        x
+        for x in _detail_lois("I3", _charger_reprises, avec_lois=False, nom="I3/reprises")
+        if statut is None or x["statut"] == statut
+    ]
+
+
 @api.get("/conseil-constitutionnel/cavaliers", response=list[DecisionC5Sortie], tags=["détail"])
 def decisions_c5(request, legislature: int | None = None, annee: str | None = None):
     """Décisions DC depuis 2010 avec au moins un article censuré comme cavalier législatif, cavalier financier
@@ -885,6 +937,88 @@ def episodes_regimes(request, regime: str | None = None):
         x
         for x in _detail_lois("RE", _detail_regimes, avec_lois=False)
         if regime is None or x["regime"] == regime
+    ]
+
+
+class MotionHistoriqueSortie(Schema):
+    date_depot: dt.date
+    date_vote: dt.date | None
+    majorite_requise: int | None
+    voix_pour: int | None
+    adoptee: bool
+
+
+class FaitHistoriqueSortie(Schema):
+    alinea: int
+    legislature: int
+    annee_parlementaire: str
+    date: dt.date
+    gouvernement: str
+    texte: str
+    auteurs: str
+    budgetaire: bool | None
+    motions: list[MotionHistoriqueSortie]
+    corrige: bool
+    url: str
+
+
+def _historique_publie():
+    if "HI" not in PUBLIES:
+        raise Http404("Indicateur non publié")
+
+
+def _detail_historique() -> list[dict]:
+    """Engagements (avec leurs motions) et motions spontanées des législatures 1 à 14, lus dans les pages de
+    l'Assemblée, du plus récent au plus ancien ; `corrige` : une correction datée s'applique."""
+    from donnees.models import EngagementHistorique, MotionHistorique
+    from donnees.sessions import annee_parlementaire
+
+    corriges = set(
+        Correction.objects.filter(entite__in=["EngagementHistorique", "MotionHistorique"]).values_list(
+            "identifiant", flat=True
+        )
+    )
+
+    def motion(m):
+        champs = ("date_depot", "date_vote", "majorite_requise", "voix_pour", "adoptee")
+        return {k: getattr(m, k) for k in champs}
+
+    res = [
+        {
+            "alinea": 3, "legislature": e.legislature, "annee_parlementaire": annee_parlementaire(e.date),
+            "date": e.date, "gouvernement": e.gouvernement, "texte": e.texte, "auteurs": "",
+            "budgetaire": e.budgetaire, "motions": [motion(m) for m in e.motions.all()],
+            "corrige": e.identifiant_source in corriges, "url": e.url_source,
+        }
+        for e in EngagementHistorique.objects.prefetch_related("motions")
+    ] + [
+        {
+            "alinea": 2, "legislature": m.legislature,
+            "annee_parlementaire": annee_parlementaire(m.date_depot), "date": m.date_depot,
+            "gouvernement": m.premier_ministre, "texte": m.objet, "auteurs": m.auteurs,
+            "budgetaire": None, "motions": [motion(m)], "corrige": m.identifiant_source in corriges,
+            "url": m.url_source,
+        }
+        for m in MotionHistorique.objects.filter(alinea=2)
+    ]  # fmt: skip
+    return sorted(res, key=lambda x: x["date"], reverse=True)
+
+
+@api.get("/historique-49", response=list[FaitHistoriqueSortie], tags=["détail"])
+def historique_49(
+    request, alinea: int | None = None, legislature: int | None = None, annee: str | None = None
+):
+    """Engagements de responsabilité (article 49, alinéa 3, avec leurs motions) et motions de censure
+    spontanées (alinéa 2) de la 1re à la 14e législature (HI, pages G1 et G2, section « Depuis 1958 »), lus
+    dans les pages de l'Assemblée nationale, du plus récent au plus ancien. Filtres : `alinea` (2, 3),
+    `legislature`, `annee` parlementaire (« 1988-1989 »)."""
+    _historique_publie()
+    return [
+        x
+        for x in _detail_historique()
+        if (alinea is None or x["alinea"] == alinea)
+        and (legislature is None or x["legislature"] == legislature)
+        and (annee is None or x["annee_parlementaire"] == annee)
     ]
 
 
@@ -1293,6 +1427,40 @@ EXPORTS = {
             for g in d["groupements"]
         ),
         ["date", "date_publication", "nor", "fondement", "groupement", "nature", "titre", "url", "recours"],
+    ),  # fmt: skip
+    # une ligne par engagement ou motion spontanée de la 1re à la 14e législature (HI)
+    "historique-49": (
+        lambda: (
+            {
+                "alinea": x["alinea"],
+                "legislature": x["legislature"],
+                "annee_parlementaire": x["annee_parlementaire"],
+                "date": x["date"],
+                "gouvernement": x["gouvernement"],
+                "texte": x["texte"],
+                "auteurs": x["auteurs"],
+                "budgetaire": x["budgetaire"],
+                "motions_deposees": len(x["motions"]),
+                "motions_adoptees": sum(m["adoptee"] for m in x["motions"]),
+                "corrige": x["corrige"],
+                "url": x["url"],
+            }
+            for x in (_historique_publie(), _detail_historique())[1]
+        ),
+        [
+            "alinea",
+            "legislature",
+            "annee_parlementaire",
+            "date",
+            "gouvernement",
+            "texte",
+            "auteurs",
+            "budgetaire",
+            "motions_deposees",
+            "motions_adoptees",
+            "corrige",
+            "url",
+        ],
     ),  # fmt: skip
     # une ligne par texte d'un épisode de régime d'exception (RE)
     "regimes-exception": (

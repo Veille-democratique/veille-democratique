@@ -881,3 +881,50 @@ class ActeRegimeException(FaitSource):
     def __str__(self):
         texte = f"{self.nature.lower()} n° {self.numero}"
         return f"{self.get_acte_display()} ({self.get_regime_display()}), {texte}"
+
+
+# ---------- Phase E : 49.3 et motions de censure depuis 1958 (fiche 5, 30/11/2026) ----------
+
+
+class EngagementHistorique(FaitSource):
+    """Engagement de la responsabilité du Gouvernement (article 49, alinéa 3) des législatures 1 à 14, lu dans
+    la page « depuis 1958 » de l'Assemblée (donnees/historique49.py) ; ensuite : Engagement493."""
+
+    legislature = models.PositiveSmallIntegerField()
+    gouvernement = models.CharField(max_length=60, help_text="Premier ministre, tel qu'écrit dans la page")
+    texte = models.TextField(help_text="Intitulé et lecture, tels qu'écrits dans la page")
+    date = models.DateField()
+    budgetaire = models.BooleanField(help_text="Règle sur l'intitulé (loi de finances, sécurité sociale)")
+
+    class Meta:
+        ordering = ["date", "identifiant_source"]
+
+    def __str__(self):
+        return f"49.3 du {self.date} ({self.gouvernement})"
+
+
+class MotionHistorique(FaitSource):
+    """Motion de censure (article 49, alinéa 2 ou 3) des législatures 1 à 14, lue dans les pages « depuis
+    1958 » de l'Assemblée ; ensuite : MotionCensure."""
+
+    alinea = models.PositiveSmallIntegerField(
+        choices=[(2, "Article 49, alinéa 2"), (3, "Article 49, alinéa 3")]
+    )
+    legislature = models.PositiveSmallIntegerField()
+    engagement = models.ForeignKey(
+        EngagementHistorique, on_delete=models.CASCADE, null=True, blank=True, related_name="motions"
+    )
+    date_depot = models.DateField()
+    date_vote = models.DateField(null=True, blank=True)
+    auteurs = models.TextField(blank=True)
+    objet = models.TextField(blank=True)
+    premier_ministre = models.CharField(max_length=60, blank=True)
+    majorite_requise = models.PositiveSmallIntegerField(null=True, blank=True)
+    voix_pour = models.PositiveSmallIntegerField(null=True, blank=True)
+    adoptee = models.BooleanField()
+
+    class Meta:
+        ordering = ["date_depot", "identifiant_source"]
+
+    def __str__(self):
+        return f"Motion (49.{self.alinea}) du {self.date_depot}"

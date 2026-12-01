@@ -13,7 +13,12 @@ const titre = computed(() => code.value === 404 ? 'Page introuvable'
 const explication = computed(() => code.value === 404 ? "Cette adresse ne correspond à aucune page du site."
   : code.value === 400 ? "Un paramètre de l'adresse n'est pas valide (par exemple une date)."
   : "Les données n'ont pas pu être chargées. Rien n'est affiché plutôt que des chiffres faux : réessayez dans quelques minutes.")
-useSeoMeta({ title: titre, robots: 'noindex' })
+// « noindex » seulement pour une erreur rendue par le serveur (vraie 404, 503…). Une erreur survenue pendant
+// l'affichage chez le visiteur n'en porte pas. En effet, Google affiche les pages plus tard, avec des fichiers
+// JavaScript que le déploiement suivant a remplacés. Il reçoit alors des 404, et la page d'erreur prenait leur
+// place avec « noindex » : 14 pages saines exclues de l'index (Search Console, 26-28/11/2026).
+const erreurDuServeur = import.meta.server || useNuxtApp().isHydrating
+useSeoMeta({ title: titre, robots: erreurDuServeur ? 'noindex' : undefined })
 </script>
 
 <template>

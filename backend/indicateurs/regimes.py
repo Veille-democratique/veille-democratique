@@ -168,6 +168,23 @@ def _ligne(annee, ventilation, n, incomplet):
     }
 
 
+SANS_TERRITOIRE = "ensemble du territoire (aucune restriction écrite dans la déclaration)"
+
+
+def territoires(textes) -> list[str]:
+    """Territoires écrits dans les textes d'un épisode, déclarations d'abord ; une déclaration qui n'en écrit
+    aucun vaut pour l'ensemble du territoire."""
+    ordre = {"declaration": 0, "prorogation": 1, "fin": 2}
+    res = []
+    for a in sorted(textes, key=lambda a: (ordre[a.acte], a.date or dt.date.min)):
+        if a.acte == "fin":
+            continue
+        t = a.territoire or (SANS_TERRITOIRE if a.acte == "declaration" else "")
+        if t and t not in res:
+            res.append(t)
+    return res
+
+
 def detail(actes, aujourdhui: dt.date) -> list[dict]:
     """Épisodes depuis 1990, du plus récent au plus ancien, avec leurs périodes et leurs textes, pour la page
     et l'export."""
@@ -181,7 +198,7 @@ def detail(actes, aujourdhui: dt.date) -> list[dict]:
                 "fin": e["fin"],
                 "en_cours": e["fin"] >= aujourdhui,
                 "jours": (min(e["fin"], aujourdhui) - e["debut"]).days + 1,
-                "territoires": list(dict.fromkeys(p["territoire"] for p in e["periodes"] if p["territoire"])),
+                "territoires": territoires(textes.values()),
                 "textes": [
                     {
                         "acte": a.acte,

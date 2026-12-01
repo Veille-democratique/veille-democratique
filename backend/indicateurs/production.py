@@ -17,6 +17,7 @@ from donnees import c5 as lecture_c5
 from donnees import censures as lecture_censures
 from donnees import correspondance, transformation
 from donnees import dissolutions as lecture_dissolutions
+from donnees import historique49 as lecture_historique49
 from donnees import ordonnances as lecture_ordonnances
 from donnees import regimes as lecture_regimes
 from donnees.models import (
@@ -32,7 +33,7 @@ from donnees.models import (
     SaisineDC,
 )
 
-from . import c1, c3, c5, calcul, dissolutions, facteurs, ordonnances, regimes
+from . import c1, c3, c5, calcul, dissolutions, facteurs, historique49, ordonnances, regimes
 from .models import ResultatIndicateur
 
 # Sources primaires de chaque indicateur (cadrage 3.1)
@@ -66,6 +67,7 @@ SOURCES = {
     "DS": [Source.JORF, Source.CE_DECISIONS],
     "OR": [Source.JORF_ORDONNANCES],
     "RE": [Source.JORF_REGIMES],
+    "HI": [Source.AN_HISTORIQUE_49, Source.AN_DOSSIERS, Source.AN_SCRUTINS],
 }
 ENTITES = {
     "I1": ["Engagement493"],
@@ -80,6 +82,7 @@ ENTITES = {
     "DS": ["DecretDissolution", "GroupementDissous", "RecoursDissolution"],
     "OR": ["Ordonnance", "ArticleLoiOrdonnances"],
     "RE": ["ActeRegimeException"],
+    "HI": ["EngagementHistorique", "MotionHistorique", "Engagement493", "MotionCensure"],
 }
 # code tel qu'il est enregistré (« C3a ») à partir du code de l'adresse, mis en capitales
 CODES = {"C3A": "C3a", "C3B": "C3b"}
@@ -184,6 +187,14 @@ def code_calcul(code: str) -> list[dict]:
             regimes.jours_par_an,
             regimes.resultats,
         ],
+        "HI": [
+            t.historique_49,
+            lecture_historique49.engagements,
+            lecture_historique49.motions_spontanees,
+            lecture_historique49.correction,
+            historique49.charger,
+            historique49.resultats,
+        ],
     }[code]
     bloc = {
         "nom": f"calculer() — bloc {BLOCS.get(code, code)}",
@@ -226,6 +237,8 @@ def _faits(code: str) -> list[dict]:
         return _faits_or()
     if code == "RE":
         return _faits_re()
+    if code == "HI":
+        return _faits_hi()
     if code != "I3":
         return _faits_jalon2(code)
     toutes = DecisionCC.objects.filter(nature=DecisionCC.Nature.DC)
@@ -369,6 +382,26 @@ def _faits_re() -> list[dict]:
         {"libelle": f"depuis {regimes.DEBUT}, {noms[r]} : {actes[a]}", "nombre": n}
         for (r, a), n in sorted(Counter(serie.values_list("regime", "acte")).items())
     ]
+
+
+def _faits_hi() -> list[dict]:
+    """Volumes de la série depuis 1958 : faits historiques (législatures 1 à 14) et faits des données
+    ouvertes (à partir de la 15e)."""
+    from donnees.models import EngagementHistorique, MotionHistorique
+
+    engagements, motions = historique49.charger()
+    ouverte = historique49.PREMIERE_OUVERTE
+    return [
+        {"libelle": "engagements lus dans la page de l'Assemblée (1re à 14e législature)",
+         "nombre": EngagementHistorique.objects.count()},
+        {"libelle": "motions lues dans les pages de l'Assemblée (1re à 14e législature)",
+         "nombre": MotionHistorique.objects.count()},
+        {"libelle": f"engagements retenus, toutes législatures (données ouvertes depuis la {ouverte}e)",
+         "nombre": len(engagements)},
+        {"libelle": "dont textes budgétaires", "nombre": sum(e["budgetaire"] for e in engagements)},
+        {"libelle": "motions retenues, toutes législatures", "nombre": len(motions)},
+        {"libelle": "dont adoptées", "nombre": sum(m["adoptee"] for m in motions)},
+    ]  # fmt: skip
 
 
 def _faits_jalon2(code: str) -> list[dict]:

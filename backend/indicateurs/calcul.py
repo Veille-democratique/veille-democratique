@@ -16,7 +16,7 @@ from collecte.models import Collecte
 from donnees.models import DecisionCC, Engagement493, Legislature, Loi, MotionCensure
 from donnees.sessions import annee_parlementaire, type_session
 
-from . import c1, c3, c5, dissolutions, facteurs, ordonnances, regimes
+from . import c1, c3, c5, dissolutions, facteurs, historique49, ordonnances, regimes
 from .models import DefinitionIndicateur, ResultatIndicateur
 
 LEGISLATURES_JALON = (15, 16, 17)
@@ -139,6 +139,23 @@ DEFINITIONS = {
         "année à côté. Les épisodes antérieurs à 1990 sont cités sans compte. Le site ne juge ni les motifs "
         "ni les mesures prises pendant ces régimes.",
         "Plan d'action du 29/11/2026, phase D ; docs/synthese/sources.md, fiche 3 ; réponses du porteur "
+        "du 30/11/2026",
+    ),
+    "HI": (
+        "49.3 et motions de censure depuis 1958",
+        "Nombre d'engagements de responsabilité du Gouvernement sur un texte (article 49, alinéa 3) et de "
+        "motions de censure déposées (alinéas 2 et 3), par année parlementaire (octobre à septembre) et par "
+        "législature, depuis la 1re législature ; motions adoptées à côté. Sources : jusqu'à la 14e "
+        "législature, les pages « Engagements de responsabilité du Gouvernement et motions de censure "
+        "depuis 1958 » et « Motions de censure depuis 1958 » de l'Assemblée nationale, lignes lues telles "
+        "qu'écrites, erreurs de date corrigées par une correction datée et publiée ; à partir de la 15e, les "
+        "faits des indicateurs 49.3 et motions de censure (données ouvertes de l'Assemblée). Engagements "
+        "ventilés en textes budgétaires (lois de finances, de financement de la sécurité sociale, "
+        "rectificatives, de règlement) et autres textes : d'après l'intitulé jusqu'à la 14e législature, "
+        "d'après la procédure du dossier ensuite. Motion adoptée : voix pour au moins égales à la majorité "
+        "requise. Depuis la révision constitutionnelle du 23 juillet 2008, le 49.3 est limité aux textes "
+        "budgétaires et à un autre texte par session : les périodes ne se comparent pas sans ce repère.",
+        "Plan d'action du 29/11/2026, phase E ; docs/synthese/sources.md, fiche 5 ; réponses du porteur "
         "du 30/11/2026",
     ),
     "C3a": (
@@ -446,6 +463,9 @@ def calculer() -> uuid.UUID:
     # RE (G6) — régimes d'exception : jours par an sous l'état d'urgence, et sous l'état d'urgence sanitaire
     # (phase D, 30/11/2026)
     ajouter_lignes("RE", regimes.resultats(regimes.charger(), dt.date.today()))
+
+    # HI (G1, G2) — 49.3 et motions de censure depuis 1958 (phase E, 30/11/2026)
+    ajouter_lignes("HI", historique49.resultats(*historique49.charger(), dt.date.today()))
 
     # Facteurs confondants de H : taux de saisine, volume législatif, activité QPC (jalon 2)
     ajouter_lignes("FC", facteurs.resultats(*facteurs.charger(), periodes_c5))

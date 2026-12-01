@@ -48,7 +48,7 @@ export const SIGNES: readonly Signe[] = [
     code: 'S3', titre: "L'exception",
     question: "L'exception devient-elle la règle ?",
     origine: "Amnesty International France (signe 4) ; Arendt",
-    nonMesure: [{ texte: "Régimes d'exception (état d'urgence, prorogations, durée, mesures reprises dans le droit commun)", etat: 'prévu' }],
+    nonMesure: [{ texte: "Mesures des régimes d'exception reprises dans le droit commun", etat: 'plus tard' }],
   },
   {
     code: 'S4', titre: "L'opposition et la société civile",
@@ -134,6 +134,12 @@ export const PREDICTIONS: readonly Prediction[] = [
     siGlissement: 'les cadres de la guerre et de l’exception appliqués à la vie civile augmentent au banc du Gouvernement',
     sinon: 'ils varient sans tendance',
     confondants: ['événements (attentats, crise sanitaire, Jeux olympiques)', 'liste récente'],
+  },
+  {
+    code: 'G6', signe: 'S3',
+    siGlissement: "les régimes d'exception durent plus longtemps, sont prorogés à répétition et leurs mesures passent dans le droit commun",
+    sinon: "ils restent rares, brefs et sont levés",
+    confondants: ['événements (attentats de 2015, épidémie de 2020 à 2022, troubles outre-mer)', "création de l'état d'urgence sanitaire en 2020, sans antécédent", 'territoire très variable (tout le pays ou une collectivité)'],
   },
   {
     code: 'G4', signe: 'S4',

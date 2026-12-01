@@ -32,6 +32,7 @@ const SOURCES = {
   l9: liste('cadres-de-la-guerre-et-de-l-exception', 'l9'),
   ds: () => useIndicateur('DS', 'annee', garder(['groupements', 'decrets']), 'synthese'),
   or: () => useIndicateur('OR', 'annee', garder(['ordonnances', 'ratifiees_3_ans']), 'synthese'),
+  re: () => useIndicateur('RE', 'annee', garder(['jours_urgence', 'jours_sanitaire']), 'synthese'),
 }
 type Cle = keyof typeof SOURCES
 type Lu = Partial<Record<Cle, Donnee>>
@@ -131,6 +132,21 @@ const CARTES: Record<string, { besoins: Cle[]; carte: (d: Lu) => Carte }> = {
         { nom: 'Part ratifiée dans les 3 ans (%)', valeurs: periodes.map(p => delai(p) ? null : pct(valeur(r, p, 'ratifiees_3_ans'))), tableauSeul: true },
       ],
       note: 'Depuis 2000, hors outre-mer (article 74-1, série à part). Part ratifiée : années dont le délai de 3 ans est écoulé.',
+    }
+    return { ...c, constat: constat(c, nomAnnee) }
+  } },
+  // G6 : jours sous l'état d'urgence et sous l'état d'urgence sanitaire, deux régimes en courbes jamais empilées
+  G6: { besoins: ['re'], carte: (d) => {
+    const r = R(d.re)
+    const periodes = [...new Set((r?.valeurs ?? []).map(v => v.periode))].sort()
+    const c = {
+      code: 'G6', mesure: "Jours de l'année sous un régime d'exception, sur tout ou partie du territoire", unite: 'nombre' as const, periodes,
+      incompletes: periodes.map(p => incomplet(r, p, 'jours_urgence')), courbes: true,
+      series: [
+        { nom: "État d'urgence", valeurs: periodes.map(p => valeur(r, p, 'jours_urgence')) },
+        { nom: "État d'urgence sanitaire", valeurs: periodes.map(p => p < '2020' ? null : valeur(r, p, 'jours_sanitaire')) },
+      ],
+      note: "Depuis 1990. Deux régimes distincts, jamais additionnés ; l'état d'urgence sanitaire existe depuis 2020.",
     }
     return { ...c, constat: constat(c, nomAnnee) }
   } },

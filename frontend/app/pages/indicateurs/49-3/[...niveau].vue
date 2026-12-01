@@ -139,11 +139,14 @@ useSeoMeta({
       </TableauDefilant>
     </template>
 
+    <Depuis1958 v-if="!legislature" quoi="engagements" />
+
     <CommentLire>
       <li>Chaque engagement de responsabilité est compté une fois&nbsp;; un même texte peut en recevoir plusieurs, à des lectures différentes.</li>
       <li>Le texte engagé est considéré comme adopté sans vote, sauf si une <Terme slug="motion-de-censure">motion de censure</Terme> est adoptée.</li>
       <li>Textes budgétaires&nbsp;: <Terme slug="loi-de-finances">lois de finances</Terme> et <Terme slug="loi-de-financement-de-la-securite-sociale">de financement de la sécurité sociale</Terme>, y compris rectificatives, d'après la procédure du dossier législatif.</li>
       <li>Gouvernement en place à la date de l'engagement, tel que l'Assemblée le publie. Sièges des groupes non déclarés d'opposition&nbsp;: députés des groupes que l'Assemblée publie comme «&nbsp;majoritaire&nbsp;» ou «&nbsp;minoritaire&nbsp;» (article 19 de son règlement), à cette date, à comparer à la majorité absolue (289 sièges quand les 577 sont pourvus). L'Assemblée ne publie pas ces positions pour la 17e législature&nbsp;: rien n'est déduit.</li>
+      <li>Depuis 1958&nbsp;: avant 2017, l'Assemblée ne publie pas ces données en fichiers ouverts. La série vient de la liste tenue sur son site, lue telle qu'elle est écrite. Une date manifestement erronée y est corrigée, et la correction est publiée. Textes budgétaires&nbsp;: d'après leur intitulé.</li>
       <li>Les législatures n'ont pas la même durée (la 16e a duré deux ans, la 17e est en cours)&nbsp;: les totaux ne se comparent pas directement.</li>
     </CommentLire>
     <PiedIndicateur :indicateur="i1" donnees="dossiers législatifs de l'Assemblée nationale" csv="/api/export/engagements.csv" />

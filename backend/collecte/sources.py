@@ -87,6 +87,15 @@ FICHIERS_AN = [
     ),
 ]
 
+# Historique du 49.3 et des motions de censure (phase E, fiche 5, 30/11/2026) : deux pages HTML de
+# l'Assemblée, relues chaque nuit (100 Ko chacune) ; seules les législatures 1 à 14 sont retenues dans
+# les faits
+_HISTORIQUE = "https://www.assemblee-nationale.fr/dyn/engagements_responsabilite-motions_censures"
+PAGES_HISTORIQUE_49 = {
+    "49-3": f"{_HISTORIQUE}/engagements-de-responsabilite-du-gouvernement-et-motions-de-censure-depuis-1958",
+    "49-2": f"{_HISTORIQUE}/motions-de-censure-depuis-1958",
+}
+
 # Fonds DILA : un stock global (Freemium_<fonds>_global_*.tar.gz) puis des incréments datés.
 FONDS_DILA = {
     Source.CONSTIT: f"{DILA}/CONSTIT/",

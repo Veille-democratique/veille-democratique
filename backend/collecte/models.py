@@ -30,6 +30,9 @@ class Source(models.TextChoices):
     # régimes d'exception (phase D, fiche 3, 30/11/2026) : même fonds, filtre à part (articles qui déclarent,
     # prorogent ou font cesser l'état d'urgence ou l'état d'urgence sanitaire)
     JORF_REGIMES = "JORF_REGIMES", "DILA — JORF (état d'urgence et état d'urgence sanitaire)"
+    # historique du 49.3 et des motions de censure depuis 1958 (phase E, fiche 5, 30/11/2026) : deux pages
+    # tenues par l'Assemblée, seule liste complète avant les données ouvertes (15e législature)
+    AN_HISTORIQUE_49 = "AN_HISTORIQUE_49", "AN — 49.3 et motions de censure depuis 1958"
 
 
 class Collecte(models.Model):

@@ -10,7 +10,7 @@ const ancienCode = (x: string) => x.toUpperCase().replace(/^C3([AB])$/, (_, y: s
 definePageMeta({
   validate: (route) => {
     const x = String(route.params.code)
-    const codes = ['I1', 'I2', 'I3', 'H', 'C1', 'C3a', 'C3b', 'C5', 'FC', 'DS', 'OR']
+    const codes = ['I1', 'I2', 'I3', 'H', 'C1', 'C3a', 'C3b', 'C5', 'FC', 'DS', 'OR', 'RE', 'HI']
     const ancien = x.toUpperCase().replace(/^C3([AB])$/, (_, y: string) => `C3${y.toLowerCase()}`)
     return codes.includes(ancienDeSlug(x) ?? '') || codes.includes(ancien)
   },
@@ -35,6 +35,7 @@ exigerDonnees(error)
 const NOMS: Record<string, string> = {
   ...Object.fromEntries(INDICATEURS.filter(i => i.ancien).map(i => [i.ancien!, i.nom])),
   FC: 'Facteurs confondants des atteintes aux droits et libertés',
+  HI: '49.3 et motions de censure depuis 1958',
 }
 const codePublic = computed(() => indicateurParAncien(code.value)?.code ?? '')
 const PAGES: Record<string, string> = {
@@ -43,7 +44,8 @@ const PAGES: Record<string, string> = {
   C3a: '/indicateurs/droits-et-libertes/lois-jamais-examinees',
   C3b: '/indicateurs/droits-et-libertes/censures-qpc-sans-controle-prealable',
   C5: '/indicateurs/conseil-constitutionnel/cavaliers', FC: '/indicateurs/droits-et-libertes#facteurs',
-  DS: '/indicateurs/dissolutions', OR: '/indicateurs/ordonnances',
+  DS: '/indicateurs/dissolutions', OR: '/indicateurs/ordonnances', RE: '/indicateurs/regimes-exception',
+  HI: '/indicateurs/49-3#depuis-1958',
 }
 // niveaux de calcul décrits à l'étape 4
 const NIVEAUX: Record<string, string> = {
@@ -53,6 +55,7 @@ const NIVEAUX: Record<string, string> = {
   C3b: 'par époque de la loi', C5: 'par législature et année parlementaire de la décision',
   FC: 'par législature et année parlementaire', DS: 'par année civile du décret, depuis 2000',
   OR: "par année civile de l'ordonnance (habilitations : de la loi), depuis 2000",
+  RE: "par année civile, jours sous chaque régime, depuis 1990",
 }
 const titre = computed(() => `Comment ce chiffre est produit : ${NOMS[code.value]}`)
 const n = (x: number) => x.toLocaleString('fr-FR')

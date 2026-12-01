@@ -12,6 +12,7 @@ from . import site_cc
 from .enregistrement import Bilan, enregistrer
 from .extraction import (
     fiches_senateurs,
+    lignes_historique_49,
     objets_archive_an,
     objets_archive_dila,
     objets_ce_dissolutions,
@@ -32,6 +33,7 @@ from .sources import (
     FONDS_DILA,
     FONDS_FILTRES,
     LISTES_SENATEURS,
+    PAGES_HISTORIQUE_49,
     SENAT_SENATEURS,
     TABLES_CC_DEBUT,
     FichierAN,
@@ -301,6 +303,33 @@ def collecter_senateurs(url: str = SENAT_SENATEURS) -> Collecte:
         return _echec(collecte, erreur)
 
 
+# Lignes attendues au moins dans chaque page (119 et 75 le 30/11/2026) : en dessous, le format a changé
+MINIMUM_HISTORIQUE_49 = {"49-3": 100, "49-2": 60}
+
+
+def collecter_historique_49() -> list[Collecte]:
+    """Pages « … depuis 1958 » de l'Assemblée (49.3 et motions de censure ; docs/synthese/sources.md,
+    fiche 5) : un objet brut par page, versionné quand elle change."""
+    resultats = []
+    for cle, url in PAGES_HISTORIQUE_49.items():
+        collecte, chemin = telecharger(Source.AN_HISTORIQUE_49, url)
+        resultats.append(collecte)
+        if chemin is None:
+            continue
+        if deja_traite(collecte.source, collecte.nom_fichier, collecte.md5_calcule):
+            _finaliser(collecte, None, "fichier identique à une collecte déjà intégrée")
+            continue
+        try:
+            contenu = lignes_historique_49(chemin.read_text(encoding="utf-8"))
+            if len(contenu["lignes"]) < MINIMUM_HISTORIQUE_49[cle]:
+                n = len(contenu["lignes"])
+                raise ValueError(f"{n} lignes lues dans la page {cle} (format modifié ?)")
+            _finaliser(collecte, enregistrer(collecte, [(cle, contenu | {"url": url})]))
+        except Exception as erreur:  # noqa: BLE001
+            _echec(collecte, erreur)
+    return resultats
+
+
 def _plus_recent(a: str, b: str) -> str:
     """Adresse la plus récente de deux adresses d'une même table, d'après le dossier de dépôt
     « files/AAAA-MM » (à égalité, la seconde)."""
@@ -444,6 +473,8 @@ def collecter(source: str | None = None) -> list[Collecte]:
         resultats += [collecter_themes_senat(url) for url in FICHIERS_SENAT]
     if source in (None, Source.SENAT_SENATEURS):
         resultats += [collecter_senateurs(url) for url in BASES_SENATEURS]
+    if source in (None, Source.AN_HISTORIQUE_49):
+        resultats += collecter_historique_49()
     if source in (None, Source.CC_TABLES, Source.CC_DECISIONS):
         resultats += collecter_site_cc(source)
     if source in (None, Source.LEGIFRANCE):

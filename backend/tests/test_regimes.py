@@ -251,5 +251,44 @@ def test_episodes_et_jours(trace):
     assert ("1989", "jours_urgence") not in v
 
 
-def test_api_fermee_tant_que_non_publie(client, trace):
-    assert client.get("/api/regimes-exception").status_code == 404
+def test_api_regimes(client, trace):
+    _acte(
+        trace,
+        "D1",
+        "2015-1",
+        dt.date(2015, 11, 14),
+        "declaration",
+        debut=dt.date(2015, 11, 14),
+        territoire="sur le territoire métropolitain",
+    )
+    _acte(
+        trace,
+        "S1",
+        "2020-1",
+        dt.date(2020, 3, 23),
+        "declaration",
+        regime="sanitaire",
+        debut=dt.date(2020, 3, 24),
+        fin=dt.date(2020, 5, 23),
+    )
+    r = client.get("/api/regimes-exception").json()
+    assert [(e["regime"], e["debut"]) for e in r] == [("sanitaire", "2020-03-24"), ("urgence", "2015-11-14")]
+    assert r[1]["jours"] == 12 and r[1]["territoires"] == ["sur le territoire métropolitain"]
+    assert r[0]["territoires"] == [ind.SANS_TERRITOIRE]
+    assert [e["regime"] for e in client.get("/api/regimes-exception", {"regime": "urgence"}).json()] == [
+        "urgence"
+    ]
+    csv = client.get("/api/export/regimes-exception.csv").content.decode("utf-8-sig")
+    assert csv.splitlines()[0].startswith("regime;episode_debut") and "2020-1" in csv
+
+
+@pytest.mark.parametrize(
+    ("phrase", "territoire"),
+    [
+        ("L'état d'urgence déclaré sur le territoire métropolitain par le décret n° 2005-1386 du 8 novembre 2005 est prorogé pour une période de trois mois à compter du 21 novembre 2005.", "sur le territoire métropolitain"),
+        ("L'état d'urgence sanitaire est déclaré : - sur le territoire de La Réunion, à compter du 28 décembre 2021 à 0 heure ;", "sur le territoire de La Réunion"),
+        ("L'état d'urgence sanitaire est déclaré sur le territoire de la Polynésie française à compter du 12 août 2021 à 0 heure.", "sur le territoire de la Polynésie française"),
+    ],
+)  # fmt: skip
+def test_territoire_sans_la_suite(phrase, territoire):
+    assert r.lire_phrase(phrase, PUB)["territoire"] == territoire

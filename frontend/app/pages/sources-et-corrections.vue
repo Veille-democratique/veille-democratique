@@ -16,7 +16,8 @@ useSeoMeta({ title: 'Sources et corrections', description: "Fichiers sources col
       <li>DILA — fonds CONSTIT (décisions du Conseil constitutionnel) et DOLE (dossiers législatifs), Licence ouverte 2.0.</li>
       <li>DILA — fonds JORF (textes publiés au Journal officiel)&nbsp;: seuls sont gardés les décrets de dissolution d'associations et de
         groupements de fait et leurs articles, les ordonnances, et les articles de loi qui ratifient des ordonnances ou
-        habilitent le Gouvernement à en prendre, Licence ouverte 2.0.</li>
+        habilitent le Gouvernement à en prendre, et les articles de loi ou de décret qui déclarent, prorogent ou lèvent
+        l'état d'urgence ou l'état d'urgence sanitaire, Licence ouverte 2.0.</li>
       <li>Conseil d'État — décisions en données ouvertes (opendata.justice-administrative.fr, depuis le 30 septembre 2021)&nbsp;:
         seules les décisions sur un décret de dissolution sont gardées, Licence ouverte 2.0.</li>
       <li>DILA — fonds JADE (jurisprudence administrative publiée sur Légifrance)&nbsp;: adresse sur Légifrance des mêmes

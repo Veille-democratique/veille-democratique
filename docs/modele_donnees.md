@@ -387,7 +387,7 @@ Mesure sur le stock du 08/11/2026 : 70 articles, moins de 300 Ko.
 - `regime` : `urgence` (loi du 3 avril 1955) ou `sanitaire` (série à part, jamais additionnée) ;
 - `debut` : « à compter du … » ; « de l'entrée en vigueur de la présente loi » ou « du lendemain de la publication » donnent le lendemain de la publication ; sans date écrite, une déclaration ou une fin vaut à la publication ;
 - `fin` : « jusqu'au … », ou dernier jour d'une durée écrite (« pour une période de trois mois à compter du … ») ;
-- `territoire` : le complément « sur le territoire … » de la phrase, tel quel ;
+- `territoire` : le complément « sur le territoire … » de la phrase, arrêté avant la suite (« par le décret … », « , à compter du … », « est prorogé … ») ;
 - `cites` : numéros des décrets et lois cités (rattachement de la prorogation ou de la fin à sa déclaration, à l'étape de l'indicateur) ;
 - `phrase` : la phrase lue, pour la vérification.
 
@@ -404,6 +404,81 @@ Calcul : `backend/indicateurs/regimes.py` (règle des épisodes écrite en tête
 - `declarations_<régime>` : actes de déclaration, par année du texte ;
 - `prorogations_<régime>` : textes qui prorogent, par année du texte.
 
-Année en cours, ou année d'un épisode encore ouvert : incomplète. API de détail `/api/regimes-exception` (épisodes, territoires, textes) et export `regimes-exception.csv`, fermés tant que RE n'est pas publié (`PUBLIES`).
+Année en cours, ou année d'un épisode encore ouvert : incomplète. API de détail `/api/regimes-exception` (épisodes, territoires de tous leurs textes, déclarations d'abord ; une déclaration sans territoire écrit vaut pour l'ensemble du territoire) et export `regimes-exception.csv`. Publiés avec la page `/indicateurs/regimes-exception` et la carte G6 du signe S3 (30/11/2026).
 
 **Mesure locale (30/11/2026)** : six épisodes, dates de début et de fin conformes à la chronologie des textes : état d'urgence du 9 novembre 2005 au 3 janvier 2006, du 14 novembre 2015 au 1er novembre 2017, en Nouvelle-Calédonie du 15 au 26 mai 2024 (durée légale : la fin n'est pas lue) ; état d'urgence sanitaire du 25 mars au 16 septembre 2020, du 17 octobre 2020 au 15 novembre 2021, du 28 décembre 2021 au 31 mars 2022. Jours : 366 en 2016, 305 en 2017 (état d'urgence) ; 252 en 2020, 323 en 2021, 90 en 2022 (sanitaire). **Écarts connus**, faute de texte qui les dise dans la phrase lue : la loi n° 2020-290 est entrée en vigueur le 24 mars 2020 (la règle « entrée en vigueur de la présente loi » donne le lendemain de la publication, le 25) ; le « jusqu'au 1er novembre 2017 » est compté inclus.
+
+## 12. Phase E : 49.3 et motions de censure depuis 1958 (30/11/2026)
+
+*Source instruite dans `docs/synthese/sources.md`, fiche 5. Réponses du porteur du 30/11/2026 :
+- page de l'Assemblée jusqu'à la 14e législature, puis les données ouvertes ;
+- année parlementaire ;
+- section « Depuis 1958 » dans G1 et G2 ;
+- corrections datées et publiées.
+
+Le porteur a été prévenu du changement de modèle.*
+
+### 12.1 Source nouvelle (provenance)
+
+**AN_HISTORIQUE_49** : deux pages de l'Assemblée nationale, « Engagements de responsabilité du Gouvernement et motions de censure depuis 1958 » (article 49, alinéa 3) et « Motions de censure depuis 1958 » (alinéa 2). Elles sont relues chaque nuit (100 Ko chacune) et gardées en **un objet brut par page** (identifiant `49-3` ou `49-2`), versionné quand ses lignes changent. Chaque objet contient la date de mise à jour écrite dans la page, l'adresse et les **cellules brutes** de chaque ligne des tableaux par législature (`collecte/extraction.lignes_historique_49`). Le bilan par Premier ministre n'est pas repris.
+
+Garde : moins de 100 lignes (49.3) ou de 60 lignes (motions) lues font échouer la collecte, car le format a changé. Le 30/11/2026, on en lit 119 et 75.
+
+### 12.2 Faits (application `donnees`)
+
+Ces deux tables sont à part de `Engagement493` et `MotionCensure` : elles n'ont ni dossier législatif ni scrutin des données ouvertes, et ne retiennent que les **législatures 1 à 14** (règles de `donnees/historique49.py`, écrites avant le calcul).
+
+**EngagementHistorique** (`FaitSource` : identifiant `49-3/L<législature>/<date lue>/<rang>`, lien vers la page) :
+- `legislature` ;
+- `gouvernement` (Premier ministre tel qu'écrit) ;
+- `texte` (intitulé et lecture) ;
+- `date` (première date de la cellule, sans la « séance du … ») ;
+- `budgetaire` : intitulé avec « loi de finances », « financement (rectificative) de la sécurité sociale » ou « règlement » du budget, comme les procédures budgétaires de G1.
+
+**MotionHistorique** (`FaitSource` : `49-2/L…/<date>/<rang>`, ou l'identifiant de l'engagement suivi de `#n`) :
+- `alinea` (2 ou 3) ;
+- `legislature` ;
+- `engagement` (motion écrite sur la ligne de l'engagement ; vide pour l'alinéa 2) ;
+- `date_depot`, `date_vote` (vide si pas de vote) ;
+- `auteurs`, `objet`, `premier_ministre` (alinéa 2) ;
+- `majorite_requise`, `voix_pour` ;
+- `adoptee` (voix pour au moins égales à la majorité requise, ou mention « adoptée »).
+
+**Corrections** : les erreurs de la page sont listées dans `historique49.CORRECTIONS` et appliquées à chaque transformation par une `Correction` publiée. Si une correction ne trouve plus sa ligne (page corrigée par l'Assemblée), la transformation lève une alerte.
+
+### 12.3 Mesure sur les données réelles (poste, 30/11/2026)
+
+**Faits retenus** :
+- 88 engagements des législatures 1 à 14, dont 29 sur des textes budgétaires ;
+- 51 motions après un 49.3 ;
+- 55 motions de l'alinéa 2, dont une seule adoptée (le 4 octobre 1962).
+
+**Correction** : une seule. « Égalité des chances » est daté du 10/02/2005 dans la page, et le 10/02/2006 est retenu.
+
+**Contrôles de la fiche 5** : le détail de chaque page concorde avec son bilan par Premier ministre. Depuis 2017, les deux pages concordent avec les données ouvertes à un jour près, mais elles sont mises à jour avec retard.
+
+### 12.4 Indicateur HI (pages G1 et G2, section « Depuis 1958 », 30/11/2026)
+
+Le calcul est dans `backend/indicateurs/historique49.py`. La règle est écrite en tête du module, avant le premier calcul.
+
+**Faits** :
+- législatures 1 à 14 : `EngagementHistorique` et `MotionHistorique` ;
+- à partir de la 15e : les faits de G1 et G2 (`Engagement493` et `MotionCensure`, législature à la date).
+
+Une même législature ne vient jamais des deux sources.
+
+**Périodes** : `annee_parlementaire` (octobre à septembre) et `legislature`. L'année parlementaire en cours et la dernière législature sont incomplètes.
+
+**Ventilations** :
+- `engagements`, `engagements_budgetaires`, `engagements_autres` ;
+- `motions_alinea_2`, `motions_alinea_3` (motions déposées) ;
+- `motions_adoptees`.
+
+**API** :
+- liste `/api/historique-49`, avec les filtres `alinea`, `legislature` et `annee`. Elle couvre les législatures 1 à 14, du plus récent au plus ancien ; chaque engagement a ses motions, et le champ `corrige` signale une correction datée ;
+- export `historique-49.csv`.
+
+**Mesure locale (30/11/2026)** :
+- 120 engagements depuis 1958, dont 58 sur des textes budgétaires ;
+- 169 motions, dont 2 adoptées (4 octobre 1962 et 4 décembre 2024) ;
+- législatures les plus fournies : la 9e (39 engagements, de 1988 à 1993) et la 16e (23).

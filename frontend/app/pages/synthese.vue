@@ -24,7 +24,7 @@ const seriesGraphique = (c: Carte) => graphiques(c).map((x, i) =>
 const optionsGraphique = (c: Carte) => ({
   titre: c.mesure, categories: categories(c), series: seriesGraphique(c),
   pourcent: c.unite === 'part', decimales: c.unite === 'nombre' ? 0 : 1,
-  courbes: c.series.length > 1 && c.unite === 'part',
+  courbes: !!c.courbes || (c.series.length > 1 && c.unite === 'part'),
   sansLegende: graphiques(c).length === 1,
   hauteur: graphiques(c).length > 1 ? '240px' : '180px',
 })
