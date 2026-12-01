@@ -33,7 +33,7 @@ from donnees.models import (
     SaisineDC,
 )
 
-from . import c1, c3, c5, calcul, dissolutions, facteurs, historique49, ordonnances, regimes
+from . import c1, c3, c5, calcul, censures_dc, dissolutions, facteurs, historique49, ordonnances, regimes
 from .models import ResultatIndicateur
 
 # Sources primaires de chaque indicateur (cadrage 3.1)
@@ -68,6 +68,7 @@ SOURCES = {
     "OR": [Source.JORF_ORDONNANCES],
     "RE": [Source.JORF_REGIMES],
     "HI": [Source.AN_HISTORIQUE_49, Source.AN_DOSSIERS, Source.AN_SCRUTINS],
+    "HC": [Source.CONSTIT, Source.SENAT_PROMULGUEES],
 }
 ENTITES = {
     "I1": ["Engagement493"],
@@ -83,6 +84,7 @@ ENTITES = {
     "OR": ["Ordonnance", "ArticleLoiOrdonnances"],
     "RE": ["ActeRegimeException"],
     "HI": ["EngagementHistorique", "MotionHistorique", "Engagement493", "MotionCensure"],
+    "HC": ["DecisionHistoriqueCC", "DecisionCC"],
 }
 # code tel qu'il est enregistré (« C3a ») à partir du code de l'adresse, mis en capitales
 CODES = {"C3A": "C3a", "C3B": "C3b"}
@@ -195,6 +197,11 @@ def code_calcul(code: str) -> list[dict]:
             historique49.charger,
             historique49.resultats,
         ],
+        "HC": [
+            t._decision_historique,
+            censures_dc.charger,
+            censures_dc.resultats,
+        ],
     }[code]
     bloc = {
         "nom": f"calculer() — bloc {BLOCS.get(code, code)}",
@@ -239,6 +246,8 @@ def _faits(code: str) -> list[dict]:
         return _faits_re()
     if code == "HI":
         return _faits_hi()
+    if code == "HC":
+        return _faits_hc()
     if code != "I3":
         return _faits_jalon2(code)
     toutes = DecisionCC.objects.filter(nature=DecisionCC.Nature.DC)
@@ -401,6 +410,23 @@ def _faits_hi() -> list[dict]:
         {"libelle": "dont textes budgétaires", "nombre": sum(e["budgetaire"] for e in engagements)},
         {"libelle": "motions retenues, toutes législatures", "nombre": len(motions)},
         {"libelle": "dont adoptées", "nombre": sum(m["adoptee"] for m in motions)},
+    ]  # fmt: skip
+
+
+def _faits_hc() -> list[dict]:
+    """Volumes de la série depuis 1959 : décisions anciennes (table à part) et décisions DC depuis la 12e
+    législature, sur une loi ordinaire ou organique."""
+    from donnees.models import DecisionHistoriqueCC
+
+    decisions, promulguees = censures_dc.charger()
+    return [
+        {"libelle": "décisions DC avant la 12e législature (toutes natures)",
+         "nombre": DecisionHistoriqueCC.objects.count()},
+        {"libelle": "décisions DC sur une loi ordinaire ou organique, depuis 1959", "nombre": len(decisions)},
+        {"libelle": "dont censures (non-conformité totale ou partielle)",
+         "nombre": sum(d["censure"] for d in decisions)},
+        {"libelle": "lois ordinaires promulguées de la liste du Sénat (hors traités)",
+         "nombre": len(promulguees)},
     ]  # fmt: skip
 
 

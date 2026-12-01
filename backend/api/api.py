@@ -408,6 +408,8 @@ def legislatures(request):
 PUBLIES = ("I1", "I2", "I3", "H", "C1", "C3a", "C3b", "C5", "FC", "DS", "OR", "RE", "HI")
 # Méthodes publiées avant les résultats (définitions du jalon 2, § 1 : question, hypothèses, définitions et
 # facteurs confondants sont publiés avant les séries) : définitions seules, résultats toujours en 404
+# HC (censures en DC depuis 1959) : calculé, publié avec la section « Depuis 1959 » de la page C1 et son
+# adresse de méthode sur le site (constat R2 de la revue n° 25 : une méthode publiée sans son adresse)
 METHODES_PUBLIEES = ("I1", "I2", "I3", "H", "C1", "C3a", "C3b", "C5", "FC", "DS", "OR", "RE", "HI")
 
 
@@ -753,6 +755,83 @@ def reprises_censures(request, statut: str | None = None):
         x
         for x in _detail_lois("I3", _charger_reprises, avec_lois=False, nom="I3/reprises")
         if statut is None or x["statut"] == statut
+    ]
+
+
+class DecisionDepuis1959Sortie(Schema):
+    numero: str
+    date: dt.date
+    legislature: int
+    annee_parlementaire: str
+    nature: str
+    titre: str
+    solution: str
+    censure: bool
+    loi_numero: str
+    url: str
+
+
+FIN_LISTE_DEPUIS_1959 = dt.date(2009, 12, 31)  # ensuite : listes des autres indicateurs du Conseil
+
+
+def _historique_cc_publie():
+    if "HC" not in PUBLIES:
+        raise Http404("Indicateur non publié")
+
+
+def _detail_depuis_1959() -> list[dict]:
+    """Décisions DC sur une loi ordinaire ou organique, de 1959 à 2009 (HC) : table à part jusqu'au
+    18/06/2002, `DecisionCC` ensuite ; du plus récent au plus ancien."""
+    from donnees.models import DecisionHistoriqueCC
+
+    natures = {"DC04": "loi ordinaire", "DC03": "loi organique"}
+    filtre = {"nature_qualifiee__in": list(natures), "annexe": ""}
+    anciennes = DecisionHistoriqueCC.objects.filter(**filtre)
+    recentes = DecisionCC.objects.filter(
+        nature="DC", date__lte=FIN_LISTE_DEPUIS_1959, **filtre
+    ).select_related("loi")
+    res = [
+        {
+            "numero": d.numero, "date": d.date, "legislature": d.legislature,
+            "annee_parlementaire": annee_parlementaire(d.date), "nature": natures[d.nature_qualifiee],
+            "titre": d.titre, "solution": d.solution_brute,
+            "censure": d.issue_principale in ("nc_partielle", "nc_totale"), "loi_numero": d.loi_numero,
+            "url": d.url_cc or d.url_source,
+        }
+        for d in anciennes
+    ] + [
+        {
+            "numero": d.numero, "date": d.date, "legislature": d.legislature_id,
+            "annee_parlementaire": annee_parlementaire(d.date), "nature": natures[d.nature_qualifiee],
+            "titre": d.titre, "solution": d.solution_brute,
+            "censure": d.issue_principale in ("nc_partielle", "nc_totale"),
+            "loi_numero": d.loi.numero if d.loi else "", "url": d.url_cc or d.url_source,
+        }
+        for d in recentes
+    ]  # fmt: skip
+    return sorted(res, key=lambda x: (x["date"], x["numero"]), reverse=True)
+
+
+@api.get("/conseil-constitutionnel/depuis-1959", response=list[DecisionDepuis1959Sortie], tags=["détail"])
+def decisions_depuis_1959(
+    request,
+    legislature: int | None = None,
+    annee: str | None = None,
+    censure: bool | None = None,
+    nature: str | None = None,
+):
+    """Décisions du Conseil constitutionnel en contrôle a priori (DC) sur une loi ordinaire ou organique, de
+    1959 à 2009 (HC, page C1, section « Depuis 1959 »), du plus récent au plus ancien. Censure :
+    non-conformité totale ou partielle, quel qu'en soit le motif. Filtres : `legislature`, `annee`
+    parlementaire (« 1985-1986 »), `censure`, `nature` (« loi ordinaire », « loi organique »)."""
+    _historique_cc_publie()
+    return [
+        x
+        for x in _detail_depuis_1959()
+        if (legislature is None or x["legislature"] == legislature)
+        and (annee is None or x["annee_parlementaire"] == annee)
+        and (censure is None or x["censure"] == censure)
+        and (nature is None or x["nature"] == nature)
     ]
 
 
@@ -1427,6 +1506,22 @@ EXPORTS = {
             for g in d["groupements"]
         ),
         ["date", "date_publication", "nor", "fondement", "groupement", "nature", "titre", "url", "recours"],
+    ),  # fmt: skip
+    # une ligne par décision DC sur une loi, de 1959 à 2009 (HC)
+    "censures-depuis-1959": (
+        lambda: (_historique_cc_publie(), _detail_depuis_1959())[1],
+        [
+            "numero",
+            "date",
+            "legislature",
+            "annee_parlementaire",
+            "nature",
+            "titre",
+            "solution",
+            "censure",
+            "loi_numero",
+            "url",
+        ],
     ),  # fmt: skip
     # une ligne par engagement ou motion spontanée de la 1re à la 14e législature (HI)
     "historique-49": (

@@ -89,3 +89,99 @@ def test_transformation_table_a_part(db):
     assert t.rapport.comptes["decisions_dc_avant_12e_legislature"] == 3
     assert t.rapport.comptes["decisions_dc_avant_12e_reprises"] == 1
     assert "decisions_hors_legislatures_connues" not in t.rapport.comptes
+
+
+# ---------- indicateur HC (règle de indicateurs/censures_dc.py) ----------
+
+
+def _d(jour, leg, nature="DC04", issue=""):
+    return {
+        "date": dt.date.fromisoformat(jour), "legislature": leg, "nature": nature,
+        "censure": issue in ("nc_partielle", "nc_totale"), "totale": issue == "nc_totale",
+    }  # fmt: skip
+
+
+def test_hc_regle():
+    from indicateurs.censures_dc import resultats
+
+    decisions = [
+        _d("1975-01-10", 5, issue="nc_partielle"),
+        _d("1975-02-10", 5),
+        _d("1975-03-10", 5, "DC03", "nc_partielle"),  # organique : à part
+        _d("1979-01-10", 6, issue="nc_totale"),  # jamais promulguée : comptée parmi les promulguées
+    ]
+    promulguees = [
+        {"date": dt.date(1977, 6, 1), "legislature": 5},
+        {"date": dt.date(1979, 2, 1), "legislature": 6},
+    ]
+    r = {
+        (x["periode_type"], x["periode"], x["ventilation"]): x
+        for x in resultats(decisions, promulguees, dt.date(2026, 12, 1))
+    }
+    leg5 = {
+        v: r[("legislature", "5", v)]["numerateur"]
+        for v in (
+            "decisions_lois_ordinaires",
+            "censures_lois_ordinaires",
+            "decisions_lois_organiques",
+            "censures_lois_organiques",
+        )
+    }
+    assert leg5 == {
+        "decisions_lois_ordinaires": 2,
+        "censures_lois_ordinaires": 1,
+        "decisions_lois_organiques": 1,
+        "censures_lois_organiques": 1,
+    }
+    assert (r[("legislature", "5", "part_censure_ordinaires")]["denominateur"]) == 2
+    # avant la 6e législature et l'année 1978-1979 : pas de part des lois promulguées
+    assert ("legislature", "5", "part_promulguees_censurees") not in r
+    assert ("annee_parlementaire", "1976-1977", "lois_ordinaires_promulguees") not in r
+    p6 = r[("legislature", "6", "part_promulguees_censurees")]
+    assert (p6["numerateur"], p6["denominateur"]) == (1, 2)
+    assert r[("legislature", "6", "decisions_lois_ordinaires")]["incomplet"]  # dernière législature
+    assert not r[("legislature", "5", "decisions_lois_ordinaires")]["incomplet"]
+
+
+def test_hc_api_depuis_1959(db, client, monkeypatch):
+    from api import api as module_api
+
+    # HC n'est pas encore publié (section de la page C1 à venir) : 404, puis liste une fois publié
+    assert client.get("/api/conseil-constitutionnel/depuis-1959").status_code == 404
+    monkeypatch.setattr(module_api, "PUBLIES", (*module_api.PUBLIES, "HC"))
+    c = Collecte.objects.create(
+        source=Source.CONSTIT, url="https://exemple.org/c", nom_fichier="c", statut="ok"
+    )
+    brut = EnregistrementBrut.objects.create(
+        source=Source.CONSTIT,
+        identifiant_source="x",
+        empreinte="0" * 64,
+        contenu={},
+        premiere_collecte=c,
+        derniere_collecte=c,
+    )
+    trace = {"enregistrement_brut": brut, "date_verification": c.date_collecte, "url_source": ""}
+    for i, (numero, jour, nq, issue, annexe) in enumerate([
+        ("85-204", "1986-01-16", "DC04", "nc_partielle", ""),
+        ("86-1", "1986-02-01", "DC02", "conformite", ""),  # règlement : hors liste
+        ("86-2", "1986-03-01", "DC04", "autre", "rejet"),  # annexe : hors liste
+        ("97-1", "1997-01-10", "DC03", "conformite", ""),
+    ]):  # fmt: skip
+        DecisionHistoriqueCC.objects.create(
+            identifiant_source=f"C{i}", ecli=f"E{i}", numero=numero, nature_qualifiee=nq, date=dt.date.fromisoformat(jour),
+            legislature=legislature(dt.date.fromisoformat(jour)), solution_brute="x", issue_principale=issue, annexe=annexe,
+            loi_numero="86-76" if i == 0 else "", url_cc=f"https://exemple.org/{numero}", **trace,
+        )  # fmt: skip
+    tout = client.get("/api/conseil-constitutionnel/depuis-1959").json()
+    assert [x["numero"] for x in tout] == ["97-1", "85-204"]
+    assert tout[1]["censure"] and tout[1]["loi_numero"] == "86-76" and tout[1]["legislature"] == 7
+    assert [
+        x["numero"] for x in client.get("/api/conseil-constitutionnel/depuis-1959?censure=false").json()
+    ] == ["97-1"]
+    assert [
+        x["numero"] for x in client.get("/api/conseil-constitutionnel/depuis-1959?annee=1985-1986").json()
+    ] == ["85-204"]
+    assert (
+        client.get("/api/conseil-constitutionnel/depuis-1959?nature=loi organique").json()[0]["numero"]
+        == "97-1"
+    )

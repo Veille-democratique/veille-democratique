@@ -504,3 +504,26 @@ Source : fiche 7 de `docs/synthese/sources.md`, avec les réponses du porteur du
 - par nature : 294 lois ordinaires, 93 lois organiques, 60 règlements d'assemblée, 8 traités ;
 - issue : 184 avec censure (non-conformité partielle ou totale), dont 18 avant le 29/10/1974 ;
 - réserves : 7 sur 263 décisions avant 1990, 27 sur 158 dans les années 1990 et 10 sur 34 de 2000 à juin 2002. Le champ est peu fiable avant 1990 et n'est pas publié pour cette période.
+
+### 13.3 Indicateur HC (page C1, section « Depuis 1959 », 01/12/2026)
+
+Le calcul est dans `backend/indicateurs/censures_dc.py`. La règle est écrite en tête du module, avant le premier calcul.
+
+**Faits** :
+- jusqu'au 18/06/2002 : `DecisionHistoriqueCC` ;
+- ensuite : `DecisionCC` de nature DC.
+
+Unité : la décision DC sur une loi ordinaire (DC04, lois de finances et de financement de la sécurité sociale comprises) ou organique (DC03). Traités, règlements des assemblées et décisions annexes exclus. Censure : non-conformité totale ou partielle, quel qu'en soit le motif ; réserves non comptées.
+
+**Périodes** : `annee_parlementaire` et `legislature` de la date de la décision. L'année parlementaire en cours et la dernière législature sont incomplètes.
+
+**Ventilations** :
+- `decisions_lois_ordinaires`, `decisions_lois_organiques`, `censures_lois_ordinaires`, `censures_lois_organiques` ;
+- `part_censure_ordinaires` (censures / décisions sur des lois ordinaires, marge de Wilson) ;
+- à partir de l'année 1978-1979 et de la 6e législature : `lois_ordinaires_promulguees` (liste du Sénat, hors lois organiques, constitutionnelles et de traités, plus les lois censurées en totalité à la date de la décision) et `part_promulguees_censurees`.
+
+**API** (publiée avec la section de la page C1 ; d'ici là, 404) :
+- liste `/api/conseil-constitutionnel/depuis-1959` (décisions DC sur une loi, de 1959 à 2009, du plus récent au plus ancien), avec les filtres `legislature`, `annee`, `censure` et `nature` ;
+- export `censures-depuis-1959.csv`.
+
+**Mesure (poste, 01/12/2026)** : 798 décisions DC sur une loi depuis 1959, dont 503 de 1959 à 2009 ; part des lois ordinaires examinées qui sont censurées de 31 % (6e législature) à 70 % (13e et 14e) depuis la 5e ; avant, 1 ou 2 décisions par législature.

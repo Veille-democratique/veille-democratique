@@ -16,7 +16,7 @@ from collecte.models import Collecte
 from donnees.models import DecisionCC, Engagement493, Legislature, Loi, MotionCensure
 from donnees.sessions import annee_parlementaire, type_session
 
-from . import c1, c3, c5, dissolutions, facteurs, historique49, ordonnances, regimes
+from . import c1, c3, c5, censures_dc, dissolutions, facteurs, historique49, ordonnances, regimes
 from .models import DefinitionIndicateur, ResultatIndicateur
 
 LEGISLATURES_JALON = (15, 16, 17)
@@ -157,6 +157,24 @@ DEFINITIONS = {
         "budgétaires et à un autre texte par session : les périodes ne se comparent pas sans ce repère.",
         "Plan d'action du 29/11/2026, phase E ; docs/synthese/sources.md, fiche 5 ; réponses du porteur "
         "du 30/11/2026",
+    ),
+    "HC": (
+        "Censures en contrôle a priori depuis 1959",
+        "Nombre de décisions du Conseil constitutionnel en contrôle a priori (DC) sur une loi ordinaire "
+        "(lois de finances et de financement de la sécurité sociale comprises) ou organique, et nombre de"
+        " celles qui déclarent la loi contraire à la Constitution en tout ou en partie (non-conformité "
+        "totale ou partielle, quel qu'en soit le motif : fond, procédure ou cavalier), par année "
+        "parlementaire et par législature, depuis 1959. Traités, règlements des assemblées et décisions "
+        "annexes exclus ; réserves non comptées. Part des lois ordinaires examinées qui sont censurées, "
+        "et, à partir de 1978, part des lois ordinaires promulguées (liste des lois promulguées du Sénat,"
+        " hors traités ; plus les lois censurées en totalité, à la date de la décision), avec effectifs "
+        "et marge à 95 % (Wilson) ; lois organiques, toujours examinées, comptées à part. Source : fonds "
+        "CONSTIT de la DILA. Deux ruptures, marquées et non corrigées : saisine par 60 députés ou 60 "
+        "sénateurs depuis le 29 octobre 1974 ; question prioritaire de constitutionnalité depuis le 1er "
+        "mars 2010, comptée dans les autres indicateurs du Conseil et pas ici. Ce n'est pas la « censure "
+        "au fond » de C1.",
+        "Plan d'action du 29/11/2026, phase E ; docs/synthese/sources.md, fiche 7 ; réponses du porteur "
+        "du 01/12/2026",
     ),
     "C3a": (
         "Lois jamais examinées par le Conseil constitutionnel",
@@ -466,6 +484,9 @@ def calculer() -> uuid.UUID:
 
     # HI (G1, G2) — 49.3 et motions de censure depuis 1958 (phase E, 30/11/2026)
     ajouter_lignes("HI", historique49.resultats(*historique49.charger(), dt.date.today()))
+
+    # HC (C1) — censures en DC depuis 1959 (phase E, fiche 7, 01/12/2026)
+    ajouter_lignes("HC", censures_dc.resultats(*censures_dc.charger(), dt.date.today()))
 
     # Facteurs confondants de H : taux de saisine, volume législatif, activité QPC (jalon 2)
     ajouter_lignes("FC", facteurs.resultats(*facteurs.charger(), periodes_c5))
