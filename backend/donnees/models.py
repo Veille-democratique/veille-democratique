@@ -928,3 +928,30 @@ class MotionHistorique(FaitSource):
 
     def __str__(self):
         return f"Motion (49.{self.alinea}) du {self.date_depot}"
+
+
+class DecisionHistoriqueCC(FaitSource):
+    """Décision DC du Conseil constitutionnel (CONSTIT) rendue avant la 12e législature (1959 au 18/06/2002),
+    pour la série longue des censures (phase E, fiche 7, donnees/decisions_historiques.py) ; ensuite :
+    DecisionCC. Table à part : les indicateurs C1, C3a, C5, H et FC ne la lisent pas."""
+
+    ecli = models.CharField(max_length=60, unique=True)
+    numero = models.CharField(max_length=20)
+    nature_qualifiee = models.CharField(max_length=4, choices=DecisionCC.NatureQualifiee.choices, blank=True)
+    date = models.DateField()
+    legislature = models.PositiveSmallIntegerField(help_text="1 à 11 (entre deux : la sortante)")
+    titre = models.TextField(blank=True)
+    solution_brute = models.CharField(max_length=255)
+    issue_principale = models.CharField(max_length=15, choices=DecisionCC.Issue.choices)
+    reserves = models.BooleanField(default=False, help_text="Peu fiable avant 1990 (fiche 7, § 3)")
+    declassement_organique = models.BooleanField(default=False)
+    annexe = models.CharField(max_length=40, blank=True)
+    loi_numero = models.CharField(max_length=20, blank=True, help_text="Loi déférée (LOI_DEF)")
+    loi_date = models.DateField(null=True, blank=True)
+    url_cc = models.URLField(max_length=500, blank=True)
+
+    class Meta:
+        ordering = ["date", "numero"]
+
+    def __str__(self):
+        return f"{self.numero} DC ({self.date})"

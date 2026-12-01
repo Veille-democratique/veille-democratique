@@ -57,7 +57,11 @@ def main(p3, p2):
     w.writerow(["alinea", "legislature", "gouvernement_ou_auteurs", "objet", "date", "depots", "votes", "pour"])
     bilan = Counter()
     anomalies = []
-    for leg, table in blocs(open(p3, encoding="utf-8").read()):
+    with open(p3, encoding="utf-8") as f:
+        page3 = f.read()
+    with open(p2, encoding="utf-8") as f:
+        page2 = f.read()
+    for leg, table in blocs(page3):
         for tr in re.findall(r"<tr[^>]*>([\s\S]*?)</tr>", table):
             c = cellules(tr)
             if len(c) < 5 or not dates(c[2]):
@@ -72,7 +76,7 @@ def main(p3, p2):
             for d in depots + votes:
                 if d < eng or d > f"{int(eng[:4]) + 1}-12-31":
                     anomalies.append(f"49.3 {leg}e {eng} : date {d}")
-    for leg, table in blocs(open(p2, encoding="utf-8").read()):
+    for leg, table in blocs(page2):
         for tr in re.findall(r"<tr[^>]*>([\s\S]*?)</tr>", table):
             c = cellules(tr)
             if len(c) < 6 or not dates(c[0]):

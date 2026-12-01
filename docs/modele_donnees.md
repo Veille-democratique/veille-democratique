@@ -482,3 +482,25 @@ Une même législature ne vient jamais des deux sources.
 - 120 engagements depuis 1958, dont 58 sur des textes budgétaires ;
 - 169 motions, dont 2 adoptées (4 octobre 1962 et 4 décembre 2024) ;
 - législatures les plus fournies : la 9e (39 engagements, de 1988 à 1993) et la 16e (23).
+
+## 13. Phase E : décisions DC avant la 12e législature (01/12/2026)
+
+Source : fiche 7 de `docs/synthese/sources.md`, avec les réponses du porteur du 01/12/2026. Il n'y a **pas de source nouvelle** : les décisions viennent du fonds CONSTIT, déjà lu chaque nuit. Jusqu'ici, la transformation écartait les décisions DC rendues avant la 12e législature (19/06/2002), parce que la table `Legislature` commence à la 12e.
+
+### 13.1 Faits (application `donnees`)
+
+**DecisionHistoriqueCC** (`FaitSource` : identifiant CONSTIT, lien vers le site du Conseil). C'est une **table à part** de `DecisionCC`, que les indicateurs C1, C3a, C5, H et FC ne lisent pas. Champs :
+- `ecli` (unique), `numero`, `nature_qualifiee` (DC01 à DC04, comme `DecisionCC`) ;
+- `date` et `legislature` (1 à 11), selon les débuts de législature de `donnees/decisions_historiques.py`. Entre deux législatures, c'est la sortante qui compte. Ces bornes sont vérifiées contre les 49.3 et les motions de l'historique ;
+- `titre`, `solution_brute`, puis `issue_principale`, `reserves`, `declassement_organique` et `annexe`, lus par la même règle que `DecisionCC` (`classer_solution`) ;
+- `loi_numero` et `loi_date` : loi déférée, telle qu'écrite dans `LOI_DEF`. Ces champs sont vides pour les règlements d'assemblée et pour quelques lois jamais promulguées ;
+- `url_cc`.
+
+**Reprises de la DILA** : 33 décisions anciennes sont publiées deux fois dans CONSTIT. La reprise récente (CONSTEXT00004741… à CONSTEXT00005237…) ajoute la réserve à la solution dans 30 cas et ne la retire jamais. La reprise, de plus grand identifiant, est gardée. L'issue principale ne change que pour 77-82 DC (de « rejet » à « irrecevabilité », « autre » dans les deux cas).
+
+### 13.2 Mesure sur les données réelles (poste, 01/12/2026)
+
+- 455 décisions DC, du 14/05/1959 au 18/06/2002 (après 33 reprises écartées) ;
+- par nature : 294 lois ordinaires, 93 lois organiques, 60 règlements d'assemblée, 8 traités ;
+- issue : 184 avec censure (non-conformité partielle ou totale), dont 18 avant le 29/10/1974 ;
+- réserves : 7 sur 263 décisions avant 1990, 27 sur 158 dans les années 1990 et 10 sur 34 de 2000 à juin 2002. Le champ est peu fiable avant 1990 et n'est pas publié pour cette période.

@@ -27,6 +27,7 @@ from . import (
     c5,
     composition_conseil,
     correspondance,
+    decisions_historiques,
     dissolutions,
     historique49,
     lois_anciennes,
@@ -49,6 +50,7 @@ from .models import (
     Correction,
     CorrespondanceRubrique,
     DecisionCC,
+    DecisionHistoriqueCC,
     DecretDissolution,
     Depute,
     DispositionCensuree,
@@ -217,6 +219,8 @@ FAITS_RECONSTRUITS = (
     # historique du 49.3 et des motions depuis 1958 (phase E, fiche 5, 30/11/2026)
     MotionHistorique,
     EngagementHistorique,
+    # décisions DC avant la 12e législature (phase E, fiche 7, 01/12/2026)
+    DecisionHistoriqueCC,
     Gouvernement,  # contexte des 49.3 et des motions (phase C, 29/11/2026)
     # ordonnances de l'article 38 (phase D, fiche 2, 29/11/2026)
     Ordonnance,
@@ -871,6 +875,9 @@ class Transformation:
                 self.loi_def_dc.append((brut, r, numero, jour, loi_def))
         leg = self.legislature_a_la_date(jour) if jour else None
         if leg is None:
+            if nature == "DC" and jour and decisions_historiques.legislature(jour):
+                self._decision_historique(brut, r, numero, jour)
+                return
             self.rapport.comptes["decisions_hors_legislatures_connues"] += 1
             return
         classement = self.classer_solution((r.findtext(".//SOLUTION") or "").strip())
@@ -944,8 +951,38 @@ class Transformation:
                 ):
                     objets[-1].issue_principale = DecisionCC.Issue.NC_PARTIELLE
 
+    def _decision_historique(self, brut, r, numero: str, jour: dt.date):
+        """Décision DC antérieure à la 12e législature : table à part, pour la série longue des censures
+        (phase E, fiche 7)."""
+        solution = (r.findtext(".//SOLUTION") or "").strip()
+        classement = self.classer_solution(solution)
+        loi_def = r.find(".//LOI_DEF")
+        loi_numero = (loi_def.get("num") or "").strip() if loi_def is not None else ""
+        loi_date = _jour((loi_def.get("date") or "").strip()) if loi_def is not None and loi_numero else None
+        url = (r.findtext(".//URL_CC") or "").strip()
+        self.decisions_historiques.append(
+            DecisionHistoriqueCC(
+                ecli=(r.findtext(".//ECLI") or "").strip(),
+                numero=numero,
+                nature_qualifiee=(r.findtext(".//NATURE_QUALIFIEE") or "").strip(),
+                date=jour,
+                legislature=decisions_historiques.legislature(jour),
+                titre=(r.findtext(".//TITRE") or "").strip(),
+                solution_brute=solution,
+                issue_principale=classement["issue_principale"],
+                reserves=classement["reserves"],
+                declassement_organique=classement["declassement_organique"],
+                annexe=classement["annexe"],
+                loi_numero=loi_numero,
+                loi_date=loi_date,
+                url_cc=url,
+                **_trace(brut, (r.findtext(".//ID") or "").strip(), url),
+            )
+        )
+
     def decisions(self):
         objets, textes = [], {}
+        self.decisions_historiques: list[DecisionHistoriqueCC] = []
         for brut in _bruts(Source.CONSTIT, "xml"):
             self._decision(brut, ET.fromstring(brut.contenu["xml"]), objets, textes)
         # Décisions de la liste du Conseil absentes de CONSTIT, lues sur son site (décision du porteur du
@@ -964,6 +1001,18 @@ class Transformation:
             self.rapport.comptes["decisions_site_cc"] += len(objets) - avant
         objets = self._sans_doublons(objets, textes)
         DecisionCC.objects.bulk_create(objets)
+        # 33 décisions anciennes publiées deux fois : la DILA les a reprises (CONSTEXT00004741… à
+        # CONSTEXT00005237…), avec la réserve ajoutée à la solution (30 cas, jamais retirée) ; issue
+        # principale inchangée, sauf 77-82 DC (rejet, puis irrecevabilité : « autre » dans les deux cas). La
+        # reprise, de plus grand identifiant, est gardée (fiche 7, 01/12/2026) ; depuis 2002 : _sans_doublons.
+        gardes: dict[tuple, DecisionHistoriqueCC] = {}
+        for d in sorted(self.decisions_historiques, key=lambda d: d.identifiant_source, reverse=True):
+            gardes.setdefault((d.numero, d.date), d)
+        reprises = len(self.decisions_historiques) - len(gardes)
+        self.rapport.comptes["decisions_dc_avant_12e_reprises"] = reprises
+        historiques = list(gardes.values())
+        DecisionHistoriqueCC.objects.bulk_create(historiques)
+        self.rapport.comptes["decisions_dc_avant_12e_legislature"] = len(historiques)
         self.rapport.comptes["decisions_dc"] = sum(1 for d in objets if d.nature == DecisionCC.Nature.DC)
         self.rapport.comptes["decisions_qpc"] = sum(1 for d in objets if d.nature == DecisionCC.Nature.QPC)
         self.censures(textes)
