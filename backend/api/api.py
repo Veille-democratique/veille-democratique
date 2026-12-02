@@ -391,6 +391,60 @@ def _decisions(legislature, nature, issue, annexes):
 # ---------- points d'accès ----------
 
 
+# Point d'entrée de l'API (02/12/2026) : `/api/` répondait 404, et c'est là que ChatGPT s'est arrêté le 28/11
+# (journal d'accès). Les assistants d'IA n'ouvrent que des adresses écrites en entier : on les écrit ici, avec
+# un filtre de période qui garde les réponses légères.
+PERIODE_PAR_INDICATEUR = {
+    "I1": "legislature",
+    "I2": "legislature",
+    "I3": "legislature",
+    "H": "legislature",
+    "C1": "legislature",
+    "C3a": "annee_promulgation",
+    "C3b": "legislature",
+    "C5": "legislature",
+    "FC": "legislature",
+    "DS": "annee",
+    "OR": "annee",
+    "RE": "annee",
+    "HI": "legislature",
+    "HC": "legislature",
+}
+
+
+@api.get("/", include_in_schema=False)
+def accueil(request):
+    """Adresses complètes des points d'entrée, prêtes à ouvrir."""
+    u = request.build_absolute_uri
+    publiees = DefinitionIndicateur.objects.filter(code__in=METHODES_PUBLIEES).order_by("version")
+    definitions = {d.code: d.intitule for d in publiees}  # dernière version de chaque indicateur
+    return {
+        "site": "Veille démocratique, site citoyen non officiel",
+        "documentation": u("/api/docs"),
+        "openapi": u("/api/openapi.json"),
+        "presentation_pour_les_assistants": u("/llms.txt"),
+        "catalogue_des_indicateurs": u("/api/indicateurs"),
+        "indicateurs": [
+            {
+                "code": c,
+                "intitule": definitions[c],
+                "resultats": u(f"/api/indicateurs/{c}?periode_type={PERIODE_PAR_INDICATEUR[c]}"),
+                "csv": u(f"/api/export/indicateurs/{c}.csv"),
+            }
+            for c in METHODES_PUBLIEES
+            if c in definitions
+        ],
+        "faits": {
+            "engagements_49_3": u("/api/engagements"),
+            "motions_de_censure": u("/api/motions"),
+            "decisions_du_conseil_constitutionnel": u("/api/decisions"),
+            "listes_de_mots": u("/api/listes/resume"),
+            "corrections": u("/api/corrections"),
+            "collectes": u("/api/collectes"),
+        },
+    }
+
+
 @api.get("/sante", response=Sante, tags=["système"])
 def sante(request):
     """Vérifie que l'API répond (supervision)."""

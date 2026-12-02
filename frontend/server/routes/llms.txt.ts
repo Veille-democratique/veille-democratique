@@ -7,6 +7,15 @@ export default defineEventHandler(async (event) => {
     const defs = await $fetch<{ code: string; intitule: string }[]>('/api/indicateurs')
     codes = defs.map(d => `- \`${d.code}\` : ${d.intitule} ; méthode : ${base}${cheminMethode(d.code)}`).join('\n')
   } catch { codes = `- liste à jour : ${base}/api/indicateurs` }
+  // Liens prêts à ouvrir (02/12/2026) : ChatGPT n'ouvre que des adresses écrites en entier ; elles viennent de
+  // l'accueil de l'API (/api/), avec un filtre de période qui garde les réponses légères.
+  let liens = `- [Points d'entrée de l'API](${base}/api/)`
+  try {
+    const accueil = await $fetch<{ indicateurs: { code: string; intitule: string; resultats: string; csv: string }[] }>('/api/')
+    const chemin = (u: string) => new URL(u).pathname + new URL(u).search
+    liens = accueil.indicateurs.map(i =>
+      `- [${i.code} : ${i.intitule} (JSON)](${base}${chemin(i.resultats)}) ; [CSV](${base}${chemin(i.csv)})`).join('\n')
+  } catch { /* lien vers /api/ seulement */ }
   setHeader(event, 'Content-Type', 'text/plain; charset=utf-8')
   const glossaire = GLOSSAIRE.map(t => `- [${t.terme}](${base}/glossaire/${t.slug}) : ${t.court}`).join('\n')
   const pages = PAGES_FIXES.map(p => `- [${p.titre}](${base}${p.chemin})`).join('\n')
@@ -52,6 +61,15 @@ sa description complète est au format OpenAPI (${base}/api/openapi.json). Par o
 Indicateurs publiés :
 
 ${codes}
+
+**Liens prêts à ouvrir** (résultats de chaque indicateur par période, adresses complètes ; liste aussi en JSON à
+${base}/api/) :
+
+${liens}
+- [Toutes les listes de mots, Assemblée nationale (JSON)](${base}/api/listes/resume)
+- [Toutes les listes de mots, Sénat (JSON)](${base}/api/listes/resume?chambre=senat)
+- [Engagements de responsabilité, un par ligne (JSON)](${base}/api/engagements)
+- [Motions de censure, une par ligne (JSON)](${base}/api/motions)
 
 **Pour citer ces données**, un modèle de langue ou un agent :
 
