@@ -122,7 +122,9 @@ const quoiLien = (l: string) => Number(l) > DERNIERE_LISTE ? 'voir la législatu
       Années de chaque législature&nbsp;: tableau ci-dessous. Parmi les lois promulguées&nbsp;: à partir de la 6e
       législature. Avant la 5e législature, une ou deux décisions par législature sur des lois ordinaires&nbsp;: les parts n'y ont
       guère de sens. Lois promulguées&nbsp;: liste des lois promulguées du Sénat (depuis 1977), hors lois organiques,
-      constitutionnelles et autorisant la ratification d'un traité.</p>
+      constitutionnelles et autorisant la ratification d'un traité (nature lue à l'Assemblée nationale quand elle connaît
+      la loi). Ce sont des lois ordinaires seulement&nbsp;: le tableau du haut de la page compte aussi les lois organiques.
+      L'écart d'une ou deux lois avec les données de l'Assemblée vient des dates de mise à jour des deux sources.</p>
 
     <TableauDefilant id="donnees-1959" libelle="Décisions sur les lois par législature depuis 1959">
       <caption>Décisions DC sur les lois par législature, depuis 1959 (toute non-conformité, hors décisions annexes)</caption>

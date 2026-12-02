@@ -36,7 +36,7 @@ export const SIGNES: readonly Signe[] = [
     code: 'S1', titre: 'Les arbitres',
     question: 'Les juges et le Conseil constitutionnel peuvent-ils toujours contrôler, et sont-ils respectés ?',
     origine: "Amnesty International France (signe 7) ; Levitsky et Ziblatt (« capturer les arbitres ») ; Scheppele (légalisme autocratique)",
-    nonMesure: [{ texte: 'Dispositions censurées puis adoptées de nouveau', etat: 'prévu' }],
+    nonMesure: [{ texte: 'Dispositions censurées comme cavaliers puis adoptées de nouveau', etat: 'plus tard' }],
   },
   {
     code: 'S2', titre: 'Le Parlement',

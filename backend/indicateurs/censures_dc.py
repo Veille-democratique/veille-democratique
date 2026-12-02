@@ -20,6 +20,13 @@ Règle écrite le 01/12/2026, avant le premier calcul (réponses du porteur du m
   hors lois organiques, constitutionnelles et de traités (même règle de titre que `Loi.Nature.TRAITE`),
   par date de promulgation, plus les lois censurées en totalité (jamais promulguées) à la date de la
   décision ; `part_promulguees_censurees` = `censures_lois_ordinaires` / ce nombre, avec marge à 95 % ;
+  **correction du 02/12/2026** (épreuve de lecture : 233 lois ordinaires en 15e législature ici, 227 dans les
+  facteurs) : la liste du Sénat donne à certaines lois de traités un titre court (« Accord France-… »,
+  « Convention fiscale… », « approbation de l'avenant… »), que la règle de titre laissait passer. Une loi
+  connue de l'Assemblée (`Loi`, par son numéro) prend sa nature ; les autres sont aussi des lois de traités
+  si leur titre commence par accord, convention, approbation, adhésion, avenant, protocole, traité ou
+  ratification (`TITRE_COURT_TRAITE`). Contrôle sur les 1 317 lois connues des deux sources : aucune loi
+  ordinaire écartée à tort ; 3 lois de traités sans aucun de ces titres, que seule l'Assemblée classe ;
 - **ruptures** à marquer sur la page, sans les corriger : saisine par 60 députés ou 60 sénateurs (révision
   du 29/10/1974) ; question prioritaire de constitutionnalité (01/03/2010), qui ouvre un contrôle après la
   promulgation, compté dans C1 et pas ici.
@@ -38,6 +45,9 @@ ORDINAIRE, ORGANIQUE = "DC04", "DC03"
 CENSURES = ("nc_partielle", "nc_totale")
 DEBUT_PROMULGUEES = dt.date(1978, 10, 1)  # année parlementaire 1978-1979
 PREMIERE_LEG_PROMULGUEES = 6
+TITRE_COURT_TRAITE = re.compile(
+    r"(accords?|conventions?|approbation|adhésion|avenants?|protocoles?|traités?|ratification)\b"
+)
 VENTILATIONS = (
     "decisions_lois_ordinaires",
     "decisions_lois_organiques",
@@ -58,12 +68,22 @@ def legislature_de(jour: dt.date, ouvertes) -> int | None:
     return avant[-1] if avant else legislature_ancienne(jour)
 
 
+def est_traite(titre: str, nature_assemblee: str | None) -> bool:
+    """Loi de traité dans la liste du Sénat : nature lue à l'Assemblée si elle connaît la loi, sinon titre."""
+    from donnees.transformation import TITRES_TRAITE
+
+    if nature_assemblee:
+        return nature_assemblee == "traite"
+    titre = re.sub(r"^(projet|proposition) de loi\s+", "", titre.lower())
+    return titre.startswith(TITRES_TRAITE) or bool(TITRE_COURT_TRAITE.match(titre))
+
+
 def charger() -> tuple[list[dict], list[dict]]:
     """Décisions DC sur une loi (date, législature, nature, censure, totale) et lois ordinaires promulguées
     de la liste du Sénat (date, législature)."""
     from collecte.models import Source
-    from donnees.models import DecisionCC, DecisionHistoriqueCC
-    from donnees.transformation import TITRES_TRAITE, _bruts
+    from donnees.models import DecisionCC, DecisionHistoriqueCC, Loi
+    from donnees.transformation import _bruts
 
     ouvertes = _legislatures_ouvertes()
     decisions = [
@@ -87,6 +107,7 @@ def charger() -> tuple[list[dict], list[dict]]:
             nature="DC", nature_qualifiee__in=[ORDINAIRE, ORGANIQUE], annexe=""
         )
     ]
+    natures = dict(Loi.objects.exclude(numero=None).values_list("numero", "nature"))
     promulguees = []
     for brut in _bruts(Source.SENAT_PROMULGUEES):
         c = brut.contenu
@@ -94,8 +115,7 @@ def charger() -> tuple[list[dict], list[dict]]:
         type_dossier = (c.get("Type de dossier") or "").lower()
         if not jour or "organique" in type_dossier or "constitutionnelle" in type_dossier:
             continue
-        titre = re.sub(r"^(projet|proposition) de loi\s+", "", (c.get("Titre") or "").lower())
-        if titre.startswith(TITRES_TRAITE):
+        if est_traite(c.get("Titre") or "", natures.get(c.get("Numéro de la loi") or "")):
             continue
         j, m, a = jour.groups()
         date = dt.date(int(a), int(m), int(j))

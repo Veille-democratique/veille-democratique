@@ -180,3 +180,18 @@ def test_hc_api_depuis_1959(db, client):
         client.get("/api/conseil-constitutionnel/depuis-1959?nature=loi organique").json()[0]["numero"]
         == "97-1"
     )
+
+
+def test_hc_lois_de_traites_de_la_liste_du_senat():
+    """Épreuve du 02/12/2026 : titres courts de la liste du Sénat ; nature de l'Assemblée quand elle connaît la loi."""
+    from indicateurs.censures_dc import est_traite
+
+    assert est_traite("projet de loi Accords France-Turkménistan et France-États-Unis", None)
+    assert est_traite("projet de loi Convention fiscale France - République tchèque", None)
+    assert est_traite("projet de loi approbation de l'avenant à la convention du 29 janvier 1951", None)
+    assert est_traite("projet de loi autorisant la ratification du traité", None)
+    assert not est_traite("proposition de loi autorisant l'accord local de représentation des communes", None)
+    assert not est_traite("projet de loi relatif à la protection de l'environnement en Antarctique", None)
+    # l'Assemblée l'emporte sur le titre, dans les deux sens
+    assert est_traite("projet de loi Traitement automatisé des données à caractère personnel", "traite")
+    assert not est_traite("projet de loi Convention citoyenne", "ordinaire")

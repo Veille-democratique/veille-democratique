@@ -11,6 +11,9 @@ const titre = `predictions-${props.code}`
 const { cartes } = await useCartesSynthese([props.code])
 const observe = computed(() => cartes.value[props.code]?.constat ?? '')
 const mesure = computed(() => cartes.value[props.code]?.mesure ?? '')
+// Vue Sénat d'une liste de mots (épreuve du 02/12/2026) : la phrase « Observé » est celle de la synthèse, qui ne
+// lit que l'Assemblée ; on le dit, plutôt que de laisser croire à des chiffres du Sénat.
+const { senat } = useChambre()
 </script>
 
 <template>
@@ -26,7 +29,8 @@ const mesure = computed(() => cartes.value[props.code]?.mesure ?? '')
       <dd>{{ p.confondants.join(' ; ') }}.</dd>
       <template v-if="observe">
         <dt>Observé</dt>
-        <dd>{{ mesure }}.<br>{{ observe }}</dd>
+        <dd>{{ mesure }}.<br>{{ observe }}<template v-if="senat"><br>Ces chiffres sont ceux de l'Assemblée
+          nationale, comme sur la page de synthèse&nbsp;; ceux du Sénat sont dans la série ci-dessous.</template></dd>
       </template>
     </dl>
     <p class="source">Prédictions écrites avant de lire les données nouvelles (version {{ VERSION_PREDICTIONS.version }}

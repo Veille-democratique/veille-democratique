@@ -167,14 +167,15 @@ DEFINITIONS = {
         "parlementaire et par législature, depuis 1959. Traités, règlements des assemblées et décisions "
         "annexes exclus ; réserves non comptées. Part des lois ordinaires examinées qui sont censurées, "
         "et, à partir de 1978, part des lois ordinaires promulguées (liste des lois promulguées du Sénat,"
-        " hors traités ; plus les lois censurées en totalité, à la date de la décision), avec effectifs "
+        " hors traités : nature lue à l'Assemblée nationale quand elle connaît la loi, sinon titre de la "
+        "loi ; plus les lois censurées en totalité, à la date de la décision), avec effectifs "
         "et marge à 95 % (Wilson) ; lois organiques, toujours examinées, comptées à part. Source : fonds "
         "CONSTIT de la DILA. Deux ruptures, marquées et non corrigées : saisine par 60 députés ou 60 "
         "sénateurs depuis le 29 octobre 1974 ; question prioritaire de constitutionnalité depuis le 1er "
         "mars 2010, comptée dans les autres indicateurs du Conseil et pas ici. Ce n'est pas la « censure "
         "au fond » de C1.",
         "Plan d'action du 29/11/2026, phase E ; docs/synthese/sources.md, fiche 7 ; réponses du porteur "
-        "du 01/12/2026",
+        "du 01/12/2026 ; lois de traités à titre court écartées le 02/12/2026 (épreuve de lecture)",
     ),
     "C3a": (
         "Lois jamais examinées par le Conseil constitutionnel",

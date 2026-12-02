@@ -24,6 +24,9 @@ const props = defineProps<{
   hauteur?: string // hauteur du graphique (petits graphiques de la synthèse) ; 340px par défaut
   // repères verticaux tiretés, avant une catégorie (révision constitutionnelle de 2008 sur la série depuis 1958)
   reperes?: { categorie: string; libelle: string }[]
+  // périodes en cours ou incomplètes (synthèse, épreuve du 02/12/2026) : barre vide à bord tireté, point creux ;
+  // la page le dit aussi en texte (jamais par la seule forme)
+  incompletes?: boolean[]
 }>()
 // choisir : catégorie cliquée (drill-down) ; choisirSerie : série cliquée (page du terme, L6)
 const emit = defineEmits<{ choisir: [categorie: string]; choisirSerie: [serie: string] }>()
@@ -45,6 +48,15 @@ const curseur = (s: { inerte?: boolean }) => (props.cliquable && !s.inerte ? 'po
 
 const option = computed(() => {
   const palette = couleursDonnees(theme.value)
+  const donnees = (s: (typeof props.series)[number]) => {
+    const couleur = palette[s.couleur ?? 'principale']
+    return s.valeurs.map((v, i) => v === null || !props.incompletes?.[i] ? v : {
+      value: v,
+      itemStyle: props.courbes
+        ? { color: style.value.fond, borderColor: couleur, borderWidth: 2 }
+        : { color: style.value.fond, borderColor: couleur, borderWidth: 1.5, borderType: 'dashed' },
+    })
+  }
   return {
     // Description en français pour les lecteurs d'écran : la description automatique d'ECharts est en
     // anglais et peu lisible (« the data for … is 1, 21, 21, NaN ») ; les valeurs sont dans le tableau (07/11/2026)
@@ -67,12 +79,12 @@ const option = computed(() => {
       ? { type: 'value', min: 0, max: 100, ...style.value.axe, axisLabel: { ...style.value.axe.axisLabel, formatter: '{value} %' } }
       : { type: 'value', min: 0, ...(props.decimales ? {} : { minInterval: 1 }), ...style.value.axe },
     series: props.series.map(s => props.courbes
-      ? { type: 'line', name: s.nom, data: s.valeurs, symbol: 'circle', symbolSize: 8, lineStyle: { width: 2 },
+      ? { type: 'line', name: s.nom, data: donnees(s), symbol: 'circle', symbolSize: 8, lineStyle: { width: 2 },
           triggerEvent: true, cursor: curseur(s),
           itemStyle: { color: s.couleur ? palette[s.couleur] : undefined, borderColor: style.value.fond, borderWidth: 2 },
           emphasis: { focus: 'series' } }
       : {
-      type: 'bar', stack: 'total', name: s.nom, data: s.valeurs, cursor: curseur(s),
+      type: 'bar', stack: 'total', name: s.nom, data: donnees(s), cursor: curseur(s),
       // Filet de la couleur du fond entre segments empilés : lisibilité des couleurs voisines
       itemStyle: { color: s.couleur ? palette[s.couleur] : undefined, borderColor: style.value.fond, borderWidth: 1 },
       emphasis: { focus: 'series' },

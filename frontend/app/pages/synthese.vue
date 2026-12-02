@@ -27,6 +27,7 @@ const optionsGraphique = (c: Carte) => ({
   courbes: !!c.courbes || (c.series.length > 1 && c.unite === 'part'),
   sansLegende: graphiques(c).length === 1,
   hauteur: graphiques(c).length > 1 ? '240px' : '180px',
+  incompletes: c.incompletes,
 })
 const nonMesure = (s: Signe) =>
   `${s.nonMesure.map(n => `${n.texte.charAt(0).toLowerCase()}${n.texte.slice(1)} (${n.etat})`).join('\u00a0; ')}.`
@@ -65,6 +66,8 @@ useSeoMeta({
           <template v-if="avecCarte(p)">
             <p class="mesure">{{ CARTES[p.code]!.mesure }}</p>
             <GraphiqueBarres v-bind="optionsGraphique(CARTES[p.code]!)" />
+            <p v-if="CARTES[p.code]!.incompletes.some(Boolean)" class="source">{{ optionsGraphique(CARTES[p.code]!).courbes ? 'Points creux' : 'Barres vides, à bord tireté' }}&nbsp;:
+              périodes en cours ou incomplètes.</p>
             <p v-if="CARTES[p.code]!.constat" class="constat"><strong>Observé&nbsp;:</strong> {{ CARTES[p.code]!.constat }}</p>
             <TableauDefilant class="etroit" :libelle="CARTES[p.code]!.mesure">
               <caption class="visuellement-cache">{{ CARTES[p.code]!.mesure }}</caption>

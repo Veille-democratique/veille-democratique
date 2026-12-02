@@ -11,7 +11,7 @@ useSeoMeta({ title: entree.libelle, description: entree.question })
   <div>
     <FilAriane />
     <h1>{{ entree.libelle }}</h1>
-    <p class="chapo">{{ entree.question }} Données de l'Assemblée nationale depuis juin 2017, à jour au {{ c.dateDonnees.value }}.</p>
+    <p class="chapo">{{ entree.question }} Données de l'Assemblée nationale, du Sénat et du Journal officiel, sur la période propre à chaque indicateur, à jour au {{ c.dateDonnees.value }}.</p>
     <RubriqueIndicateurs rubrique="G">
       <template #G1><strong>{{ c.engagements.value }}</strong> {{ pl(c.engagements.value, 'engagement') }} pendant la 17e législature.</template>
       <template #G2><strong>{{ c.motionsDeposees.value }}</strong> {{ pl(c.motionsDeposees.value, 'motion') }} {{ pl(c.motionsDeposees.value, 'déposée') }}
