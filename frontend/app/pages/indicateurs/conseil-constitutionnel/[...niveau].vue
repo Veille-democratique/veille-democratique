@@ -177,6 +177,8 @@ useSeoMeta({ title: titre, description: () => `Décisions de conformité (DC) du
       </TableauDefilant>
     </template>
 
+    <Depuis1959 v-if="!legislature" />
+
     <template v-if="!legislature">
       <h2 id="reprises">Dispositions censurées puis adoptées de nouveau</h2>
       <p>Quand une loi reprend une disposition que le Conseil a déjà censurée, les requérants l'invoquent, ou le

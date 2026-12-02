@@ -133,7 +133,7 @@ def test_methodes_du_jalon_2_publiees_avant_les_resultats(db, client):
 
     definitions()
     codes = [d["code"] for d in client.get("/api/indicateurs").json()]
-    assert codes == ["I1", "I2", "I3", "H", "C1", "C3a", "C3b", "C5", "FC", "DS", "OR", "RE", "HI"]
+    assert codes == ["I1", "I2", "I3", "H", "C1", "C3a", "C3b", "C5", "FC", "DS", "OR", "RE", "HI", "HC"]
     # résultats : tous ouverts sur la branche jalon2 (14/11/2026), sauf un code inconnu
     assert client.get("/api/indicateurs/C9").status_code == 404
 

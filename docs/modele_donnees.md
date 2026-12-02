@@ -522,8 +522,8 @@ Unité : la décision DC sur une loi ordinaire (DC04, lois de finances et de fin
 - `part_censure_ordinaires` (censures / décisions sur des lois ordinaires, marge de Wilson) ;
 - à partir de l'année 1978-1979 et de la 6e législature : `lois_ordinaires_promulguees` (liste du Sénat, hors lois organiques, constitutionnelles et de traités, plus les lois censurées en totalité à la date de la décision) et `part_promulguees_censurees`.
 
-**API** (publiée avec la section de la page C1 ; d'ici là, 404) :
-- liste `/api/conseil-constitutionnel/depuis-1959` (décisions DC sur une loi, de 1959 à 2009, du plus récent au plus ancien), avec les filtres `legislature`, `annee`, `censure` et `nature` ;
+**API** (publiée avec la section « Depuis 1959 » de la page C1) :
+- liste `/api/conseil-constitutionnel/depuis-1959` (décisions DC sur une loi, de la 1re à la 14e législature, du plus récent au plus ancien ; ensuite, la liste de chaque législature est dans la page C1), avec les filtres `legislature`, `annee`, `censure` et `nature` ;
 - export `censures-depuis-1959.csv`.
 
-**Mesure (poste, 01/12/2026)** : 798 décisions DC sur une loi depuis 1959, dont 503 de 1959 à 2009 ; part des lois ordinaires examinées qui sont censurées de 31 % (6e législature) à 70 % (13e et 14e) depuis la 5e ; avant, 1 ou 2 décisions par législature.
+**Mesure (poste, 01/12/2026)** : 798 décisions DC sur une loi depuis 1959, dont 647 de la 1re à la 14e législature ; part des lois ordinaires examinées qui sont censurées de 31 % (6e législature) à 70 % (13e et 14e) depuis la 5e ; avant, 1 ou 2 décisions par législature.

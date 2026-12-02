@@ -10,9 +10,10 @@ const titreDefinition = (d: Definition) => {
   return i ? `${i.nom} (${i.code})` : d.code === 'FC' ? 'Facteurs confondants' : d.intitule
 }
 // Page des chiffres de chaque indicateur (demande du porteur du 22/11/2026 : de la définition vers les mesures)
-const pageDefinition = (d: Definition) => indicateurParAncien(d.code)?.page ?? (d.code === 'FC' ? '/indicateurs/droits-et-libertes#facteurs' : d.code === 'HI' ? '/indicateurs/49-3#depuis-1958' : null)
-// HI : série depuis 1958 des pages 49.3 et motions de censure (phase E, 30/11/2026)
-const JALON1 = ['I1', 'I2', 'HI', 'I3']
+const pageDefinition = (d: Definition) => indicateurParAncien(d.code)?.page ?? (d.code === 'FC' ? '/indicateurs/droits-et-libertes#facteurs' : d.code === 'HI' ? '/indicateurs/49-3#depuis-1958' : d.code === 'HC' ? '/indicateurs/conseil-constitutionnel#depuis-1959' : null)
+// HI : série depuis 1958 des pages 49.3 et motions de censure (phase E, 30/11/2026) ; HC : censures en DC depuis
+// 1959, page « Contrôle des lois » (phase E, 01/12/2026)
+const JALON1 = ['I1', 'I2', 'HI', 'I3', 'HC']
 const jalon1 = computed(() => (definitions.value ?? []).filter(d => JALON1.includes(d.code)))
 // Actes du Gouvernement (phase D, 29/11/2026) : section à part, hors des droits et libertés
 const ACTES = ['DS', 'OR', 'RE']

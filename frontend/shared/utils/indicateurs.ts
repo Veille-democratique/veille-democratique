@@ -102,7 +102,7 @@ export const indicateurParAncien = (ancien: string) => INDICATEURS.find(i => i.a
 export const SLUGS_METHODE: Record<string, string> = {
   I1: '49-3', I2: 'motions-de-censure', I3: 'controle-des-lois', H: 'droits-et-libertes', C1: 'familles-de-normes',
   C3a: 'lois-jamais-examinees', C3b: 'censures-sans-controle-prealable', C5: 'cavaliers', FC: 'facteurs-confondants',
-  DS: 'dissolutions', OR: 'ordonnances', RE: 'regimes-exception', HI: '49-3-et-motions-depuis-1958', L1: 'premier-emploi', L3: 'emplois-comptes', L4: 'nombre-de-groupes', L6: 'familles-de-termes',
+  DS: 'dissolutions', OR: 'ordonnances', RE: 'regimes-exception', HI: '49-3-et-motions-depuis-1958', HC: 'censures-depuis-1959', L1: 'premier-emploi', L3: 'emplois-comptes', L4: 'nombre-de-groupes', L6: 'familles-de-termes',
   L7: 'disqualifier-les-arbitres', L8a: 'hors-de-la-communaute-politique', L9: 'cadres-de-la-guerre-et-de-l-exception',
 }
 const compact = (ancien: string) => ancien.replace(/\s/g, '')
@@ -110,7 +110,7 @@ export const slugMethode = (ancien: string) => SLUGS_METHODE[compact(ancien)] ??
 export const ancreIndicateur = (ancien: string) => `indicateur-${slugMethode(ancien)}`
 export const ancienneAncre = (ancien: string) => `indicateur-${compact(ancien)}`
 // Indicateurs qui ont une page « Comment ce chiffre est produit » propre ; les listes de mots en ont une commune
-export const AVEC_METHODE = ['I1', 'I2', 'I3', 'H', 'C1', 'C3a', 'C3b', 'C5', 'FC', 'DS', 'OR', 'RE', 'HI']
+export const AVEC_METHODE = ['I1', 'I2', 'I3', 'H', 'C1', 'C3a', 'C3b', 'C5', 'FC', 'DS', 'OR', 'RE', 'HI', 'HC']
 export const cheminMethode = (ancien: string) =>
   AVEC_METHODE.includes(compact(ancien)) ? `/methode/${slugMethode(ancien)}` : '/methode/listes-de-mots'
 export const ancienDeSlug = (slug: string) => Object.entries(SLUGS_METHODE).find(([, s]) => s === slug)?.[0]

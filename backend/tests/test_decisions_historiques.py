@@ -143,12 +143,7 @@ def test_hc_regle():
     assert not r[("legislature", "5", "decisions_lois_ordinaires")]["incomplet"]
 
 
-def test_hc_api_depuis_1959(db, client, monkeypatch):
-    from api import api as module_api
-
-    # HC n'est pas encore publié (section de la page C1 à venir) : 404, puis liste une fois publié
-    assert client.get("/api/conseil-constitutionnel/depuis-1959").status_code == 404
-    monkeypatch.setattr(module_api, "PUBLIES", (*module_api.PUBLIES, "HC"))
+def test_hc_api_depuis_1959(db, client):
     c = Collecte.objects.create(
         source=Source.CONSTIT, url="https://exemple.org/c", nom_fichier="c", statut="ok"
     )
