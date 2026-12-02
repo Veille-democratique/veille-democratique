@@ -24,5 +24,8 @@
     "@vue/test-utils": "^2.6.0",
     "happy-dom": "^21.0.4",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "tar": "^8.0.5"
   }
 }
