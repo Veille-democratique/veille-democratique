@@ -39,6 +39,15 @@ export default defineEventHandler(async (event) => {
     const familles = await $fetch<{ familles: { slug: string }[] }>('/api/listes/familles')
     for (const f of familles.familles) chemins.push(`/indicateurs/listes-de-mots/familles/${f.slug}`)
   } catch { /* listes non importées : pages fixes seulement */ }
+  // Données pour les assistants d'IA (02/12/2026) : ChatGPT gratuit n'a demandé ni llms.txt ni l'API (journal
+  // d'accès) ; il semble n'ouvrir que ce que son moteur de recherche connaît. On déclare donc llms.txt, l'accueil
+  // de l'API, sa description et les exports CSV, adresses sans paramètre (robots.txt écarte « /*? »).
+  chemins.push('/llms.txt', '/api/', '/api/openapi.json', '/api/export/engagements.csv', '/api/export/motions.csv',
+    '/api/export/decisions.csv') // occurrences des listes de mots (15 Mo) : hors sitemap
+  try {
+    const accueil = await $fetch<{ indicateurs: { csv: string }[] }>('/api/')
+    for (const i of accueil.indicateurs) chemins.push(new URL(i.csv).pathname)
+  } catch { /* API indisponible : exports généraux seulement */ }
   setHeader(event, 'Content-Type', 'application/xml; charset=utf-8')
   const urls = chemins.map(c => `  <url><loc>${base}${c}</loc></url>`).join('\n')
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
