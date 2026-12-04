@@ -95,7 +95,7 @@ useSeoMeta({
       <li>Les comptes ne valent que pour l'hémicycle&nbsp;: ils sont un plancher, pas un reflet du débat public.</li>
     </template>
     </EnTeteListe>
-    <PredictionsIndicateur code="D5" />
+    <MesureIndicateur code="D5" />
 
     <!-- Gabarit A de l'audit des pages Débats (27/11/2026) : le phénomène d'abord, la fiabilité ensuite -->
     <h2 id="emplois">Emplois pour un million de mots, par année</h2>

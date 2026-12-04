@@ -1,10 +1,11 @@
 <script setup lang="ts">
-// Page de synthèse (phase B du plan du 29/11/2026 ; étude docs/synthese/etude.md, réponses du porteur du même jour) :
-// cinq signes observables ; pour chaque indicateur, les deux prédictions écrites avant les données
-// (shared/utils/predictions.ts), une série courte, son tableau et une phrase de comparaison factuelle. Le site ne
-// conclut pas : ni score, ni indice composite, ni couleur d'alerte ; toutes les séries d'un signe sont montrées.
+// Vue d'ensemble (refonte de la partie analyse, 04/12/2026 ; docs/synthese/refonte-analyse.md, réponses 1, 2 et 5) :
+// toutes les séries, en trois étages (règles, usage des procédures, contre-pouvoirs) plus les paroles des débats ;
+// pour chacune, ce qu'elle mesure, ce qu'elle ne mesure pas, ce qui peut la faire varier, sa série courte et son
+// tableau. Ni prédiction, ni hypothèse, ni phrase de comparaison : le lecteur lit les séries. Même adresse que
+// l'ancienne synthèse (/synthese), pour ne pas casser les liens.
 import { indicateurParCode } from '#shared/utils/indicateurs'
-import { HORS_CHAMP, SIGNES, VERSION_PREDICTIONS, predictionsDuSigne, type Prediction, type Signe } from '#shared/utils/predictions'
+import { ETAGES, LIBELLE_SENS, mesureDe, type MesureIndicateur } from '#shared/utils/mesures'
 import { formatValeur, type Carte } from '~/utils/synthese'
 
 const { cartes: CARTES, erreurs } = await useCartesSynthese()
@@ -16,8 +17,7 @@ const libellePeriode = (c: Carte, p: string) => (c.periodes[0]?.length === 4 ? p
 // Séries « dont … » : comprises dans la première, jamais empilées sur elle (tableau seulement)
 const graphiques = (c: Carte) => c.series.filter((x, i) => i === 0 || (c.unite !== 'par_million' && !x.nom.startsWith('dont ') && !x.tableauSeul))
 const valeursGraphique = (c: Carte, v: (number | null)[]) => c.unite === 'part' ? v.map(x => x === null ? null : Math.round(1000 * x) / 10) : v
-const cellule = (c: Carte, _j: number, v: number | null | undefined) =>
-  formatValeur(v ?? null, c.unite === 'par_million' ? 'nombre' : c.unite)
+const cellule = (c: Carte, v: number | null | undefined) => formatValeur(v ?? null, c.unite === 'par_million' ? 'nombre' : c.unite)
 const categories = (c: Carte) => c.periodes.map(x => libellePeriode(c, x))
 const seriesGraphique = (c: Carte) => graphiques(c).map((x, i) =>
   ({ nom: x.nom, valeurs: valeursGraphique(c, x.valeurs), couleur: (i ? 'secondaire' : 'principale') as CouleurDonnee }))
@@ -29,97 +29,84 @@ const optionsGraphique = (c: Carte) => ({
   hauteur: graphiques(c).length > 1 ? '240px' : '180px',
   incompletes: c.incompletes,
 })
-const nonMesure = (s: Signe) =>
-  `${s.nonMesure.map(n => `${n.texte.charAt(0).toLowerCase()}${n.texte.slice(1)} (${n.etat})`).join('\u00a0; ')}.`
-const signes = SIGNES.map(s => ({ ...s, predictions: predictionsDuSigne(s.code) }))
-const avecCarte = (p: Prediction) => !!CARTES.value[p.code]
+const etages = ETAGES.map(e => ({ ...e, mesures: e.codes.map(c => mesureDe(c)).filter((m): m is MesureIndicateur => !!m) }))
+const carte = (code: string) => CARTES.value[code]
 
 useSeoMeta({
-  title: 'Synthèse : que montrent les indicateurs ?',
-  description: "Pour cinq signes d'un glissement autoritaire du pouvoir, ce qu'on devrait observer s'il a lieu, ce qu'on devrait observer sinon, et ce que montrent les indicateurs du site. Le site ne conclut pas.",
+  title: "Vue d'ensemble : ce que mesurent les indicateurs",
+  description: "Toutes les séries du site : l'usage que le Gouvernement fait de certaines procédures, l'activité des contre-pouvoirs institutionnels et les paroles des débats, avec ce que chaque série mesure et ce qu'elle ne mesure pas.",
 })
 </script>
 
 <template>
   <div>
     <FilAriane />
-    <h1>Synthèse&nbsp;: que montrent les indicateurs&nbsp;?</h1>
-    <p class="chapo">Le site ne conclut pas. Pour cinq signes souvent cités d'un glissement autoritaire du pouvoir,
-      voici ce qu'on devrait observer s'il a lieu, ce qu'on devrait observer sinon, et ce que montrent les données.
-      Ces prédictions ont été écrites avant de lire les données nouvelles (version {{ VERSION_PREDICTIONS.version }} du
-      {{ dateFr(VERSION_PREDICTIONS.date) }})&nbsp;; c'est à vous de les comparer.</p>
-    <nav aria-label="Signes" class="sommaire">
-      <ol><li v-for="s in signes" :key="s.code"><a :href="`#${s.code.toLowerCase()}`">{{ s.titre }}</a></li></ol>
+    <h1>Vue d'ensemble&nbsp;: ce que mesurent les indicateurs</h1>
+    <p class="chapo">Ce site mesure l'usage que le pouvoir fait de certaines procédures (49.3, ordonnances, régimes
+      d'exception, dissolutions d'associations) et l'activité des contre-pouvoirs institutionnels (motions de censure,
+      contrôle du Conseil constitutionnel). Chaque série est donnée avec ce qu'elle mesure, ce qu'elle ne mesure pas et
+      ce qui peut la faire varier.</p>
+    <nav aria-label="Parties" class="sommaire">
+      <ol><li v-for="e in etages" :key="e.code"><a :href="`#${e.code}`">{{ e.titre }}</a></li></ol>
     </nav>
 
-    <section v-for="s in signes" :id="s.code.toLowerCase()" :key="s.code" class="signe" :aria-labelledby="`titre-${s.code}`">
-      <h2 :id="`titre-${s.code}`">{{ s.titre }}</h2>
-      <p class="question">{{ s.question }}</p>
-      <p v-if="!s.predictions.length" class="vide">Aucun indicateur du site ne mesure encore ce signe.</p>
-      <div class="cartes">
-        <article v-for="p in s.predictions" :key="p.code" class="carte" :aria-labelledby="`carte-${p.code}`">
-          <h3 :id="`carte-${p.code}`"><NuxtLink :to="pageDe(p.code)">{{ nomDe(p.code) }}</NuxtLink></h3>
-          <dl class="predictions">
-            <dt>Si le pouvoir glisse vers l'autoritarisme</dt><dd>{{ p.siGlissement }}.</dd>
-            <dt>Sinon</dt><dd>{{ p.sinon }}.</dd>
+    <section v-for="e in etages" :id="e.code" :key="e.code" class="etage" :aria-labelledby="`titre-${e.code}`">
+      <h2 :id="`titre-${e.code}`">{{ e.titre }}</h2>
+      <p class="texte-etage">{{ e.texte }}</p>
+      <div v-if="e.mesures.length" class="cartes">
+        <article v-for="m in e.mesures" :id="`serie-${m.code.toLowerCase()}`" :key="m.code" class="carte" :aria-labelledby="`carte-${m.code}`">
+          <h3 :id="`carte-${m.code}`"><NuxtLink :to="pageDe(m.code)">{{ nomDe(m.code) }}</NuxtLink></h3>
+          <p class="sens">{{ LIBELLE_SENS[m.sens] }}.</p>
+          <dl class="limites">
+            <dt>Elle mesure</dt><dd>{{ m.mesure }}.</dd>
+            <dt>Elle ne mesure pas</dt><dd>{{ m.neMesurePas }}.</dd>
+            <dt>Ce qui peut la faire varier</dt><dd>{{ m.variations.join(' ; ') }}.</dd>
+            <template v-if="m.regle"><dt>Règle à connaître</dt><dd>{{ m.regle }}.</dd></template>
           </dl>
-          <template v-if="avecCarte(p)">
-            <p class="mesure">{{ CARTES[p.code]!.mesure }}</p>
-            <GraphiqueBarres v-bind="optionsGraphique(CARTES[p.code]!)" />
-            <p v-if="CARTES[p.code]!.incompletes.some(Boolean)" class="source">{{ optionsGraphique(CARTES[p.code]!).courbes ? 'Points creux' : 'Barres vides, à bord tireté' }}&nbsp;:
+          <template v-if="carte(m.code)">
+            <p class="mesure">{{ carte(m.code)!.mesure }}</p>
+            <GraphiqueBarres v-bind="optionsGraphique(carte(m.code)!)" />
+            <p v-if="carte(m.code)!.incompletes.some(Boolean)" class="source">{{ optionsGraphique(carte(m.code)!).courbes ? 'Points creux' : 'Barres vides, à bord tireté' }}&nbsp;:
               périodes en cours ou incomplètes.</p>
-            <p v-if="CARTES[p.code]!.constat" class="constat"><strong>Observé&nbsp;:</strong> {{ CARTES[p.code]!.constat }}</p>
-            <TableauDefilant class="etroit" :libelle="CARTES[p.code]!.mesure">
-              <caption class="visuellement-cache">{{ CARTES[p.code]!.mesure }}</caption>
-              <thead><tr><th>Période</th><th v-for="x in CARTES[p.code]!.series" :key="x.nom" class="nombre">{{ x.nom }}</th></tr></thead>
+            <TableauDefilant class="etroit" :libelle="carte(m.code)!.mesure">
+              <caption class="visuellement-cache">{{ carte(m.code)!.mesure }}</caption>
+              <thead><tr><th>Période</th><th v-for="x in carte(m.code)!.series" :key="x.nom" class="nombre">{{ x.nom }}</th></tr></thead>
               <tbody>
-                <tr v-for="(per, i) in CARTES[p.code]!.periodes" :key="per">
-                  <td>{{ libellePeriode(CARTES[p.code]!, per) }}<span v-if="CARTES[p.code]!.incompletes[i]" class="source"> (en cours ou incomplète)</span></td>
-                  <td v-for="(x, j) in CARTES[p.code]!.series" :key="x.nom" class="nombre">{{ cellule(CARTES[p.code]!, j, x.valeurs[i]) }}</td>
+                <tr v-for="(per, i) in carte(m.code)!.periodes" :key="per">
+                  <td>{{ libellePeriode(carte(m.code)!, per) }}<span v-if="carte(m.code)!.incompletes[i]" class="source"> (en cours ou incomplète)</span></td>
+                  <td v-for="x in carte(m.code)!.series" :key="x.nom" class="nombre">{{ cellule(carte(m.code)!, x.valeurs[i]) }}</td>
                 </tr>
               </tbody>
             </TableauDefilant>
-            <p v-if="CARTES[p.code]!.note" class="source">{{ CARTES[p.code]!.note }}</p>
+            <p v-if="carte(m.code)!.note" class="source">{{ carte(m.code)!.note }}</p>
           </template>
-          <p v-else class="constat">Pas de série courte pour cet indicateur&nbsp;: plusieurs familles de termes, chacune
-            sur sa page. <NuxtLink :to="pageDe(p.code)">Voir les familles</NuxtLink>.</p>
-          <p class="confondants"><strong>Ce qui peut faire varier la série&nbsp;:</strong> {{ p.confondants.join(' ; ') }}.</p>
+          <p v-else class="source">Pas de série courte pour cet indicateur&nbsp;: plusieurs familles de termes, chacune
+            sur sa page. <NuxtLink :to="pageDe(m.code)">Voir les familles</NuxtLink>.</p>
         </article>
       </div>
-      <p v-if="s.nonMesure.length" class="non-mesure"><strong>Pas encore mesuré&nbsp;:</strong> {{ nonMesure(s) }}</p>
-      <p class="source">D'où vient ce signe&nbsp;: {{ s.origine }}.</p>
-    </section>
-
-    <section aria-labelledby="titre-hors-champ">
-      <h2 id="titre-hors-champ">Hors du champ du site</h2>
-      <p>Le site ne mesure pas {{ HORS_CHAMP.slice(0, -1).join(', ') }} ni {{ HORS_CHAMP.at(-1) }}&nbsp;: aucune source
-        primaire ouverte ne permet de les compter avec la même rigueur, ou d'autres s'en chargent.</p>
     </section>
 
     <CommentLire>
-      <li>Chaque carte place côte à côte deux prédictions et la série observée. Le site ne dit pas laquelle des deux
-        se vérifie.</li>
-      <li>Les axes partent de zéro. Les périodes en cours ou incomplètes sont signalées, et la phrase «&nbsp;Observé&nbsp;»
-        ne les compare pas aux autres.</li>
-      <li>Aucune série n'est écartée parce qu'elle irait dans un sens ou dans l'autre. La méthode de chaque série
-        est sur la page de l'indicateur, en cliquant sur son titre.</li>
+      <li>Les séries sont regroupées par ce qu'elles mesurent&nbsp;: l'usage que le Gouvernement fait d'une procédure,
+        ou l'activité d'un contre-pouvoir. Les séries au sens ambigu le disent.</li>
+      <li>Les axes partent de zéro. Les législatures n'ont pas toutes la même durée (de 2 à 5 ans)&nbsp;: un nombre par
+        législature se compare avec prudence. Les périodes en cours ou incomplètes sont signalées.</li>
+      <li>La méthode de chaque série est sur la page de l'indicateur, en cliquant sur son titre.</li>
     </CommentLire>
   </div>
 </template>
 
 <style scoped>
 .sommaire ol { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; padding-left: 1.2rem; }
-.signe { margin-top: 2rem; }
-.question { font-size: 1.1rem; max-width: 50rem; }
+.etage { margin-top: 2rem; }
+.texte-etage { max-width: 50rem; }
 .cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
 .carte { border: 1px solid var(--bordure); border-radius: .4rem; padding: .6rem 1rem; min-width: 0; }
-.carte h3 { font-size: 1.05rem; margin: 0 0 .4rem; }
-.predictions { margin: 0 0 .6rem; }
-.predictions dt { font-weight: 600; margin-top: .3rem; }
-.predictions dd { margin: 0; }
-.predictions dd::first-letter, .confondants::first-letter { text-transform: uppercase; }
+.carte h3 { font-size: 1.05rem; margin: 0 0 .3rem; }
+.sens { margin: 0 0 .3rem; color: var(--encre-douce); font-size: .95rem; }
+.limites { margin: 0 0 .6rem; font-size: .95rem; }
+.limites dt { font-weight: 600; margin-top: .3rem; }
+.limites dd { margin: 0; }
+.limites dd::first-letter { text-transform: uppercase; }
 .mesure { font-size: .95rem; color: var(--encre-douce); margin: .4rem 0 0; }
-.constat { margin: .4rem 0; }
-.confondants, .non-mesure { font-size: .95rem; }
-.vide { font-style: italic; }
 </style>

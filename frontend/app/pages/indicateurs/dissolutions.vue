@@ -132,7 +132,7 @@ useSeoMeta({ title: "Dissolutions d'associations et de groupements", description
         <strong>{{ n(derniere, 'groupements') }}</strong> en {{ derniere }}</template>.
       Les dissolutions d'associations de supporters sont comptées à part.
     </ReponseIndicateur>
-    <PredictionsIndicateur code="G4" />
+    <MesureIndicateur code="G4" />
 
     <h2>Groupements dissous, par année du décret</h2>
     <p class="invite">Cliquez sur une barre, ou sur un nombre des tableaux, pour afficher les décrets qu'il compte.</p>

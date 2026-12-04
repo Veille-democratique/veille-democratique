@@ -25,6 +25,7 @@ const CHANGEMENTS: { date: string; texte: string }[] = [
   { date: '2026-11-19', texte: "Listes de mots : la sous-liste des comparaisons avec un régime autoritaire est écartée (sens propre dominant, incertitude de 20 à 30 % sur les comptes) ; ses expressions restent au registre avec la raison du retrait. Les emplois de la liste « hors de la communauté politique » sont tous relus une seconde fois par une IA." },
   { date: '2026-11-21', texte: "Ouverture du registre des listes de mots : une expression inscrite après cette date n'est comptée qu'à partir de son inscription." },
   { date: '2026-11-22', texte: "Codes des indicateurs renumérotés par rubrique (table ci-dessus) ; les hypothèses et les facteurs confondants sont nommés en mots. Les définitions, leurs versions et les calculs ne changent pas." },
+  { date: '2026-12-04', texte: "Retrait des textes « ce qu'on devrait observer », publiés le 29/11/2026 sur la synthèse et en tête des pages d'indicateur : écrits après la publication de la plupart des séries, ils ne pouvaient pas servir de test. Ils sont remplacés par ce que chaque série mesure, ce qu'elle ne mesure pas et ce qui peut la faire varier ; la synthèse devient une vue d'ensemble. Les indicateurs et leurs calculs ne changent pas." },
 ]
 
 useSeoMeta({

@@ -48,7 +48,7 @@ useSeoMeta({ title: 'Lois jamais examinées par le Conseil constitutionnel', des
       <template v-else>Part des lois promulguées depuis 2010 dont aucune disposition n'a été examinée par le Conseil
         constitutionnel, ni avant leur promulgation ni après.</template>
     </ReponseIndicateur>
-    <PredictionsIndicateur code="C4" />
+    <MesureIndicateur code="C4" />
     <p v-if="incompletes.length" class="avertissement" role="note"><strong>Partie QPC incomplète</strong> pour les lois
       promulguées depuis {{ incompletes[0] }}&nbsp;: elles n'ont pas toutes 5 ans et peuvent encore être contestées en
       QPC (points creux).</p>

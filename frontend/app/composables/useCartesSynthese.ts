@@ -1,9 +1,9 @@
-// Cartes de la synthèse (phase B, docs/synthese/etude.md § 6) : série courte et phrase de comparaison de chaque
-// indicateur. Une seule définition pour la page /synthese et pour la phrase « Observé » en tête de chaque page
-// d'indicateur (phase C du plan du 29/11/2026). Chaque carte ne charge que les données dont elle a besoin.
+// Cartes de la vue d'ensemble (/synthese) : série courte et tableau de chaque indicateur. La phrase de comparaison
+// « Observé » est retirée avec la refonte de la partie analyse (04/12/2026, docs/synthese/refonte-analyse.md).
+// Chaque carte ne charge que les données dont elle a besoin.
 import type { ResultatsIndicateur, Valeur } from '~/composables/useObservatoire'
 import type { ParAnnee, ParLegislature } from '~/utils/listes'
-import { constat, incomplet, nomAnnee, nomLegislature, valeur, type Carte } from '~/utils/synthese'
+import { incomplet, valeur, type Carte } from '~/utils/synthese'
 
 type Liste = { par_legislature: ParLegislature[]; par_annee?: ParAnnee[]; import: string }
 type Donnee = ResultatsIndicateur | Liste | null | undefined
@@ -42,7 +42,7 @@ function parLegislature(code: string, mesure: string, unite: Carte['unite'], ser
   const legs = o.legs ?? LEGS
   const incompletes = legs.map(l => o.incomplete ? o.incomplete(l) : l === EN_COURS)
   const c = { code, mesure, unite, periodes: legs, incompletes, series: series.map(s => ({ nom: s.nom, valeurs: legs.map(s.v) })), note: o.note }
-  return { ...c, constat: constat(c, nomLegislature) }
+  return c
 }
 function parAnnee(code: string, mesure: string, l: Liste | null | undefined, note: string): Carte {
   const annee = aujourdhuiParis().slice(0, 4)
@@ -58,7 +58,7 @@ function parAnnee(code: string, mesure: string, l: Liste | null | undefined, not
       { nom: 'dont emplois au banc du Gouvernement (nombre)', valeurs: periodes.map(p => somme(p, 'gouvernement')) },
     ],
   }
-  return { ...c, constat: constat(c, nomAnnee) }
+  return c
 }
 const leg = (l: Liste | null | undefined, n: string, k: 'emploi' | 'gouvernement') =>
   l?.par_legislature.find(x => String(x.legislature) === n)?.[k] ?? null
@@ -85,7 +85,7 @@ const CARTES: Record<string, { besoins: Cle[]; carte: (d: Lu) => Carte }> = {
       series: [{ nom: 'Lois jamais examinées', valeurs: periodes.map(p => valeur(r, p, 'jamais_5ans', CITE)) }],
       note: "Par année de promulgation, et non par législature : une loi a 5 ans pour être contestée.",
     }
-    return { ...c, constat: constat(c, nomAnnee) }
+    return c
   } },
   D2: { besoins: ['l7'], carte: d => parLegislature('D2', "Emplois en séance à l'Assemblée nationale (nombre)", 'nombre', [
     { nom: 'Emplois', v: l => leg(L(d.l7), l, 'emploi') },
@@ -115,7 +115,7 @@ const CARTES: Record<string, { besoins: Cle[]; carte: (d: Lu) => Carte }> = {
       ],
       note: 'Depuis 2000, hors associations de supporters (série à part). Recours devant le Conseil d’État : sur la page de l’indicateur.',
     }
-    return { ...c, constat: constat(c, nomAnnee) }
+    return c
   } },
   // G5 : nombre d'ordonnances, et part ratifiée dans les 3 ans en tableau seul (autre unité ; délai encore ouvert
   // pour les années récentes, écrit dans la note)
@@ -133,7 +133,7 @@ const CARTES: Record<string, { besoins: Cle[]; carte: (d: Lu) => Carte }> = {
       ],
       note: 'Depuis 2000, hors outre-mer (article 74-1, série à part). Part ratifiée : années dont le délai de 3 ans est écoulé.',
     }
-    return { ...c, constat: constat(c, nomAnnee) }
+    return c
   } },
   // G6 : jours sous l'état d'urgence et sous l'état d'urgence sanitaire, deux régimes en courbes jamais empilées
   G6: { besoins: ['re'], carte: (d) => {
@@ -148,19 +148,12 @@ const CARTES: Record<string, { besoins: Cle[]; carte: (d: Lu) => Carte }> = {
       ],
       note: "Depuis 1990. Deux régimes distincts, jamais additionnés ; l'état d'urgence sanitaire existe depuis 2020.",
     }
-    return { ...c, constat: constat(c, nomAnnee) }
+    return c
   } },
   D3: { besoins: ['l8a'], carte: d => parAnnee('D3', "Expressions qui placent un adversaire hors de la communauté politique, à l'Assemblée nationale", L(d.l8a), 'Par année, depuis juin 2017 ; l’année en cours et 2017 sont incomplètes.') },
 }
 
 export const aCarte = (code: string) => code in CARTES
-
-// La phrase compare la première série : quand une autre série est dessinée à côté d'elle (ni « dont … », ni
-// tableau seul), elle la nomme, sans quoi « 2 pendant la 16e » se lirait comme le total (49.3, 29/11/2026)
-function nommer(c: Carte): Carte {
-  const dessinees = c.series.filter(x => !x.tableauSeul && !x.nom.startsWith('dont '))
-  return dessinees.length > 1 && c.constat ? { ...c, constat: `${c.series[0]!.nom}\u00a0: ${c.constat}` } : c
-}
 
 /** Cartes des codes demandés (toutes par défaut), recalculées quand les données arrivent. Une erreur de chargement
  * d'une source est renvoyée dans `erreurs` (la page décide : 503 pour la synthèse, phrase absente ailleurs). */
@@ -169,7 +162,7 @@ export async function useCartesSynthese(codes: string[] = Object.keys(CARTES)) {
   const lus = await Promise.all(cles.map(k => SOURCES[k]()))
   const cartes = computed<Record<string, Carte>>(() => {
     const d: Lu = Object.fromEntries(cles.map((k, i) => [k, lus[i]!.data.value as Donnee]))
-    return Object.fromEntries(codes.filter(aCarte).map(c => [c, nommer(CARTES[c]!.carte(d))]))
+    return Object.fromEntries(codes.filter(aCarte).map(c => [c, CARTES[c]!.carte(d)]))
   })
   return { cartes, erreurs: lus.map(x => x.error) }
 }

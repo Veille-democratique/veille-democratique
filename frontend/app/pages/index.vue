@@ -15,8 +15,9 @@ useSeoMeta({ title: 'Accueil', description: "Données sourcées et vérifiables 
       Conseil constitutionnel, et sur les mots des débats de l'Assemblée et du Sénat, depuis 2017 (depuis 2010 pour les censures). Chiffres à jour au {{ c.dateDonnees.value }}.</p>
     <p class="vers-synthese">
       <NuxtLink :to="entree('S').chemin"><strong>{{ entree('S').libelle }}&nbsp;:</strong> {{ entree('S').question }}</NuxtLink>
-      Pour cinq signes d'un glissement autoritaire du pouvoir, ce qu'on devrait observer s'il a lieu, ce qu'on devrait
-      observer sinon, et ce que montrent les indicateurs. Le site ne conclut pas&nbsp;: il vous donne de quoi le faire.
+      Ce site mesure l'usage que le pouvoir fait de certaines procédures (49.3, ordonnances, régimes d'exception,
+      dissolutions d'associations) et l'activité des contre-pouvoirs institutionnels (motions de censure, contrôle du
+      Conseil constitutionnel). Toutes les séries, avec ce qu'elles mesurent et ce qu'elles ne mesurent pas.
     </p>
     <div class="cartes">
       <NuxtLink :to="entree('G').chemin" class="carte">

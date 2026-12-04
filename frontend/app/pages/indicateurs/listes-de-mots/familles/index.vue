@@ -73,7 +73,7 @@ useSeoMeta({
         parenthèses. <NuxtLink to="/methodologie/listes-de-mots#indicateurs">Méthode</NuxtLink>.</template>
       <template #comment-lire><LignesCommentLireFamilles /></template>
     </EnTeteListe>
-    <PredictionsIndicateur code="D1" />
+    <MesureIndicateur code="D1" />
 
     <h2 id="familles">Les {{ data.familles.length }} familles</h2>
     <p class="invite">Cliquez sur une famille pour voir la part de chaque terme, année par année, ses emplois pour un

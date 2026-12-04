@@ -84,7 +84,7 @@ useSeoMeta({
       (<Terme slug="article-49-alinea-3">article 49, alinéa 3</Terme>, de la Constitution) <strong>{{ total }}</strong>&nbsp;fois,
       dont <strong>{{ graphique.budget.reduce((a, b) => a + b, 0) }}</strong> sur des textes budgétaires.
     </ReponseIndicateur>
-    <PredictionsIndicateur v-if="!legislature" code="G1" />
+    <MesureIndicateur v-if="!legislature" code="G1" />
 
     <div class="grille">
       <section aria-label="Graphique">

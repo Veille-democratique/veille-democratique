@@ -3,7 +3,7 @@ import type { H3Event } from 'h3'
 
 export const PAGES_FIXES = [
   { chemin: '/', titre: 'Accueil' },
-  { chemin: '/synthese', titre: "Synthèse : ce qu'on devrait observer en cas de glissement autoritaire, et ce que montrent les indicateurs" },
+  { chemin: '/synthese', titre: "Vue d'ensemble : ce que mesure chaque indicateur, et ce qu'il ne mesure pas" },
   // Rubriques du menu (jalon 4)
   { chemin: '/gouvernement-et-parlement', titre: 'Gouvernement et Parlement' },
   { chemin: '/conseil-constitutionnel', titre: 'Conseil constitutionnel' },

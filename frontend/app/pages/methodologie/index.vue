@@ -65,8 +65,8 @@ useSeoMeta({ title: 'Méthodologie', description: "Définitions des indicateurs,
     <template v-if="actes.length">
       <h2>Actes du Gouvernement</h2>
       <p>Ces indicateurs portent sur des actes du Gouvernement lui-même, publiés au Journal officiel, hors du
-        Parlement. Ce qu'on devrait observer en cas de glissement autoritaire, et sinon, est écrit en tête de chaque
-        page et sur la <NuxtLink to="/synthese">synthèse</NuxtLink>.</p>
+        Parlement. Ce que chaque série mesure, ce qu'elle ne mesure pas et ce qui peut la faire varier est écrit en
+        tête de chaque page et sur la <NuxtLink to="/synthese">vue d'ensemble</NuxtLink>.</p>
       <article v-for="d in actes" :key="d.code" class="carte definition">
         <h3 :id="ancreIndicateur(d.code)"><span v-if="ancienneAncre(d.code) !== ancreIndicateur(d.code)" :id="ancienneAncre(d.code)" /><NuxtLink v-if="pageDefinition(d)" :to="pageDefinition(d)!">{{ titreDefinition(d) }}</NuxtLink><template v-else>{{ titreDefinition(d) }}</template> <span class="source">(version {{ d.version }} du {{ dateFr(d.date) }})</span></h3>
         <p><TexteMethode :texte="d.texte_methode" /></p>

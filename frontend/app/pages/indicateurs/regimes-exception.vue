@@ -100,7 +100,7 @@ useSeoMeta({ title: "Régimes d'exception", description: "État d'urgence et ét
       l'état d'urgence sanitaire, créé en 2020, pendant <strong>{{ nombreFr(somme('jours_sanitaire')) }}</strong>
       jours, en {{ de('sanitaire').length }} épisodes.
     </ReponseIndicateur>
-    <PredictionsIndicateur code="G6" />
+    <MesureIndicateur code="G6" />
 
     <p>L'état d'urgence (loi du 3 avril 1955) permet au Gouvernement, par un décret en Conseil des ministres, de
       restreindre certaines libertés sur tout ou partie du territoire&nbsp;: assignations à résidence, perquisitions

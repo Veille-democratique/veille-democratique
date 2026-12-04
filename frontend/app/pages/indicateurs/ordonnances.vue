@@ -84,7 +84,7 @@ useSeoMeta({ title: "Ordonnances de l'article 38", description: "Ordonnances pri
       <template v-if="derniereDelai">Sur celles de {{ derniereDelai }}, <strong>{{ part(n(derniereDelai, 'ratifiees_3_ans'), n(derniereDelai, 'ordonnances')) }}</strong>
         ont été ratifiées par une loi dans les 3 ans.</template>
     </ReponseIndicateur>
-    <PredictionsIndicateur code="G5" />
+    <MesureIndicateur code="G5" />
 
     <p>Une ordonnance est un texte du Gouvernement qui intervient dans le domaine de la loi. Le Parlement doit l'y
       avoir autorisé par une loi d'habilitation, pour un délai limité (article 38 de la Constitution). L'ordonnance

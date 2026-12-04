@@ -38,7 +38,7 @@ export const RUBRIQUES: Record<Rubrique, string> = {
  * rubriques d'indicateurs, les thèmes, et « Comprendre ». */
 export interface EntreeMenu { cle: Rubrique | 'S' | 'T' | 'X'; libelle: string; chemin: string; question: string }
 export const MENU: readonly EntreeMenu[] = [
-  { cle: 'S', libelle: 'Synthèse', chemin: '/synthese', question: 'Que montrent les indicateurs, signe par signe\u00a0?' },
+  { cle: 'S', libelle: 'Synthèse', chemin: '/synthese', question: 'Que mesure chaque indicateur, et que ne mesure-t-il pas\u00a0?' },
   { cle: 'G', libelle: RUBRIQUES.G, chemin: '/gouvernement-et-parlement',
     question: "Comment le Gouvernement fait-il adopter ses textes, et comment l'Assemblée le contrôle-t-elle ?" },
   { cle: 'C', libelle: RUBRIQUES.C, chemin: '/conseil-constitutionnel', question: 'Les lois respectent-elles la Constitution ?' },
