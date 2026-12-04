@@ -31,6 +31,7 @@ const SOURCES = {
   l8a: liste('hors-de-la-communaute-politique', 'l8a'),
   l9: liste('cadres-de-la-guerre-et-de-l-exception', 'l9'),
   ds: () => useIndicateur('DS', 'annee', garder(['groupements', 'decrets']), 'synthese'),
+  pa: () => useIndicateur('PA', 'legislature', garder(['part_acceleree']), 'synthese'),
   or: () => useIndicateur('OR', 'annee', garder(['ordonnances', 'ratifiees_3_ans']), 'synthese'),
   re: () => useIndicateur('RE', 'annee', garder(['jours_urgence', 'jours_sanitaire']), 'synthese'),
 }
@@ -95,6 +96,9 @@ const CARTES: Record<string, { besoins: Cle[]; carte: (d: Lu) => Carte }> = {
     { nom: 'Hors textes budgétaires', v: l => valeur(R(d.i1), l, 'autres') ?? (valeur(R(d.i1), l, 'total') !== null ? 0 : null) },
     { nom: 'Textes budgétaires', v: l => valeur(R(d.i1), l, 'budgetaire') ?? (valeur(R(d.i1), l, 'total') !== null ? 0 : null) },
   ], { legs: ['15', '16', '17'], note: 'Nombres bruts : les législatures n’ont pas la même durée.' }) },
+  G7: { besoins: ['pa'], carte: d => parLegislature('G7', 'Part des lois promulguées adoptées en procédure accélérée (hors traités et lois financières)', 'part', [
+    { nom: 'Procédure accélérée', v: l => valeur(R(d.pa), l, 'part_acceleree') },
+  ], { legs: ['15', '16', '17'] }) },
   G2: { besoins: ['i2'], carte: d => parLegislature('G2', 'Motions de censure, nombre', 'nombre', [
     { nom: 'Déposées', v: l => valeur(R(d.i2), l, 'deposees') },
     { nom: 'dont adoptées', v: l => valeur(R(d.i2), l, 'adoptees') ?? (valeur(R(d.i2), l, 'deposees') !== null ? 0 : null) },

@@ -459,10 +459,10 @@ def legislatures(request):
 
 # Indicateurs publiés. Jalon 2 : ouverts page par page sur la branche d'intégration `jalon2`, publiée en une
 # fois (décision du porteur du 14/11/2026) ; les autres restent hors de l'API
-PUBLIES = ("I1", "I2", "I3", "H", "C1", "C3a", "C3b", "C5", "FC", "DS", "OR", "RE", "HI", "HC")
+PUBLIES = ("I1", "I2", "I3", "H", "C1", "C3a", "C3b", "C5", "FC", "DS", "OR", "PA", "RE", "HI", "HC")
 # Méthodes publiées avant les résultats (définitions du jalon 2, § 1 : question, définitions et
 # facteurs confondants sont publiés avant les séries) : définitions seules, résultats toujours en 404
-METHODES_PUBLIEES = ("I1", "I2", "I3", "H", "C1", "C3a", "C3b", "C5", "FC", "DS", "OR", "RE", "HI", "HC")
+METHODES_PUBLIEES = PUBLIES
 
 
 def _code(code: str) -> str:
@@ -1010,6 +1010,62 @@ def ordonnances_article_38(request, annee: int | None = None, fondement: str | N
         for x in _detail_lois("OR", _detail_ordonnances, avec_lois=False)
         if (annee is None or x["date"].year == annee) and (fondement is None or x["fondement"] == fondement)
     ]
+
+
+class LoiProcedureAccelereeSortie(Schema):
+    numero: str | None
+    date: dt.date
+    titre: str
+    url: str
+    nature: str
+    legislature: int
+    annee_parlementaire: str
+    categorie: str
+    date_procedure_acceleree: dt.date | None
+    dossier_url: str
+
+
+def _detail_procedure_acceleree():
+    from indicateurs import procedure_acceleree as pa
+
+    lois, legislatures = pa.charger()
+    res = []
+    for loi in lois:
+        leg = pa.legislature_a_la_date(legislatures, loi.date_promulgation)
+        if leg not in pa.LEGISLATURES:
+            continue
+        res.append(
+            {
+                "cle": loi.pk,
+                "legislature": leg,
+                "annee_parlementaire": annee_parlementaire(loi.date_promulgation),
+                "categorie": pa.classer(loi),
+                "date_procedure_acceleree": loi.dossier.date_procedure_acceleree if loi.dossier else None,
+                "dossier_url": loi.dossier.url_source if loi.dossier else "",
+            }
+        )
+    return res
+
+
+@api.get("/procedure-acceleree", response=list[LoiProcedureAccelereeSortie], tags=["détail"])
+def lois_procedure_acceleree(request, legislature: int | None = None, annee: str | None = None):
+    """Lois promulguées depuis la 15e législature (PA, code public G7), de la plus récente à la plus ancienne,
+    avec leur catégorie : `acceleree`, `non_acceleree`, `sans_dossier` (procédure inconnue), ou écartée
+    (`ecartees_traites`, `ecartees_finances`, `ecartees_constitutionnelles`). Filtres : `legislature`,
+    `annee` (année parlementaire, « 2022-2023 »)."""
+    if "PA" not in PUBLIES:
+        raise Http404("Indicateur non publié")
+    lignes = _detail_lois("PA", _detail_procedure_acceleree)
+    return sorted(
+        (
+            x
+            for x in lignes
+            if (legislature is None or x["legislature"] == legislature)
+            and (annee is None or x["annee_parlementaire"] == annee)
+        ),
+        key=lambda x: x["date"],
+        reverse=True,
+    )
 
 
 @api.get("/ordonnances/habilitations", response=list[HabilitationSortie], tags=["détail"])

@@ -116,6 +116,17 @@ export const MESURES: readonly MesureIndicateur[] = [
     regle: 'une ordonnance devient caduque si le projet de loi de ratification n’est pas déposé dans le délai fixé ; depuis 2008, la ratification doit être expresse (article 38 de la Constitution)',
   },
   {
+    code: 'G7', sens: 'usage',
+    mesure: 'la part des lois promulguées dont le Gouvernement a engagé la procédure accélérée (article 45, alinéa 2, de la Constitution) : une seule lecture par assemblée avant la commission mixte paritaire',
+    neMesurePas: 'la durée réelle des débats, ni l’importance des textes ; les lois de finances et les traités ne sont pas comptés',
+    variations: [
+      'la part des propositions de loi, que le Gouvernement peut aussi accélérer',
+      'les crises, qui appellent des textes rapides',
+      'le calendrier : fin de session, fin de législature',
+    ],
+    regle: 'depuis la révision du 23 juillet 2008, les Conférences des présidents des deux assemblées peuvent s’y opposer conjointement (article 45, alinéa 2, de la Constitution)',
+  },
+  {
     code: 'G6', sens: 'usage',
     mesure: 'le nombre de jours passés sous l’état d’urgence et sous l’état d’urgence sanitaire, avec chaque épisode, son territoire et ses textes',
     neMesurePas: 'les mesures d’exception reprises dans le droit commun après la fin d’un régime ; ni l’étendue des pouvoirs employés pendant un épisode',
@@ -198,7 +209,7 @@ export const ETAGES: readonly Etage[] = [
     texte: 'Les actes qui changent les règles (révision de la Constitution, saisine ou nomination d’un contre-pouvoir, pouvoirs de police administrative, droit électoral, libertés publiques) feront l’objet d’un registre, en préparation.',
   },
   {
-    code: 'usage', titre: 'L’usage des procédures', codes: ['G1', 'G5', 'G6', 'G4'],
+    code: 'usage', titre: 'L’usage des procédures', codes: ['G1', 'G7', 'G5', 'G6', 'G4'],
     texte: 'Ce que le Gouvernement fait des procédures que lui donnent la Constitution et la loi.',
   },
   {

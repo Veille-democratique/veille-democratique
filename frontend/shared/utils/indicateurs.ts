@@ -50,7 +50,7 @@ export const MENU: readonly EntreeMenu[] = [
 // Préfixes d'adresse rattachés à chaque entrée du menu (entrée active) ; le plus long préfixe l'emporte.
 const PREFIXES: readonly [string, EntreeMenu['cle']][] = [
   ['/synthese', 'S'],
-  ['/gouvernement-et-parlement', 'G'], ['/indicateurs/49-3', 'G'], ['/indicateurs/dissolutions', 'G'], ['/indicateurs/ordonnances', 'G'], ['/indicateurs/regimes-exception', 'G'], ['/indicateurs/motions-de-censure', 'G'], ['/composition', 'G'],
+  ['/gouvernement-et-parlement', 'G'], ['/indicateurs/49-3', 'G'], ['/indicateurs/dissolutions', 'G'], ['/indicateurs/ordonnances', 'G'], ['/indicateurs/procedure-acceleree', 'G'], ['/indicateurs/regimes-exception', 'G'], ['/indicateurs/motions-de-censure', 'G'], ['/composition', 'G'],
   ['/conseil-constitutionnel', 'C'], ['/indicateurs/conseil-constitutionnel', 'C'], ['/indicateurs/droits-et-libertes', 'C'],
   ['/debats', 'D'], ['/indicateurs/listes-de-mots', 'D'],
   ['/themes', 'T'],
@@ -76,6 +76,7 @@ export const INDICATEURS: readonly Indicateur[] = [
   { code: 'G4', rubrique: 'G', nom: "Dissolutions d'associations et de groupements", page: '/indicateurs/dissolutions', ancien: 'DS', resume: "Associations et groupements de fait dissous par décret du Gouvernement depuis 2000, et issue des recours devant le Conseil d'État." },
   { code: 'G5', rubrique: 'G', nom: "Ordonnances de l'article 38", page: '/indicateurs/ordonnances', ancien: 'OR', resume: "Ordonnances prises par le Gouvernement à la place de la loi, sur habilitation du Parlement, depuis 2000, et part ratifiée par une loi dans les 3 ans." },
   { code: 'G6', rubrique: 'G', nom: "Régimes d'exception", page: '/indicateurs/regimes-exception', ancien: 'RE', resume: "Jours passés sous l'état d'urgence et sous l'état d'urgence sanitaire depuis 1990, chaque épisode avec son territoire et ses textes." },
+  { code: 'G7', rubrique: 'G', nom: 'Procédure accélérée', page: '/indicateurs/procedure-acceleree', ancien: 'PA', resume: "Part des lois promulguées depuis 2017 dont le Gouvernement a engagé la procédure accélérée, qui réduit à une lecture par assemblée l'examen avant la commission mixte paritaire." },
   { code: 'C1', rubrique: 'C', nom: 'Contrôle des lois avant leur promulgation', page: '/indicateurs/conseil-constitutionnel', ancien: 'I3', resume: "Lois soumises au Conseil constitutionnel avant leur promulgation, et part de celles qui ont été censurées au moins en partie." },
   { code: 'C2', rubrique: 'C', nom: 'Atteintes aux droits et libertés', page: '/indicateurs/droits-et-libertes', ancien: 'H', resume: "Lois promulguées depuis 2010 dont au moins une disposition a été censurée pour atteinte aux droits et libertés." },
   { code: 'C3', rubrique: 'C', nom: 'Censures par famille de normes', page: '/indicateurs/droits-et-libertes/familles', ancien: 'C1', resume: "Lois censurées sur le fond, classées selon ce que protège la règle méconnue (libertés, égalité, garanties pénales…)." },
@@ -102,7 +103,7 @@ export const indicateurParAncien = (ancien: string) => INDICATEURS.find(i => i.a
 export const SLUGS_METHODE: Record<string, string> = {
   I1: '49-3', I2: 'motions-de-censure', I3: 'controle-des-lois', H: 'droits-et-libertes', C1: 'familles-de-normes',
   C3a: 'lois-jamais-examinees', C3b: 'censures-sans-controle-prealable', C5: 'cavaliers', FC: 'facteurs-confondants',
-  DS: 'dissolutions', OR: 'ordonnances', RE: 'regimes-exception', HI: '49-3-et-motions-depuis-1958', HC: 'censures-depuis-1959', L1: 'premier-emploi', L3: 'emplois-comptes', L4: 'nombre-de-groupes', L6: 'familles-de-termes',
+  DS: 'dissolutions', OR: 'ordonnances', PA: 'procedure-acceleree', RE: 'regimes-exception', HI: '49-3-et-motions-depuis-1958', HC: 'censures-depuis-1959', L1: 'premier-emploi', L3: 'emplois-comptes', L4: 'nombre-de-groupes', L6: 'familles-de-termes',
   L7: 'disqualifier-les-arbitres', L8a: 'hors-de-la-communaute-politique', L9: 'cadres-de-la-guerre-et-de-l-exception',
 }
 const compact = (ancien: string) => ancien.replace(/\s/g, '')
@@ -110,7 +111,7 @@ export const slugMethode = (ancien: string) => SLUGS_METHODE[compact(ancien)] ??
 export const ancreIndicateur = (ancien: string) => `indicateur-${slugMethode(ancien)}`
 export const ancienneAncre = (ancien: string) => `indicateur-${compact(ancien)}`
 // Indicateurs qui ont une page « Comment ce chiffre est produit » propre ; les listes de mots en ont une commune
-export const AVEC_METHODE = ['I1', 'I2', 'I3', 'H', 'C1', 'C3a', 'C3b', 'C5', 'FC', 'DS', 'OR', 'RE', 'HI', 'HC']
+export const AVEC_METHODE = ['I1', 'I2', 'I3', 'H', 'C1', 'C3a', 'C3b', 'C5', 'FC', 'DS', 'OR', 'PA', 'RE', 'HI', 'HC']
 export const cheminMethode = (ancien: string) =>
   AVEC_METHODE.includes(compact(ancien)) ? `/methode/${slugMethode(ancien)}` : '/methode/listes-de-mots'
 export const ancienDeSlug = (slug: string) => Object.entries(SLUGS_METHODE).find(([, s]) => s === slug)?.[0]

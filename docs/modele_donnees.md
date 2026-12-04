@@ -89,7 +89,7 @@ Chaque fait porte : `identifiant_source`, `url_source`, `enregistrement_brut` (v
 
 | Entité | Champs principaux | Source |
 |---|---|---|
-| **DossierLegislatif** | `uid`, `titre`, `procedure_code`, `procedure_libelle`, `legislature` | AN |
+| **DossierLegislatif** | `uid`, `titre`, `procedure_code`, `procedure_libelle`, `legislature`, `date_procedure_acceleree` (G7, 04/12/2026 : premier acte « engage la procédure accélérée », vide sinon) | AN |
 | **Loi** | `numero` (unique, ex. `2019-486`), `date_promulgation`, `titre`, `nature` (ordinaire, organique, finances, financement SS, traité, constitutionnelle), `dossier` (optionnel), `nor`, `url_legifrance`, `presente_AN`, `presente_DOLE` | AN, DOLE |
 | **Engagement49_3** | `uid` (acte AN), `date`, `declaration` (`DECLANR5L…`), `dossier_engagement`, `dossier_texte`, `lecture` (CMP, ANNLEC, ANLDEF…), `budgetaire` (oui/non, déduit de la procédure du texte), `session` | AN |
 | **MotionCensure** | `identifiant` (vide en 15e), `dossier`, `date_depot`, `alinea` (2 ou 3), `engagement` (optionnel), `mode_rattachement_engagement` (structurel, voteRef, séquentiel, dossier+date), `scrutin` (optionnel), `mode_rattachement_scrutin`, `statut` (votée, non votée, retirée) | AN dossiers + scrutins |

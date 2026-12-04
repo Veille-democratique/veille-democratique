@@ -192,6 +192,11 @@ class DossierLegislatif(FaitSource):
     procedure_code = models.CharField(max_length=10)
     procedure_libelle = models.CharField(max_length=255)
     legislature = models.ForeignKey(Legislature, on_delete=models.PROTECT)
+    # G7 (étude des autres procédures, 04/12/2026) : premier acte « le gouvernement déclare l'urgence /
+    # engage la procédure accélérée » (AN1-PROCACC ou SN1-PROCACC) ; vide si le dossier n'en a pas
+    date_procedure_acceleree = models.DateField(
+        null=True, blank=True, help_text="Engagement de la procédure accélérée (article 45, alinéa 2)"
+    )
 
     def __str__(self):
         return self.uid

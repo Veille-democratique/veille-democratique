@@ -33,7 +33,19 @@ from donnees.models import (
     SaisineDC,
 )
 
-from . import c1, c3, c5, calcul, censures_dc, dissolutions, facteurs, historique49, ordonnances, regimes
+from . import (
+    c1,
+    c3,
+    c5,
+    calcul,
+    censures_dc,
+    dissolutions,
+    facteurs,
+    historique49,
+    ordonnances,
+    procedure_acceleree,
+    regimes,
+)
 from .models import ResultatIndicateur
 
 # Sources primaires de chaque indicateur (cadrage 3.1)
@@ -66,6 +78,7 @@ SOURCES = {
     "FC": [Source.CONSTIT, Source.CC_DECISIONS, Source.DOLE, Source.AN_DOSSIERS, Source.SENAT_PROMULGUEES],
     "DS": [Source.JORF, Source.CE_DECISIONS],
     "OR": [Source.JORF_ORDONNANCES],
+    "PA": [Source.AN_DOSSIERS, Source.DOLE, Source.SENAT_PROMULGUEES],
     "RE": [Source.JORF_REGIMES],
     "HI": [Source.AN_HISTORIQUE_49, Source.AN_DOSSIERS, Source.AN_SCRUTINS],
     "HC": [Source.CONSTIT, Source.SENAT_PROMULGUEES],
@@ -82,6 +95,7 @@ ENTITES = {
     "FC": ["DecisionCC", "Loi"],
     "DS": ["DecretDissolution", "GroupementDissous", "RecoursDissolution"],
     "OR": ["Ordonnance", "ArticleLoiOrdonnances"],
+    "PA": ["DossierLegislatif", "Loi"],
     "RE": ["ActeRegimeException"],
     "HI": ["EngagementHistorique", "MotionHistorique", "Engagement493", "MotionCensure"],
     "HC": ["DecisionHistoriqueCC", "DecisionCC"],
@@ -109,7 +123,7 @@ def _bloc_calcul(code: str) -> str:
         (
             i
             for i in range(debut + 1, len(lignes))
-            if re.match(rf"^ {{{retrait}}}(?:# (?:[IHCDO]\w*[ ,]|Facteurs)|collectes =)", lignes[i])
+            if re.match(rf"^ {{{retrait}}}(?:# (?:[IHCDOPR]\w*[ ,]|Facteurs)|collectes =)", lignes[i])
         ),
         len(lignes),
     )
@@ -179,6 +193,14 @@ def code_calcul(code: str) -> list[dict]:
             ordonnances.echeance,
             ordonnances.resultats,
         ],
+        "PA": [
+            t.dossiers,
+            t.lois,
+            procedure_acceleree.charger,
+            procedure_acceleree.legislature_a_la_date,
+            procedure_acceleree.classer,
+            procedure_acceleree.resultats,
+        ],
         "RE": [
             t.regimes,
             lecture_regimes.lire_article,
@@ -244,6 +266,8 @@ def _faits(code: str) -> list[dict]:
         return _faits_or()
     if code == "RE":
         return _faits_re()
+    if code == "PA":
+        return _faits_pa()
     if code == "HI":
         return _faits_hi()
     if code == "HC":
@@ -370,6 +394,30 @@ def _faits_or() -> list[dict]:
             },
         ]
     )
+
+
+def _faits_pa() -> list[dict]:
+    """Volumes de G7 : lois promulguées de la période, puis chaque catégorie (même règle que le calcul)."""
+    lois, legislatures = procedure_acceleree.charger()
+    dans = [
+        lo
+        for lo in lois
+        if procedure_acceleree.legislature_a_la_date(legislatures, lo.date_promulgation)
+        in procedure_acceleree.LEGISLATURES
+    ]
+    c = Counter(procedure_acceleree.classer(lo) for lo in dans)
+    return [
+        {"libelle": "lois promulguées depuis la 15e législature", "nombre": len(dans)},
+        {"libelle": "écartées : traités", "nombre": c["ecartees_traites"]},
+        {
+            "libelle": "écartées : lois de finances et de financement de la sécurité sociale",
+            "nombre": c["ecartees_finances"],
+        },
+        {"libelle": "écartées : lois constitutionnelles", "nombre": c["ecartees_constitutionnelles"]},
+        {"libelle": "procédure inconnue (pas de dossier à l'Assemblée)", "nombre": c["sans_dossier"]},
+        {"libelle": "retenues, dénominateur", "nombre": c["acceleree"] + c["non_acceleree"]},
+        {"libelle": "dont procédure accélérée", "nombre": c["acceleree"]},
+    ]
 
 
 def _faits_re() -> list[dict]:

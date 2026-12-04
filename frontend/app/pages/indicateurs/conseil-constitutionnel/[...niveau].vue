@@ -4,7 +4,9 @@
 // Les deux graphiques (issues, part des censures) suivent le même niveau : un clic sur l'un ou l'autre descend,
 // la flèche « remonter » remonte les deux (demande du porteur du 05/11/2026).
 // Traités (article 54) et règlements des assemblées : page « autres décisions », hors taux (décision du 01/11/2026).
+// Au premier niveau, ?detail=annees : toutes les années parlementaires, toutes législatures (demande du 04/12/2026).
 import type { Decision } from '~/composables/useObservatoire'
+import { LIBELLE_DESCENDRE, clesAnnees, enVueAnnees, libelleAnnee, sansVueAnnees, versVueAnnees } from '~/utils/annees'
 
 definePageMeta({ validate: route => niveauValide(route.params.niveau, 2) })
 
@@ -13,6 +15,7 @@ const route = useRoute()
 const niveau = computed(() => (route.params.niveau as string[] | undefined)?.filter(Boolean) ?? [])
 const legislature = computed(() => (niveau.value[0] ? Number(niveau.value[0]) : undefined))
 const annee = computed(() => niveau.value[1])
+const vueAnnees = computed(() => !legislature.value && enVueAnnees(route))
 const denominateur = ref<'deferees' | 'promulguees'>('deferees')
 const { data: i3, error: erreurI3 } = await useIndicateur('I3', 'legislature')
 // Années DANS la législature (« 17/2023-2024 ») : une année à cheval sur deux législatures n'y compte que sa part
@@ -38,12 +41,17 @@ const nbReprises = (statut: Reprise['statut']) => toutesReprises.value.filter(x 
 exigerNiveau(() => !annee.value || (i3Annees.value?.valeurs ?? []).some(x => x.periode === `${legislature.value}/${annee.value}`), i3Annees)
 
 // Catégories du niveau affiché : clé dans l'URL, période de l'indicateur, libellé du graphique
-const source = computed(() => annee.value ? i3Sessions.value : legislature.value ? i3Annees.value : i3.value)
+const source = computed(() => annee.value ? i3Sessions.value : legislature.value || vueAnnees.value ? i3Annees.value : i3.value)
 const v = (periode: string, x: string) => nombre(source.value, periode, x)
 // Période sans décision (lois promulguées seulement) : gardée, avec la mention « aucune décision » (décision H12)
 const avecMention = (n: { cle: string; periode: string; libelle: string }) =>
   ({ ...n, libelle: v(n.periode, 'deferees') ? n.libelle : `${n.libelle}\n(aucune décision)` })
 const niveaux = computed(() => {
+  if (vueAnnees.value) {
+    const cles = clesAnnees((i3Annees.value?.valeurs ?? []).filter(x => x.ventilation === 'deferees' || x.ventilation === 'lois_promulguees')
+      .map(x => x.periode), LEGISLATURES)
+    return cles.map(c => avecMention({ cle: c, periode: c, libelle: libelleAnnee(c, cles) }))
+  }
   if (!legislature.value) return LEGISLATURES.map(l => avecMention({ cle: l, periode: l, libelle: libelleLegislature(l, legislatures.value) }))
   const prefixe = annee.value ? `${legislature.value}/${annee.value}/` : `${legislature.value}/`
   const cles = [...new Set((source.value?.valeurs ?? []).filter(x => x.periode.startsWith(prefixe)
@@ -51,7 +59,8 @@ const niveaux = computed(() => {
   const ordre = annee.value ? cles.reverse() : cles // années croissantes ; sessions : ordinaire (octobre-juin) puis extraordinaire
   return ordre.map(c => avecMention({ cle: c, periode: prefixe + c, libelle: annee.value ? `Session ${c}` : c }))
 })
-const nomCourt = (cle: string) => annee.value ? `Session ${cle}` : legislature.value ? cle : `${cle}e`
+const nomCourt = (cle: string) => annee.value ? `Session ${cle}` : legislature.value ? cle
+  : vueAnnees.value ? libelleAnnee(cle, niveaux.value.map(n => n.cle)) : `${cle}e`
 const somme = (x: string) => niveaux.value.reduce((t, n) => t + v(n.periode, x), 0)
 const part = (p: string) => v(p, denominateur.value === 'deferees' ? 'part_censures_deferees' : 'part_censures_promulguees')
 // Part sur l'ensemble du tableau : censures / dénominateur choisi, comme la réponse en tête
@@ -73,12 +82,15 @@ const titre = computed(() => annee.value
   ? `Contrôle des lois — ${annee.value} (${legislature.value}e législature)`
   : legislature.value ? `Contrôle des lois — ${legislature.value}e législature`
   : 'Contrôle des lois par le Conseil constitutionnel')
-const parNiveau = computed(() => annee.value ? 'par session' : legislature.value ? 'par année parlementaire' : 'par législature')
+const parNiveau = computed(() => annee.value ? 'par session' : legislature.value ? 'par année parlementaire'
+  : vueAnnees.value ? 'par année parlementaire, toutes législatures' : 'par législature')
 // Niveau précédent du fil d'Ariane (raccourci « remonter » sous chaque graphique)
-const parent = computed(() => annee.value ? `${BASE}/${legislature.value}` : legislature.value ? BASE : undefined)
-const entete = computed(() => annee.value ? 'Session' : legislature.value ? 'Année parlementaire' : 'Législature')
+const parent = computed(() => annee.value ? `${BASE}/${legislature.value}` : legislature.value ? BASE
+  : vueAnnees.value ? sansVueAnnees(route) : undefined)
+const descendre = computed(() => legislature.value || vueAnnees.value ? undefined : versVueAnnees(route))
+const entete = computed(() => annee.value ? 'Session' : legislature.value || vueAnnees.value ? 'Année parlementaire' : 'Législature')
 // Invite au-dessus de chaque graphique (demande du porteur du 05/11/2026) ; absente au dernier niveau
-const invite = computed(() => `Cliquez sur une barre pour afficher la liste des décisions ${legislature.value ? 'de cette année parlementaire' : 'de cette législature'}.`)
+const invite = computed(() => `Cliquez sur une barre pour afficher la liste des décisions ${legislature.value || vueAnnees.value ? 'de cette année parlementaire' : 'de cette législature'}.`)
 // Filtre de la liste par thème du Sénat (n'agit pas sur les graphiques ni sur les chiffres de l'indicateur)
 const theme = ref('')
 watch(() => route.path, () => { theme.value = '' })
@@ -109,11 +121,11 @@ useSeoMeta({ title: titre, description: () => `Décisions de conformité (DC) du
     </ReponseIndicateur>
     <MesureIndicateur v-if="!legislature" code="C1" />
 
-    <div class="grille"><section aria-label="Graphique">
+    <div class="grille"><section id="graphique" aria-label="Graphique">
     <p v-if="!annee" class="invite">{{ invite }}</p>
     <GraphiqueBarres :titre="`Décisions sur les lois par issue, ${parNiveau}`" :categories="niveaux.map(n => n.libelle)" :cliquable="!annee" @choisir="choisir"
       :series="['conformite', 'nc_partielle', 'nc_totale'].map(i => ({ nom: ISSUES[i]!.libelle, valeurs: niveaux.map(n => v(n.periode, i)), couleur: ISSUES[i]!.couleur }))" />
-    <ActionsGraphique :parent="parent" tableau="#donnees" methode="/methodologie#indicateur-controle-des-lois" />
+    <ActionsGraphique :descendre="descendre" :descendre-libelle="LIBELLE_DESCENDRE" :parent="parent" tableau="#donnees" methode="/methodologie#indicateur-controle-des-lois" />
     </section><aside><CompositionContexte :date="dateReference" /></aside></div>
 
     <h2>Part des censures</h2>
@@ -131,7 +143,7 @@ useSeoMeta({ title: titre, description: () => `Décisions de conformité (DC) du
       :categories="niveaux.map(n => n.libelle)" pourcent :cliquable="!annee" @choisir="choisir"
       :series="[{ nom: `Part des lois ${nomPart} censurées (%)`,
                   valeurs: niveaux.map(n => Math.round(part(n.periode) * 1000) / 10), couleur: 'nc_partielle' }]" />
-    <ActionsGraphique :parent="parent" tableau="#donnees" methode="/methodologie#indicateur-controle-des-lois" />
+    <ActionsGraphique :descendre="descendre" :descendre-libelle="LIBELLE_DESCENDRE" :parent="parent" tableau="#donnees" methode="/methodologie#indicateur-controle-des-lois" />
 
     <TableauDefilant id="donnees" :libelle="`Décisions par ${entete.toLowerCase()}`">
       <caption>Décisions sur les lois {{ parNiveau }} (lois ordinaires et organiques, hors décisions annexes)</caption>

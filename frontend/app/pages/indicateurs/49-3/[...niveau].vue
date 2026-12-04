@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import type { Engagement } from '~/composables/useObservatoire'
+import { LIBELLE_DESCENDRE, anneesDesLegislatures, clesAnnees, enVueAnnees, libelleAnnee, sansVueAnnees, versVueAnnees } from '~/utils/annees'
 
 // Indicateur 1 : engagements 49.3. Niveaux : législatures → années parlementaires → sessions et liste.
-// Chaque niveau a sa propre URL : /indicateurs/49-3, /indicateurs/49-3/17, /indicateurs/49-3/17/2024-2025
+// Chaque niveau a sa propre URL : /indicateurs/49-3, /indicateurs/49-3/17, /indicateurs/49-3/17/2024-2025 ; au premier
+// niveau, ?detail=annees : toutes les années parlementaires, toutes législatures (demande du porteur du 04/12/2026).
 definePageMeta({ validate: route => niveauValide(route.params.niveau, 2) })
 
 const route = useRoute()
 const niveau = computed(() => (route.params.niveau as string[] | undefined)?.filter(Boolean) ?? [])
 const legislature = computed(() => (niveau.value[0] ? Number(niveau.value[0]) : undefined))
 const annee = computed(() => niveau.value[1])
+const vueAnnees = computed(() => !legislature.value && enVueAnnees(route))
 
 const { data: i1, error: erreurI1 } = await useIndicateur('I1', 'legislature')
 const { data: legislatures } = await useLegislatures()
@@ -29,6 +32,14 @@ exigerNiveau(() => !annee.value || (engagements.value ?? []).some(e => e.annee_p
 
 // Données du graphique selon le niveau
 const graphique = computed(() => {
+  if (vueAnnees.value) {
+    const cleA = (e: Engagement) => `${e.legislature}/${e.annee_parlementaire}`
+    const cles = clesAnnees([...anneesDesLegislatures(legislatures.value, LEGISLATURES), ...selection.value.map(cleA)], LEGISLATURES)
+    const de = (c: string) => selection.value.filter(e => cleA(e) === c)
+    return { categories: cles.map(c => libelleAnnee(c, cles)), cles,
+      budget: cles.map(c => de(c).filter(e => e.budgetaire).length), autres: cles.map(c => de(c).filter(e => !e.budgetaire).length),
+      textes: cles.map(c => new Set(de(c).filter(e => e.texte_uid).map(e => e.texte_uid)).size) }
+  }
   if (!legislature.value) {
     const legs = LEGISLATURES
     return { categories: legs.map(l => libelleLegislature(l, legislatures.value)), cles: legs,
@@ -60,7 +71,7 @@ const parTexte = computed(() => {
 // Gouvernements en place pendant chaque période du tableau, et pendant la période affichée (phase C)
 const gouvCle = (cle: string) => gouvernementsDe(gouvernements.value, legislature.value
   ? bornesPeriode(legislature.value, legislatures.value, annee.value ?? cle, annee.value ? cle : undefined)
-  : bornesPeriode(Number(cle), legislatures.value))
+  : bornesPeriode(Number(cle.split('/')[0]), legislatures.value, cle.split('/')[1]))
 const gouvPeriode = computed(() => legislature.value
   ? gouvernementsDe(gouvernements.value, bornesPeriode(legislature.value, legislatures.value, annee.value)) : '')
 
@@ -74,9 +85,12 @@ function choisir(categorie: string) {
 const titre = computed(() => annee.value
   ? `Engagements 49.3 — ${annee.value} (${legislature.value}e législature)`
   : legislature.value ? `Engagements 49.3 — ${legislature.value}e législature` : 'Engagements de responsabilité (49.3)')
-const parNiveau = computed(() => annee.value ? 'par session' : legislature.value ? 'par année parlementaire' : 'par législature')
+const parNiveau = computed(() => annee.value ? 'par session' : legislature.value ? 'par année parlementaire'
+  : vueAnnees.value ? 'par année parlementaire, toutes législatures' : 'par législature')
+const descendre = computed(() => legislature.value || vueAnnees.value ? undefined : versVueAnnees(route))
 // Niveau précédent du fil d'Ariane (pour le raccourci « remonter »)
-const parent = computed(() => annee.value ? `/indicateurs/49-3/${legislature.value}` : legislature.value ? '/indicateurs/49-3' : undefined)
+const parent = computed(() => annee.value ? `/indicateurs/49-3/${legislature.value}` : legislature.value ? '/indicateurs/49-3'
+  : vueAnnees.value ? sansVueAnnees(route) : undefined)
 // Ligne « Total » du tableau (relecture œil neuf du 22/11/2026 : éviter les additions au lecteur)
 const somme = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
 const total = computed(() => graphique.value.budget.reduce((a, b) => a + b, 0) + graphique.value.autres.reduce((a, b) => a + b, 0))
@@ -105,13 +119,13 @@ useSeoMeta({
     <MesureIndicateur v-if="!legislature" code="G1" />
 
     <div class="grille">
-      <section aria-label="Graphique">
-        <p v-if="!annee" class="invite">Cliquez sur une barre pour afficher la liste des engagements {{ legislature ? 'de cette année parlementaire' : 'de cette législature' }}.</p>
+      <section id="graphique" aria-label="Graphique">
+        <p v-if="!annee" class="invite">Cliquez sur une barre pour afficher la liste des engagements {{ legislature || vueAnnees ? 'de cette année parlementaire' : 'de cette législature' }}.</p>
         <GraphiqueBarres :titre="`Engagements 49.3 ${parNiveau}`" :categories="graphique.categories" :cliquable="!annee" @choisir="choisir"
           :series="[{ nom: 'Textes budgétaires', valeurs: graphique.budget, couleur: 'principale' },
                     { nom: 'Autres textes', valeurs: graphique.autres, couleur: 'secondaire' }]" />
         <p v-if="gouvPeriode" class="source">Gouvernements de la période&nbsp;: {{ gouvPeriode }}.</p>
-        <ActionsGraphique :parent="parent" :tableau="legislature ? '#detail' : '#donnees'" methode="/methodologie#indicateur-49-3" />
+        <ActionsGraphique :descendre="descendre" :descendre-libelle="LIBELLE_DESCENDRE" :parent="parent" :tableau="legislature ? '#detail' : '#donnees'" methode="/methodologie#indicateur-49-3" />
       </section>
       <aside>
         <CompositionContexte :date="dateReference" />
@@ -120,7 +134,7 @@ useSeoMeta({
 
     <TableauDefilant id="donnees" :libelle="`Engagements 49.3 ${parNiveau}`">
       <caption>Engagements 49.3 {{ parNiveau }}</caption>
-      <thead><tr><th>{{ annee ? 'Session' : legislature ? 'Année parlementaire' : 'Législature' }}</th>
+      <thead><tr><th>{{ annee ? 'Session' : legislature || vueAnnees ? 'Année parlementaire' : 'Législature' }}</th>
         <th class="nombre serie-principale"><span class="pastille-serie" aria-hidden="true" />Textes budgétaires</th><th class="nombre serie-secondaire"><span class="pastille-serie" aria-hidden="true" />Autres textes</th><th class="nombre">Total</th><th class="nombre">Textes différents</th><th>Gouvernements</th></tr></thead>
       <tbody>
         <tr v-for="(c, i) in graphique.categories" :key="c">

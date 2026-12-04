@@ -3,7 +3,10 @@
 // financiers ou sociaux, règle de l'entonnoir), décisions DC depuis 2010, par législature de la décision
 // (définitions du jalon 2 v0.6, § 4). Total en tête, puis les trois catégories, jamais additionnées sans le dire
 // (décision du porteur du 11/11/2026). Indicateur de qualité de la procédure législative, hors de H : rangé avec
-// le Conseil constitutionnel, pas avec les pages droits et libertés.
+// le Conseil constitutionnel, pas avec les pages droits et libertés. ?detail=annees : toutes les années
+// parlementaires, toutes législatures (demande du porteur du 04/12/2026).
+import { LIBELLE_DESCENDRE, clesAnnees, enVueAnnees, libelleAnnee, sansVueAnnees, versVueAnnees } from '~/utils/annees'
+
 const BASE = '/indicateurs/conseil-constitutionnel/cavaliers'
 const LEGS = ['13', '14', '15', '16', '17']
 const CATEGORIES = [
@@ -11,24 +14,37 @@ const CATEGORIES = [
   { cle: 'cavalier_financier', nom: 'Cavaliers financiers ou sociaux' },
   { cle: 'entonnoir', nom: "Règle de l'entonnoir" },
 ]
-const { data: c5, error } = await useIndicateur('C5', 'legislature')
+const route = useRoute()
+const vueAnnees = computed(() => enVueAnnees(route))
+const { data: c5Leg, error } = await useIndicateur('C5', 'legislature')
+const { data: c5Annees, error: eA } = await useIndicateur('C5', 'legislature_annee')
 const { data: legislatures } = await useLegislatures()
-exigerDonnees(error)
+exigerDonnees(error, eA)
+const c5 = computed(() => vueAnnees.value ? c5Annees.value : c5Leg.value)
 
-const libelle = (l: string) => l === '13' ? '13e\n2010–2012' : libelleLegislature(l, legislatures.value)
+// Lignes : législatures, ou années parlementaires de chaque législature où des lois ont été déférées
+const lignes = computed(() => vueAnnees.value
+  ? clesAnnees((c5Annees.value?.valeurs ?? []).filter(v => v.ventilation === 'lois_deferees' && Number(v.valeur) > 0).map(v => v.periode), LEGS)
+  : LEGS)
+const libelle = (l: string) => l.includes('/') ? libelleAnnee(l, lignes.value)
+  : l === '13' ? '13e\n2010–2012' : libelleLegislature(l, legislatures.value)
+const nomLigne = (l: string) => l.includes('/') ? libelleAnnee(l, lignes.value) : `${l}e`
+const parNiveau = computed(() => vueAnnees.value ? 'par année parlementaire, toutes législatures' : 'par législature')
+const descendre = computed(() => vueAnnees.value ? undefined : versVueAnnees(route))
+const parent = computed(() => vueAnnees.value ? sansVueAnnees(route) : undefined)
 const n = (l: string, v: string) => nombre(c5.value, l, v)
 const p = (l: string, v: string) => pointPart(c5.value, l, v)
 // Ligne « Total » (relecture œil neuf du 22/11/2026 : éviter les additions au lecteur)
-const somme = (v: string) => LEGS.reduce((t, l) => t + n(l, v), 0)
+const somme = (v: string) => lignes.value.reduce((t, l) => t + n(l, v), 0)
 const partTotale = computed(() => somme('lois_deferees') ? pourcent(somme('lois_avec/total') / somme('lois_deferees')) : '—')
 const partLois = (l: string) => { const x = p(l, 'lois_avec/total/part_deferees'); return x ? pourcent(x.part) : '—' }
-const totalArticles = computed(() => LEGS.reduce((t, l) => t + n(l, 'articles/total'), 0))
-const ouvrir = (i: number) => navigateTo(`${BASE}/${LEGS[i]}`)
+const totalArticles = computed(() => LEGS.reduce((t, l) => t + nombre(c5Leg.value, l, 'articles/total'), 0))
+const ouvrir = (i: number) => navigateTo(`${BASE}/${lignes.value[i]}`)
 // Clic sur le second graphique : la page de la législature s'ouvre sur son second graphique (ancre #part,
 // demande du porteur du 14/11/2026)
-const ouvrirPart = (i: number) => navigateTo(`${BASE}/${LEGS[i]}#part`)
+const ouvrirPart = (i: number) => navigateTo(`${BASE}/${lignes.value[i]}${vueAnnees.value ? '' : '#part'}`)
 function choisir(categorie: string) {
-  const i = LEGS.findIndex(l => libelle(l) === categorie)
+  const i = lignes.value.findIndex(l => libelle(l) === categorie)
   if (i >= 0) ouvrir(i)
 }
 
@@ -49,23 +65,23 @@ useSeoMeta({ title: "Articles censurés parce qu'ils n'avaient pas leur place da
     </ReponseIndicateur>
     <MesureIndicateur code="C6" />
 
-    <h2>Articles censurés, par législature</h2>
-    <p class="invite">Cliquez sur une barre pour afficher les années de cette législature.</p>
-    <GraphiqueBarres titre="Articles censurés comme cavaliers ou pour la règle de l'entonnoir (total des trois motifs), par législature"
-      :categories="LEGS.map(libelle)" :series="[{ nom: 'Articles censurés (total)', valeurs: LEGS.map(l => n(l, 'articles/total')), couleur: 'principale' }]"
+    <h2 id="graphique">Articles censurés, {{ parNiveau }}</h2>
+    <p class="invite">Cliquez sur une barre pour afficher {{ vueAnnees ? 'les décisions de cette année parlementaire' : 'les années de cette législature' }}.</p>
+    <GraphiqueBarres :titre="`Articles censurés comme cavaliers ou pour la règle de l'entonnoir (total des trois motifs), ${parNiveau}`"
+      :categories="lignes.map(libelle)" :series="[{ nom: 'Articles censurés (total)', valeurs: lignes.map(l => n(l, 'articles/total')), couleur: 'principale' }]"
       cliquable @choisir="choisir" />
-    <ActionsGraphique tableau="#donnees" methode="/methodologie#indicateur-cavaliers" />
+    <ActionsGraphique :descendre="descendre" :descendre-libelle="LIBELLE_DESCENDRE" :parent="parent" tableau="#donnees" methode="/methodologie#indicateur-cavaliers" />
     <p class="source">Les législatures n'ont pas la même durée (13e comptée à partir de 2010, 16e de deux ans, 17e en cours)&nbsp;:
       les nombres d'articles ne se comparent pas directement d'une législature à l'autre. La part des lois déférées,
       plus bas, est rapportée au nombre de lois de chaque législature.</p>
 
-    <TableauDefilant id="donnees" class="large" libelle="Articles censurés par législature">
-      <caption>Articles censurés parce qu'ils n'avaient pas leur place dans la loi, par législature de la décision</caption>
-      <thead><tr><th>Législature</th><th class="nombre">Lois déférées</th><th class="nombre">Articles (total)</th>
+    <TableauDefilant id="donnees" class="large" :libelle="`Articles censurés ${parNiveau}`">
+      <caption>Articles censurés parce qu'ils n'avaient pas leur place dans la loi, {{ vueAnnees ? 'par année parlementaire de la décision, toutes législatures' : 'par législature de la décision' }}</caption>
+      <thead><tr><th>{{ vueAnnees ? 'Année parlementaire' : 'Législature' }}</th><th class="nombre">Lois déférées</th><th class="nombre">Articles (total)</th>
         <th v-for="c in CATEGORIES" :key="c.cle" class="nombre">{{ c.nom }}</th><th class="nombre">Lois concernées (part des lois déférées)</th></tr></thead>
       <tbody>
-        <tr v-for="l in LEGS" :key="l">
-          <td><NuxtLink :to="`${BASE}/${l}`">{{ l }}e</NuxtLink></td>
+        <tr v-for="l in lignes" :key="l">
+          <td><NuxtLink :to="`${BASE}/${l}`">{{ nomLigne(l) }}</NuxtLink></td>
           <td class="nombre">{{ n(l, 'lois_deferees') }}</td><td class="nombre"><strong>{{ n(l, 'articles/total') }}</strong></td>
           <td v-for="c in CATEGORIES" :key="c.cle" class="nombre">{{ n(l, `articles/${c.cle}`) }} <span class="source">({{ n(l, `lois_avec/${c.cle}`) }} {{ pl(n(l, `lois_avec/${c.cle}`), 'loi') }})</span></td>
           <td class="nombre">{{ n(l, 'lois_avec/total') }} ({{ partLois(l) }}) <span class="source">{{ marge(p(l, 'lois_avec/total/part_deferees')) }}</span></td>
@@ -82,10 +98,10 @@ useSeoMeta({ title: "Articles censurés parce qu'ils n'avaient pas leur place da
 
     <h2 id="part">Part des lois déférées avec au moins un tel article</h2>
     <!-- Échelle fixe de 0 à 100 % à tous les niveaux, comme l'indicateur 3 (principe 2.6) -->
-    <GraphiqueIntervalles titre="Part des lois déférées avec au moins un article censuré comme cavalier ou pour la règle de l'entonnoir, par législature"
-      :categories="LEGS.map(libelle)" :max="1" cliquable @choisir="ouvrirPart"
-      :series="[{ nom: 'Lois déférées concernées', couleur: 'principale', points: LEGS.map(l => p(l, 'lois_avec/total/part_deferees')) }]" />
-    <ActionsGraphique tableau="#donnees" methode="/methodologie#indicateur-cavaliers" />
+    <GraphiqueIntervalles :titre="`Part des lois déférées avec au moins un article censuré comme cavalier ou pour la règle de l'entonnoir, ${parNiveau}`"
+      :categories="lignes.map(libelle)" :max="1" cliquable @choisir="ouvrirPart"
+      :series="[{ nom: 'Lois déférées concernées', couleur: 'principale', points: lignes.map(l => p(l, 'lois_avec/total/part_deferees')) }]" />
+    <ActionsGraphique :descendre="descendre" :descendre-libelle="LIBELLE_DESCENDRE" :parent="parent" tableau="#donnees" methode="/methodologie#indicateur-cavaliers" />
     <p class="source">Marge à 95&nbsp;% (<Terme slug="marge-d-incertitude">méthode de Wilson</Terme>). La part des cavaliers parmi
       toutes les censures n'est pas encore publiée&nbsp;: les censures pour d'autres motifs ne sont pas encore comptées par
       article.</p>

@@ -27,6 +27,7 @@ const CHANGEMENTS: { date: string; texte: string }[] = [
   { date: '2026-11-22', texte: "Codes des indicateurs renumérotés par rubrique (table ci-dessus) ; les hypothèses et les facteurs confondants sont nommés en mots. Les définitions, leurs versions et les calculs ne changent pas." },
   { date: '2026-12-04', texte: "Retrait des textes « ce qu'on devrait observer », publiés le 29/11/2026 sur la synthèse et en tête des pages d'indicateur : écrits après la publication de la plupart des séries, ils ne pouvaient pas servir de test. Ils sont remplacés par ce que chaque série mesure, ce qu'elle ne mesure pas et ce qui peut la faire varier ; la synthèse devient une vue d'ensemble. Les indicateurs et leurs calculs ne changent pas." },
   { date: '2026-12-04', texte: "Droits et libertés : l'hypothèse et l'hypothèse contraire, publiées le 8 novembre 2026, sont retirées des définitions (nouvelles versions datées) ; elles orientaient la lecture vers une seule explication des variations. Restent ce qui est mesuré et les facteurs qui peuvent faire varier les séries. Les calculs ne changent pas." },
+  { date: '2026-12-04', texte: "Nouvel indicateur : lois adoptées en procédure accélérée (G7), depuis la 15e législature ; lois ordinaires et organiques, les traités, les lois financières et les lois constitutionnelles étant comptés à part." },
 ]
 
 useSeoMeta({

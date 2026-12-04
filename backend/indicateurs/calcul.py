@@ -16,7 +16,18 @@ from collecte.models import Collecte
 from donnees.models import DecisionCC, Engagement493, Legislature, Loi, MotionCensure
 from donnees.sessions import annee_parlementaire, type_session
 
-from . import c1, c3, c5, censures_dc, dissolutions, facteurs, historique49, ordonnances, regimes
+from . import (
+    c1,
+    c3,
+    c5,
+    censures_dc,
+    dissolutions,
+    facteurs,
+    historique49,
+    ordonnances,
+    procedure_acceleree,
+    regimes,
+)
 from .models import DefinitionIndicateur, ResultatIndicateur
 
 LEGISLATURES_JALON = (15, 16, 17)
@@ -122,6 +133,21 @@ DEFINITIONS = {
         "additionnée. Le site ne juge ni l'objet des ordonnances ni l'usage de la procédure.",
         "Plan d'action du 29/11/2026, phase D ; docs/synthese/sources.md, fiche 2 ; réponses du porteur "
         "du 29/11/2026",
+    ),
+    "PA": (
+        "Lois adoptées en procédure accélérée",
+        "Part des lois promulguées dont le Gouvernement a engagé la procédure accélérée (article 45, alinéa "
+        "2, de la Constitution : une seule lecture par assemblée avant la commission mixte paritaire), par "
+        "législature de promulgation et par année parlementaire, depuis la 15e. Lois retenues : lois "
+        "ordinaires et organiques ; les lois "
+        "de ratification de traités, de finances, de financement de la sécurité sociale (délais propres) et "
+        "les lois constitutionnelles sont écartées et comptées à part. Source : dossiers législatifs de "
+        "l'Assemblée nationale (acte « le gouvernement déclare l'urgence / engage la procédure accélérée », "
+        "dans l'une ou l'autre assemblée) ; une loi sans dossier à l'Assemblée est comptée à part et sort du "
+        "dénominateur. Effectifs et marge à 95 % (Wilson) ; législature en cours marquée incomplète. Le site "
+        "ne juge ni l'objet des lois ni l'usage de la procédure.",
+        "Étude des autres procédures du 04/12/2026 (docs/synthese/etude-autres-procedures.md), réponses 1 "
+        "et 2 du porteur ; cadrage §9, 04/12/2026",
     ),
     "RE": (
         "Régimes d'exception : état d'urgence et état d'urgence sanitaire",
@@ -483,6 +509,9 @@ def calculer() -> uuid.UUID:
     # RE (G6) — régimes d'exception : jours par an sous l'état d'urgence, et sous l'état d'urgence sanitaire
     # (phase D, 30/11/2026)
     ajouter_lignes("RE", regimes.resultats(regimes.charger(), dt.date.today()))
+
+    # PA (G7) — lois adoptées en procédure accélérée (étude des autres procédures, 04/12/2026)
+    ajouter_lignes("PA", procedure_acceleree.resultats(*procedure_acceleree.charger()))
 
     # HI (G1, G2) — 49.3 et motions de censure depuis 1958 (phase E, 30/11/2026)
     ajouter_lignes("HI", historique49.resultats(*historique49.charger(), dt.date.today()))

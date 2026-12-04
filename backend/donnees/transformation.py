@@ -498,9 +498,15 @@ class Transformation:
                 self.rapport.comptes["dossiers_ignores_legislature_inconnue"] += 1
                 continue
             proc = dp.get("procedureParlementaire") or {}
+            acceleree = [
+                _jour(a.get("dateActe"))
+                for a in an.actes(dp.get("actesLegislatifs"))
+                if (a.get("codeActe") or "").endswith("-PROCACC") and a.get("dateActe")
+            ]
             objets.append(
                 DossierLegislatif(
                     uid=uid,
+                    date_procedure_acceleree=min(acceleree) if acceleree else None,
                     titre=(dp.get("titreDossier") or {}).get("titre") or "",
                     procedure_code=proc.get("code") or "",
                     procedure_libelle=proc.get("libelle") or "",

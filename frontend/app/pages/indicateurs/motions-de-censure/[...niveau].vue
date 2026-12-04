@@ -1,8 +1,10 @@
 <script setup lang="ts">
 // Indicateur 2 : motions de censure. Niveaux : législatures → années parlementaires → motions d'une année
 // (niveau année ajouté le 06/11/2026, décision H2 : même structure que le 49.3 et le Conseil constitutionnel).
-// URL : /indicateurs/motions-de-censure, …/17, …/17/2024-2025
+// URL : /indicateurs/motions-de-censure, …/17, …/17/2024-2025 ; au premier niveau, ?detail=annees : toutes les années
+// parlementaires, toutes législatures (demande du porteur du 04/12/2026).
 import type { Motion } from '~/composables/useObservatoire'
+import { LIBELLE_DESCENDRE, anneesDesLegislatures, clesAnnees, enVueAnnees, libelleAnnee, sansVueAnnees, versVueAnnees } from '~/utils/annees'
 
 definePageMeta({ validate: route => niveauValide(route.params.niveau, 2) })
 
@@ -11,6 +13,7 @@ const route = useRoute()
 const niveau = computed(() => (route.params.niveau as string[] | undefined)?.filter(Boolean) ?? [])
 const legislature = computed(() => (niveau.value[0] ? Number(niveau.value[0]) : undefined))
 const annee = computed(() => niveau.value[1])
+const vueAnnees = computed(() => !legislature.value && enVueAnnees(route))
 const { data: i2, error: erreurI2 } = await useIndicateur('I2', 'legislature')
 const { data: i2Annees, error: erreurI2Annees } = await useIndicateur('I2', 'legislature_annee')
 const { data: legislatures } = await useLegislatures()
@@ -21,19 +24,24 @@ exigerNiveau(() => !annee.value || (motions.value ?? []).some(m => m.annee_parle
 
 // Catégories du niveau affiché (législatures, ou années de la législature)
 const niveaux = computed(() => {
+  if (vueAnnees.value) {
+    const cles = clesAnnees([...anneesDesLegislatures(legislatures.value, LEGISLATURES), ...(i2Annees.value?.valeurs ?? []).map(x => x.periode)], LEGISLATURES)
+    return cles.map(c => ({ cle: c, periode: c, libelle: libelleAnnee(c, cles) }))
+  }
   if (!legislature.value) return LEGISLATURES.map(l => ({ cle: l, periode: l, libelle: libelleLegislature(l, legislatures.value) }))
   const prefixe = `${legislature.value}/`
   return [...new Set((i2Annees.value?.valeurs ?? []).filter(x => x.periode.startsWith(prefixe)).map(x => x.periode.slice(prefixe.length)))]
     .sort().map(a => ({ cle: a, periode: prefixe + a, libelle: a }))
 })
-const v = (p: string, x: string) => nombre(legislature.value ? i2Annees.value : i2.value, p, x)
+const v = (p: string, x: string) => nombre(legislature.value || vueAnnees.value ? i2Annees.value : i2.value, p, x)
 // Ligne « Total » du tableau (relecture œil neuf du 22/11/2026 : éviter les additions au lecteur)
 const somme = (x: string) => niveaux.value.reduce((t, n) => t + v(n.periode, x), 0)
 const selection = computed(() => (motions.value ?? []).filter(m => !annee.value || m.annee_parlementaire === annee.value))
 const votees = computed(() => selection.value.filter(m => m.scrutin))
 // Gouvernements en place pendant chaque période du tableau, et pendant la période affichée (phase C)
 const gouvCle = (cle: string) => gouvernementsDe(gouvernements.value, legislature.value
-  ? bornesPeriode(legislature.value, legislatures.value, cle) : bornesPeriode(Number(cle), legislatures.value))
+  ? bornesPeriode(legislature.value, legislatures.value, cle)
+  : bornesPeriode(Number(cle.split('/')[0]), legislatures.value, cle.split('/')[1]))
 const gouvPeriode = computed(() => legislature.value
   ? gouvernementsDe(gouvernements.value, bornesPeriode(legislature.value, legislatures.value, annee.value)) : '')
 const lien = (cle: string) => `${BASE}/${[...niveau.value, cle].join('/')}`
@@ -42,10 +50,13 @@ function choisir(categorie: string) {
   if (n) navigateTo(lien(n.cle))
 }
 const dateReference = computed(() => dateComposition(selection.value[0]?.date_depot, legislature.value, annee.value, legislatures.value))
-const parent = computed(() => annee.value ? `${BASE}/${legislature.value}` : legislature.value ? BASE : undefined)
+const parent = computed(() => annee.value ? `${BASE}/${legislature.value}` : legislature.value ? BASE
+  : vueAnnees.value ? sansVueAnnees(route) : undefined)
+const descendre = computed(() => legislature.value || vueAnnees.value ? undefined : versVueAnnees(route))
 const titre = computed(() => annee.value ? `Motions de censure — ${annee.value} (${legislature.value}e législature)`
   : legislature.value ? `Motions de censure — ${legislature.value}e législature` : 'Motions de censure')
-const parNiveau = computed(() => legislature.value ? 'par année parlementaire' : 'par législature')
+const parNiveau = computed(() => legislature.value ? 'par année parlementaire'
+  : vueAnnees.value ? 'par année parlementaire, toutes législatures' : 'par législature')
 const deposees = computed(() => annee.value || legislature.value ? selection.value.length : LEGISLATURES.reduce((s, l) => s + v(l, 'deposees'), 0))
 const adoptees = computed(() => annee.value || legislature.value
   ? selection.value.filter(m => m.scrutin?.sort === 'adopté').length : LEGISLATURES.reduce((s, l) => s + v(l, 'adoptees'), 0))
@@ -70,9 +81,9 @@ const libelleRattachement: Record<string, string> = { structurel: 'lu dans la so
     </ReponseIndicateur>
     <MesureIndicateur v-if="!legislature" code="G2" />
 
-    <div class="grille"><section aria-label="Graphique">
+    <div class="grille"><section id="graphique" aria-label="Graphique">
       <template v-if="!annee">
-        <p class="invite">Cliquez sur une barre pour afficher la liste des motions {{ legislature ? 'de cette année parlementaire' : 'de cette législature' }}.</p>
+        <p class="invite">Cliquez sur une barre pour afficher la liste des motions {{ legislature || vueAnnees ? 'de cette année parlementaire' : 'de cette législature' }}.</p>
         <GraphiqueBarres :titre="`Motions de censure déposées ${parNiveau}`" :categories="niveaux.map(n => n.libelle)" cliquable @choisir="choisir"
           :series="[{ nom: 'Spontanées (al. 2)', valeurs: niveaux.map(n => v(n.periode, 'deposees_alinea_2')), couleur: 'secondaire' },
                     { nom: 'Provoquées par un 49.3 (al. 3)', valeurs: niveaux.map(n => v(n.periode, 'deposees_alinea_3')), couleur: 'principale' }]" />
@@ -80,12 +91,12 @@ const libelleRattachement: Record<string, string> = { structurel: 'lu dans la so
       <GraphiqueSeuil v-else :titre="`Voix pour et seuil d'adoption — motions votées en ${annee}`" :etiquettes="votees.map(m => dateCourte(m.scrutin!.date))" :pour="votees.map(m => m.scrutin!.pour)"
         :seuils="votees.map(m => m.scrutin!.seuil)" :adoptees="votees.map(m => m.scrutin!.sort === 'adopté')" />
       <p v-if="gouvPeriode" class="source">Gouvernements de la période&nbsp;: {{ gouvPeriode }}.</p>
-      <ActionsGraphique :parent="parent" :tableau="annee ? '#detail' : '#donnees'" methode="/methodologie#indicateur-motions-de-censure" />
+      <ActionsGraphique :descendre="descendre" :descendre-libelle="LIBELLE_DESCENDRE" :parent="parent" :tableau="annee ? '#detail' : '#donnees'" methode="/methodologie#indicateur-motions-de-censure" />
     </section><aside><CompositionContexte :date="dateReference" /></aside></div>
 
     <TableauDefilant v-if="!annee" id="donnees" :libelle="`Motions de censure ${parNiveau}`">
       <caption>Motions de censure {{ parNiveau }}</caption>
-      <thead><tr><th>{{ legislature ? 'Année parlementaire' : 'Législature' }}</th><th class="nombre serie-secondaire"><span class="pastille-serie" aria-hidden="true" />Spontanées</th><th class="nombre serie-principale"><span class="pastille-serie" aria-hidden="true" />Provoquées</th><th class="nombre">Déposées</th><th class="nombre">Votées</th><th class="nombre">Adoptées</th><th>Gouvernements</th></tr></thead>
+      <thead><tr><th>{{ legislature || vueAnnees ? 'Année parlementaire' : 'Législature' }}</th><th class="nombre serie-secondaire"><span class="pastille-serie" aria-hidden="true" />Spontanées</th><th class="nombre serie-principale"><span class="pastille-serie" aria-hidden="true" />Provoquées</th><th class="nombre">Déposées</th><th class="nombre">Votées</th><th class="nombre">Adoptées</th><th>Gouvernements</th></tr></thead>
       <tbody>
         <tr v-for="n in niveaux" :key="n.cle">
           <td><NuxtLink :to="lien(n.cle)">{{ legislature ? n.cle : `${n.cle}e` }}</NuxtLink></td>
