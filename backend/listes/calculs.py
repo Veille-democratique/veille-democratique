@@ -17,6 +17,7 @@ législature » n'ont qu'une ligne sans numéro, et ses pages se lisent par ann�
 Les résultats sont gardés en mémoire jusqu'à l'import suivant (`ImportListes`).
 """
 
+import bisect
 import collections
 import datetime as dt
 import hashlib
@@ -26,7 +27,7 @@ import unicodedata
 
 from django.db.models import Count, Q
 
-from donnees.models import Depute, GroupePolitique, Senateur
+from donnees.models import AppartenanceGroupe, Depute, GroupePolitique, Senateur
 from indicateurs.c1 import wilson
 from listes import cadres
 from listes import reception as regle_reception
@@ -37,6 +38,7 @@ from listes.models import (
     ImportListes,
     Occurrence,
     OccurrenceExpression,
+    Seance,
     VolumeMensuel,
 )
 
@@ -392,6 +394,79 @@ def serie_annuelle(lignes, chambre=AN):
     return res
 
 
+# ---------- emplois par groupe, rapportés aux sièges (refonte de l'analyse, 04/12/2026) ----------
+
+
+def _sieges_moyens(chambre=AN):
+    """{(législature, racine du groupe) : sièges moyens les jours de séance de la législature}. Un député
+    compte dans le groupe auquel il appartient ce jour-là ; un groupe renommé compte avec le groupe qu'il
+    suit."""
+    jours = collections.defaultdict(set)
+    for leg, jour in Seance.objects.filter(chambre=chambre).values_list("legislature_id", "jour"):
+        if leg:
+            jours[leg].add(jour)
+    jours = {leg: sorted(j) for leg, j in jours.items()}
+    racines = racines_groupes()
+    somme = collections.Counter()
+    for gid, leg, debut, fin in AppartenanceGroupe.objects.exclude(groupe__libelle_abrege="NI").values_list(
+        "groupe_id", "groupe__legislature_id", "date_debut", "date_fin"
+    ):
+        j = jours.get(leg)
+        if not j or debut is None:
+            continue
+        a = bisect.bisect_left(j, debut)
+        b = bisect.bisect_right(j, fin) if fin else len(j)
+        if b > a:
+            somme[(leg, racines.get(gid, gid))] += b - a
+    return {k: v / len(jours[k[0]]) for k, v in somme.items()}
+
+
+def par_groupe(liste, chambre=AN):
+    """Emplois d'une liste par groupe politique et par législature, avec les sièges moyens du groupe et les
+    emplois pour 100 sièges (décision du porteur du 04/12/2026 : les groupes sont nommés, la règle M16 est
+    levée). Assemblée seulement ; députés seulement (Gouvernement compté à part) ; non-inscrits à part."""
+    if chambre != AN:
+        return None
+
+    def calcul():
+        racines = racines_groupes()
+        groupes = GroupePolitique.objects.in_bulk()
+        suites = collections.defaultdict(list)
+        for gid, r in racines.items():
+            suites[r].append(groupes[gid])
+        sieges = _sieges_moyens(chambre)
+        emplois = collections.Counter()
+        for x in _lignes(liste, chambre=chambre):
+            if (
+                x["occurrence__classement__classe"] == "emploi"
+                and x["occurrence__categorie"] == Occurrence.Categorie.DEPUTE
+                and x["occurrence__groupe_id"]
+            ):
+                r = racines.get(x["occurrence__groupe_id"], x["occurrence__groupe_id"])
+                emplois[(x["occurrence__seance__legislature_id"], r)] += 1
+        res = []
+        for (leg, r), n_sieges in sorted(sieges.items()):
+            if n_sieges < 1:
+                continue
+            suite = sorted(suites[r], key=lambda g: g.date_debut or dt.date.min)
+            n = emplois.get((leg, r), 0)
+            res.append(
+                {
+                    "legislature": leg,
+                    "groupe": " → ".join(g.libelle_abrege or g.libelle for g in suite),
+                    "libelle": suite[-1].libelle,
+                    "couleur": suite[-1].couleur,
+                    "emplois": n,
+                    "sieges_moyens": round(n_sieges, 1),
+                    "pour_100_sieges": round(100 * n / n_sieges, 1),
+                }
+            )
+        res.sort(key=lambda x: (x["legislature"], -x["pour_100_sieges"], x["groupe"]))
+        return res
+
+    return _memo(f"par-groupe-{liste}-{chambre}", calcul)
+
+
 # ---------- résultats publiés ----------
 
 
@@ -447,6 +522,7 @@ def l7(chambre=AN):
             **_comptes(lignes),
             "par_legislature": _par_legislature(lignes),
             "par_annee_orateurs": _par_annee_legislature(lignes),
+            "par_groupe": par_groupe(L7, chambre),
             "expressions": exprs,
         }
 
@@ -487,6 +563,7 @@ def l8a(chambre=AN):
             # année et législature, orateurs compris (demande du porteur du 21/11/2026, qui revient sur « L8 a
             # par législature seulement » du 20/11)
             "par_annee_orateurs": _par_annee_legislature(lignes),
+            "par_groupe": par_groupe(L8A, chambre),
             "expressions": exprs,
         }
 
@@ -505,6 +582,7 @@ def l9(chambre=AN):
             "par_legislature": _par_legislature(lignes),
             "par_annee": serie_annuelle(lignes, chambre),
             "par_annee_orateurs": _par_annee_legislature(lignes),
+            "par_groupe": par_groupe(L9, chambre),
             "expressions": exprs,
             **_domaines(chambre),
         }

@@ -139,22 +139,24 @@ export const MESURES: readonly MesureIndicateur[] = [
   },
   {
     code: 'D2', sens: 'paroles',
-    mesure: 'les emplois, dans les débats, d’expressions qui mettent en cause la légitimité des juges et des autres arbitres de la vie publique, par orateur et par groupe',
+    mesure: 'les emplois, dans les débats, d’expressions qui mettent en cause la légitimité des juges et des autres arbitres de la vie publique, par orateur et par groupe politique (à l’Assemblée, taux pour 100 sièges)',
     neMesurePas: 'le poids de chaque emploi ; ni l’intention de l’orateur au-delà du classement du passage',
     variations: [
       'le classement des passages par un modèle d’IA, relu',
       'les expressions inscrites à la liste après coup (comptes rétrospectifs avant le 21 novembre 2026)',
       'le nombre de séances de chaque période',
+      'la taille des groupes : le tableau par groupe rapporte les emplois aux sièges',
     ],
   },
   {
     code: 'D3', sens: 'paroles',
-    mesure: 'les emplois, dans les débats, d’expressions qui placent un adversaire hors de la communauté politique, par orateur et par groupe',
+    mesure: 'les emplois, dans les débats, d’expressions qui placent un adversaire hors de la communauté politique, par orateur et par groupe politique (à l’Assemblée, taux pour 100 sièges)',
     neMesurePas: 'le poids de chaque emploi ; ni l’intention de l’orateur au-delà du classement du passage',
     variations: [
       'le classement des passages par un modèle d’IA, relu',
       'les expressions inscrites à la liste après coup (comptes rétrospectifs avant le 21 novembre 2026)',
       'le nombre de séances de chaque période',
+      'la taille des groupes : le tableau par groupe rapporte les emplois aux sièges',
     ],
   },
   {
@@ -164,14 +166,16 @@ export const MESURES: readonly MesureIndicateur[] = [
     variations: [
       'les événements (attentats, épidémie, Jeux olympiques)',
       'les expressions inscrites à la liste après coup (comptes rétrospectifs avant le 21 novembre 2026)',
+      'la taille des groupes : le tableau par groupe rapporte les emplois aux sièges',
     ],
   },
   {
     code: 'D1', sens: 'paroles',
     mesure: 'pour un même sujet, la part de chaque terme employé dans les débats (par exemple « clandestins » ou « étrangers sans titre de séjour »)',
-    neMesurePas: 'l’intention de l’orateur : un terme peut être cité pour être critiqué',
+    neMesurePas: 'l’intention de l’orateur : un terme peut être cité pour être critiqué ; ni le sens d’une hausse, qui dépend de la famille (dans la famille « surveillance de l’espace public », les termes les plus marqués sont surtout ceux des critiques de la surveillance)',
     variations: [
       'les sujets à l’ordre du jour',
+      'la composition de l’Assemblée : un groupe qui gagne des sièges apporte son vocabulaire',
       'les termes inscrits à la liste après coup (comptes rétrospectifs avant le 21 novembre 2026)',
     ],
   },

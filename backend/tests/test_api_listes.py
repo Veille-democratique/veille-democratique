@@ -367,3 +367,45 @@ def test_fiche_de_l_orateur(fichiers, client):
     for o in r["occurrences"]:
         assert o["fiche"] == (url if o["categorie"] == "depute" else ""), o["categorie"]
     assert any(o["fiche"] for o in r["occurrences"])
+
+
+def test_emplois_par_groupe_pour_100_sieges(fichiers, client):
+    """Refonte de l'analyse (04/12/2026) : emplois par groupe nommé, rapportés aux sièges moyens les jours de
+    séance ; un groupe renommé compte avec le groupe qu'il suit ; Sénat : pas de tableau."""
+    from donnees.models import AppartenanceGroupe
+
+    rn = GroupePolitique.objects.get(uid="PO1")
+    udr = _groupe("PO3", "UDR", dt.date(2024, 9, 12), dt.date(2025, 3, 15))
+    uddplr = _groupe("PO4", "UDDPLR", dt.date(2025, 3, 16))
+
+    def membre(acteur, groupe, debut, fin=None):
+        AppartenanceGroupe.objects.create(
+            acteur=acteur, groupe=groupe, qualite="membre", date_debut=debut, date_fin=fin,
+            identifiant_source=acteur, enregistrement_brut=rn.enregistrement_brut, date_verification=timezone.now(),
+        )  # fmt: skip
+
+    for i in range(4):
+        membre(f"PA{i}", rn, dt.date(2024, 7, 18))
+    for i in (10, 11):
+        membre(f"PA{i}", udr, dt.date(2024, 9, 12), dt.date(2025, 3, 15))
+        membre(f"PA{i}", uddplr, dt.date(2025, 3, 16))
+    liste = ["I8a hors de la communauté politique"]
+    _ajouter(fichiers, [
+        _occ("CRSANR5L17S2025O1N3-1-10", liste, ["khmers verts"], groupe="UDR", jour="2025-03-10"),
+        _occ("CRSANR5L17S2025O1N4-1-10", liste, ["khmers verts"], groupe="UDDPLR", jour="2025-03-20"),
+    ])  # fmt: skip
+    _importer(fichiers)
+    r = client.get("/api/listes/hors-de-la-communaute-politique").json()
+    lignes = {x["groupe"]: x for x in r["par_groupe"]}
+    assert set(lignes) == {"RN", "UDR → UDDPLR"}
+    assert (lignes["UDR → UDDPLR"]["emplois"], lignes["UDR → UDDPLR"]["sieges_moyens"]) == (2, 2.0)
+    assert lignes["UDR → UDDPLR"]["pour_100_sieges"] == 100.0
+    assert (lignes["RN"]["emplois"], lignes["RN"]["sieges_moyens"], lignes["RN"]["pour_100_sieges"]) == (
+        1,
+        4.0,
+        25.0,
+    )
+    assert (
+        client.get("/api/listes/hors-de-la-communaute-politique?chambre=senat").json().get("par_groupe")
+        is None
+    )

@@ -2,9 +2,9 @@
 // L7 : comptes par législature (emplois, mises à distance, Gouvernement) et tous les extraits ; ni série, ni taux,
 // ni L4 (effectifs trop faibles ; définitions, § 7 bis, décision du porteur du 19/11/2026). Sénat (jalon 5) :
 // comptes par année, au choix du lecteur, jamais additionnés à ceux de l'Assemblée.
-import { CLASSES, etatRelecture, type Comptes, type Contexte, type ExpressionResume, type ParAnnee, type ParLegislature } from '~/utils/listes'
+import { CLASSES, etatRelecture, type Comptes, type Contexte, type ExpressionResume, type ParAnnee, type ParGroupe, type ParLegislature } from '~/utils/listes'
 
-type L7 = Contexte & Comptes & { par_legislature: ParLegislature[]; par_annee_orateurs: ParAnnee[]; expressions: ExpressionResume[] }
+type L7 = Contexte & Comptes & { par_groupe?: ParGroupe[] | null; par_legislature: ParLegislature[]; par_annee_orateurs: ParAnnee[]; expressions: ExpressionResume[] }
 const { senat, requete, t, lien } = useChambre()
 const { data, error } = await useFetch<L7>('/api/listes/disqualifier-les-arbitres', {
   key: computed(() => `listes-l7-${requete.value.chambre ?? 'an'}`), query: requete,
@@ -62,6 +62,8 @@ useSeoMeta({
       sont donnés {{ senat ? 'par année' : 'par législature' }}&nbsp;; chaque nombre mène à ses extraits.</p>
     <TableauLegislatureListes :titre="`Disqualifier les arbitres, ${senat ? 'Sénat, par année' : 'par législature'}`"
       :par-legislature="data.par_legislature" :par-annee="data.par_annee_orateurs" :vers="versExtraits" />
+
+    <EmploisParGroupe v-if="!senat && data.par_groupe" :lignes="data.par_groupe" titre="Disqualifier les arbitres, emplois par groupe" />
 
     <h2>Par expression</h2>
     <p class="invite">Cliquez sur une expression pour voir sa trajectoire&nbsp;: premier emploi, comptes et tous ses

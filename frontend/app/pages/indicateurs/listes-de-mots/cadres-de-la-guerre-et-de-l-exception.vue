@@ -3,14 +3,14 @@
 // que L8 a (classes, taux par année, par expression), plus les domaines auxquels les cadres à case libre sont
 // appliqués : domaines distincts par année, premier emploi de chaque domaine, et par le Gouvernement.
 import type { CouleurDonnee } from '~/composables/useObservatoire'
-import { CLASSES, type Comptes, type Contexte, type ExpressionResume, type ParAnnee, type ParLegislature, type PremierEmploi } from '~/utils/listes'
+import { CLASSES, type Comptes, type Contexte, type ExpressionResume, type ParAnnee, type ParGroupe, type ParLegislature, type PremierEmploi } from '~/utils/listes'
 
 interface Annee extends Comptes {
   annee: number; legislature: number | null; mots: number; emplois_par_million: number | null
   mises_a_distance_par_million: number | null; groupes: number
 }
 interface Domaine { domaine: string; cadres: string[]; emplois: number; premier: PremierEmploi; gouvernement: PremierEmploi }
-type L9 = Contexte & Comptes & {
+type L9 = Contexte & Comptes & { par_groupe?: ParGroupe[] | null;
   par_legislature: ParLegislature[]; par_annee: Annee[]; par_annee_orateurs: ParAnnee[]; expressions: ExpressionResume[]
   domaines_par_annee: { annee: number; domaines: number; nouveaux: number }[]; domaines: Domaine[]
 }
@@ -128,8 +128,10 @@ useSeoMeta({
         <td class="nombre">{{ sommeAnnees('mise_a_distance') }}</td><td class="nombre">—</td></tr></tfoot>
     </TableauDefilant>
     <p class="source">Groupes&nbsp;: nombre de groupes politiques dont au moins un {{ senat ? 'sénateur' : 'député' }} a
-      employé un cadre de la liste dans l'année, sans les nommer. Gouvernement&nbsp;: nombre d'emplois par un membre du
+      employé un cadre de la liste dans l'année{{ senat ? '' : " (groupes nommés : tableau par groupe ci-dessous)" }}. Gouvernement&nbsp;: nombre d'emplois par un membre du
       Gouvernement. 2017 et l'année en cours sont incomplètes&nbsp;: le taux reste comparable, le compte non.</p>
+
+    <EmploisParGroupe v-if="!senat && data.par_groupe" :lignes="data.par_groupe" titre="Cadres de la guerre et de l'exception, emplois par groupe" />
 
     <h2 id="par-cadre">Par cadre</h2>
     <p class="invite">Cliquez sur un cadre pour voir sa trajectoire&nbsp;: premier emploi, comptes et tous ses

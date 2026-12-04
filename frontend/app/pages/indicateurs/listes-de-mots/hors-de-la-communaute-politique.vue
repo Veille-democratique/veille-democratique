@@ -4,13 +4,13 @@
 // changement de législature en deux lignes du tableau), par législature pour chaque expression (décisions du porteur du 19/11/2026).
 // Sénat (jalon 5) : mêmes taux, propres au Sénat (ses mots), une ligne par année, jamais additionnés à l'Assemblée.
 import type { CouleurDonnee } from '~/composables/useObservatoire'
-import { CLASSES, etatRelecture, type Comptes, type Contexte, type ExpressionResume, type ParAnnee, type ParLegislature } from '~/utils/listes'
+import { CLASSES, etatRelecture, type Comptes, type Contexte, type ExpressionResume, type ParAnnee, type ParGroupe, type ParLegislature } from '~/utils/listes'
 
 interface Annee extends Comptes {
   annee: number; legislature: number | null; mots: number; emplois_par_million: number | null
   mises_a_distance_par_million: number | null; groupes: number
 }
-type L8a = Contexte & Comptes & {
+type L8a = Contexte & Comptes & { par_groupe?: ParGroupe[] | null;
   par_legislature: ParLegislature[]; par_annee: Annee[]; par_annee_orateurs: ParAnnee[]; expressions: ExpressionResume[]
 }
 const { senat, requete, t, lien } = useChambre()
@@ -124,16 +124,18 @@ useSeoMeta({
         <td class="nombre">{{ sommeAnnees('mise_a_distance') }}</td><td class="nombre">—</td></tr></tfoot>
     </TableauDefilant>
     <p v-if="senat" class="source">Groupes&nbsp;: nombre de groupes politiques dont au moins un sénateur a employé une
-      expression de la liste dans l'année, sans les nommer&nbsp;; un groupe renommé compte comme le groupe qu'il suit.
+      expression de la liste dans l'année&nbsp;; un groupe renommé compte comme le groupe qu'il suit.
       Gouvernement&nbsp;: nombre d'emplois par un membre du Gouvernement. Taux&nbsp;: pour un million de mots prononcés
       au Sénat dans toute l'année. 2017 et l'année en cours sont incomplètes&nbsp;: le taux reste comparable, le compte
       non.</p>
     <p v-else class="source">Groupes&nbsp;: nombre de groupes politiques dont au moins un député a employé une expression de
-      la liste dans l'année, sans les nommer&nbsp;; un groupe renommé compte comme le groupe qu'il suit, et les années de
+      la liste dans l'année (groupes nommés&nbsp;: tableau par groupe ci-dessous)&nbsp;; un groupe renommé compte comme le groupe qu'il suit, et les années de
       changement de législature sont données en deux lignes. Gouvernement&nbsp;: nombre d'emplois par un membre du
       Gouvernement. Taux&nbsp;: pour un million de mots prononcés dans toute l'année, comme le graphique&nbsp;; les deux
       lignes d'une année de changement de législature s'additionnent. 2017 et l'année en cours sont incomplètes&nbsp;: le
       taux reste comparable, le compte non.</p>
+
+    <EmploisParGroupe v-if="!senat && data.par_groupe" :lignes="data.par_groupe" titre="Hors de la communauté politique, emplois par groupe" />
 
     <h2 id="par-expression">Par expression</h2>
     <p class="invite">Cliquez sur une expression pour voir sa trajectoire&nbsp;: premier emploi, comptes et tous ses

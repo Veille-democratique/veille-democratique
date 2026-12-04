@@ -223,3 +223,9 @@ export function lireCategorie(v: unknown): CategorieOrateur | undefined {
 /** Famille de termes (L6) et ses termes, telles que les donne l'API (/api/listes/familles). */
 export interface TermeL6 extends Comptes { expression: string; slug: string; par_annee: { annee: number; emploi: number; par_million: number | null; part: number | null }[] }
 export interface FamilleL6 extends Comptes { liste: string; famille: string; slug: string; par_annee: { annee: number; emploi: number; mots: number; par_million: number | null }[]; termes: TermeL6[] }
+
+/** Emplois d'une liste par groupe et par législature, rapportés aux sièges (Assemblée ; décision du 04/12/2026). */
+export interface ParGroupe {
+  legislature: number; groupe: string; libelle: string; couleur: string
+  emplois: number; sieges_moyens: number; pour_100_sieges: number
+}

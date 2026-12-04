@@ -11,6 +11,13 @@
   <li>Réaction de la salle après chaque terme (Assemblée)&nbsp;: <NuxtLink to="/indicateurs/listes-de-mots/reception">réception
     en séance</NuxtLink>.</li>
   <li>Les parts et les taux de l'Assemblée et du Sénat ne s'additionnent pas&nbsp;: chacun est calculé sur sa chambre.</li>
+  <li>«&nbsp;Marqué&nbsp;» ne dit pas qui emploie le terme ni dans quel sens. Dans la famille «&nbsp;surveillance de
+    l'espace public&nbsp;», les termes les plus marqués («&nbsp;surveillance de masse&nbsp;», «&nbsp;État policier&nbsp;»)
+    sont surtout employés par ceux qui critiquent la surveillance&nbsp;: leur hausse traduit plutôt une critique plus
+    fréquente qu'une surveillance plus étendue. Le terme neutre, «&nbsp;vidéoprotection&nbsp;», est celui de la loi
+    depuis 2011.</li>
+  <li>La part d'un terme dépend aussi des groupes présents dans l'hémicycle&nbsp;: un groupe qui gagne des sièges
+    apporte son vocabulaire.</li>
   <li>Les couleurs suivent l'ordre des termes dans la famille, sans rapport avec les partis.</li>
   <li>Les comptes ne valent que pour l'hémicycle&nbsp;: ils sont un plancher, pas un reflet du débat public.</li>
 </template>
