@@ -81,8 +81,8 @@ DEFINITIONS = {
         "article) ; un article relevé dans deux catégories compte une fois dans le total. Part des lois "
         "déférées avec au moins un tel article, avec effectifs et marge à 95 % (Wilson). Décisions depuis"
         " le 1er janvier 2010, rattachées à la période de leur date (législatures 13 à 17, années "
-        "parlementaires). Indicateur de qualité de la procédure législative, hors de l'hypothèse H.",
-        "Définitions du jalon 2 v0.6 (§ 4, 7, 8) ; cadrage §9, 08/11 et 11/11/2026",
+        "parlementaires). Indicateur de qualité de la procédure législative.",
+        "Définitions du jalon 2 v0.6 (§ 4, 7, 8) ; cadrage §9, 08/11, 11/11 et 04/12/2026",
     ),
     "DS": (
         "Dissolutions administratives d'associations et de groupements de fait",
@@ -206,7 +206,7 @@ DEFINITIONS = {
         "Définitions du jalon 2 v0.6 (§ 3, 7, 8) ; cadrage §9, 09/11, 10/11, 11/11 et 14/11/2026",
     ),
     "H": (
-        "Lois censurées pour atteinte aux droits et libertés (hypothèse H)",
+        "Lois censurées pour atteinte aux droits et libertés",
         "Part des lois promulguées dont au moins une disposition a été déclarée contraire à la Constitution "
         "au fond pour méconnaissance des droits et libertés (familles 1, 2, 3 et 5 de C1 : libertés, "
         "garanties pénales et procédurales, égalité, droits sociaux et environnement), en DC ou en QPC dans "
@@ -216,12 +216,13 @@ DEFINITIONS = {
         "aussi publiées séparément, QPC dont la décision cite la loi et, en seconde série, avec les "
         "rattachements probables ; série complète à côté de l'horizon de 5 ans, période marquée incomplète "
         "tant que ses lois n'ont pas toutes 5 ans. Effectifs et marge à 95 % (Wilson). Le site publie les "
-        "séries avec l'hypothèse H, l'hypothèse contraire H0 et les facteurs confondants, sans verdict.",
-        "Définitions du jalon 2 v0.6 (§ 1, 2, 7, 8) ; cadrage §9, 08/11, 10/11 et 11/11/2026",
+        "séries avec ce qui peut les faire varier (facteurs confondants), sans verdict.",
+        "Définitions du jalon 2 v0.6 (§ 2, 7, 8) ; cadrage §9, 08/11, 10/11, 11/11 et 04/12/2026",
     ),
     "FC": (
-        "Facteurs confondants de l'hypothèse H",
-        "Publiés à côté de H, sans commentaire. Lois : celles de C1 et de H (promulguées depuis le 1er "
+        "Facteurs confondants des atteintes aux droits et libertés",
+        "Publiés à côté de la part des lois censurées pour atteinte aux droits et libertés, sans "
+        "commentaire. Lois : celles de C1 et de H (promulguées depuis le 1er "
         "janvier 2010, hors traités et lois constitutionnelles, plus les lois déférées censurées en "
         "totalité, à la date de la décision), par législature de promulgation (13e à 17e) et par année "
         "parlementaire. Taux de saisine : part des lois ordinaires (lois de finances et de financement de "
@@ -230,7 +231,7 @@ DEFINITIONS = {
         "organiques, toujours examinées, sont comptées à part. Volume législatif : nombre de lois. "
         "Activité QPC : nombre de décisions QPC rendues (décisions annexes exclues), à la date de la "
         "décision.",
-        "Définitions du jalon 2 v0.6 (§ 1) ; cadrage §9, 08/11 et 14/11/2026",
+        "Définitions du jalon 2 v0.6 (§ 1) ; cadrage §9, 08/11, 14/11 et 04/12/2026",
     ),
 }
 

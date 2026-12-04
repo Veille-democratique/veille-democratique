@@ -53,8 +53,8 @@ useSeoMeta({ title: 'Méthodologie', description: "Définitions des indicateurs,
     <template v-if="jalon2.length">
       <h2>Droits et libertés&nbsp;: définitions publiées avant les résultats</h2>
       <p>Ces indicateurs portent sur les censures du Conseil constitutionnel depuis 2010. Leur méthode est publiée
-        avant leurs séries&nbsp;: la question étudiée, l'hypothèse, l'hypothèse contraire et les facteurs confondants
-        sont présentés sur la page <NuxtLink to="/methodologie/droits-et-libertes">question étudiée et hypothèse</NuxtLink>.</p>
+        avant leurs séries&nbsp;: ce qui est mesuré et les facteurs confondants sont présentés sur la page
+        <NuxtLink to="/methodologie/droits-et-libertes">ce qui est mesuré et comment</NuxtLink>.</p>
       <article v-for="d in jalon2" :key="d.code" class="carte definition">
         <h3 :id="ancreIndicateur(d.code)"><span v-if="ancienneAncre(d.code) !== ancreIndicateur(d.code)" :id="ancienneAncre(d.code)" /><NuxtLink v-if="pageDefinition(d)" :to="pageDefinition(d)!">{{ titreDefinition(d) }}</NuxtLink><template v-else>{{ titreDefinition(d) }}</template> <span class="source">(version {{ d.version }} du {{ dateFr(d.date) }})</span></h3>
         <p><TexteMethode :texte="d.texte_methode" /></p>

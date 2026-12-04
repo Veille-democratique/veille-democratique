@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Jalon 2 : question étudiée, hypothèse H, hypothèse contraire H0, définitions et facteurs confondants, publiés
+// Jalon 2 : ce qui est mesuré, définitions et facteurs confondants, publiés
 // AVANT les séries (définitions du jalon 2 v0.6, § 1 ; décision du porteur du 08/11/2026 : aucun verdict).
 // Texte de référence : docs/jalon2/jalon2-definitions.md ; textes de méthode des indicateurs lus dans l'API.
 import type { Definition } from '~/composables/useObservatoire'
@@ -25,8 +25,8 @@ const indicateurs = computed(() => ORDRE.map(c => (definitions.value ?? []).find
 
 
 useSeoMeta({
-  title: 'Droits et libertés : question étudiée et hypothèse',
-  description: "Question étudiée, hypothèse publiée, hypothèse contraire, définitions et facteurs confondants des indicateurs sur les censures du Conseil constitutionnel depuis 2010, publiés avant les résultats.",
+  title: 'Droits et libertés : ce qui est mesuré et comment',
+  description: "Ce qui est mesuré, définitions et facteurs confondants des indicateurs sur les censures du Conseil constitutionnel depuis 2010, publiés avant les résultats.",
 })
 </script>
 
@@ -35,39 +35,25 @@ useSeoMeta({
     <FilAriane>
       <NuxtLink to="/methodologie">Méthodologie</NuxtLink> › Droits et libertés
     </FilAriane>
-    <h1>Droits et libertés&nbsp;: question étudiée et hypothèse</h1>
+    <h1>Droits et libertés&nbsp;: ce qui est mesuré et comment</h1>
     <p class="chapo">Cette page présente ce que le site cherche à mesurer sur les censures du
       <Terme slug="conseil-constitutionnel">Conseil constitutionnel</Terme> depuis 2010, et comment. Elle est publiée
       avant les résultats&nbsp;: les définitions ont été fixées avant tout calcul, et toute modification ultérieure
       est datée et justifiée.</p>
 
-    <h2>Question étudiée</h2>
-    <p class="question">Depuis 2010, les lois votées par le Parlement méconnaissent-elles plus souvent les droits et
-      libertés garantis par le bloc de constitutionnalité, <strong>selon les constats du Conseil constitutionnel</strong>&nbsp;?</p>
+    <h2>Ce qui est mesuré</h2>
+    <p class="question">Depuis 2010, combien de lois le Conseil constitutionnel a-t-il censurées pour atteinte aux
+      droits et libertés garantis par le bloc de constitutionnalité, et combien ont échappé à son contrôle&nbsp;?</p>
     <p>Le site ne qualifie aucune loi d'inconstitutionnelle de lui-même&nbsp;: il compte ce que le juge
       compétent a jugé, et mesure ce qui a échappé à son contrôle. Le bloc de constitutionnalité réunit la
       Constitution du 4 octobre 1958, la Déclaration des droits de l'homme et du citoyen de 1789, le Préambule de la
       Constitution de 1946 et la Charte de l'environnement.</p>
 
-    <h2>Hypothèse et hypothèse contraire</h2>
-    <div class="hypotheses">
-      <section class="carte" aria-labelledby="h">
-        <h3 id="h">Hypothèse publiée</h3>
-        <p>La part des lois promulguées dont au moins une disposition a été déclarée contraire aux droits et libertés
-          (familles 1, 2, 3 et 5 ci-dessous), en <Terme slug="decision-dc">DC</Terme> ou en
-          <Terme slug="qpc">QPC</Terme> dans les 5 ans suivant la promulgation, augmente d'une législature à l'autre,
-          de la 13e (à partir de 2010) à la 17e.</p>
-      </section>
-      <section class="carte" aria-labelledby="h0">
-        <h3 id="h0">Hypothèse contraire</h3>
-        <p>Cette part est stable ou baisse.</p>
-      </section>
-    </div>
-    <p><strong>Le site ne tranche pas entre l'hypothèse et l'hypothèse contraire</strong> et ne fixe aucun critère de verdict&nbsp;: il publie les
-      séries, avec leurs effectifs, leur <Terme slug="marge-d-incertitude">marge d'incertitude</Terme> et les facteurs confondants. C'est au lecteur
-      d'en tirer ses conclusions.</p>
+    <p>Ces indicateurs comptent ce qu'a jugé le Conseil constitutionnel&nbsp;; ils ne disent pas pourquoi une série
+      varie. Une hausse peut venir de lois plus contestables ou d'un contrôle plus strict&nbsp;: les facteurs qui
+      peuvent la faire varier sont publiés à côté des séries, sans verdict.</p>
 
-    <h2>Facteurs confondants</h2>
+    <h2>Ce qui peut faire varier les séries (facteurs confondants)</h2>
     <p>Une variation du nombre de censures ne vient pas forcément de la qualité des lois. Elle peut aussi venir de
       l'un des facteurs suivants, publiés à côté des séries, sans commentaire&nbsp;:</p>
     <ul>
@@ -86,8 +72,7 @@ useSeoMeta({
     <h2>Les indicateurs</h2>
     <dl class="indicateurs">
       <dt><NuxtLink to="/indicateurs/droits-et-libertes">Atteintes aux droits et libertés</NuxtLink> (C2)</dt>
-      <dd>Part des lois censurées pour atteinte aux droits et libertés&nbsp;: la série qui correspond à l'hypothèse, par
-        législature de promulgation.</dd>
+      <dd>Part des lois censurées pour atteinte aux droits et libertés, par législature de promulgation.</dd>
       <dt><NuxtLink to="/indicateurs/droits-et-libertes/familles">Censures par famille de normes</NuxtLink> (C3)</dt>
       <dd>Lois censurées au fond, toutes les familles, y compris celles qui n'entrent pas dans C2&nbsp;; DC et QPC
         séparément et ensemble.</dd>
@@ -222,9 +207,6 @@ useSeoMeta({
 
 <style scoped>
 .question { font-size: 1.15rem; max-width: 50rem; border-left: 3px solid var(--accent); padding-left: 1rem; }
-.hypotheses { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; margin: 1rem 0; }
-.hypotheses h3 { margin-top: 0; }
-@media (max-width: 52rem) { .hypotheses { grid-template-columns: minmax(0, 1fr); } }
 .indicateurs { max-width: 50rem; }
 .indicateurs dt { margin-top: .8rem; }
 .indicateurs dd { margin: .2rem 0 0 1.2rem; }

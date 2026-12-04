@@ -3,7 +3,7 @@
 // par législature de promulgation. Deux séries côte à côte, sans série principale (QPC dont la décision cite la
 // loi ; avec les rattachements probables) ; effectifs et marge de Wilson ; partie QPC à 5 ans, législature
 // signalée incomplète ; aucun verdict (définitions du jalon 2 v0.6, § 1 et 2 ; décisions du porteur des 08 et
-// 10/11/2026). Méthode et hypothèses : /methodologie/droits-et-libertes.
+// 10/11/2026). Méthode : /methodologie/droits-et-libertes.
 import type { MembreConseil as Membre, PointIntervalle } from '~/composables/useObservatoire'
 
 const BASE = '/indicateurs/droits-et-libertes'
@@ -108,9 +108,8 @@ useSeoMeta({ title: 'Lois censurées pour atteinte aux droits et libertés', des
       lois constitutionnelles. Une loi compte une fois, même censurée plusieurs fois ou en DC et en QPC.</p>
 
     <CommentLire>
-      <li>La question étudiée&nbsp;: cette part augmente-t-elle d'une législature à l'autre (hypothèse), ou est-elle
-        stable ou en baisse (hypothèse contraire)&nbsp;? Le site ne tranche pas&nbsp;: il publie les séries, leurs marges et
-        les facteurs qui peuvent les faire varier.</li>
+      <li>Une hausse peut venir de lois plus contestables ou d'un contrôle plus strict&nbsp;: le site publie les séries,
+        leurs marges et les facteurs qui peuvent les faire varier, sans verdict.</li>
       <li>Une loi compte une fois, même censurée plusieurs fois. Seules comptent les atteintes aux libertés, aux
         garanties pénales, à l'égalité, aux droits sociaux et à l'environnement&nbsp;; pas les droits économiques
         (propriété, liberté d'entreprendre), ni la procédure ou l'organisation des pouvoirs.</li>

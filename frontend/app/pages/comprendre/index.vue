@@ -15,7 +15,7 @@ const pages = [
 ]
 // Documentation de fond (§ 3.3) : pour qui veut vérifier le détail d'une méthode
 const documentation = [
-  { chemin: '/methodologie/droits-et-libertes', titre: 'Droits et libertés : question étudiée et méthode', texte: "Hypothèse, hypothèse contraire, familles de normes, facteurs confondants et table de correspondance avec les tables du Conseil constitutionnel." },
+  { chemin: '/methodologie/droits-et-libertes', titre: 'Droits et libertés : ce qui est mesuré et comment', texte: "Ce qui est mesuré, familles de normes, facteurs confondants et table de correspondance avec les tables du Conseil constitutionnel." },
   { chemin: '/methodologie/listes-de-mots', titre: 'Listes de mots : méthode', texte: "Choix des expressions, classement par l'IA et ses consignes, fiabilité mesurée, limites." },
   { chemin: '/indicateurs/listes-de-mots/registre', titre: 'Registre des listes de mots', texte: "Chaque expression comptée, inscrite et datée avant d'être comptée ; aucune fiche n'est effacée." },
   { chemin: '/comprendre/historique-des-methodes', titre: 'Historique des méthodes', texte: "Changements de méthode datés et justifiés, versions des définitions, correspondance des anciens codes." },

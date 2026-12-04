@@ -32,12 +32,29 @@ const graphique = computed(() => {
   if (!legislature.value) {
     const legs = LEGISLATURES
     return { categories: legs.map(l => libelleLegislature(l, legislatures.value)), cles: legs,
-      budget: legs.map(l => valeur(l, 'budgetaire')), autres: legs.map(l => valeur(l, 'autres')) }
+      budget: legs.map(l => valeur(l, 'budgetaire')), autres: legs.map(l => valeur(l, 'autres')),
+      textes: legs.map(l => valeur(l, 'textes_distincts')) }
   }
   const cle = (e: Engagement) => (annee.value ? e.session : e.annee_parlementaire)
   const cles = [...new Set(selection.value.map(cle))].sort()
   const compte = (c: string, b: boolean) => selection.value.filter(e => cle(e) === c && e.budgetaire === b).length
-  return { categories: cles, cles, budget: cles.map(c => compte(c, true)), autres: cles.map(c => compte(c, false)) }
+  const textesDe = (c: string) => new Set(selection.value.filter(e => cle(e) === c && e.texte_uid).map(e => e.texte_uid)).size
+  return { categories: cles, cles, budget: cles.map(c => compte(c, true)), autres: cles.map(c => compte(c, false)), textes: cles.map(textesDe) }
+})
+
+// Compte par texte (refonte de l'analyse, 04/12/2026, réponse 6) : un budget et une réforme comptent chacun pour un
+// engagement ; le titre du texte et le nombre d'engagements qu'il a reçus permettent de les distinguer.
+const nbTextes = computed(() => legislature.value
+  ? new Set(selection.value.filter(e => e.texte_uid).map(e => e.texte_uid)).size
+  : graphique.value.textes.reduce((a, b) => a + b, 0))
+const parTexte = computed(() => {
+  const m = new Map<string, { texte: string; url: string | null; budgetaire: boolean; dates: string[] }>()
+  for (const e of selection.value) {
+    const k = e.texte_uid ?? e.uid
+    const t = m.get(k) ?? { texte: e.texte ?? '—', url: e.texte_url, budgetaire: e.budgetaire, dates: [] }
+    t.dates.push(e.date); m.set(k, t)
+  }
+  return [...m.values()].map(t => ({ ...t, dates: [...t.dates].sort() })).sort((a, b) => b.dates.length - a.dates.length || a.dates[0]!.localeCompare(b.dates[0]!))
 })
 
 // Gouvernements en place pendant chaque période du tableau, et pendant la période affichée (phase C)
@@ -82,7 +99,8 @@ useSeoMeta({
     <ReponseIndicateur :date="i1?.date_calcul">
       {{ periodeAffichee(legislature, annee) }}, le Gouvernement a engagé sa responsabilité sur un texte
       (<Terme slug="article-49-alinea-3">article 49, alinéa 3</Terme>, de la Constitution) <strong>{{ total }}</strong>&nbsp;fois,
-      dont <strong>{{ graphique.budget.reduce((a, b) => a + b, 0) }}</strong> sur des textes budgétaires.
+      dont <strong>{{ graphique.budget.reduce((a, b) => a + b, 0) }}</strong> sur des textes budgétaires. Ces engagements
+      portent sur <strong>{{ nbTextes }}</strong>&nbsp;texte{{ nbTextes > 1 ? 's' : '' }} différent{{ nbTextes > 1 ? 's' : '' }}.
     </ReponseIndicateur>
     <MesureIndicateur v-if="!legislature" code="G1" />
 
@@ -103,20 +121,34 @@ useSeoMeta({
     <TableauDefilant id="donnees" :libelle="`Engagements 49.3 ${parNiveau}`">
       <caption>Engagements 49.3 {{ parNiveau }}</caption>
       <thead><tr><th>{{ annee ? 'Session' : legislature ? 'Année parlementaire' : 'Législature' }}</th>
-        <th class="nombre serie-principale"><span class="pastille-serie" aria-hidden="true" />Textes budgétaires</th><th class="nombre serie-secondaire"><span class="pastille-serie" aria-hidden="true" />Autres textes</th><th class="nombre">Total</th><th>Gouvernements</th></tr></thead>
+        <th class="nombre serie-principale"><span class="pastille-serie" aria-hidden="true" />Textes budgétaires</th><th class="nombre serie-secondaire"><span class="pastille-serie" aria-hidden="true" />Autres textes</th><th class="nombre">Total</th><th class="nombre">Textes différents</th><th>Gouvernements</th></tr></thead>
       <tbody>
         <tr v-for="(c, i) in graphique.categories" :key="c">
           <td><NuxtLink v-if="!annee" :to="`/indicateurs/49-3/${[...niveau, graphique.cles[i]].join('/')}`">{{ c }}</NuxtLink><span v-else>{{ c }}</span></td>
           <td class="nombre serie-principale">{{ graphique.budget[i] }}</td><td class="nombre serie-secondaire">{{ graphique.autres[i] }}</td>
-          <td class="nombre">{{ graphique.budget[i]! + graphique.autres[i]! }}</td><td>{{ gouvCle(graphique.cles[i]!) }}</td>
+          <td class="nombre">{{ graphique.budget[i]! + graphique.autres[i]! }}</td><td class="nombre">{{ graphique.textes[i] }}</td><td>{{ gouvCle(graphique.cles[i]!) }}</td>
         </tr>
       </tbody>
       <tfoot v-if="graphique.categories.length > 1"><tr><th scope="row">Total</th>
         <td class="nombre">{{ somme(graphique.budget) }}</td><td class="nombre">{{ somme(graphique.autres) }}</td>
-        <td class="nombre">{{ total }}</td><td /></tr></tfoot>
+        <td class="nombre">{{ total }}</td><td class="nombre">{{ nbTextes }}</td><td /></tr></tfoot>
     </TableauDefilant>
 
     <template v-if="legislature">
+      <h2 id="par-texte">Engagements par texte</h2>
+      <TableauDefilant libelle="Engagements par texte">
+        <caption>Engagements 49.3 par texte, {{ legislature }}e législature{{ annee ? `, année parlementaire ${annee}` : "" }}</caption>
+        <thead><tr><th>Texte</th><th>Type de texte</th><th class="nombre">Engagements</th><th>Dates</th></tr></thead>
+        <tbody>
+          <tr v-for="t in parTexte" :key="t.texte + t.dates[0]">
+            <td><a v-if="t.url" :href="t.url" rel="external">{{ t.texte }}</a><span v-else>{{ t.texte }}</span></td>
+            <td :class="t.budgetaire ? 'serie-principale' : 'serie-secondaire'" class="type-texte">
+              <span class="pastille-serie" aria-hidden="true" />{{ t.budgetaire ? 'Budgétaire' : 'Autre texte' }}</td>
+            <td class="nombre">{{ t.dates.length }}</td><td class="date">{{ t.dates.map(dateCourte).join(', ') }}</td>
+          </tr>
+        </tbody>
+      </TableauDefilant>
+
       <h2 id="detail">Liste des engagements</h2>
       <FiltreTheme v-model="theme" :lignes="selection" />
       <TableauDefilant class="large" libelle="Liste des engagements">
@@ -144,7 +176,7 @@ useSeoMeta({
     <CommentLire>
       <li>Chaque engagement de responsabilité est compté une fois&nbsp;; un même texte peut en recevoir plusieurs, à des lectures différentes.</li>
       <li>Le texte engagé est considéré comme adopté sans vote, sauf si une <Terme slug="motion-de-censure">motion de censure</Terme> est adoptée.</li>
-      <li>Textes budgétaires&nbsp;: <Terme slug="loi-de-finances">lois de finances</Terme> et <Terme slug="loi-de-financement-de-la-securite-sociale">de financement de la sécurité sociale</Terme>, y compris rectificatives, d'après la procédure du dossier législatif.</li>
+      <li>Textes budgétaires&nbsp;: <Terme slug="loi-de-finances">lois de finances</Terme> et <Terme slug="loi-de-financement-de-la-securite-sociale">de financement de la sécurité sociale</Terme>, y compris rectificatives, d'après la procédure du dossier législatif. La catégorie suit la procédure, pas le contenu&nbsp;: une réforme portée par un texte financier est classée budgétaire. Le titre de chaque texte figure dans le tableau par texte, au niveau d'une législature.</li>
       <li>Gouvernement en place à la date de l'engagement, tel que l'Assemblée le publie. Sièges des groupes non déclarés d'opposition&nbsp;: députés des groupes que l'Assemblée publie comme «&nbsp;majoritaire&nbsp;» ou «&nbsp;minoritaire&nbsp;» (article 19 de son règlement), à cette date, à comparer à la majorité absolue (289 sièges quand les 577 sont pourvus). L'Assemblée ne publie pas ces positions pour la 17e législature&nbsp;: rien n'est déduit.</li>
       <li>Depuis 1958&nbsp;: avant 2017, l'Assemblée ne publie pas ces données en fichiers ouverts. La série vient de la liste tenue sur son site, lue telle qu'elle est écrite. Une date manifestement erronée y est corrigée, et la correction est publiée. Textes budgétaires&nbsp;: d'après leur intitulé.</li>
       <li>Les législatures n'ont pas la même durée (la 16e a duré deux ans, la 17e est en cours)&nbsp;: les totaux ne se comparent pas directement.</li>

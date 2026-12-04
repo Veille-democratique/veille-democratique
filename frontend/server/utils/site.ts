@@ -36,7 +36,7 @@ export const PAGES_FIXES = [
   { chemin: '/methodologie/listes-de-mots', titre: 'Listes de mots : méthode, fiabilité et limites' },
   { chemin: '/composition', titre: "Composition de l'Assemblée nationale, du Sénat et du Conseil constitutionnel" },
   { chemin: '/methodologie', titre: 'Méthodologie' },
-  { chemin: '/methodologie/droits-et-libertes', titre: 'Droits et libertés : question étudiée et hypothèse' },
+  { chemin: '/methodologie/droits-et-libertes', titre: 'Droits et libertés : ce qui est mesuré et comment' },
   { chemin: '/sources-et-corrections', titre: 'Sources et corrections' },
   { chemin: '/donnees', titre: 'Données et API' },
   { chemin: '/credits', titre: 'Crédits' },
