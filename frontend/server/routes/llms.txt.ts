@@ -58,6 +58,12 @@ sa description complète est au format OpenAPI (${base}/api/openapi.json). Par o
   par exemple \`gouvernement-des-juges\`), \`/api/listes/extraits?liste={adresse}\` (extraits classés, par pages de 50) ;
   pour le Sénat, ajouter le paramètre \`chambre=senat\`.
 
+**Serveur MCP.** Les assistants qui acceptent un connecteur MCP distant (Claude, par exemple) peuvent ajouter
+l'adresse \`${base}/mcp\` (HTTP « streamable », sans compte, en lecture seule ; écrire l'adresse exacte, sans \`www.\`).
+Six outils y lisent la même API : \`catalogue\`, \`resultats_indicateur\`, \`chercher_faits\`, \`composition\`,
+\`listes_de_mots\`, \`extraits\`. Chaque réponse porte sa source, l'heure de lecture et les règles de citation
+ci-dessous. Limite : 30 requêtes par minute.
+
 Indicateurs publiés :
 
 ${codes}

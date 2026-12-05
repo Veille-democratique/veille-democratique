@@ -14,6 +14,7 @@ description: Interroger les données de Veille démocratique (veille-democratiqu
 L'API est publique, en lecture seule, en JSON et sans clé : `https://veille-democratique.fr/api`. Pour une question qui demande plusieurs données, écrire **un seul petit script** qui fait les appels, filtre et calcule, puis n'afficher que le résultat utile. Pour un gros volume, préférer les exports CSV à une suite de requêtes.
 
 - Description complète des adresses (OpenAPI) : `https://veille-democratique.fr/api/openapi.json` ; présentation pour les modèles : `https://veille-democratique.fr/llms.txt`.
+- **Serveur MCP** : si l'assistant accepte un connecteur MCP distant, ajouter `https://veille-democratique.fr/mcp` (adresse exacte, sans `www.`, sans compte) donne six outils en lecture seule sur la même API (`catalogue`, `resultats_indicateur`, `chercher_faits`, `composition`, `listes_de_mots`, `extraits`), sans script à écrire ; limite de 30 requêtes par minute. Les règles de citation (§ 5) s'appliquent de la même façon.
 - **Pas de rafales** : une requête à la fois, avec une pause d'une seconde entre deux. Le serveur est partagé et bloque les clients trop rapides.
 - Pas de parcours systématique des combinaisons de filtres : les exports donnent tout d'un coup.
 
