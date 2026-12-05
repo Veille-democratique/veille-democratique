@@ -1086,6 +1086,28 @@ def recours_article_44(request):
     }
 
 
+class OrdonnanceArticle47Sortie(Schema):
+    numero: str
+    date: dt.date
+    titre: str
+    url: str
+
+
+class Articles47Sortie(Schema):
+    lu_jusquau: dt.date | None
+    ordonnances: list[OrdonnanceArticle47Sortie]
+
+
+@api.get("/articles-47", response=Articles47Sortie, tags=["détail"])
+def ordonnances_articles_47(request):
+    """Lois de finances ou de financement de la sécurité sociale mises en vigueur par ordonnance (articles 47
+    et 47-1 de la Constitution), lues dans le Journal officiel depuis 1959, et date du dernier fichier du
+    Journal officiel lu. Liste vide : aucune."""
+    from indicateurs import articles47
+
+    return {"lu_jusquau": articles47.lu_jusquau(), "ordonnances": articles47.ordonnances()}
+
+
 @api.get("/procedure-acceleree", response=list[LoiProcedureAccelereeSortie], tags=["détail"])
 def lois_procedure_acceleree(request, legislature: int | None = None, annee: str | None = None):
     """Lois promulguées depuis la 15e législature (PA, code public G7), de la plus récente à la plus ancienne,

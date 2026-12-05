@@ -186,6 +186,7 @@ useSeoMeta({
     </template>
 
     <Depuis1958 v-if="!legislature" quoi="engagements" />
+    <BudgetParOrdonnance v-if="!legislature" />
 
     <CommentLire>
       <li>Chaque engagement de responsabilité est compté une fois&nbsp;; un même texte peut en recevoir plusieurs, à des lectures différentes.</li>
