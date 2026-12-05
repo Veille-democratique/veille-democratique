@@ -83,6 +83,7 @@ from .models import (
     Senateur,
     Session,
     Theme,
+    VoteCommissionNomination,
 )
 from .normes import norme_principale
 from .sessions import annee_parlementaire, bornes_session_ordinaire, type_session
@@ -224,6 +225,7 @@ FAITS_RECONSTRUITS = (
     # décisions DC avant la 12e législature (phase E, fiche 7, 01/12/2026)
     DecisionHistoriqueCC,
     Gouvernement,  # contexte des 49.3 et des motions (phase C, 29/11/2026)
+    VoteCommissionNomination,  # votes des commissions sur ces nominations (05/12/2026)
     NominationConseil,  # nominations au Conseil constitutionnel (étude du 05/12/2026)
     # ordonnances de l'article 38 (phase D, fiche 2, 29/11/2026)
     Ordonnance,
@@ -2026,6 +2028,23 @@ class Transformation:
         self.rapport.comptes["nominations_conseil_sans_titulaire"] = sum(
             1 for o in objets if o.qualite == "nomme" and not o.titulaire
         )
+        self.votes_nominations(objets)
+
+    def votes_nominations(self, nominations):
+        """Votes des commissions des lois (référentiel versionné), reliés à la nomination qu'ils précèdent."""
+        votes = []
+        for v in nominations_conseil.votes():
+            votes.append(
+                VoteCommissionNomination(
+                    nomination=nominations_conseil.nomination_du_vote(v, nominations),
+                    nom=v["nom"], autorite=v["autorite"], chambre=v["chambre"], date=v["date"],
+                    votants=v["votants"], blancs_nuls=v["blancs_nuls"], exprimes=v["exprimes"],
+                    pour=v["pour"], contre=v["contre"], url_source=v["source"], remarque=v["remarque"],
+                )
+            )  # fmt: skip
+        VoteCommissionNomination.objects.bulk_create(votes)
+        self.rapport.comptes["votes_nominations"] = len(votes)
+        self.rapport.comptes["votes_nominations_sans_nomination"] = sum(1 for v in votes if not v.nomination)
 
     def executer(self) -> Rapport:
         liens = self.detacher_groupes()

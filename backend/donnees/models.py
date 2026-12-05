@@ -735,6 +735,46 @@ class NominationConseil(FaitSource):
         return self.nom
 
 
+class VoteCommissionNomination(models.Model):
+    """Vote d'une commission des lois sur une nomination au Conseil constitutionnel (article 13, dernier
+    alinéa, et article 56 de la Constitution), relevé à la main dans son compte rendu
+    (`donnees/referentiels/votes_nominations_conseil.csv`, 05/12/2026). Pas d'enregistrement brut : la
+    source est le compte rendu (`url_source`). Nombres vides : audition sans vote (février 2010)."""
+
+    class Chambre(models.TextChoices):
+        AN = "an", "Assemblée nationale"
+        SENAT = "senat", "Sénat"
+
+    nomination = models.ForeignKey(
+        NominationConseil,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="votes_commissions",
+        help_text="Nomination que le vote précède ; vide : nouveau mandat que le Conseil ne distingue pas",
+    )
+    nom = models.CharField(max_length=150, help_text="Personne proposée, telle que le compte rendu l'écrit")
+    autorite = models.CharField(max_length=60, help_text="Autorité qui propose la nomination")
+    chambre = models.CharField(max_length=5, choices=Chambre.choices)
+    date = models.DateField(help_text="Date du vote (ou de l'audition sans vote)")
+    votants = models.PositiveSmallIntegerField(null=True, blank=True)
+    blancs_nuls = models.PositiveSmallIntegerField(null=True, blank=True)
+    exprimes = models.PositiveSmallIntegerField(null=True, blank=True)
+    pour = models.PositiveSmallIntegerField(null=True, blank=True)
+    contre = models.PositiveSmallIntegerField(null=True, blank=True)
+    url_source = models.URLField(max_length=500)
+    remarque = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ["date", "nom", "chambre"]
+        constraints = [
+            models.UniqueConstraint(fields=["nom", "date", "chambre"], name="vote_commission_unique")
+        ]
+
+    def __str__(self):
+        return f"{self.nom} ({self.get_chambre_display()}, {self.date})"
+
+
 # ---------- Dissolutions administratives (phase D, 29/11/2026 ; docs/synthese/sources.md, fiche 1) ----------
 
 

@@ -53,6 +53,7 @@ digraph MCD {
     Senateur [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#1f3a93"><FONT COLOR="white"><B>Senateur</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">matricule (U)</TD></TR><TR><TD ALIGN="LEFT">civilite</TD></TR><TR><TD ALIGN="LEFT">prenom</TD></TR><TR><TD ALIGN="LEFT">nom</TD></TR><TR><TD ALIGN="LEFT">nom_tri</TD></TR><TR><TD ALIGN="LEFT">+ traçabilité de la source</TD></TR></TABLE>>];
     Session [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#1f3a93"><FONT COLOR="white"><B>Session</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">annee_parlementaire</TD></TR><TR><TD ALIGN="LEFT">type</TD></TR><TR><TD ALIGN="LEFT">date_debut ?</TD></TR><TR><TD ALIGN="LEFT">date_fin ?</TD></TR><TR><TD ALIGN="LEFT">U (annee_parlementaire, type)</TD></TR></TABLE>>];
     Theme [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#1f3a93"><FONT COLOR="white"><B>Theme</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">libelle (U)</TD></TR><TR><TD ALIGN="LEFT">slug (U)</TD></TR></TABLE>>];
+    VoteCommissionNomination [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#1f3a93"><FONT COLOR="white"><B>VoteCommissionNomination</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">FK nomination → NominationConseil ?</TD></TR><TR><TD ALIGN="LEFT">nom</TD></TR><TR><TD ALIGN="LEFT">autorite</TD></TR><TR><TD ALIGN="LEFT">chambre</TD></TR><TR><TD ALIGN="LEFT">date</TD></TR><TR><TD ALIGN="LEFT">votants ?</TD></TR><TR><TD ALIGN="LEFT">blancs_nuls ?</TD></TR><TR><TD ALIGN="LEFT">exprimes ?</TD></TR><TR><TD ALIGN="LEFT">pour ?</TD></TR><TR><TD ALIGN="LEFT">contre ?</TD></TR><TR><TD ALIGN="LEFT">url_source</TD></TR><TR><TD ALIGN="LEFT">remarque</TD></TR><TR><TD ALIGN="LEFT">U (nom, date, chambre)</TD></TR></TABLE>>];
   }
   subgraph cluster_indicateurs {
     label="INDICATEURS : définitions et résultats figés"; style="rounded,filled"; fillcolor="#eef7f1"; color="#1b6e3c"; fontsize=12;
@@ -112,6 +113,7 @@ digraph MCD {
   Loi -> LoiTheme [label="loi", arrowhead=crow];
   Loi -> SaisineDC [label="loi", arrowhead=crow];
   MembreConseil -> PresenceDecision [label="membre", arrowhead=crow];
+  NominationConseil -> VoteCommissionNomination [label="nomination", arrowhead=crow, style=dashed];
   Occurrence -> Classement [label="occurrence", arrowhead=tee];
   Occurrence -> OccurrenceExpression [label="occurrence", arrowhead=crow];
   RubriqueTable -> ClassementTable [label="rubrique", arrowhead=crow];

@@ -14,11 +14,14 @@ import csv
 import datetime as dt
 import html as html_lib
 import re
+import unicodedata
 from pathlib import Path
 
 SITE = "https://www.conseil-constitutionnel.fr"
 LISTE = f"{SITE}/les-membres-depuis-1959"
 AUTORITES = Path(__file__).resolve().parent / "referentiels" / "autorites_nomination.csv"
+VOTES = Path(__file__).resolve().parent / "referentiels" / "votes_nominations_conseil.csv"
+ECART_VOTE_NOMINATION = 30  # jours au plus entre le vote d'une commission et la nomination, avant ou après
 # date de lecture du fichier des autorités : au-delà, une personne « en fonction » n'est plus sûre (une
 # nomination plus récente reste sans titulaire, signalée par la transformation, jusqu'à la mise à jour)
 AUTORITES_LUES_LE = dt.date(2026, 12, 5)
@@ -132,3 +135,40 @@ def titulaire(autorite: str, jour: dt.date | None, liste: list[dict]) -> str:
         if x["autorite"] == autorite and x["debut"] <= jour <= fin:
             return x["nom"]
     return ""
+
+
+def votes(fichier: Path = VOTES) -> list[dict]:
+    """Votes des commissions des lois (référentiel versionné, relevé le 05/12/2026). Nombres vides : audition
+    sans vote (février 2010)."""
+    with open(fichier, encoding="utf-8") as f:
+        lignes = [x for x in csv.DictReader(f, delimiter=";") if not x["nom"].startswith("#")]
+    for x in lignes:
+        x["date"] = dt.date.fromisoformat(x["date"])
+        for k in ("votants", "blancs_nuls", "exprimes", "pour", "contre"):
+            x[k] = int(x[k]) if x[k] else None
+        if x["votants"] is not None and not (
+            x["votants"] == x["blancs_nuls"] + x["exprimes"] and x["exprimes"] == x["pour"] + x["contre"]
+        ):
+            raise ValueError(f"Vote incohérent : {x['nom']} ({x['chambre']}, {x['date']})")
+    return lignes
+
+
+def cle_nom(nom: str) -> str:
+    """« Jacques MÉZARD » et « Jacques Mézard » → même clé (sans accents, casse ni ponctuation)."""
+    t = unicodedata.normalize("NFD", nom)
+    return re.sub(r"[^a-z]", "", "".join(c for c in t if not unicodedata.combining(c)).lower())
+
+
+def nomination_du_vote(vote: dict, nominations: list) -> object | None:
+    """Nomination à laquelle le vote se rapporte : même personne, nommée à 30 jours au plus du vote, avant ou
+    après. Avant : la page des membres du Conseil date du 12 février 2013 les nominations de Nicole Belloubet
+    et de Nicole Maestracci, votées le 20 (décisions du Journal officiel des 20 au 22 février). Aucune pour le
+    nouveau mandat de Claire Bazy Malaurie (2013), que la page des membres ne distingue pas."""
+    proches = [
+        n
+        for n in nominations
+        if cle_nom(n.nom) == cle_nom(vote["nom"])
+        and n.date_nomination
+        and abs((n.date_nomination - vote["date"]).days) <= ECART_VOTE_NOMINATION
+    ]
+    return min(proches, key=lambda n: abs((n.date_nomination - vote["date"]).days), default=None)

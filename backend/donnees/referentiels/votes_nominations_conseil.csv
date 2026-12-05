@@ -1,0 +1,30 @@
+nom;autorite;chambre;date;votants;blancs_nuls;exprimes;pour;contre;source;remarque
+# Votes des commissions des lois sur les nominations au Conseil constitutionnel (article 13, dernier alinéa, et article 56 de la Constitution), relevés le 05/12/2026 dans les comptes rendus (colonne source). Une ligne par commission et par nomination ; votes vides : audition sans vote. Cumul des deux commissions pour les nominations du Président de la République : calculé, pas recopié.;;;;;;;;;;
+Michel Charasse;Président de la République;an;2010-02-24;;;;;;https://www.assemblee-nationale.fr/13/cr-cloi/09-10/c0910046.asp;audition sans vote : la loi d'application de l'article 13 n'était pas encore définitive
+Michel Charasse;Président de la République;senat;2010-02-24;;;;;;https://www.senat.fr/compte-rendu-commissions/20100222/lois.html;audition sans vote
+Jacques Barrot;Président de l'Assemblée nationale;an;2010-02-24;;;;;;https://www.assemblee-nationale.fr/13/cr-cloi/09-10/c0910046.asp;audition sans vote
+Hubert Haenel;Président du Sénat;senat;2010-02-24;;;;;;https://www.senat.fr/compte-rendu-commissions/20100222/lois.html;audition sans vote
+Claire Bazy Malaurie;Président de l'Assemblée nationale;an;2010-08-31;21;0;21;20;1;https://www.assemblee-nationale.fr/13/cr-cloi/09-10/c0910080.asp;premier vote sur une nomination au Conseil constitutionnel
+Nicole Belloubet;Président du Sénat;senat;2013-02-20;25;1;24;13;11;https://www.senat.fr/compte-rendu-commissions/20130218/lois.html;
+Nicole Maestracci;Président de la République;an;2013-02-20;48;0;48;32;16;https://www.assemblee-nationale.fr/14/cr-cloi/12-13/c1213042.asp;
+Nicole Maestracci;Président de la République;senat;2013-02-20;25;2;23;17;6;https://www.senat.fr/compte-rendu-commissions/20130218/lois.html;
+Claire Bazy Malaurie;Président de l'Assemblée nationale;an;2013-02-20;41;4;37;24;13;https://www.assemblee-nationale.fr/14/cr-cloi/12-13/c1213042.asp;nouveau mandat de neuf ans (elle achevait celui de Jean-Louis Pezant)
+Lionel Jospin;Président de l'Assemblée nationale;an;2014-12-17;54;4;50;40;10;https://www.assemblee-nationale.fr/14/cr-cloi/14-15/c1415034.asp;
+Jean-Jacques Hyest;Président du Sénat;senat;2015-09-30;36;2;34;34;0;https://www.senat.fr/compte-rendu-commissions/20150928/lois.html;
+Laurent Fabius;Président de la République;an;2016-02-18;22;1;21;20;1;https://www.assemblee-nationale.fr/14/cr-cloi/15-16/c1516054.asp;
+Laurent Fabius;Président de la République;senat;2016-02-18;20;2;18;18;0;https://www.senat.fr/compte-rendu-commissions/20160215/lois.html;le compte rendu écrit « suffrages exprimés : 20 » ; 18 d'après les deux blancs et le cumul publié (42 votants, 39 exprimés)
+Corinne Luquiens;Président de l'Assemblée nationale;an;2016-02-18;18;0;18;18;0;https://www.assemblee-nationale.fr/14/cr-cloi/15-16/c1516054.asp;
+Michel Pinault;Président du Sénat;senat;2016-02-18;20;0;20;16;4;https://www.senat.fr/compte-rendu-commissions/20160215/lois.html;
+Dominique Lottin;Président du Sénat;senat;2017-10-25;41;1;40;39;1;https://www.senat.fr/compte-rendu-commissions/20171023/lois.html;
+François Pillet;Président du Sénat;senat;2019-02-21;25;0;25;25;0;https://www.senat.fr/compte-rendu-commissions/20190218/lois.html;
+Alain Juppé;Président de l'Assemblée nationale;an;2019-02-21;27;2;25;21;4;https://www.assemblee-nationale.fr/dyn/docs/CRCANR5L15S2019PO59051N053.raw;
+Jacques Mézard;Président de la République;an;2019-02-21;16;2;14;13;1;https://www.assemblee-nationale.fr/dyn/docs/CRCANR5L15S2019PO59051N053.raw;
+Jacques Mézard;Président de la République;senat;2019-02-21;18;1;17;16;1;https://www.senat.fr/compte-rendu-commissions/20190218/lois.html;
+François Séners;Président du Sénat;senat;2022-02-23;30;9;21;20;1;https://www.senat.fr/compte-rendu-commissions/20220221/lois.html;
+Véronique Malbec;Président de l'Assemblée nationale;an;2022-02-23;41;3;38;27;11;https://www.assemblee-nationale.fr/dyn/docs/CRCANR5L15S2022PO59051N054.raw;
+Jacqueline Gourault;Président de la République;an;2022-02-23;45;1;44;29;15;https://www.assemblee-nationale.fr/dyn/docs/CRCANR5L15S2022PO59051N054.raw;
+Jacqueline Gourault;Président de la République;senat;2022-02-23;31;3;28;12;16;https://www.senat.fr/compte-rendu-commissions/20220221/lois.html;
+Philippe Bas;Président du Sénat;senat;2025-02-19;44;6;38;36;2;https://www.senat.fr/compte-rendu-commissions/20250217/lois.html;
+Laurence Vichnievsky;Président de l'Assemblée nationale;an;2025-02-19;65;15;50;28;22;https://www.assemblee-nationale.fr/dyn/opendata/CRCANR5L17S2025PO59051N038.html;
+Richard Ferrand;Président de la République;an;2025-02-19;72;15;57;25;32;https://www.assemblee-nationale.fr/dyn/opendata/CRCANR5L17S2025PO59051N038.html;
+Richard Ferrand;Président de la République;senat;2025-02-19;44;4;40;14;26;https://www.senat.fr/compte-rendu-commissions/20250217/lois.html;

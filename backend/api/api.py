@@ -32,6 +32,7 @@ from donnees.models import (
     MembreConseil,
     MotionCensure,
     Theme,
+    VoteCommissionNomination,
 )
 from donnees.sessions import annee_parlementaire
 from indicateurs.models import DefinitionIndicateur, ResultatIndicateur
@@ -548,6 +549,64 @@ def membres_conseil(request):
         presidences=Count("presences", filter=~Q(presences__role="")),
     ).filter(decisions__gt=0)
     return list(qs.order_by("premiere_seance", "nom"))
+
+
+class VoteCommissionSortie(Schema):
+    chambre: str
+    votants: int | None
+    blancs_nuls: int | None
+    exprimes: int | None
+    pour: int | None
+    contre: int | None
+    url_source: str
+    remarque: str
+
+
+class NominationVotesSortie(Schema):
+    nom: str
+    autorite: str
+    date: dt.date
+    commissions: list[VoteCommissionSortie]
+    exprimes: int | None
+    pour: int | None
+    contre: int | None
+    seuil: int | None
+    url_nomination: str
+
+
+@api.get("/conseil/nominations/votes", response=list[NominationVotesSortie], tags=["contexte"])
+def votes_nominations_conseil(request):
+    """Votes des commissions des lois sur les nominations au Conseil constitutionnel depuis 2010.
+
+    Une entrée par nomination : vote de chaque commission (une pour les nominations des présidents des
+    assemblées, deux pour celles du Président de la République), puis leur addition. `seuil` : nombre de
+    votes contre (trois cinquièmes des suffrages exprimés, arrondi à l'unité supérieure) à partir duquel la
+    nomination n'aurait pas pu avoir lieu. Nombres vides : audition sans vote (février 2010). Relevé à la
+    main dans les comptes rendus (`url_source`).
+    """
+    groupes: dict[tuple, dict] = {}
+    for v in VoteCommissionNomination.objects.select_related("nomination"):
+        g = groupes.setdefault(
+            (v.nom, v.date),
+            {
+                "nom": v.nom,
+                "autorite": v.autorite,
+                "date": v.date,
+                "commissions": [],
+                "url_nomination": v.nomination.url_source if v.nomination else "",
+            },
+        )
+        g["commissions"].append(v)
+    res = []
+    for g in groupes.values():
+        avec_vote = [c for c in g["commissions"] if c.exprimes is not None]
+        e = sum(c.exprimes for c in avec_vote) if avec_vote else None
+        g["exprimes"] = e
+        g["pour"] = sum(c.pour for c in avec_vote) if avec_vote else None
+        g["contre"] = sum(c.contre for c in avec_vote) if avec_vote else None
+        g["seuil"] = (3 * e + 4) // 5 if e is not None else None
+        res.append(g)
+    return res
 
 
 class SourceLegifrance(Schema):
