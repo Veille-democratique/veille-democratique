@@ -220,15 +220,18 @@ export interface Etage {
   code: CodeEtage
   titre: string
   texte: string
-  /** Indicateurs de l'étage, dans l'ordre d'affichage ; vide pour les règles (registre en préparation). */
+  /** Indicateurs de l'étage, dans l'ordre d'affichage ; vide pour les règles (registre des actes). */
   codes: readonly string[]
+  /** Page liée sous le texte de l'étage (registre des actes, 05/12/2026). */
+  lien?: { chemin: string; libelle: string }
 }
 
 /** Vue d'ensemble en trois étages (rapport de lecture du 04/12, § 5.2), plus les paroles des débats. */
 export const ETAGES: readonly Etage[] = [
   {
     code: 'regles', titre: 'Les règles', codes: [],
-    texte: 'Les actes qui changent les règles (révision de la Constitution, saisine ou nomination d’un contre-pouvoir, pouvoirs de police administrative, droit électoral, libertés publiques) feront l’objet d’un registre, en préparation.',
+    texte: 'Les actes qui changent les règles (révision de la Constitution, saisine ou nomination d’un contre-pouvoir, pouvoirs de police administrative, droit électoral, libertés publiques) ne forment pas une série : un seul texte suffit. Ils sont relevés dans un registre, avec la phrase qui modifie chaque texte.',
+    lien: { chemin: '/registre-des-actes', libelle: 'Registre des actes qui changent les règles' },
   },
   {
     code: 'usage', titre: 'L’usage des procédures', codes: ['G1', 'G7', 'G8', 'G5', 'G6', 'G4'],

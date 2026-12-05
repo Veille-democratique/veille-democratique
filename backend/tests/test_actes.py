@@ -67,6 +67,15 @@ def test_phrase_citee():
     assert m == {"code-electoral": "I. - Le code électoral est ainsi modifié"}
 
 
+def test_phrase_pas_coupee_apres_l():
+    m = a.modifications(
+        "Après l'article L. 742-11 du code de la sécurité intérieure, il est inséré un article L. 742-11-1 ainsi rédigé : « Art. »"
+    )
+    assert m == {
+        "csi": "Après l'article L. 742-11 du code de la sécurité intérieure, il est inséré un article L. 742-11-1 ainsi rédigé"
+    }
+
+
 def test_cibles_et_choix_du_modele():
     assert {c: lib for c, (lib, _) in a.CIBLES.items()} == dict(ModificationActe.Cible.choices)
 
@@ -131,3 +140,55 @@ def test_transformation(bruts):
         ("csi", "1"),
     ]
     assert t.rapport.comptes["actes_structurants"] == 2
+
+
+def test_api_registre(client, bruts):
+    from django.utils import timezone
+
+    from donnees.models import DecisionHistoriqueCC
+
+    assert client.get("/api/registre-actes/resume").status_code == 503  # registre vide : pas une page à zéro
+    bruts("JORFTEXT000023781167", _version())
+    brut = bruts(
+        "JORFARTI1",
+        _article(
+            "Le code électoral est ainsi modifié : 1°", num="2001-1", publi="2001-01-05", cid="JORFTEXT1"
+        ),
+    )
+    bruts(
+        "JORFARTI2", _article("La loi du 29 juillet 1881 sur la liberté de la presse est ainsi modifiée : 1°")
+    )
+    Transformation().actes_structurants()
+    DecisionHistoriqueCC.objects.create(
+        identifiant_source="d", enregistrement_brut=brut, date_verification=timezone.now(), ecli="ECLI:FR:CC:2000:2000-1.DC",
+        numero="2000-1 DC", date=dt.date(2000, 12, 28), legislature=11, solution_brute="Conformité",
+        issue_principale="conformite", loi_numero="2001-1", url_cc="https://www.conseil-constitutionnel.fr/x",
+    )  # fmt: skip
+
+    resume = client.get("/api/registre-actes/resume").json()
+    assert resume == [
+        {"annee": 2021, "nature": "LOI", "textes": ["1881-presse"]},
+        {"annee": 2011, "nature": "LOI_ORGANIQUE", "textes": []},
+        {"annee": 2001, "nature": "LOI", "textes": ["code-electoral"]},
+    ]
+    actes = client.get("/api/registre-actes", {"texte": "code-electoral"}).json()
+    assert [a["numero"] for a in actes] == ["2001-1"]
+    assert actes[0]["modifications"][0]["phrase"] == "Le code électoral est ainsi modifié"
+    assert actes[0]["decisions"] == [
+        {
+            "numero": "2000-1 DC",
+            "date": "2000-12-28",
+            "issue": "Conformité",
+            "url": "https://www.conseil-constitutionnel.fr/x",
+        }
+    ]
+    assert [a["numero"] for a in client.get("/api/registre-actes", {"depuis": 2011}).json()] == [
+        "2021-646",
+        "2011-333",
+    ]
+    assert [a["numero"] for a in client.get("/api/registre-actes", {"nature": "LOI_ORGANIQUE"}).json()] == [
+        "2011-333"
+    ]
+    assert client.get("/api/registre-actes", {"depuis": 1990, "page": 3}).json() == []
+    csv = client.get("/api/export/registre-actes.csv").content.decode("utf-8-sig").splitlines()
+    assert len(csv) == 4 and csv[0].startswith("nature;numero;date;")

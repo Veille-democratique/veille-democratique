@@ -45,7 +45,8 @@ MODIFIE = re.compile(
 )
 # début de la proposition : « : », « ; » ou fin de phrase (un point suivi d'une majuscule, sauf « L. 52-1 »)
 _COUPURE = re.compile(r"[:;]|(?<![A-Z])\.\s+(?=[A-ZÉÈÀÂ«])")
-_FIN = re.compile(r"[:;]|\.(?:\s|$)")
+# fin : comme le début, un point après une majuscule seule (« article L. 742-11 ») ne finit pas la phrase
+_FIN = re.compile(r"[:;]|(?<![^\w][A-Z])\.(?:\s|$)")
 # un rectificatif est publié au Journal officiel comme un texte à part (JORFTEXT propre) : pas un acte
 # (10 lois organiques sur le stock du 08/11/2026, écartées par l'étude)
 RECTIFICATIF = re.compile(r"\brectificatif\b", re.IGNORECASE)

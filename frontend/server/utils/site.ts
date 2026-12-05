@@ -4,6 +4,7 @@ import type { H3Event } from 'h3'
 export const PAGES_FIXES = [
   { chemin: '/', titre: 'Accueil' },
   { chemin: '/synthese', titre: "Vue d'ensemble : ce que mesure chaque indicateur, et ce qu'il ne mesure pas" },
+  { chemin: '/registre-des-actes', titre: 'Registre des actes qui changent les règles : lois et ordonnances qui modifient un texte d’une liste fixée d’avance, depuis 1990' },
   // Rubriques du menu (jalon 4)
   { chemin: '/gouvernement-et-parlement', titre: 'Gouvernement et Parlement' },
   { chemin: '/conseil-constitutionnel', titre: 'Conseil constitutionnel' },

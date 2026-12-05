@@ -53,6 +53,7 @@ useSeoMeta({
     <section v-for="e in etages" :id="e.code" :key="e.code" class="etage" :aria-labelledby="`titre-${e.code}`">
       <h2 :id="`titre-${e.code}`">{{ e.titre }}</h2>
       <p class="texte-etage">{{ e.texte }}</p>
+      <p v-if="e.lien" class="texte-etage"><NuxtLink :to="e.lien.chemin">{{ e.lien.libelle }}</NuxtLink></p>
       <div v-if="e.mesures.length" class="cartes">
         <article v-for="m in e.mesures" :id="`serie-${m.code.toLowerCase()}`" :key="m.code" class="carte" :aria-labelledby="`carte-${m.code}`">
           <h3 :id="`carte-${m.code}`"><NuxtLink :to="pageDe(m.code)">{{ nomDe(m.code) }}</NuxtLink></h3>

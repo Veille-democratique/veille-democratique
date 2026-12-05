@@ -49,7 +49,7 @@ export const MENU: readonly EntreeMenu[] = [
 
 // Préfixes d'adresse rattachés à chaque entrée du menu (entrée active) ; le plus long préfixe l'emporte.
 const PREFIXES: readonly [string, EntreeMenu['cle']][] = [
-  ['/synthese', 'S'],
+  ['/synthese', 'S'], ['/registre-des-actes', 'S'],
   ['/gouvernement-et-parlement', 'G'], ['/indicateurs/49-3', 'G'], ['/indicateurs/dissolutions', 'G'], ['/indicateurs/ordonnances', 'G'], ['/indicateurs/procedure-acceleree', 'G'], ['/indicateurs/article-44', 'G'], ['/indicateurs/regimes-exception', 'G'], ['/indicateurs/motions-de-censure', 'G'], ['/composition', 'G'],
   ['/conseil-constitutionnel', 'C'], ['/indicateurs/conseil-constitutionnel', 'C'], ['/indicateurs/droits-et-libertes', 'C'],
   ['/debats', 'D'], ['/indicateurs/listes-de-mots', 'D'],

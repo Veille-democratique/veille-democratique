@@ -13,6 +13,7 @@ from decimal import Decimal
 from django.db.models import Count, Max, Min, Q
 from django.http import Http404, HttpResponse
 from ninja import NinjaAPI, Schema
+from ninja.errors import HttpError
 
 from donnees.contexte import Contexte, nom_gouvernement
 from donnees.models import (
@@ -1309,6 +1310,129 @@ def episodes_regimes(request, regime: str | None = None):
     ]
 
 
+# ---------- Registre des actes structurants (étude du 05/12/2026, docs/synthese/etude-registre-actes.md)
+# Liste, pas un indicateur : ni score ni série calculée. Année = année de publication au Journal officiel (le
+# critère d'inscription porte sur la publication depuis 1990).
+
+
+TAILLE_PAGE_ACTES = 50  # liste complète avec les phrases citées : 510 Ko (05/12/2026)
+
+
+class ResumeActeSortie(Schema):
+    annee: int
+    nature: str
+    textes: list[str]
+
+
+class ModificationActeSortie(Schema):
+    texte: str
+    article: str
+    phrase: str
+    url: str
+
+
+class DecisionActeSortie(Schema):
+    numero: str
+    date: dt.date
+    issue: str
+    url: str
+
+
+class ActeSortie(Schema):
+    nature: str
+    numero: str
+    date: dt.date | None
+    date_publication: dt.date | None
+    titre: str
+    url: str
+    modifications: list[ModificationActeSortie]
+    decisions: list[DecisionActeSortie]
+
+
+def _actes():
+    """Actes du registre, du plus récent au plus ancien ; 503 tant que la première collecte n'a rien inscrit
+    (une page à zéro dirait qu'aucune règle n'a changé)."""
+    from donnees.models import ActeStructurant
+
+    actes = list(
+        ActeStructurant.objects.filter(date_publication__isnull=False)
+        .prefetch_related("modifications")
+        .order_by("-date_publication", "-numero")
+    )
+    if not actes:
+        raise HttpError(503, "Registre pas encore constitué")
+    return actes
+
+
+def _decisions_actes(numeros):
+    """Décisions DC (hors décisions annexes) sur les lois du registre, par numéro de loi : DecisionCC depuis
+    2002, DecisionHistoriqueCC avant."""
+    from donnees.models import DecisionHistoriqueCC
+
+    res = {}
+    recentes = DecisionCC.objects.filter(nature="DC", annexe="", loi__numero__in=numeros).select_related(
+        "loi"
+    )
+    anciennes = DecisionHistoriqueCC.objects.filter(annexe="", loi_numero__in=numeros)
+    for loi, d in [(d.loi.numero, d) for d in recentes] + [(d.loi_numero, d) for d in anciennes]:
+        x = {"numero": d.numero, "date": d.date, "issue": d.get_issue_principale_display(), "url": d.url_cc}
+        if x not in res.setdefault(loi, []):
+            res[loi].append(x)
+    return {n: sorted(v, key=lambda x: x["date"]) for n, v in res.items()}
+
+
+@api.get("/registre-actes/resume", response=list[ResumeActeSortie], tags=["détail"])
+def registre_actes_resume(request):
+    """Registre des actes structurants : pour chaque acte, l'année de publication, la nature et les textes de
+    la liste qu'il modifie (clés de `ModificationActe.Cible`), pour les comptes et les filtres de la page."""
+    return [
+        {
+            "annee": a.date_publication.year,
+            "nature": a.nature,
+            "textes": sorted({m.texte_modifie for m in a.modifications.all()}),
+        }
+        for a in _actes()
+    ]
+
+
+@api.get("/registre-actes", response=list[ActeSortie], tags=["détail"])
+def registre_actes(
+    request, annee: int | None = None, texte: str | None = None, nature: str | None = None,
+    depuis: int | None = None, page: int = 1,
+):  # fmt: skip
+    """Registre des actes structurants (lois constitutionnelles et organiques, lois et ordonnances qui
+    modifient un texte de la liste) publiés au Journal officiel depuis 1990, du plus récent au plus ancien,
+    avec la proposition qui modifie chaque texte, citée telle quelle, et la décision du Conseil
+    constitutionnel sur la loi s'il y en a une. Filtres : `annee` et `depuis` (année de publication),
+    `texte` (clé du texte modifié), `nature` (LOI_CONSTIT, LOI_ORGANIQUE, LOI, ORDONNANCE). Par pages de
+    50 textes (`page`, à partir de 1)."""
+    actes = [
+        a
+        for a in _actes()
+        if (annee is None or a.date_publication.year == annee)
+        and (depuis is None or a.date_publication.year >= depuis)
+        and (nature is None or a.nature == nature)
+        and (texte is None or any(m.texte_modifie == texte for m in a.modifications.all()))
+    ][TAILLE_PAGE_ACTES * (max(page, 1) - 1) : TAILLE_PAGE_ACTES * max(page, 1)]
+    decisions = _decisions_actes([a.numero for a in actes if a.nature != "ORDONNANCE" and a.numero])
+    return [
+        {
+            "nature": a.nature,
+            "numero": a.numero,
+            "date": a.date,
+            "date_publication": a.date_publication,
+            "titre": a.titre,
+            "url": a.url_source,
+            "modifications": [
+                {"texte": m.texte_modifie, "article": m.article, "phrase": m.phrase, "url": m.url_source}
+                for m in a.modifications.all()
+            ],
+            "decisions": decisions.get(a.numero, []) if a.nature != "ORDONNANCE" else [],
+        }
+        for a in actes
+    ]
+
+
 class MotionHistoriqueSortie(Schema):
     date_depot: dt.date
     date_vote: dt.date | None
@@ -1906,6 +2030,37 @@ EXPORTS = {
             "loi_ratification",
             "date_ratification",
             "url_ratification",
+        ],
+    ),  # fmt: skip
+    # une ligne par texte modifié (acte inscrit par nature sans modification : une ligne, texte vide)
+    "registre-actes": (
+        lambda: (
+            {
+                "nature": a.nature,
+                "numero": a.numero,
+                "date": a.date,
+                "date_publication": a.date_publication,
+                "titre": a.titre,
+                "url": a.url_source,
+                "texte_modifie": m.texte_modifie if m else "",
+                "article": m.article if m else "",
+                "phrase": m.phrase if m else "",
+                "url_article": m.url_source if m else "",
+            }
+            for a in _actes()
+            for m in (list(a.modifications.all()) or [None])
+        ),
+        [
+            "nature",
+            "numero",
+            "date",
+            "date_publication",
+            "titre",
+            "url",
+            "texte_modifie",
+            "article",
+            "phrase",
+            "url_article",
         ],
     ),  # fmt: skip
     "engagements": (
