@@ -95,8 +95,9 @@ nav a.actif { text-decoration: underline; text-underline-offset: .3rem; }
 /* Petit écran : titre et bouton sur la première ligne, navigation sur une seule ligne défilante. Seuil relevé de
    75rem à 86rem le 15/11/2026 : avec l'entrée « Droits et libertés » (jalon 2), le menu ne tenait plus sur une ligne
    entre 1 201 et 1 360 px, et le bouton du thème sortait de la page (trouvé par les tests de parcours E6). Ramené à
-   70rem le 22/11/2026 : le menu n'a plus que 5 entrées (jalon 4). */
-@media (max-width: 70rem) {
+   70rem le 22/11/2026 : le menu n'a plus que 5 entrées (jalon 4). Relevé à 80rem le 05/12/2026 : avec les libellés
+   actuels, la ligne demande environ 1 256 px, et le bouton du thème sortait de la page entre 1 121 et 1 279 px. */
+@media (max-width: 80rem) {
   .entete-ligne { grid-template-columns: 1fr auto; }
   .theme { grid-column: 2; }
   nav { grid-column: 1 / -1; grid-row: 2; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto;

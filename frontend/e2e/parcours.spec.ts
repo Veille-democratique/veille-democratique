@@ -145,7 +145,7 @@ test('fenêtre rétrécie puis élargie : jamais de débordement', async ({ page
     await page.setViewportSize({ width: 1280, height: 900 })
     await page.goto(chemin)
     await attendrePage(page)
-    for (const largeur of [1360, 1240, 1024, 800, 440, 375, 1280]) {
+    for (const largeur of [1360, 1240, 1150, 1024, 800, 440, 375, 1280]) {
       await page.setViewportSize({ width: largeur, height: 900 })
       await page.waitForTimeout(600) // redimensionnement des graphiques (autoresize)
       await pasDeDebordement(page)
