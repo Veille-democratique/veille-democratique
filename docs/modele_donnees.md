@@ -531,3 +531,32 @@ Unité : la décision DC sur une loi ordinaire (DC04, lois de finances et de fin
 - export `censures-depuis-1959.csv`.
 
 **Mesure (poste, 01/12/2026)** : 798 décisions DC sur une loi depuis 1959, dont 647 de la 1re à la 14e législature ; part des lois ordinaires examinées qui sont censurées de 31 % (6e législature) à 70 % (13e et 14e) depuis la 5e ; avant, 1 ou 2 décisions par législature.
+
+## 14. Registre des actes structurants (05/12/2026)
+
+*Étude du 05/12/2026 : `docs/synthese/etude-registre-actes.md`. Réponses du porteur du même jour : critère « texte modifié » strict, liste de 12 textes, décrets hors registre, depuis 1990. Le porteur a été prévenu du changement de modèle.*
+
+### 14.1 Source nouvelle (provenance)
+
+**JORF_ACTES** est le même fonds que **JORF** (§ 8.1), relu avec son propre filtre. Le stock est intégré une fois, puis les archives quotidiennes, supprimées après intégration (`FONDS_FILTRES`). Le brut garde (`collecte/extraction.objets_jorf_actes`, règles dans `donnees/actes.py`) :
+- les **versions** (`JORFTEXT…`) des lois constitutionnelles et organiques publiées depuis le 1er janvier 1990, inscrites par nature ;
+- les **articles** (`JORFARTI…`) des lois (de toute nature) et des ordonnances publiées depuis 1990 qui modifient un texte de la liste.
+
+Les rectificatifs, publiés au Journal officiel comme des textes à part, sont écartés (« rectificatif » dans le titre).
+
+Critère strict : le texte de la liste figure dans la proposition qui précède le verbe de modification (« est ainsi modifié », « est complété », « est abrogé », « est inséré », « est remplacé », « est rédigé », « est rétabli »). La proposition commence après le « : », le « ; » ou la fin de phrase qui précèdent (300 caractères au plus).
+
+### 14.2 Faits (application `donnees`)
+
+**ActeStructurant** (`FaitSource` : identifiant `JORFTEXT…`, lien Légifrance vers le texte) : un texte inscrit au registre, avec `nature` (`LOI_CONSTIT`, `LOI_ORGANIQUE`, `LOI`, `ORDONNANCE`), `numero`, `date` (signature), `date_publication`, `titre`.
+
+**ModificationActe** (`FaitSource` : identifiant `JORFARTI…#<texte>`, lien Légifrance vers l'article) : un texte de la liste modifié par un article d'un acte (`acte`). Champs :
+- `texte_modifie` : clé du texte, parmi `58-1067`, `2011-333`, `2017-55`, `code-electoral`, `88-227`, `csi`, `55-385`, `1901`, `1881-reunions`, `1881-presse`, `86-1067`, `78-17` ;
+- `article` : numéro de l'article ;
+- `phrase` : la proposition qui modifie, citée telle quelle (500 caractères au plus).
+
+Une loi organique ou constitutionnelle n'a pas forcément de modification : elle est inscrite par nature. La décision du Conseil constitutionnel d'une loi déférée est déjà en base (`DecisionCC`, `DecisionHistoriqueCC`) : la page la rattachera par le numéro de la loi.
+
+### 14.3 Mesure sur le stock du 08/11/2026 (poste, 05/12/2026)
+
+Le filtre de collecte, relu sur le stock, garde 1 100 articles et les versions des lois constitutionnelles et organiques : 7,6 Mo de XML. Après exclusion des rectificatifs, il reste **449 textes** : 267 lois, 115 lois organiques, 47 ordonnances et 20 lois constitutionnelles. C'est le compte de l'étude (§ 9) ; les 352 lois et ordonnances qui modifient un texte de la liste sont les mêmes, à l'unité près. Les lois de référence de l'étude sont toutes inscrites : n° 2021-646, 2023-380, 2017-1510, 2015-912, 2019-290, 2021-1109 et 2018-1202.

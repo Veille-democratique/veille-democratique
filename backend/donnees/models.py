@@ -967,6 +967,67 @@ class ActeRegimeException(FaitSource):
         return f"{self.get_acte_display()} ({self.get_regime_display()}), {texte}"
 
 
+# ---------- Registre des actes structurants (étude du 05/12/2026, etude-registre-actes.md) ----------
+
+
+class ActeStructurant(FaitSource):
+    """Loi constitutionnelle ou organique, ou loi ou ordonnance dont un article modifie un texte de la liste
+    fixée le 05/12/2026 (donnees/actes.py), publiée au Journal officiel depuis 1990 (fonds JORF de la DILA).
+    `identifiant_source` = identifiant du texte (JORFTEXT…)."""
+
+    class Nature(models.TextChoices):
+        LOI_CONSTIT = "LOI_CONSTIT", "loi constitutionnelle"
+        LOI_ORGANIQUE = "LOI_ORGANIQUE", "loi organique"
+        LOI = "LOI", "loi"
+        ORDONNANCE = "ORDONNANCE", "ordonnance"
+
+    nature = models.CharField(max_length=15, choices=Nature.choices)
+    numero = models.CharField(max_length=20, blank=True)
+    date = models.DateField(null=True, blank=True, help_text="Date du texte (signature)")
+    date_publication = models.DateField(null=True, blank=True)
+    titre = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["date_publication", "numero"]
+        constraints = [models.UniqueConstraint(fields=["identifiant_source"], name="acte_structurant_unique")]
+
+    def __str__(self):
+        return f"{self.get_nature_display()} n° {self.numero}"
+
+
+class ModificationActe(FaitSource):
+    """Texte de la liste modifié par un article d'un acte du registre, avec la proposition qui le modifie,
+    citée telle quelle. `identifiant_source` = identifiant de l'article (JORFARTI…), « # », clé du texte."""
+
+    class Cible(models.TextChoices):
+        ORD_58_1067 = "58-1067", "ordonnance n° 58-1067 (Conseil constitutionnel)"
+        LO_2011_333 = "2011-333", "loi organique n° 2011-333 (Défenseur des droits)"
+        LOI_2017_55 = "2017-55", "loi n° 2017-55 (autorités administratives et publiques indépendantes)"
+        CODE_ELECTORAL = "code-electoral", "code électoral"
+        LOI_88_227 = "88-227", "loi n° 88-227 (transparence financière de la vie politique)"
+        CSI = "csi", "code de la sécurité intérieure"
+        LOI_55_385 = "55-385", "loi n° 55-385 (état d'urgence)"
+        LOI_1901 = "1901", "loi du 1er juillet 1901 (contrat d'association)"
+        REUNIONS_1881 = "1881-reunions", "loi du 30 juin 1881 (liberté de réunion)"
+        PRESSE_1881 = "1881-presse", "loi du 29 juillet 1881 (liberté de la presse)"
+        LOI_86_1067 = "86-1067", "loi n° 86-1067 (liberté de communication)"
+        LOI_78_17 = "78-17", "loi n° 78-17 (informatique, fichiers et libertés)"
+
+    acte = models.ForeignKey(ActeStructurant, on_delete=models.CASCADE, related_name="modifications")
+    texte_modifie = models.CharField(max_length=15, choices=Cible.choices)
+    article = models.CharField(max_length=20, blank=True, help_text="Numéro de l'article qui modifie")
+    phrase = models.TextField(help_text="Proposition qui modifie le texte, citée telle quelle")
+
+    class Meta:
+        ordering = ["acte", "identifiant_source"]
+        constraints = [
+            models.UniqueConstraint(fields=["identifiant_source"], name="modification_acte_unique")
+        ]
+
+    def __str__(self):
+        return f"{self.acte} modifie : {self.get_texte_modifie_display()}"
+
+
 # ---------- Phase E : 49.3 et motions de censure depuis 1958 (fiche 5, 30/11/2026) ----------
 
 

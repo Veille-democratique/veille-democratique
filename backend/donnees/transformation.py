@@ -23,6 +23,7 @@ from collecte import site_cc as site_cc_collecte
 from collecte.models import EnregistrementBrut, Source
 
 from . import (
+    actes,
     an,
     c5,
     composition_conseil,
@@ -42,6 +43,7 @@ from . import legifrance as historique
 from .censures import MOTIFS_MODELE, REGLES_VERSION, censures, normaliser
 from .models import (
     ActeRegimeException,
+    ActeStructurant,
     AppartenanceGroupe,
     AppartenanceGroupeSenat,
     ArticleLoiOrdonnances,
@@ -70,6 +72,7 @@ from .models import (
     LoiTheme,
     MembreConseil,
     ModeRattachement,
+    ModificationActe,
     MotionCensure,
     MotionHistorique,
     NominationConseil,
@@ -231,6 +234,9 @@ FAITS_RECONSTRUITS = (
     Ordonnance,
     # régimes d'exception (phase D, fiche 3, 30/11/2026)
     ActeRegimeException,
+    # registre des actes structurants (étude du 05/12/2026)
+    ModificationActe,
+    ActeStructurant,
     ArticleLoiOrdonnances,
     # dissolutions administratives (phase D, 29/11/2026)
     RecoursDissolution,
@@ -1943,6 +1949,52 @@ class Transformation:
         ActeRegimeException.objects.bulk_create(actes)
         self.rapport.comptes["actes_regimes"] = len(actes)
 
+    def actes_structurants(self):
+        """Registre des actes structurants (donnees/actes.py ; docs/synthese/etude-registre-actes.md) : un
+        acte par texte, inscrit par nature (lois constitutionnelles et organiques) ou par les articles qui
+        modifient un texte de la liste ; une modification par article et texte modifié, phrase citée."""
+        textes, mods = {}, []
+        for brut in _bruts(Source.JORF_ACTES, "xml"):
+            xml = brut.contenu["xml"]
+            if brut.identifiant_source.startswith("JORFTEXT"):
+                v = actes.lire_version(xml)
+                # une version par texte suffit ; celle d'un article donne les mêmes champs
+                textes.setdefault(brut.identifiant_source, (brut, v))
+                continue
+            a = actes.lire_article(xml)
+            if not a["texte_cid"] or not a["modifications"]:
+                continue
+            textes.setdefault(a["texte_cid"], (brut, a))
+            mods.append((brut, a))
+        objets = {}
+        for cid, (brut, t) in textes.items():
+            if t["nature"] not in ActeStructurant.Nature.values:
+                continue
+            objets[cid] = ActeStructurant(
+                nature=t["nature"], numero=t["numero"], date=t["date"],
+                date_publication=t["date_publication"], titre=t["titre"], **_trace(brut, cid, f"https://www.legifrance.gouv.fr/jorf/id/{cid}"),
+            )  # fmt: skip
+        ActeStructurant.objects.bulk_create(objets.values())
+        lignes = [
+            ModificationActe(
+                acte=objets[a["texte_cid"]],
+                texte_modifie=cle,
+                article=a["article"][:20],
+                phrase=phrase,
+                **_trace(
+                    brut,
+                    f"{brut.identifiant_source}#{cle}",
+                    f"https://www.legifrance.gouv.fr/jorf/article_jo/{brut.identifiant_source}",
+                ),
+            )  # fmt: skip
+            for brut, a in mods
+            if a["texte_cid"] in objets
+            for cle, phrase in a["modifications"].items()
+        ]
+        ModificationActe.objects.bulk_create(lignes)
+        self.rapport.comptes["actes_structurants"] = len(objets)
+        self.rapport.comptes["modifications_actes"] = len(lignes)
+
     def historique_49(self):
         """Engagements et motions des législatures 1 à 14, lus dans les pages « depuis 1958 » de l'Assemblée
         (donnees/historique49.py ; docs/synthese/sources.md, fiche 5), avec leurs corrections datées."""
@@ -2067,6 +2119,7 @@ class Transformation:
         self.dissolutions()
         self.ordonnances()
         self.regimes()
+        self.actes_structurants()
         self.historique_49()
         self.nominations_conseil()
         return self.rapport

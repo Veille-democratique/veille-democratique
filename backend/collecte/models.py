@@ -36,6 +36,9 @@ class Source(models.TextChoices):
     # nominations au Conseil constitutionnel (étude du 05/12/2026) : page « Les membres depuis 1959 », lue
     # chaque nuit, et fiche de chaque membre, lue une fois
     CC_MEMBRES = "CC_MEMBRES", "Conseil constitutionnel — membres depuis 1959 et leurs fiches"
+    # registre des actes structurants (étude du 05/12/2026) : même fonds JORF, filtre à part (lois
+    # constitutionnelles et organiques, articles de loi ou d'ordonnance qui modifient un texte de la liste)
+    JORF_ACTES = "JORF_ACTES", "DILA — JORF (registre des actes structurants)"
 
 
 class Collecte(models.Model):
