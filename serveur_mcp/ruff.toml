@@ -1,0 +1,9 @@
+line-length = 110
+target-version = "py314"
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "S"]
+ignore = ["S310"]  # urllib vers l'API locale, adresse fixe
+
+[lint.per-file-ignores]
+"tests/*" = ["S101", "E501"]

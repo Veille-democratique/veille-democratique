@@ -1,0 +1,17 @@
+[project]
+name = "veille-mcp"
+version = "1"
+description = "Serveur MCP de Veille démocratique : outils en lecture seule sur l'API publique du site"
+requires-python = ">=3.14"
+license = "AGPL-3.0-or-later"
+dependencies = ["mcp>=2.3,<3", "uvicorn>=0.55"]
+
+[project.optional-dependencies]
+dev = ["pytest>=9", "ruff>=0.17", "pip-audit>=2.10"]
+
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["veille_mcp"]
