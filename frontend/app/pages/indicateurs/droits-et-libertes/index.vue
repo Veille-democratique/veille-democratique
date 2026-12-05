@@ -216,7 +216,9 @@ useSeoMeta({ title: 'Lois censurées pour atteinte aux droits et libertés', des
       avec les dates officielles de leurs fonctions publiées par le
       <a href="https://www.conseil-constitutionnel.fr/les-membres-depuis-1959" rel="external">Conseil constitutionnel</a>.
       Chaque nom mène à la page du membre sur le site du Conseil. La composition à une date choisie figure sur la
-      page <NuxtLink to="/composition#conseil">Composition</NuxtLink>.</p>
+      page <NuxtLink to="/composition#conseil">Composition</NuxtLink>&nbsp;; l'autorité qui a nommé chaque membre
+      depuis 1959, son parcours et le vote des commissions des lois, sur la page
+      <NuxtLink to="/indicateurs/conseil-constitutionnel/nominations">Nominations au Conseil constitutionnel</NuxtLink>.</p>
     <TableauDefilant class="large" libelle="Membres du Conseil constitutionnel">
       <caption>Membres du Conseil constitutionnel ayant siégé depuis 2010, par date de première décision</caption>
       <thead><tr><th>Membre</th><th>Nomination</th><th>En fonction (dates officielles)</th><th>A siégé (décisions depuis 2010)</th>

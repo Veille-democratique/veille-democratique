@@ -25,6 +25,7 @@ export const PAGES_FIXES = [
   { chemin: '/indicateurs/droits-et-libertes/lois-jamais-examinees', titre: 'Lois jamais examinées par le Conseil constitutionnel' },
   { chemin: '/indicateurs/droits-et-libertes/censures-qpc-sans-controle-prealable', titre: 'Lois censurées sans contrôle préalable (QPC)' },
   { chemin: '/indicateurs/conseil-constitutionnel/cavaliers', titre: "Articles censurés parce qu'ils n'avaient pas leur place dans la loi (cavaliers, entonnoir)" },
+  { chemin: '/indicateurs/conseil-constitutionnel/nominations', titre: 'Nominations au Conseil constitutionnel depuis 1959 et votes des commissions des lois' },
   { chemin: '/indicateurs/conseil-constitutionnel/autres-decisions', titre: 'Autres décisions du Conseil constitutionnel : traités et règlements des assemblées' },
   { chemin: '/themes', titre: 'Thèmes des lois (attribués par le Sénat)' },
   // Jalon 3, listes de mots (en ligne le 21/11/2026) : partie signalée moins factuelle

@@ -207,3 +207,23 @@ def test_api_votes(db, client):
     charasse = next(x for x in r if x["nom"] == "Michel Charasse")
     assert charasse["seuil"] is None and charasse["commissions"][0]["votants"] is None
     assert max(x["contre"] - x["seuil"] for x in r if x["seuil"] is not None) < 0  # aucune empêchée
+
+
+def test_api_nominations_et_fiche(db, client):
+    pages = {
+        site_cc.LISTE_MEMBRES: LISTE,
+        "https://www.conseil-constitutionnel.fr/membres/jacques-mezard": FICHE,
+    }
+    service.collecter_membres_cc(
+        ["https://www.conseil-constitutionnel.fr/membres/jacques-mezard"],
+        site_cc.Lecteur(obtenir=pages.get, dormir=lambda s: None),
+    )
+    Transformation().nominations_conseil()
+    r = client.get("/api/conseil/nominations").json()
+    mezard = next(x for x in r if x["nom"] == "Jacques MÉZARD")
+    assert "fiche" not in mezard and mezard["rubriques"] > 0  # parcours à part : liste légère
+    assert [v["date"] for v in mezard["votes"]] == ["2019-02-21"]
+    assert {c["chambre"] for c in mezard["votes"][0]["commissions"]} == {"an", "senat"}
+    f = client.get("/api/conseil/nominations/fiche?membre=/membres/jacques-mezard").json()
+    assert f["fiche"][1]["sous_rubrique"] == "Mandats parlementaires"
+    assert client.get("/api/conseil/nominations/fiche?membre=/membres/inconnu").status_code == 404

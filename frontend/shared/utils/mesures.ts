@@ -160,6 +160,17 @@ export const MESURES: readonly MesureIndicateur[] = [
     regle: 'les motifs de dissolution sont fixés par l’article L. 212-1 du code de la sécurité intérieure ; le décret peut être contesté devant le Conseil d’État',
   },
   {
+    code: 'C7', sens: 'contre-pouvoir',
+    mesure: 'les membres nommés au Conseil constitutionnel depuis 1959, l’autorité qui les a nommés et la personne qui l’exerçait, leur parcours tel que le Conseil le publie, et depuis 2010 le vote des commissions des lois sur chaque nomination',
+    neMesurePas: 'l’indépendance d’un membre une fois nommé (ses votes au Conseil ne sont pas publics et les délibérations restent secrètes pendant 25 ans) ; ni ses opinions, ni ses liens personnels avec l’autorité qui le nomme',
+    variations: [
+      'le vivier dans lequel les autorités choisissent (anciens parlementaires, hauts fonctionnaires, magistrats, universitaires), qui a changé selon les époques',
+      'la majorité au Parlement, qui pèse sur le vote des commissions',
+      'le nombre de nominations à une date : trois en temps normal, davantage après un décès ou une démission',
+    ],
+    regle: 'article 56 de la Constitution (neuf membres nommés pour neuf ans) et article 13, dernier alinéa : depuis la loi organique du 23 juillet 2010, une nomination ne peut avoir lieu si les votes contre atteignent les trois cinquièmes des suffrages exprimés dans les commissions des lois',
+  },
+  {
     code: 'D2', sens: 'paroles',
     mesure: 'les emplois, dans les débats, d’expressions qui mettent en cause la légitimité des juges et des autres arbitres de la vie publique, par orateur et par groupe politique (à l’Assemblée, taux pour 100 sièges)',
     neMesurePas: 'le poids de chaque emploi ; ni l’intention de l’orateur au-delà du classement du passage',
@@ -224,7 +235,7 @@ export const ETAGES: readonly Etage[] = [
     texte: 'Ce que le Gouvernement fait des procédures que lui donnent la Constitution et la loi.',
   },
   {
-    code: 'contre-pouvoirs', titre: 'Les contre-pouvoirs', codes: ['G2', 'C1', 'C4', 'C2', 'C3', 'C6'],
+    code: 'contre-pouvoirs', titre: 'Les contre-pouvoirs', codes: ['G2', 'C1', 'C4', 'C2', 'C3', 'C6', 'C7'],
     texte: 'Ce que font l’Assemblée nationale et le Conseil constitutionnel pour contrôler le Gouvernement et la loi.',
   },
   {

@@ -111,6 +111,16 @@ JEUX: dict[str, tuple[str, frozenset[str], str]] = {
         "lois censurées en QPC sans contrôle préalable (indicateur C3b)",
     ),
     "membres-conseil": ("/conseil/membres", frozenset(), "membres du Conseil constitutionnel depuis 2010"),
+    "nominations-conseil": (
+        "/conseil/nominations",
+        frozenset(),
+        "membres du Conseil constitutionnel depuis 1959 : autorité de nomination, personne qui l'exerçait, votes des commissions",
+    ),
+    "votes-nominations-conseil": (
+        "/conseil/nominations/votes",
+        frozenset(),
+        "votes des commissions des lois sur les nominations au Conseil constitutionnel depuis 2010, seuil des trois cinquièmes",
+    ),
     "dissolutions": ("/dissolutions", frozenset({"annee", "fondement"}), "dissolutions par décret"),
     "ordonnances": ("/ordonnances", frozenset({"annee", "fondement"}), "ordonnances (article 38 et autres)"),
     "habilitations": (

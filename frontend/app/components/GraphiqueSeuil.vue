@@ -9,7 +9,15 @@ import VChart from 'vue-echarts'
 
 use([AriaComponent, BarChart, LineChart, GridComponent, LegendComponent, TooltipComponent, SVGRenderer])
 
-const props = defineProps<{ titre: string; etiquettes: string[]; pour: number[]; seuils: (number | null)[]; adoptees: boolean[] }>()
+// Libellés réglables (nominations au Conseil constitutionnel, 05/12/2026 : votes contre et seuil des trois cinquièmes) ;
+// par défaut, ceux des motions de censure.
+const props = withDefaults(defineProps<{
+  titre: string; etiquettes: string[]; pour: number[]; seuils: (number | null)[]; adoptees: boolean[]
+  barres?: string; barresAtteint?: string; seuil?: string; description?: string
+}>(), {
+  barres: 'Voix pour (motion rejetée)', barresAtteint: 'Voix pour (motion adoptée)', seuil: "Seuil d'adoption",
+  description: "Graphique des voix pour et du seuil d'adoption",
+})
 const animations = import.meta.client && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const { theme, style } = useStyleGraphique()
 
@@ -18,7 +26,7 @@ const option = computed(() => {
   return {
     // Description en français pour les lecteurs d'écran : la description automatique d'ECharts est en
     // anglais et peu lisible (« the data for … is 1, 21, 21, NaN ») ; les valeurs sont dans le tableau (07/11/2026)
-    aria: { enabled: true, label: { description: `Graphique des voix pour et du seuil d'adoption : ${props.titre}. Les valeurs figurent dans le tableau qui suit.` } },
+    aria: { enabled: true, label: { description: `${props.description} : ${props.titre}. Les valeurs figurent dans le tableau qui suit.` } },
     ...style.value.base,
     tooltip: { ...style.value.base.tooltip, trigger: 'axis' },
     grid: { left: 40, right: 16, top: 40, bottom: 70 },
@@ -26,11 +34,11 @@ const option = computed(() => {
       axisLabel: { ...style.value.axe.axisLabel, rotate: 45, fontSize: 10 } },
     yAxis: { type: 'value', min: 0, ...style.value.axe },
     series: [
-      { type: 'bar', name: 'Voix pour (motion rejetée)', stack: 'voix', itemStyle: { color: palette.principale },
+      { type: 'bar', name: props.barres, stack: 'voix', itemStyle: { color: palette.principale },
         data: props.pour.map((v, i) => (props.adoptees[i] ? null : v)) },
-      { type: 'bar', name: 'Voix pour (motion adoptée)', stack: 'voix', itemStyle: { color: palette.adoptee },
+      { type: 'bar', name: props.barresAtteint, stack: 'voix', itemStyle: { color: palette.adoptee },
         data: props.pour.map((v, i) => (props.adoptees[i] ? v : null)) },
-      { type: 'line', name: "Seuil d'adoption", data: props.seuils, step: 'middle', symbol: 'none',
+      { type: 'line', name: props.seuil, data: props.seuils, step: 'middle', symbol: 'none',
         itemStyle: { color: palette.seuil }, lineStyle: { type: 'dashed', width: 2, color: palette.seuil } },
     ],
     animation: animations,

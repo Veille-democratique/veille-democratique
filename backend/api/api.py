@@ -31,6 +31,7 @@ from donnees.models import (
     LoiTheme,
     MembreConseil,
     MotionCensure,
+    NominationConseil,
     Theme,
     VoteCommissionNomination,
 )
@@ -607,6 +608,66 @@ def votes_nominations_conseil(request):
         g["seuil"] = (3 * e + 4) // 5 if e is not None else None
         res.append(g)
     return res
+
+
+class RubriqueFiche(Schema):
+    rubrique: str
+    sous_rubrique: str
+    lignes: list[str]
+
+
+class NominationSortie(Schema):
+    nom: str
+    qualite: str
+    autorite: str
+    titulaire: str
+    date_nomination: dt.date | None
+    date_debut: dt.date | None
+    date_fin: dt.date | None
+    texte_fonction: str
+    texte_nomination: str
+    observation: str
+    url_source: str
+    rubriques: int
+    votes: list[NominationVotesSortie]
+
+
+@api.get("/conseil/nominations", response=list[NominationSortie], tags=["contexte"])
+def nominations_conseil(request):
+    """Membres du Conseil constitutionnel depuis 1959, tels que le Conseil les publie.
+
+    Nomination, autorité et personne qui l'exerçait à la date, fonctions, nombre de rubriques de la fiche
+    (parcours : `/conseil/nominations/fiche`), et votes des commissions des lois depuis 2010 (même forme que
+    `/conseil/nominations/votes`)."""
+    votes: dict[int, list] = {}
+    for g in votes_nominations_conseil(request):
+        lien = next((c.nomination_id for c in g["commissions"] if c.nomination_id), None)
+        if lien:
+            votes.setdefault(lien, []).append(g)
+    res = []
+    for n in NominationConseil.objects.order_by("date_debut", "nom"):
+        n.votes = votes.get(n.pk, [])
+        n.rubriques = len(n.fiche)
+        res.append(n)
+    return res
+
+
+class FicheSortie(Schema):
+    nom: str
+    url_source: str
+    fiche: list[RubriqueFiche]
+
+
+@api.get("/conseil/nominations/fiche", response=FicheSortie, tags=["contexte"])
+def fiche_membre_conseil(request, membre: str):
+    """Parcours d'un membre du Conseil constitutionnel, tel que sa fiche l'écrit.
+
+    Rubriques dans l'ordre et avec les titres du Conseil. `membre` : chemin de la fiche, par exemple
+    `/membres/jacques-mezard`."""
+    n = NominationConseil.objects.filter(identifiant_source=membre).first()
+    if n is None:
+        raise Http404("Membre inconnu")
+    return n
 
 
 class SourceLegifrance(Schema):
