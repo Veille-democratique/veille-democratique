@@ -127,6 +127,17 @@ export const MESURES: readonly MesureIndicateur[] = [
     regle: 'depuis la révision du 23 juillet 2008, les Conférences des présidents des deux assemblées peuvent s’y opposer conjointement (article 45, alinéa 2, de la Constitution)',
   },
   {
+    code: 'G8', sens: 'usage',
+    mesure: 'les recours du Gouvernement à l’article 44 de la Constitution à l’Assemblée nationale : refus d’examiner les amendements qui n’ont pas été soumis à la commission (alinéa 2) et vote unique sur tout ou partie d’un texte (alinéa 3, « vote bloqué »), lus dans chaque compte rendu de séance',
+    neMesurePas: 'le nombre d’amendements écartés, ni les recours au Sénat ; une demande faite par des députés et refusée par le Gouvernement n’est pas un recours',
+    variations: [
+      'l’obstruction, par le dépôt de très nombreux amendements ou sous-amendements',
+      'la pratique du Gouvernement, qui dit ne recourir à l’alinéa 2 qu’avec l’accord d’une majorité des groupes',
+      'la composition de l’Assemblée nationale',
+    ],
+    regle: 'l’alinéa 2 joue après l’ouverture du débat en séance ; l’alinéa 3 ne retient que les amendements proposés ou acceptés par le Gouvernement (article 44 de la Constitution)',
+  },
+  {
     code: 'G6', sens: 'usage',
     mesure: 'le nombre de jours passés sous l’état d’urgence et sous l’état d’urgence sanitaire, avec chaque épisode, son territoire et ses textes',
     neMesurePas: 'les mesures d’exception reprises dans le droit commun après la fin d’un régime ; ni l’étendue des pouvoirs employés pendant un épisode',
@@ -209,7 +220,7 @@ export const ETAGES: readonly Etage[] = [
     texte: 'Les actes qui changent les règles (révision de la Constitution, saisine ou nomination d’un contre-pouvoir, pouvoirs de police administrative, droit électoral, libertés publiques) feront l’objet d’un registre, en préparation.',
   },
   {
-    code: 'usage', titre: 'L’usage des procédures', codes: ['G1', 'G7', 'G5', 'G6', 'G4'],
+    code: 'usage', titre: 'L’usage des procédures', codes: ['G1', 'G7', 'G8', 'G5', 'G6', 'G4'],
     texte: 'Ce que le Gouvernement fait des procédures que lui donnent la Constitution et la loi.',
   },
   {

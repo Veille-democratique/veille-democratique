@@ -15,6 +15,7 @@ export const PAGES_FIXES = [
   { chemin: '/indicateurs/49-3', titre: 'Engagements de responsabilité du Gouvernement (article 49, alinéa 3)' },
   { chemin: '/indicateurs/motions-de-censure', titre: 'Motions de censure' },
   { chemin: '/indicateurs/ordonnances', titre: "Ordonnances de l'article 38 de la Constitution, ratification et lois d'habilitation" },
+  { chemin: '/indicateurs/article-44', titre: "Article 44 de la Constitution : amendements écartés et vote bloqué à l'Assemblée nationale, liste des recours" },
   { chemin: '/indicateurs/procedure-acceleree', titre: 'Lois adoptées en procédure accélérée, par législature, et liste des lois' },
   { chemin: '/indicateurs/regimes-exception', titre: "Régimes d'exception : état d'urgence et état d'urgence sanitaire depuis 1990" },
   { chemin: '/indicateurs/dissolutions', titre: "Dissolutions d'associations et de groupements de fait par décret, et recours devant le Conseil d'État" },

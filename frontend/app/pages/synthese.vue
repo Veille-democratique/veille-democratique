@@ -80,6 +80,8 @@ useSeoMeta({
             </TableauDefilant>
             <p v-if="carte(m.code)!.note" class="source">{{ carte(m.code)!.note }}</p>
           </template>
+          <p v-else-if="m.code === 'G8'" class="source">Registre d'événements, sans série courte&nbsp;: chaque recours est
+            daté et lié à son compte rendu. <NuxtLink :to="pageDe(m.code)">Voir les recours</NuxtLink>.</p>
           <p v-else class="source">Pas de série courte pour cet indicateur&nbsp;: plusieurs familles de termes, chacune
             sur sa page. <NuxtLink :to="pageDe(m.code)">Voir les familles</NuxtLink>.</p>
         </article>

@@ -1047,6 +1047,45 @@ def _detail_procedure_acceleree():
     return res
 
 
+class RecoursArticle44Sortie(Schema):
+    date: dt.date
+    legislature: int
+    alinea: int
+    texte: str
+    dossier: str
+    dossier_url: str
+    seances: list[str]
+    comptes_rendus: list[str]
+    auteur: str
+    objet: str
+
+
+class ComptesArticle44Sortie(Schema):
+    legislature: int
+    alinea_2: int
+    alinea_3: int
+
+
+class Article44Sortie(Schema):
+    corpus_jusquau: dt.date
+    comptes: list[ComptesArticle44Sortie]
+    recours: list[RecoursArticle44Sortie]
+
+
+@api.get("/article-44", response=Article44Sortie, tags=["détail"])
+def recours_article_44(request):
+    """G8 : recours du Gouvernement à l'article 44, alinéas 2 et 3, de la Constitution, à l'Assemblée
+    nationale, lus dans les comptes rendus des séances (registre, un recours par texte et par jour), avec le
+    compte par législature et la date jusqu'à laquelle les comptes rendus ont été lus."""
+    from indicateurs import article44
+
+    return {
+        "corpus_jusquau": article44.CORPUS_JUSQUAU,
+        "comptes": article44.comptes(),
+        "recours": article44.recours(),
+    }
+
+
 @api.get("/procedure-acceleree", response=list[LoiProcedureAccelereeSortie], tags=["détail"])
 def lois_procedure_acceleree(request, legislature: int | None = None, annee: str | None = None):
     """Lois promulguées depuis la 15e législature (PA, code public G7), de la plus récente à la plus ancienne,
