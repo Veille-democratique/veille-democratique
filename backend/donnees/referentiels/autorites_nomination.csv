@@ -1,0 +1,38 @@
+autorite;nom;debut;fin;source
+# Personnes qui ont exercé chaque autorité de nomination au Conseil constitutionnel (étude des nominations du 05/12/2026). Années lues le 05/12/2026 sur les pages officielles (colonne source) ; jours : dates d'élection ou d'entrée en fonction. Fin vide : en fonction à la date de lecture. Intérims de la présidence de la République compris.;;;;
+Président de la République;Charles de Gaulle;1959-01-08;1969-04-28;https://www.elysee.fr/la-presidence/les-presidents-de-la-republique
+Président de la République;Alain Poher (intérim);1969-04-28;1969-06-19;https://www.elysee.fr/la-presidence/les-presidents-de-la-republique
+Président de la République;Georges Pompidou;1969-06-20;1974-04-02;https://www.elysee.fr/la-presidence/les-presidents-de-la-republique
+Président de la République;Alain Poher (intérim);1974-04-02;1974-05-27;https://www.elysee.fr/la-presidence/les-presidents-de-la-republique
+Président de la République;Valéry Giscard d'Estaing;1974-05-27;1981-05-21;https://www.elysee.fr/la-presidence/les-presidents-de-la-republique
+Président de la République;François Mitterrand;1981-05-21;1995-05-17;https://www.elysee.fr/la-presidence/les-presidents-de-la-republique
+Président de la République;Jacques Chirac;1995-05-17;2007-05-16;https://www.elysee.fr/la-presidence/les-presidents-de-la-republique
+Président de la République;Nicolas Sarkozy;2007-05-16;2012-05-15;https://www.elysee.fr/la-presidence/les-presidents-de-la-republique
+Président de la République;François Hollande;2012-05-15;2017-05-14;https://www.elysee.fr/la-presidence/les-presidents-de-la-republique
+Président de la République;Emmanuel Macron;2017-05-14;;https://www.elysee.fr/la-presidence/les-presidents-de-la-republique
+Président du Sénat;Gaston Monnerville;1958-10-04;1968-10-02;https://www.senat.fr/presidence/presidence.html
+Président du Sénat;Alain Poher;1968-10-03;1992-10-01;https://www.senat.fr/presidence/presidence.html
+Président du Sénat;René Monory;1992-10-02;1998-09-30;https://www.senat.fr/presidence/presidence.html
+Président du Sénat;Christian Poncelet;1998-10-01;2008-09-30;https://www.senat.fr/presidence/presidence.html
+Président du Sénat;Gérard Larcher;2008-10-01;2011-09-30;https://www.senat.fr/presidence/presidence.html
+Président du Sénat;Jean-Pierre Bel;2011-10-01;2014-09-30;https://www.senat.fr/presidence/presidence.html
+Président du Sénat;Gérard Larcher;2014-10-01;;https://www.senat.fr/presidence/presidence.html
+Président de l'Assemblée nationale;Jacques Chaban-Delmas;1958-12-09;1969-06-24;https://www2.assemblee-nationale.fr/decouvrir-l-assemblee/histoire/la-ve-republique/les-presidents-de-l-assemblee-nationale-depuis-1958
+Président de l'Assemblée nationale;Achille Peretti;1969-06-25;1973-04-01;https://www2.assemblee-nationale.fr/decouvrir-l-assemblee/histoire/la-ve-republique/les-presidents-de-l-assemblee-nationale-depuis-1958
+Président de l'Assemblée nationale;Edgar Faure;1973-04-02;1978-04-02;https://www2.assemblee-nationale.fr/decouvrir-l-assemblee/histoire/la-ve-republique/les-presidents-de-l-assemblee-nationale-depuis-1958
+Président de l'Assemblée nationale;Jacques Chaban-Delmas;1978-04-03;1981-07-01;https://www2.assemblee-nationale.fr/decouvrir-l-assemblee/histoire/la-ve-republique/les-presidents-de-l-assemblee-nationale-depuis-1958
+Président de l'Assemblée nationale;Louis Mermaz;1981-07-02;1986-04-01;https://www2.assemblee-nationale.fr/decouvrir-l-assemblee/histoire/la-ve-republique/les-presidents-de-l-assemblee-nationale-depuis-1958
+Président de l'Assemblée nationale;Jacques Chaban-Delmas;1986-04-02;1988-06-22;https://www2.assemblee-nationale.fr/decouvrir-l-assemblee/histoire/la-ve-republique/les-presidents-de-l-assemblee-nationale-depuis-1958
+Président de l'Assemblée nationale;Laurent Fabius;1988-06-23;1992-01-21;https://www2.assemblee-nationale.fr/decouvrir-l-assemblee/histoire/la-ve-republique/les-presidents-de-l-assemblee-nationale-depuis-1958
+Président de l'Assemblée nationale;Henri Emmanuelli;1992-01-22;1993-04-01;https://www2.assemblee-nationale.fr/decouvrir-l-assemblee/histoire/la-ve-republique/les-presidents-de-l-assemblee-nationale-depuis-1958
+Président de l'Assemblée nationale;Philippe Séguin;1993-04-02;1997-06-11;https://www2.assemblee-nationale.fr/decouvrir-l-assemblee/histoire/la-ve-republique/les-presidents-de-l-assemblee-nationale-depuis-1958
+Président de l'Assemblée nationale;Laurent Fabius;1997-06-12;2000-03-28;https://www2.assemblee-nationale.fr/decouvrir-l-assemblee/histoire/la-ve-republique/les-presidents-de-l-assemblee-nationale-depuis-1958
+Président de l'Assemblée nationale;Raymond Forni;2000-03-29;2002-06-24;https://www2.assemblee-nationale.fr/decouvrir-l-assemblee/histoire/la-ve-republique/les-presidents-de-l-assemblee-nationale-depuis-1958
+Président de l'Assemblée nationale;Jean-Louis Debré;2002-06-25;2007-03-05;https://www2.assemblee-nationale.fr/decouvrir-l-assemblee/histoire/la-ve-republique/les-presidents-de-l-assemblee-nationale-depuis-1958
+Président de l'Assemblée nationale;Patrick Ollier;2007-03-07;2007-06-25;https://www2.assemblee-nationale.fr/decouvrir-l-assemblee/histoire/la-ve-republique/les-presidents-de-l-assemblee-nationale-depuis-1958
+Président de l'Assemblée nationale;Bernard Accoyer;2007-06-26;2012-06-25;https://www2.assemblee-nationale.fr/decouvrir-l-assemblee/histoire/la-ve-republique/les-presidents-de-l-assemblee-nationale-depuis-1958
+Président de l'Assemblée nationale;Claude Bartolone;2012-06-26;2017-06-26;https://www2.assemblee-nationale.fr/decouvrir-l-assemblee/histoire/la-ve-republique/les-presidents-de-l-assemblee-nationale-depuis-1958
+Président de l'Assemblée nationale;François de Rugy;2017-06-27;2018-09-04;https://www2.assemblee-nationale.fr/decouvrir-l-assemblee/histoire/la-ve-republique/les-presidents-de-l-assemblee-nationale-depuis-1958
+Président de l'Assemblée nationale;Richard Ferrand;2018-09-12;2022-06-21;https://www2.assemblee-nationale.fr/decouvrir-l-assemblee/histoire/la-ve-republique/les-presidents-de-l-assemblee-nationale-depuis-1958
+Président de l'Assemblée nationale;Yaël Braun-Pivet;2022-06-28;2024-06-09;https://www2.assemblee-nationale.fr/decouvrir-l-assemblee/histoire/la-ve-republique/les-presidents-de-l-assemblee-nationale-depuis-1958
+Président de l'Assemblée nationale;Yaël Braun-Pivet;2024-07-18;;https://www2.assemblee-nationale.fr/decouvrir-l-assemblee/histoire/la-ve-republique/les-presidents-de-l-assemblee-nationale-depuis-1958

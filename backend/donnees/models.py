@@ -696,6 +696,45 @@ class PresenceDecision(models.Model):
         constraints = [models.UniqueConstraint(fields=["decision", "membre"], name="presence_unique")]
 
 
+class NominationConseil(FaitSource):
+    """Membre du Conseil constitutionnel depuis 1959, lu sur le site du Conseil : page « Les membres depuis
+    1959 » (nomination, fonctions) et fiche du membre (parcours, rubriques telles que le Conseil les écrit).
+    Étude des nominations du 05/12/2026 (docs/synthese/etude-nominations-conseil.md). `identifiant_source` =
+    chemin de la fiche (« /membres/jacques-mezard »)."""
+
+    nom = models.CharField(max_length=150)
+    qualite = models.CharField(max_length=10, choices=MembreConseil.Qualite.choices)
+    autorite = models.CharField(
+        max_length=60,
+        blank=True,
+        help_text="Autorité de nomination, telle que le Conseil l'écrit ; vide : de droit",
+    )
+    titulaire = models.CharField(
+        max_length=100, blank=True, help_text="Personne qui exerçait l'autorité à la date de nomination"
+    )
+    date_nomination = models.DateField(null=True, blank=True)
+    date_debut = models.DateField(null=True, blank=True, help_text="Entrée en fonction")
+    date_fin = models.DateField(null=True, blank=True, help_text="Fin de fonction ; vide : en fonction")
+    texte_fonction = models.CharField(max_length=200, help_text="« En fonction du … au … », tel quel")
+    texte_nomination = models.CharField(
+        max_length=300, blank=True, help_text="« Nommé le … par … », tel quel"
+    )
+    observation = models.CharField(max_length=300, blank=True)
+    fiche = models.JSONField(
+        default=list,
+        help_text="Rubriques de la fiche : [{rubrique, sous_rubrique, lignes}], dans l'ordre du Conseil",
+    )
+
+    class Meta:
+        ordering = ["date_debut", "nom"]
+        constraints = [
+            models.UniqueConstraint(fields=["identifiant_source"], name="nomination_conseil_unique")
+        ]
+
+    def __str__(self):
+        return self.nom
+
+
 # ---------- Dissolutions administratives (phase D, 29/11/2026 ; docs/synthese/sources.md, fiche 1) ----------
 
 

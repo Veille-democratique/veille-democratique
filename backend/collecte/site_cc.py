@@ -128,8 +128,18 @@ def tables_des_actualites(html: str, debut: int = DEBUT) -> dict[int, str]:
     return res
 
 
-def deja_gardee(adresse: str) -> bool:
-    return EnregistrementBrut.objects.filter(source=Source.CC_DECISIONS, identifiant_source=adresse).exists()
+def deja_gardee(adresse: str, source: str = Source.CC_DECISIONS) -> bool:
+    return EnregistrementBrut.objects.filter(source=source, identifiant_source=adresse).exists()
+
+
+LISTE_MEMBRES = f"{SITE_CC}/les-membres-depuis-1959"
+FICHE_MEMBRE = re.compile(r"^https://www\.conseil-constitutionnel\.fr/membres/[a-z0-9-]+$")
+FICHES_MEMBRES_NUIT = 100
+
+
+def fiches_du_plan(adresses: list[str]) -> list[str]:
+    """Adresses des fiches des membres (« /membres/… ») du plan du site."""
+    return sorted(a for a in adresses if FICHE_MEMBRE.match(a))
 
 
 def actualites_lues() -> dict[str, str]:

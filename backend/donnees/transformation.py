@@ -31,6 +31,7 @@ from . import (
     dissolutions,
     historique49,
     lois_anciennes,
+    nominations_conseil,
     ordonnances,
     qpc,
     regimes,
@@ -71,6 +72,7 @@ from .models import (
     ModeRattachement,
     MotionCensure,
     MotionHistorique,
+    NominationConseil,
     Ordonnance,
     PresenceDecision,
     RecoursDissolution,
@@ -222,6 +224,7 @@ FAITS_RECONSTRUITS = (
     # décisions DC avant la 12e législature (phase E, fiche 7, 01/12/2026)
     DecisionHistoriqueCC,
     Gouvernement,  # contexte des 49.3 et des motions (phase C, 29/11/2026)
+    NominationConseil,  # nominations au Conseil constitutionnel (étude du 05/12/2026)
     # ordonnances de l'article 38 (phase D, fiche 2, 29/11/2026)
     Ordonnance,
     # régimes d'exception (phase D, fiche 3, 30/11/2026)
@@ -1994,6 +1997,36 @@ class Transformation:
         self.rapport.comptes["motions_historiques"] = len(motions)
 
     @transaction.atomic
+    def nominations_conseil(self):
+        """Membres du Conseil constitutionnel depuis 1959 (page des membres) et parcours de chacun (sa fiche),
+        avec la personne qui exerçait l'autorité de nomination (donnees/nominations_conseil.py)."""
+        bruts = {b.identifiant_source: b for b in _bruts(Source.CC_MEMBRES, "html")}
+        liste = bruts.get("liste")
+        if liste is None:
+            return
+        titulaires = nominations_conseil.autorites()
+        objets = []
+        for m in nominations_conseil.lire_liste(liste.contenu["html"]):
+            url = nominations_conseil.SITE + m["chemin"]
+            fiche = bruts.get(url)
+            objets.append(
+                NominationConseil(
+                    nom=m["nom"], qualite=m["qualite"], autorite=m["autorite"],
+                    titulaire=nominations_conseil.titulaire(m["autorite"], m["date_nomination"], titulaires),
+                    date_nomination=m["date_nomination"], date_debut=m["date_debut"], date_fin=m["date_fin"],
+                    texte_fonction=m["texte_fonction"][:200], texte_nomination=m["texte_nomination"][:300],
+                    observation=m["observation"][:300],
+                    fiche=nominations_conseil.lire_fiche(fiche.contenu["html"]) if fiche else [],
+                    **_trace(fiche or liste, m["chemin"], url),
+                )
+            )  # fmt: skip
+        NominationConseil.objects.bulk_create(objets)
+        self.rapport.comptes["nominations_conseil"] = len(objets)
+        self.rapport.comptes["nominations_conseil_sans_fiche"] = sum(1 for o in objets if not o.fiche)
+        self.rapport.comptes["nominations_conseil_sans_titulaire"] = sum(
+            1 for o in objets if o.qualite == "nomme" and not o.titulaire
+        )
+
     def executer(self) -> Rapport:
         liens = self.detacher_groupes()
         for modele in FAITS_RECONSTRUITS:
@@ -2016,6 +2049,7 @@ class Transformation:
         self.ordonnances()
         self.regimes()
         self.historique_49()
+        self.nominations_conseil()
         return self.rapport
 
 

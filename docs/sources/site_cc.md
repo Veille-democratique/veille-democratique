@@ -30,3 +30,12 @@ Champs lus dans le bloc principal de la page (les décisions affichées en marge
 - QPC rendues du 1er mars 2010 au 30 juin 2026 : **1 091, comme le bilan du Conseil**.
 - Censures au fond : 666 (dont 2017-663 et 2017-664, famille 3 par les tables, et 2017-670, famille 1). 2022-847 DC : 1 conclusion de cavalier financier (7 articles), loi déférée 2022-1726 retrouvée par son titre.
 - **Jalon 1, indicateur 3 corrigé** : la 16e législature compte une loi déférée de plus (29 au lieu de 28) et une non-conformité partielle de plus (19 au lieu de 18) ; part des censures : 65,5 % des lois déférées (au lieu de 64,3 %), 19,4 % des lois promulguées (au lieu de 18,4 %). Mêmes changements pour l'année 2022-2023 et la session ordinaire 2022-2023. Aucun autre résultat du jalon 1 ne change.
+
+## Membres depuis 1959 (05/12/2026)
+
+Étude des nominations (`docs/synthese/etude-nominations-conseil.md`). Source `CC_MEMBRES` :
+- page « Les membres depuis 1959 » (`/les-membres-depuis-1959`, non interdite par le robots.txt), lue **chaque nuit** (une requête, environ 226 Ko) : un bloc par membre (« En fonction du … au … », « Nommé le … par … », observation) ;
+- fiche de chaque membre (`/membres/…`, adresses lues dans le plan du site), lue **une seule fois**, au même rythme que les décisions (une requête toutes les 2 s, au plus 100 par nuit). Lecture du 05/12/2026 : 92 fiches (3,8 Mo), toutes avec un parcours ;
+- rubriques gardées telles que le Conseil les écrit : « Formation », « Carrière », « Décorations et distinctions », « Œuvres »… ; seules **10 fiches sur 92** découpent la carrière en sous-rubriques (« Mandats parlementaires », « Fonctions gouvernementales »…), les autres ont une seule liste « Carrière » ;
+- une seule ligne par membre : un membre nommé deux fois (Louis Joxe : 1977 en remplacement, 1980 pour un mandat complet) garde la première date ; le texte de la page (« puis le 12 février 1980 ») est conservé tel quel ;
+- personne qui exerçait l'autorité : `backend/donnees/referentiels/autorites_nomination.csv` (années des pages de l'Élysée, du Sénat et de l'Assemblée, lues le 05/12/2026). Recoupé avec les 41 fiches qui nomment elles-mêmes l'autorité : aucun écart (deux lignes portent sur une autre nomination : présidence du Conseil d'Yves Guéna en 2000, second mandat de Louis Joxe en 1980).

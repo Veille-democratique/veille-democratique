@@ -425,6 +425,37 @@ def collecter_decisions_cc(adresses: list[str], lecteur: site_cc.Lecteur) -> Col
         return _echec(collecte, erreur)
 
 
+def collecter_membres_cc(adresses: list[str], lecteur: site_cc.Lecteur) -> Collecte:
+    """Page « Les membres depuis 1959 », lue chaque nuit, et fiches des membres du plan du site, lues une fois
+    chacune (étude des nominations du 05/12/2026)."""
+    from donnees.nominations_conseil import lire_fiche, lire_liste
+
+    collecte = Collecte.objects.create(
+        source=Source.CC_MEMBRES, url=site_cc.LISTE_MEMBRES, nom_fichier="membres", statut=Collecte.Statut.OK
+    )
+    try:
+        liste = lecteur.get(site_cc.LISTE_MEMBRES)
+        if not lire_liste(liste):
+            raise ValueError("page des membres sans membre (format modifié ?)")
+        objets = [("liste", {"url": site_cc.LISTE_MEMBRES, "html": liste})]
+        fiches = [
+            a for a in site_cc.fiches_du_plan(adresses) if not site_cc.deja_gardee(a, Source.CC_MEMBRES)
+        ]
+        illisibles = []
+        for url in fiches[: site_cc.FICHES_MEMBRES_NUIT]:
+            page = lecteur.get(url)
+            if not lire_fiche(page):
+                illisibles.append(url)  # gardée quand même : certaines fiches n'ont pas de parcours
+            objets.append((url, {"url": url, "html": page}))
+        bilan = enregistrer(collecte, objets)
+        note = f"{bilan} ; {len(fiches)} fiches nouvelles, {lecteur.requetes} requêtes au site"
+        if illisibles:
+            note += " ; fiches sans rubrique : " + " ".join(illisibles)
+        return _finaliser(collecte, None, note)
+    except Exception as erreur:  # noqa: BLE001
+        return _echec(collecte, erreur)
+
+
 def collecter_site_cc(source: str | None = None, lecteur: site_cc.Lecteur | None = None) -> list[Collecte]:
     """Plan du site du Conseil, lu une fois pour les tables et les décisions (`collecte/site_cc.py`)."""
     lecteur = lecteur or site_cc.Lecteur()
@@ -444,6 +475,8 @@ def collecter_site_cc(source: str | None = None, lecteur: site_cc.Lecteur | None
         resultats += collecter_tables_cc(adresses, lecteur)
     if source in (None, Source.CC_DECISIONS) and adresses is not None:
         resultats.append(collecter_decisions_cc(adresses, lecteur))
+    if source in (None, Source.CC_MEMBRES) and adresses is not None:
+        resultats.append(collecter_membres_cc(adresses, lecteur))
     return resultats
 
 
@@ -475,7 +508,7 @@ def collecter(source: str | None = None) -> list[Collecte]:
         resultats += [collecter_senateurs(url) for url in BASES_SENATEURS]
     if source in (None, Source.AN_HISTORIQUE_49):
         resultats += collecter_historique_49()
-    if source in (None, Source.CC_TABLES, Source.CC_DECISIONS):
+    if source in (None, Source.CC_TABLES, Source.CC_DECISIONS, Source.CC_MEMBRES):
         resultats += collecter_site_cc(source)
     if source in (None, Source.LEGIFRANCE):
         resultats += collecter_legifrance()

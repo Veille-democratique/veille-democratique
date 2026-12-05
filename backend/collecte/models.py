@@ -33,6 +33,9 @@ class Source(models.TextChoices):
     # historique du 49.3 et des motions de censure depuis 1958 (phase E, fiche 5, 30/11/2026) : deux pages
     # tenues par l'Assemblée, seule liste complète avant les données ouvertes (15e législature)
     AN_HISTORIQUE_49 = "AN_HISTORIQUE_49", "AN — 49.3 et motions de censure depuis 1958"
+    # nominations au Conseil constitutionnel (étude du 05/12/2026) : page « Les membres depuis 1959 », lue
+    # chaque nuit, et fiche de chaque membre, lue une fois
+    CC_MEMBRES = "CC_MEMBRES", "Conseil constitutionnel — membres depuis 1959 et leurs fiches"
 
 
 class Collecte(models.Model):
