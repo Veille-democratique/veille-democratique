@@ -122,3 +122,23 @@ def test_transformation(bruts):
     assert (n.classe, n.publie) == ("à relire", False)
     assert tr.rapport.comptes["titres_journal_officiel_publies"] == 1
     assert tr.rapport.comptes["titres_journal_officiel_a_relire"] == 1
+
+
+def test_api_titres(client, bruts):
+    assert (
+        client.get("/api/journal-officiel/titres").status_code == 503
+    )  # rien collecté : pas une page à zéro
+    bruts("JORFTEXT000000615568", _version(LOI_2007))
+    vichy = "Arrêté du 20 février 1990 relatif à une eau minérale du bassin de Vichy"
+    bruts("JORFTEXT000000351273", _version(vichy, ident="JORFTEXT000000351273", publi="1990-04-28"))
+    nouveau = "Décret n° 2027-1 du 2 janvier 2027 relatif à la vidéoprotection"
+    bruts("JORFTEXT999", _version(nouveau, ident="JORFTEXT999", nature="DECRET", publi="2027-01-03"))
+    Transformation().titres_journal_officiel()
+    r = client.get("/api/journal-officiel/titres").json()
+    assert [x["numero"] for x in r["textes"]] == ["2007-297"]  # seul l'emploi relu est publié
+    assert r["textes"][0]["mots"] == [
+        {"liste": "famille insécurité", "expression": "délinquance", "slug": "delinquance"}
+    ]
+    assert r["textes"][0]["url"] == "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000000615568"
+    assert r["ecartes"] == [{"classe": "hors sujet", "raison": "Vichy : ville ou établissement", "nombre": 1}]
+    assert [x["identifiant"] for x in r["a_relire"]] == ["JORFTEXT999"]

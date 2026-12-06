@@ -1433,6 +1433,96 @@ def registre_actes(
     ]
 
 
+class MotTitreSortie(Schema):
+    liste: str
+    expression: str
+    slug: str
+
+
+class TitreJOSortie(Schema):
+    nature: str
+    numero: str
+    date: dt.date | None
+    date_publication: dt.date | None
+    titre: str
+    url: str
+    mots: list[MotTitreSortie]
+
+
+class EcartTitreSortie(Schema):
+    classe: str
+    raison: str
+    nombre: int
+
+
+class TitreARelireSortie(Schema):
+    identifiant: str
+    date_publication: dt.date | None
+    titre: str
+    mots: list[MotTitreSortie]
+
+
+class TitresJOSortie(Schema):
+    textes: list[TitreJOSortie]
+    ecartes: list[EcartTitreSortie]
+    a_relire: list[TitreARelireSortie]
+
+
+@api.get("/journal-officiel/titres", response=TitresJOSortie, tags=["détail"])
+def titres_journal_officiel(request):
+    """Textes publiés au Journal officiel depuis 1990 dont le titre emploie un mot du registre des listes
+    (relecture versionnée, docs/jalon3/titres-jo-relecture.csv), du plus récent au plus ancien, avec le lien
+    Légifrance de chacun ; liste sans courbe ni comptage annuel. `ecartes` : titres relus et non publiés (hors
+    sujet ou indécis), comptés par raison. `a_relire` : titres trouvés pas encore relus, non publiés sur le
+    site (la revue de nuit les relit). 503 tant que la première collecte n'a rien trouvé."""
+    from donnees.models import TitreJournalOfficiel
+    from listes.calculs import slug
+
+    titres = list(TitreJournalOfficiel.objects.order_by("-date_publication", "-numero", "identifiant_source"))
+    if not titres:
+        raise HttpError(503, "Titres du Journal officiel pas encore collectés")
+
+    def mots(t):
+        return [{**m, "slug": slug(m["expression"])} for m in t.mots]
+
+    A_RELIRE = TitreJournalOfficiel.Classe.A_RELIRE
+    # un emploi non publié : son expression a été retirée du registre depuis la relecture
+    ecartes = Counter(
+        (t.classe, t.raison or "expression retirée du registre")
+        for t in titres
+        if not t.publie and t.classe != A_RELIRE
+    )
+    return {
+        "textes": [
+            {
+                "nature": t.nature,
+                "numero": t.numero,
+                "date": t.date,
+                "date_publication": t.date_publication,
+                "titre": t.titre,
+                "url": t.url_source,
+                "mots": mots(t),
+            }
+            for t in titres
+            if t.publie
+        ],
+        "ecartes": [
+            {"classe": c, "raison": r, "nombre": n}
+            for (c, r), n in sorted(ecartes.items(), key=lambda x: (-x[1], x[0]))
+        ],
+        "a_relire": [
+            {
+                "identifiant": t.identifiant_source,
+                "date_publication": t.date_publication,
+                "titre": t.titre,
+                "mots": mots(t),
+            }
+            for t in titres
+            if t.classe == A_RELIRE
+        ],
+    }
+
+
 class MotionHistoriqueSortie(Schema):
     date_depot: dt.date
     date_vote: dt.date | None

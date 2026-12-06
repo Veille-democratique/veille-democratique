@@ -87,6 +87,15 @@ useSeoMeta({
       </section>
     </div>
 
+    <h2>Au Journal officiel</h2>
+    <div class="cartes seule">
+      <section class="carte" aria-labelledby="l-journal-officiel">
+        <h3 id="l-journal-officiel"><NuxtLink to="/indicateurs/listes-de-mots/journal-officiel">Mots des listes dans les titres du Journal officiel</NuxtLink></h3>
+        <p>Lois, décrets, arrêtés et autres textes publiés depuis 1990 dont le titre emploie une expression des listes,
+          avec le lien de chacun vers Légifrance. Une liste, sans courbe.</p>
+      </section>
+    </div>
+
     <h2>Registre</h2>
     <p>Chaque expression a une fiche, jamais effacée&nbsp;: variantes, motif de recherche, origine, date d'inscription,
       statut et limites connues. <NuxtLink to="/indicateurs/listes-de-mots/registre">Consulter le registre</NuxtLink>.
