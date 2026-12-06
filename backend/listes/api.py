@@ -186,6 +186,18 @@ def expression(request, slug: str, chambre: str = "an"):
     return {**_contexte(chambre), "chambre": chambre, **fiche}
 
 
+@router.get("/expressions/{slug}/frise")
+def frise(request, slug: str):
+    """Emplois par année à l'Assemblée et au Sénat (jamais additionnés) et repères : premier emploi relevé
+    dans chaque chambre, premier emploi par un membre du Gouvernement dans chaque chambre, premier titre au
+    Journal officiel. Un premier emploi antérieur au 1er janvier 2018 vaut `{"date_donnee": false}` (« dès
+    le début du corpus »)."""
+    f = calculs.frise(slug)
+    if f is None:
+        raise Http404("Expression inconnue")
+    return f
+
+
 @router.get("/expressions/{slug}/occurrences")
 def occurrences(
     request,

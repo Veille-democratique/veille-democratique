@@ -114,3 +114,22 @@ def test_groupe_renomme_compte_une_fois(fichiers):  # noqa: F811
     _importer(fichiers)
     annee = [a for a in calculs.l8a("senat")["par_annee"] if a["annee"] == 2020]
     assert annee and annee[0]["emploi"] == 2 and annee[0]["groupes"] == 1
+
+
+def test_frise_deux_chambres(fichiers):  # noqa: F811
+    """Frise d'une expression (06/12/2026) : emplois par année dans chaque chambre, jamais additionnés ;
+    premier emploi par chambre, pour les parlementaires et pour le Gouvernement."""
+    _ajouter_senat(fichiers)
+    _importer(fichiers)
+    c = Client()
+    f = c.get("/api/listes/expressions/gouvernement-des-juges/frise").json()
+    an = calculs.expression("gouvernement-des-juges")["emploi"]
+    assert sum(a["assemblee"] for a in f["annees"]) == an
+    assert {a["annee"]: a["senat"] for a in f["annees"]}[2025] == 2
+    assert f["premier_emploi_senat"]["chambre"] == "senat"
+    assert str(f["premier_emploi_senat"]["jour"]) == "2025-03-12"
+    g = f["premier_emploi_gouvernement_senat"]
+    assert g["categorie"] == "gouvernement" and g["chambre"] == "senat"
+    assert f["premier_emploi_gouvernement_assemblee"] is None  # aucun emploi du Gouvernement à l'Assemblée
+    assert f["premier_titre_jo"] is None and f["titres_jo"] == 0
+    assert c.get("/api/listes/expressions/inconnue/frise").status_code == 404

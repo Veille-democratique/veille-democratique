@@ -865,6 +865,98 @@ def expression(s: str, chambre=AN):
     }
 
 
+def frise(s: str):
+    """Frise d'une expression active (demande du porteur du 06/12/2026, docs/jalon5/etude-frise-et-2010.md) :
+    emplois par année dans chaque chambre, jamais additionnés, et repères datés : premier emploi relevé à
+    l'Assemblée, au Sénat, premier emploi par un membre du Gouvernement dans chaque chambre,
+    premier texte du Journal officiel dont le titre emploie l'expression (titres publiés seulement)."""
+    from donnees.models import TitreJournalOfficiel
+
+    texte = next(
+        (
+            e.expression
+            for e in Expression.objects.filter(statut=Expression.Statut.ACTIVE)
+            if slug(e.expression) == s
+        ),
+        None,
+    )
+    if texte is None:
+        return None
+
+    def par_annee(chambre):
+        q = (
+            occurrences(expression=texte, classe=Classement.Classe.EMPLOI, chambre=chambre)
+            .order_by()
+            .values_list("seance__jour__year")
+            .annotate(n=Count("id", distinct=True))
+        )
+        return dict(q)
+
+    an, senat = par_annee(AN), par_annee(Chambre.SENAT)
+    annees = [
+        {"annee": a, "assemblee": an.get(a, 0), "senat": senat.get(a, 0)}
+        for a in range(min(_jours_corpus()).year, max(_jours_corpus()).year + 1)
+    ]
+
+    def leger(chambre, gouvernement=False):
+        p = _premier(texte, gouvernement=gouvernement, chambre=chambre)
+        if not p or not p["date_donnee"]:
+            return p
+        return {
+            k: p[k]
+            for k in (
+                "date_donnee",
+                "chambre",
+                "jour",
+                "url",
+                "categorie",
+                "orateur",
+                "qualite",
+                "groupe",
+                "fiche",
+            )
+        }
+
+    titres = [
+        t
+        for t in TitreJournalOfficiel.objects.filter(publie=True).order_by(
+            "date_publication", "identifiant_source"
+        )
+        if any(m["expression"] == texte for m in t.mots)
+    ]
+    jo = titres[0] if titres else None
+    return {
+        "expression": texte,
+        "annees": annees,
+        "premier_emploi_assemblee": leger(AN),
+        "premier_emploi_senat": leger(Chambre.SENAT),
+        # Le Gouvernement s'exprime dans les deux chambres : un repère par chambre (porteur, 06/12/2026)
+        "premier_emploi_gouvernement_assemblee": leger(AN, True),
+        "premier_emploi_gouvernement_senat": leger(Chambre.SENAT, True),
+        "premier_titre_jo": {
+            "date_publication": jo.date_publication,
+            "titre": jo.titre,
+            "url": jo.url_source,
+            "nature": jo.nature,
+        }
+        if jo
+        else None,
+        "titres_jo": len(titres),
+    }
+
+
+def _jours_corpus():
+    """Premier et dernier jour de séance lus, toutes chambres : bornes de l'axe des années de la frise."""
+
+    def calcul():
+        from django.db.models import Max, Min
+
+        b = Seance.objects.aggregate(debut=Min("jour"), fin=Max("jour"))
+        return (b["debut"], b["fin"])
+
+    return _memo("jours-corpus", calcul)
+
+
 def registre():
     def calcul():
         actives = {
