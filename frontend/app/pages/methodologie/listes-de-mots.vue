@@ -49,7 +49,7 @@ useSeoMeta({
     <p>Le site publie la question, les définitions, les listes, les comptes et les extraits. Il ne tranche pas
       et ne fixe aucun critère de verdict&nbsp;: c'est au lecteur d'en tirer ses conclusions. Les listes sont organisées par
       <strong>fonction</strong> des mots, pas par camp politique.</p>
-    <p>Sur les 15e à 17e législatures, les comptes sont des <strong>rétrospectives</strong>&nbsp;: ils montrent que la
+    <p>Sur les 13e à 17e législatures, les comptes sont des <strong>rétrospectives</strong>&nbsp;: ils montrent que la
       méthode retrouve des mots dont la diffusion est connue, ils ne mesurent rien et l'on n'en tire pas de
       conclusion. À partir de l'ouverture du <NuxtLink to="/indicateurs/listes-de-mots/registre">registre public</NuxtLink>
       des expressions,

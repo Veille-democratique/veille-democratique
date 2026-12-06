@@ -76,6 +76,16 @@ def test_phrase_pas_coupee_apres_l():
     }
 
 
+def test_phrase_longue_pas_coupee_dans_un_mot():
+    # 06/12/2026 : « erdit le remisage… » (loi n° 2026-798, art. 7), fenêtre de 300 caractères ouverte dans « interdit »
+    debut = "Il est interdit le remisage " + "d'engins motorisés " * 20
+    m = a.modifications(debut + "du code de la sécurité intérieure est ainsi modifié : 1°")
+    phrase = m["csi"]
+    assert phrase.startswith("… ") and phrase.endswith("est ainsi modifié")
+    mot = phrase[2:].split(" ", 1)[0]
+    assert (" " + mot) in (" " + debut)
+
+
 def test_cibles_et_choix_du_modele():
     assert {c: lib for c, (lib, _) in a.CIBLES.items()} == dict(ModificationActe.Cible.choices)
 

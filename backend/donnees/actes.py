@@ -77,7 +77,12 @@ def modifications(texte: str) -> dict[str, str]:
     du début de la proposition jusqu'au « : », au « ; » ou à la fin de phrase qui suit le verbe."""
     trouves = {}
     for m in MODIFIE.finditer(texte):
-        avant = _COUPURE.split(texte[max(0, m.start() - AVANT) : m.start()])[-1]
+        debut = max(0, m.start() - AVANT)
+        morceaux = _COUPURE.split(texte[debut : m.start()])
+        avant = morceaux[-1]
+        if len(morceaux) == 1 and debut > 0:
+            # fenêtre ouverte au milieu de la proposition : on part du mot entier suivant, coupure marquée
+            avant = "… " + avant.split(" ", 1)[-1].lstrip()
         cles = [c for c, rx in _MOTIFS.items() if c not in trouves and rx.search(avant)]
         if not cles:
             continue

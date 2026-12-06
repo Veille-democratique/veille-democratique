@@ -14,7 +14,7 @@ export const LIBELLE_SENS: Readonly<Record<Sens, string>> = {
   'usage': 'Mesure un usage des procédures par le Gouvernement',
   'contre-pouvoir': 'Mesure l’activité d’un contre-pouvoir',
   'ambigu': 'Sens ambigu : une hausse peut s’expliquer de deux façons opposées',
-  'paroles': 'Mesure des paroles ; classement en partie automatique, relu',
+  'paroles': 'Mesure des paroles ; classement en partie automatique, relu par une IA',
 }
 
 export interface MesureIndicateur {
@@ -175,7 +175,7 @@ export const MESURES: readonly MesureIndicateur[] = [
     mesure: 'les emplois, dans les débats, d’expressions qui mettent en cause la légitimité des juges et des autres arbitres de la vie publique, par orateur et par groupe politique (à l’Assemblée, taux pour 100 sièges)',
     neMesurePas: 'le poids de chaque emploi ; ni l’intention de l’orateur au-delà du classement du passage',
     variations: [
-      'le classement des passages par un modèle d’IA, relu',
+      'le classement des passages par un modèle d’IA, relu par une autre IA',
       'les expressions inscrites à la liste après coup (comptes rétrospectifs avant le 21 novembre 2026)',
       'le nombre de séances de chaque période',
       'la taille des groupes : le tableau par groupe rapporte les emplois aux sièges',
@@ -186,7 +186,7 @@ export const MESURES: readonly MesureIndicateur[] = [
     mesure: 'les emplois, dans les débats, d’expressions qui placent un adversaire hors de la communauté politique, par orateur et par groupe politique (à l’Assemblée, taux pour 100 sièges)',
     neMesurePas: 'le poids de chaque emploi ; ni l’intention de l’orateur au-delà du classement du passage',
     variations: [
-      'le classement des passages par un modèle d’IA, relu',
+      'le classement des passages par un modèle d’IA, relu par une autre IA',
       'les expressions inscrites à la liste après coup (comptes rétrospectifs avant le 21 novembre 2026)',
       'le nombre de séances de chaque période',
       'la taille des groupes : le tableau par groupe rapporte les emplois aux sièges',
@@ -243,7 +243,7 @@ export const ETAGES: readonly Etage[] = [
   },
   {
     code: 'paroles', titre: 'Les paroles des débats', codes: ['D2', 'D3', 'D5', 'D1'],
-    texte: 'Expressions employées dans les débats de l’Assemblée nationale. Cette partie est moins factuelle que les autres : chaque passage est classé en partie par un modèle d’IA, puis relu.',
+    texte: 'Expressions employées dans les débats de l’Assemblée nationale et du Sénat. Cette partie est moins factuelle que les autres : chaque passage est classé en partie par un modèle d’IA, puis relu une seconde fois par une IA.',
   },
 ]
 

@@ -7,12 +7,13 @@ export const TEXTES_CHAMBRE = {
   an: {
     nom: 'Assemblée nationale', de: "de l'Assemblée nationale", hemicycle: "l'hémicycle de l'Assemblée nationale",
     parlementaires: 'députés', parlementaire: 'député', un: 'un député',
-    source: "comptes rendus intégraux de la séance publique de l'Assemblée nationale (data.assemblee-nationale.fr), 15e à 17e législatures",
+    source: "comptes rendus intégraux de la séance publique de l'Assemblée nationale : pages publiées sur assemblee-nationale.fr "
+      + 'de 2010 à juin 2017, puis données ouvertes (data.assemblee-nationale.fr), 13e à 17e législatures',
   },
   senat: {
     nom: 'Sénat', de: 'du Sénat', hemicycle: "l'hémicycle du Sénat",
     parlementaires: 'sénateurs', parlementaire: 'sénateur', un: 'un sénateur',
-    source: 'comptes rendus intégraux de la séance publique du Sénat (data.senat.fr), depuis le 21 juin 2017',
+    source: 'comptes rendus intégraux de la séance publique du Sénat (data.senat.fr), depuis 2010',
   },
 } as const
 
