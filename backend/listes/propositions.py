@@ -11,6 +11,10 @@ d'enregistré), corps JSON seulement (un formulaire d'un autre site ne peut pas 
 préalable CORS, refusée), longueurs bornées, adresses web refusées, 5 envois par visiteur et par jour
 (empreinte HMAC de l'adresse et du jour), 200 envois par jour en tout, formulaire fermé tant que 100
 propositions attendent d'être traitées.
+
+Un mot déjà au registre (expression, variante ou motif, quel que soit son statut ; demande du porteur du
+06/12/2026) est signalé au visiteur dès l'envoi, avec sa fiche ; la proposition est gardée, déjà traitée
+(« déjà au registre »), et ne compte pas dans les 100 qui attendent.
 """
 
 import hashlib
@@ -24,6 +28,8 @@ from django.utils import timezone
 from ninja import Router, Schema, Status
 from ninja.errors import HttpError
 
+from listes.calculs import slug
+from listes.importation import _cle
 from listes.models import CompteurPropositions, Expression, PropositionMot
 
 router = Router(tags=["listes de mots"])
@@ -72,6 +78,33 @@ def _propre(texte):
     return " ".join(texte.split())
 
 
+def deja_au_registre(expression):
+    """Fiche du registre qui couvre déjà ce mot : même expression ou variante (casse, espaces et apostrophes
+    ignorés, comme `marquer_propositions`), ou mot entier reconnu par son motif. Une fiche active ou en
+    attente passe avant une fiche retirée ou hors liste. None si le mot est nouveau."""
+    cle = _cle(expression)
+    trouvees = []
+    for e in Expression.objects.all():
+        if cle in {_cle(x) for x in [e.expression, *e.variantes]}:
+            trouvees.append(e)
+            continue
+        try:
+            if re.fullmatch(rf"(?:{e.motif})", expression, re.IGNORECASE):
+                trouvees.append(e)
+        except re.error:
+            continue
+    if not trouvees:
+        return None
+    suivies = (Expression.Statut.ACTIVE, Expression.Statut.EN_ATTENTE)
+    e = min(trouvees, key=lambda x: (x.statut not in suivies, x.liste, x.expression))
+    return {
+        "expression": e.expression,
+        "liste": e.liste,
+        "statut": e.statut,
+        "slug": slug(e.expression) if e.statut == Expression.Statut.ACTIVE else None,
+    }
+
+
 def ouvert():
     return PropositionMot.objects.filter(traitee=False).count() < EN_ATTENTE
 
@@ -115,5 +148,12 @@ def proposer(request, corps: Proposition):
         CompteurPropositions.objects.filter(pk=compteur.pk).update(envois=F("envois") + 1)
         if corps.site:  # robot : même réponse, rien d'enregistré
             return Status(201, {"recue": True})
-        PropositionMot.objects.create(expression=expression, liste=corps.liste, motif=motif)
-    return Status(201, {"recue": True})
+        deja = deja_au_registre(expression)
+        PropositionMot.objects.create(
+            expression=expression,
+            liste=corps.liste,
+            motif=motif,
+            traitee=deja is not None,
+            decision="déjà au registre" if deja else "",
+        )
+    return Status(201, {"recue": True, "deja": deja} if deja else {"recue": True})

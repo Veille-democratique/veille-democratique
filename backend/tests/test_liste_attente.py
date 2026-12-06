@@ -224,3 +224,29 @@ def test_mot_inscrit_apres_la_proposition(listes_ok, fichiers):
     assert marquer_propositions(fichiers / "registre.json") == 1
     p.refresh_from_db()
     assert (p.traitee, p.decision) == (True, "inscrite au registre")
+
+
+def test_mot_deja_au_registre_signale(listes_ok, client):
+    """Un mot déjà au registre est signalé au visiteur et la proposition est traitée (porteur, 06/12/2026) :
+    elle ne compte pas dans les 100 qui ferment le formulaire."""
+    e = Expression.objects.filter(statut=Expression.Statut.ACTIVE).first()
+    r = _envoyer(client, expression=f"  {e.expression.upper()} ")
+    assert r.status_code == 201
+    deja = r.json()["deja"]
+    assert (deja["expression"], deja["liste"], deja["statut"]) == (e.expression, e.liste, "active")
+    assert deja["slug"]
+    p = PropositionMot.objects.get()
+    assert (p.traitee, p.decision) == (True, "déjà au registre")
+    assert not PropositionMot.objects.filter(traitee=False).exists()
+
+
+def test_mot_reconnu_par_son_motif(listes_ok, client):
+    e = Expression.objects.filter(statut=Expression.Statut.ACTIVE).exclude(variantes=[]).first()
+    r = _envoyer(client, expression=e.variantes[0])
+    assert r.json()["deja"]["expression"] == e.expression
+
+
+def test_mot_nouveau_non_signale(listes_ok, client):
+    r = _envoyer(client, expression="mot jamais vu")
+    assert r.status_code == 201 and "deja" not in r.json()
+    assert not PropositionMot.objects.get().traitee

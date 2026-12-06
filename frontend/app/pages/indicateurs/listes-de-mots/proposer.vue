@@ -18,14 +18,18 @@ const motif = ref('')
 const site = ref('')
 const etat = ref<'saisie' | 'envoi' | 'recue' | 'erreur'>('saisie')
 const message = ref('')
+// Mot déjà au registre (demande du porteur du 06/12/2026) : signalé dès l'envoi, proposition déjà traitée
+interface Deja { expression: string; liste: string; statut: string; slug: string | null }
+const deja = ref<Deja | null>(null)
 
 async function envoyer() {
   etat.value = 'envoi'
   try {
-    await $fetch('/api/listes/propositions', {
+    const r = await $fetch<{ recue: boolean; deja?: Deja }>('/api/listes/propositions', {
       method: 'POST',
       body: { expression: expression.value, liste: liste.value, motif: motif.value, site: site.value },
     })
+    deja.value = r.deja ?? null
     etat.value = 'recue'
   } catch (e: unknown) {
     const r = (e as { data?: { detail?: unknown }; statusCode?: number })
@@ -36,7 +40,7 @@ async function envoyer() {
   }
 }
 function autre() {
-  expression.value = ''; motif.value = ''; etat.value = 'saisie'
+  expression.value = ''; motif.value = ''; deja.value = null; etat.value = 'saisie'
 }
 
 useSeoMeta({
@@ -65,6 +69,8 @@ useSeoMeta({
         zéro, il est alors compté comme les autres, depuis 2017.</li>
       <li>Un mot <strong>déjà employé</strong> peut être inscrit directement dans une liste&nbsp;; ses emplois
         passés sont alors donnés comme rétrospective.</li>
+      <li>Un mot <strong>déjà au registre</strong> est signalé dès l'envoi, avec sa fiche&nbsp;; la proposition est
+        alors considérée comme traitée.</li>
     </ul>
 
     <p v-if="data && !data.ouvert && etat !== 'recue'" class="avertissement" role="note"><strong>Formulaire fermé pour
@@ -98,6 +104,20 @@ useSeoMeta({
       <p class="source">Cinq propositions par jour au plus. Aucune donnée personnelle n'est demandée ni gardée&nbsp;:
         voir <NuxtLink to="/donnees-personnelles#propositions">données personnelles</NuxtLink>.</p>
     </form>
+    <div v-else-if="deja" class="carte" role="status">
+      <p v-if="deja.statut === 'active'"><strong>Ce mot est déjà observé.</strong> «&nbsp;{{ deja.expression }}&nbsp;»
+        figure au registre ({{ nomGroupeRegistre(deja.liste) }})&nbsp;; ses emplois sont déjà
+        comptés. <NuxtLink v-if="deja.slug" :to="`/indicateurs/listes-de-mots/expressions/${deja.slug}`">Voir sa
+          fiche</NuxtLink></p>
+      <p v-else-if="deja.statut === 'en_attente'"><strong>Ce mot est déjà au registre.</strong>
+        «&nbsp;{{ deja.expression }}&nbsp;» est dans la liste d'attente
+        ({{ nomGroupeRegistre(deja.liste) }})&nbsp;: il entrera dans sa liste à son premier emploi en séance.</p>
+      <p v-else><strong>Ce mot a déjà été examiné.</strong> «&nbsp;{{ deja.expression }}&nbsp;» figure au
+        <NuxtLink to="/indicateurs/listes-de-mots/registre">registre</NuxtLink>, avec la raison pour laquelle il n'est
+        pas compté.</p>
+      <p>Votre proposition est enregistrée comme traitée&nbsp;: rien d'autre n'est à faire.</p>
+      <p><button type="button" @click="autre">Proposer un autre mot</button></p>
+    </div>
     <div v-else class="carte" role="status">
       <p><strong>Proposition reçue.</strong> Merci. Si le mot est inscrit, il paraîtra dans le
         <NuxtLink to="/indicateurs/listes-de-mots/registre">registre</NuxtLink>, avec sa date d'inscription.</p>
