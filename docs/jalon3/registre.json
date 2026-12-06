@@ -675,6 +675,19 @@
    "limites": "Hors sujet : expulsion d'un logement, d'un squat, d'un terrain ou d'une salle ; renvoi de diplomates ou par un autre pays. Rare (aucun emploi relu au 19/11)."
   },
   {
+   "expression": "déportation",
+   "liste": "famille renvoi des étrangers",
+   "variantes": [
+    "déportations"
+   ],
+   "motif": "d[ée]portations?\\b",
+   "voie": "formulaire « Proposer un mot » (proposition n° 4 du 04/12/2026), retenue par le porteur le 06/12/2026",
+   "inscription": "2026-12-06",
+   "retrospective": false,
+   "statut": "active",
+   "limites": "Hors sujet : déportations de la Seconde Guerre mondiale, ou d'autres pays et d'autres époques, sans lien avec une situation actuelle en France (décision du porteur du 06/12/2026) ; expulsion d'un logement, d'un squat, d'un terrain ou d'une salle ; renvoi de diplomates ou par un autre pays."
+  },
+  {
    "expression": "délinquance",
    "liste": "famille insécurité",
    "variantes": [],
@@ -1246,6 +1259,11 @@
    "date": "2026-11-28",
    "changement": "Règle de la liste d'attente ajoutée (décision du porteur du 26/11/2026 ; définitions, § 8) : statut « en attente », entrée dans la liste au premier emploi.",
    "empreinte": "16966a3a838cff71"
+  },
+  {
+   "date": "2026-12-06",
+   "changement": "« déportation » inscrit dans la famille « renvoi des étrangers » (proposition du formulaire, décision du porteur du 06/12/2026). Ses occurrences sont classées comme les autres, sans changer les consignes ; l'agent relit tous ses extraits et classe hors sujet les déportations de la Seconde Guerre mondiale sans lien avec une situation actuelle en France.",
+   "empreinte": "0bb1fc3109828144"
   }
  ]
 }
