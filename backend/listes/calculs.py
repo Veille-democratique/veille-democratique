@@ -49,6 +49,12 @@ PARLEMENTAIRES = (Occurrence.Categorie.DEPUTE, Occurrence.Categorie.SENATEUR)
 # le groupe qu'il suit (même règle que les groupes de l'Assemblée).
 # Un nouveau changement de nom est à ajouter ici.
 SENAT_SUCCESSEURS = {
+    # avant juin 2017 (débats depuis 2010, ajoutés le 06/12/2026)
+    "UMP": "Les Républicains",
+    "SOC": "SER",
+    "SOC-EELVr": "SER",
+    "CRC-SPG": "CRCE-K",
+    "UCR": "UCI",
     "UDI-UC": "UCI",
     "UC": "UCI",
     "CRC": "CRCE-K",
@@ -58,7 +64,7 @@ SENAT_SUCCESSEURS = {
     "LaREM": "RDPI",
 }
 
-DEBUT_L1 = dt.date(2018, 1, 1)
+DEBUT_L1 = dt.date(2011, 1, 1)  # corpus depuis le 01/01/2010 (06/12/2026) ; avant : 01/01/2018
 SEUIL_FAMILLE = 50
 SEUIL_TERME = 20
 CLASSES = ("emploi", "mise_a_distance", "hors_sujet", "indecis")

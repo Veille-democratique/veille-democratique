@@ -65,8 +65,9 @@ def objets_csv_senat(chemin: Path) -> Iterator[tuple[str, dict]]:
                 yield numero, {k.strip(): (v or "").strip() for k, v in ligne.items() if k}
 
 
-# Composition du Sénat : appartenances à garder (période du site, depuis le début de la 15e législature)
-SENAT_DEPUIS = "2017-06-21"
+# Composition du Sénat : appartenances à garder (période des débats lus, depuis le 01/01/2010 ; avant le
+# 06/12/2026 : depuis le début de la 15e législature)
+SENAT_DEPUIS = "2010-01-01"
 
 
 def _tables_dump(chemin: Path, noms: set[str]) -> dict[str, list[dict]]:

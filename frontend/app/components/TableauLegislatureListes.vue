@@ -30,7 +30,7 @@ const somme = (x: 'emploi' | 'gouvernement' | 'interruptions' | 'mise_a_distance
         <td>{{ l.libelle }}</td>
         <td class="nombre"><LienNombre :n="l.emploi" :to="vers({ classe: 'emploi', ...l.f })" /></td>
         <td class="nombre"><LienNombre :n="l.gouvernement" :to="vers({ classe: 'emploi', ...l.f, orateur: 'gouvernement' })" /></td>
-        <td v-if="!senat" class="nombre"><LienNombre :n="l.interruptions" :to="vers({ classe: 'emploi', ...l.f, orateur: 'interruptions' })" /></td>
+        <td v-if="!senat" class="nombre"><template v-if="l.cle < 15">–</template><LienNombre v-else :n="l.interruptions" :to="vers({ classe: 'emploi', ...l.f, orateur: 'interruptions' })" /></td>
         <td class="nombre"><LienNombre :n="l.mise_a_distance" :to="vers({ classe: 'mise_a_distance', ...l.f })" /></td>
         <td class="nombre"><LienNombre :n="l.hors_sujet" :to="vers({ classe: 'hors_sujet', ...l.f })" /></td>
         <td class="nombre"><LienNombre :n="l.indecis" :to="vers({ classe: 'indecis', ...l.f })" /></td>
@@ -44,6 +44,8 @@ const somme = (x: 'emploi' | 'gouvernement' | 'interruptions' | 'mise_a_distance
       <td class="nombre"><LienNombre :n="somme('hors_sujet')" :to="vers({ classe: 'hors_sujet' })" /></td>
       <td class="nombre"><LienNombre :n="somme('indecis')" :to="vers({ classe: 'indecis' })" /></td></tr></tfoot>
   </TableauDefilant>
-  <p v-if="senat" class="source">Années sans occurrence non affichées. 2017 commence le 21 juin, l'année en cours est incomplète.</p>
-  <p v-else class="source">La 15e législature a duré cinq ans, la 16e deux ans, la 17e est en cours.</p>
+  <p v-if="senat" class="source">Années sans occurrence non affichées. L'année en cours est incomplète.</p>
+  <p v-else class="source">La 13e législature est lue à partir du 1er janvier 2010&nbsp;; la 14e et la 15e ont duré
+    cinq ans, la 16e deux ans, la 17e est en cours. Avant juin 2017 (13e et 14e législatures), les comptes rendus ne
+    marquent pas les interruptions («&nbsp;–&nbsp;»)&nbsp;: elles sont comptées avec les autres emplois.</p>
 </template>

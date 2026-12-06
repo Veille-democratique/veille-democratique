@@ -24,8 +24,8 @@ const totalExpr = (e: ExpressionResume, x: 'emploi' | 'mise_a_distance') => e.pa
 useSeoMeta({
   title: () => senat.value ? 'Disqualifier les arbitres (Sénat)' : 'Disqualifier les arbitres',
   description: () => senat.value
-    ? 'Expressions qui disqualifient les juges, le Conseil constitutionnel ou les élections, dans les débats du Sénat depuis 2017 : comptes par année et tous les extraits classés.'
-    : "Expressions qui disqualifient les juges, le Conseil constitutionnel ou les élections, dans les débats de l'Assemblée nationale depuis 2017 : comptes par législature et tous les extraits classés.",
+    ? 'Expressions qui disqualifient les juges, le Conseil constitutionnel ou les élections, dans les débats du Sénat depuis 2010 : comptes par année et tous les extraits classés.'
+    : "Expressions qui disqualifient les juges, le Conseil constitutionnel ou les élections, dans les débats de l'Assemblée nationale depuis 2010 : comptes par législature et tous les extraits classés.",
 })
 </script>
 
@@ -33,7 +33,7 @@ useSeoMeta({
   <div v-if="data">
     <FilAriane page="Disqualifier les arbitres" />
     <EnTeteListe titre="Disqualifier les arbitres" :date="data.import">
-      Depuis juin 2017, les expressions qui présentent les juges, les juridictions ou les élections françaises comme
+      Depuis 2010, les expressions qui présentent les juges, les juridictions ou les élections françaises comme
       illégitimes («&nbsp;gouvernement des juges&nbsp;», «&nbsp;juges politisés&nbsp;», «&nbsp;hold-up
       électoral&nbsp;»…) ont été employées <strong>{{ data.emploi }}</strong> fois dans {{ t.hemicycle }}, dont
       {{ data.gouvernement ? data.gouvernement : 'aucune' }} par un membre du Gouvernement, et mises à distance

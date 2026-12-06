@@ -7,6 +7,9 @@ Usage :
 Le dossier d'envoi reçoit les quatre fichiers attendus par l'import et par deploiement/envoyer_listes.sh :
 occurrences.jsonl, classement-v7.jsonl, mots.json et sources.json. Les lignes du Sénat portent « chambre » =
 « senat ». L'import refuse une occurrence sans classement : la fusion le vérifie aussi, avant l'envoi.
+Assemblée de 2010 à juin 2017 (13e et 14e législatures, pages HTML lues par cr_an_html.py, décision du 06/12/2026) :
+occurrences-html.jsonl et mots-html.json de data/jalon3, ajoutés s'ils existent ; leur classement est dans
+classement-v7.jsonl, avec celui des autres législatures.
 Les entrées du Sénat dans sources.json donnent l'archive cri.zip et les deux fichiers des groupes des sénateurs
 (adresse, date du fichier, MD5 calculé ; aucun MD5 publié par le Sénat).
 """
@@ -53,7 +56,9 @@ def _source(nom, chemin, url):
 def fusionner(j3, j5, sortie, cri, histogroupes, export_sens):
     j3, j5, sortie = Path(j3), Path(j5), Path(sortie)
     sortie.mkdir(parents=True, exist_ok=True)
-    occ = lignes(j3 / "occurrences.jsonl") + lignes(j5 / "occurrences-senat.jsonl")
+    html = j3 / "occurrences-html.jsonl"
+    occ_an = lignes(j3 / "occurrences.jsonl") + (lignes(html) if html.exists() else [])
+    occ = occ_an + lignes(j5 / "occurrences-senat.jsonl")
     cl = lignes(j3 / "classement-v7.jsonl") + lignes(j5 / "classement-senat-v7.jsonl")
     ids = {json.loads(x)["id"] for x in occ}
     classes = {json.loads(x)["id"] for x in cl}
@@ -64,11 +69,16 @@ def fusionner(j3, j5, sortie, cri, histogroupes, export_sens):
         sys.exit(
             f"{len(manque)} occurrences sans classement, dont {sorted(manque)[:3]}"
         )
-    mots = json.loads((j3 / "mots.json").read_text(encoding="utf-8")) + json.loads(
-        (j5 / "mots-senat.json").read_text(encoding="utf-8")
+    mots_html = j3 / "mots-html.json"
+    mots = (
+        (json.loads(mots_html.read_text(encoding="utf-8")) if mots_html.exists() else [])
+        + json.loads((j3 / "mots.json").read_text(encoding="utf-8"))
+        + json.loads((j5 / "mots-senat.json").read_text(encoding="utf-8"))
     )
     sources = json.loads((j3 / "sources.json").read_text(encoding="utf-8"))
     sources = [s for s in sources if not s.get("source", "").startswith("SENAT_")]
+    if (j3 / "sources-html.json").exists():
+        sources = json.loads((j3 / "sources-html.json").read_text(encoding="utf-8")) + sources
     sources += [
         _source("SENAT_CRI", cri, URL_CRI),
         _source("SENAT_GROUPES", histogroupes, URL_SENATEURS + Path(histogroupes).name),
@@ -83,7 +93,7 @@ def fusionner(j3, j5, sortie, cri, histogroupes, export_sens):
         json.dumps(sources, ensure_ascii=False, indent=1), encoding="utf-8"
     )
     print(
-        f"{len(occ)} occurrences ({len(occ) - len(lignes(j3 / 'occurrences.jsonl'))} du Sénat) dans {sortie}"
+        f"{len(occ)} occurrences ({len(occ) - len(occ_an)} du Sénat) dans {sortie}"
     )
 
 

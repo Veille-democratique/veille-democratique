@@ -55,7 +55,7 @@ const cartes = computed(() => (data.value?.familles ?? []).map(carte))
 
 useSeoMeta({
   title: () => senat.value ? 'Familles de termes (Sénat)' : 'Familles de termes',
-  description: () => `Part de chaque terme dans sa famille (migrations, mondialisation, étrangers sans titre de séjour, renvoi des étrangers, insécurité, militants écologistes, surveillance de l'espace public), par année, dans les débats ${t.value.de} depuis 2017.`,
+  description: () => `Part de chaque terme dans sa famille (migrations, mondialisation, étrangers sans titre de séjour, renvoi des étrangers, insécurité, militants écologistes, surveillance de l'espace public), par année, dans les débats ${t.value.de} depuis 2010.`,
 })
 </script>
 
@@ -65,7 +65,7 @@ useSeoMeta({
     <EnTeteListe titre="Familles de termes" :date="data.import">
       Pour {{ data.familles.length }} sujets, plusieurs termes désignent le même objet, du plus neutre au plus marqué
       (par exemple «&nbsp;étrangers sans titre de séjour&nbsp;» ou «&nbsp;clandestins&nbsp;»)&nbsp;: année par année, la part
-      de chaque terme montre lesquels sont préférés dans {{ t.hemicycle }} depuis juin 2017.
+      de chaque terme montre lesquels sont préférés dans {{ t.hemicycle }} depuis 2010.
       <template #avertissement>Classement automatisé, à vérifier&nbsp;: chaque passage est classé par un
         modèle d'intelligence artificielle. Les parts ne sont données que si la famille
         compte au moins {{ data.seuil_famille }} emplois dans l'année, et pour les termes d'au moins
@@ -85,7 +85,7 @@ useSeoMeta({
           <strong>«&nbsp;{{ c.dominant.expression }}&nbsp;»</strong>, {{ part(c.partDominant) }} des emplois de la famille.</p>
         <p v-else-if="c.dominant">Aucune année n'atteint {{ data.seuil_famille }} emplois&nbsp;: pas de parts. Terme le plus
           employé&nbsp;: <strong>«&nbsp;{{ c.dominant.expression }}&nbsp;»</strong>.</p>
-        <p class="source">{{ n(c.f.emploi) }} emplois depuis juin 2017, {{ c.f.termes.length }} termes, dont
+        <p class="source">{{ n(c.f.emploi) }} emplois depuis 2010, {{ c.f.termes.length }} termes, dont
           {{ n(c.f.gouvernement) }} emplois par un membre du Gouvernement.</p>
         <template v-if="c.annees.length > 1">
           <svg class="courbe" :viewBox="`0 0 ${c.L} ${c.H}`" role="img" preserveAspectRatio="none"
@@ -99,7 +99,7 @@ useSeoMeta({
         </template>
       </li>
     </ul>
-    <p class="source">2017 et l'année en cours sont incomplètes. Couleurs attribuées dans l'ordre des termes de chaque
+    <p class="source">L'année en cours est incomplète. Couleurs attribuées dans l'ordre des termes de chaque
       famille, sans rapport avec les partis.</p>
 
     <PiedListes :contexte="data" />

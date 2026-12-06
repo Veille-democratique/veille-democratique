@@ -57,8 +57,8 @@ const occurrencesTotal = computed(() => data.value ? CLASSES.reduce((t, c) => t 
 useSeoMeta({
   title: () => senat.value ? 'Hors de la communauté politique (Sénat)' : 'Hors de la communauté politique',
   description: () => senat.value
-    ? "Expressions qui présentent un adversaire comme étranger ou hostile à la nation ou à la République (« anti-France », « ennemis de l'intérieur », « parti de l'étranger »…), dans les débats du Sénat depuis 2017."
-    : "Expressions qui présentent un adversaire comme étranger ou hostile à la nation ou à la République (« anti-France », « ennemis de l'intérieur », « parti de l'étranger »…), dans les débats de l'Assemblée nationale depuis 2017.",
+    ? "Expressions qui présentent un adversaire comme étranger ou hostile à la nation ou à la République (« anti-France », « ennemis de l'intérieur », « parti de l'étranger »…), dans les débats du Sénat depuis 2010."
+    : "Expressions qui présentent un adversaire comme étranger ou hostile à la nation ou à la République (« anti-France », « ennemis de l'intérieur », « parti de l'étranger »…), dans les débats de l'Assemblée nationale depuis 2010.",
 })
 </script>
 
@@ -66,7 +66,7 @@ useSeoMeta({
   <div v-if="data">
     <FilAriane page="Hors de la communauté politique" />
     <EnTeteListe titre="Hors de la communauté politique" :date="data.import">
-      Depuis juin 2017, les expressions qui présentent un adversaire comme étranger ou hostile à la nation ou à la
+      Depuis 2010, les expressions qui présentent un adversaire comme étranger ou hostile à la nation ou à la
       République («&nbsp;anti-France&nbsp;», «&nbsp;ennemis de l'intérieur&nbsp;», «&nbsp;parti de
       l'étranger&nbsp;»…) ont été employées <strong>{{ data.emploi.toLocaleString('fr-FR') }}</strong> fois dans
       {{ t.hemicycle }}, dont {{ data.gouvernement }} par un membre du Gouvernement, et mises à distance
@@ -98,7 +98,7 @@ useSeoMeta({
     <GraphiqueBarres :titre="senat ? 'Emplois de la liste pour un million de mots prononcés en séance au Sénat, par année' : 'Emplois de la liste pour un million de mots prononcés en séance, par année et par législature'"
       toutes-etiquettes :decimales="1" :categories="listeAnnees.map(String)" :series="seriesTaux" :sans-legende="senat" />
     <p v-if="senat" class="source">Une barre par année. Le taux est calculé sur les mots prononcés en séance au Sénat,
-      jamais additionné à celui de l'Assemblée. 2017 commence le 21 juin et {{ listeAnnees.at(-1) }} est en
+      jamais additionné à celui de l'Assemblée. {{ listeAnnees.at(-1) }} est en
       cours&nbsp;: le taux reste comparable, le compte non.</p>
     <p v-else class="source">Une barre par année, une couleur par législature. Le taux est calculé sur les mots de toute
       l'année&nbsp;: en {{ doubles.join(' et ') }}, années de changement de législature, les deux blocs s'additionnent au
@@ -114,7 +114,7 @@ useSeoMeta({
         <tr v-for="a in annees" :key="`${a.annee}-${a.legislature}`">
           <td>{{ a.annee }}</td><td v-if="!senat">{{ a.legislature }}e</td><td class="nombre">{{ a.emploi }}</td>
           <td class="nombre">{{ taux(parMillion(a.emploi, a.annee)) }}</td><td class="nombre">{{ a.groupes }}</td>
-          <td class="nombre">{{ a.gouvernement }}</td><td v-if="!senat" class="nombre">{{ a.interruptions }}</td>
+          <td class="nombre">{{ a.gouvernement }}</td><td v-if="!senat" class="nombre">{{ a.annee < 2017 ? '–' : a.interruptions }}</td>
           <td class="nombre">{{ a.mise_a_distance }}</td><td class="nombre">{{ taux(parMillion(a.mise_a_distance, a.annee)) }}</td>
         </tr>
       </tbody>
@@ -126,13 +126,13 @@ useSeoMeta({
     <p v-if="senat" class="source">Groupes&nbsp;: nombre de groupes politiques dont au moins un sénateur a employé une
       expression de la liste dans l'année&nbsp;; un groupe renommé compte comme le groupe qu'il suit.
       Gouvernement&nbsp;: nombre d'emplois par un membre du Gouvernement. Taux&nbsp;: pour un million de mots prononcés
-      au Sénat dans toute l'année. 2017 et l'année en cours sont incomplètes&nbsp;: le taux reste comparable, le compte
+      au Sénat dans toute l'année. L'année en cours est incomplète&nbsp;: le taux reste comparable, le compte
       non.</p>
     <p v-else class="source">Groupes&nbsp;: nombre de groupes politiques dont au moins un député a employé une expression de
       la liste dans l'année (groupes nommés&nbsp;: tableau par groupe ci-dessous)&nbsp;; un groupe renommé compte comme le groupe qu'il suit, et les années de
       changement de législature sont données en deux lignes. Gouvernement&nbsp;: nombre d'emplois par un membre du
       Gouvernement. Taux&nbsp;: pour un million de mots prononcés dans toute l'année, comme le graphique&nbsp;; les deux
-      lignes d'une année de changement de législature s'additionnent. 2017 et l'année en cours sont incomplètes&nbsp;: le
+      lignes d'une année de changement de législature s'additionnent. L'année en cours est incomplète&nbsp;: le
       taux reste comparable, le compte non.</p>
 
     <EmploisParGroupe v-if="!senat && data.par_groupe" :lignes="data.par_groupe" titre="Hors de la communauté politique, emplois par groupe" />

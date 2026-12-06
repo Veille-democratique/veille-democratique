@@ -149,7 +149,7 @@ function choisirSegment(serie: string) {
       <p v-if="comptes.emploi" class="invite">Cliquez sur la barre «&nbsp;emploi&nbsp;» ou sur
         <NuxtLink :to="versDetail">détail des emplois</NuxtLink> pour voir les emplois par
         {{ senat ? 'année' : 'législature' }} et par orateur.</p>
-      <GraphiqueBarres :titre="`${sujet} : occurrences par classe, depuis juin 2017`" :cliquable="!!comptes.emploi"
+      <GraphiqueBarres :titre="`${sujet} : occurrences par classe, depuis 2010`" :cliquable="!!comptes.emploi"
         sans-legende toutes-etiquettes @choisir="choisir"
         :categories="niveau1.map(x => x.nom)" :series="[{ nom: 'Occurrences', valeurs: niveau1.map(x => x.n), couleur: 'principale' }]" />
       <p class="source"><template v-if="nulles.length">Classes nulles non affichées (aucune occurrence
@@ -165,8 +165,9 @@ function choisirSegment(serie: string) {
         :categories="parLegislature.map(l => nomLeg(l.legislature))" :series="series" />
       <p class="source"><template v-for="(o, i) in absents" :key="o.cle">{{ i ? ' ' : '' }}Aucun emploi par
         {{ o.aucun }}.</template> Les interruptions sont comptées à part des interventions des députés&nbsp;; les
-        autres orateurs sont les personnes qui ne sont ni députés ni membres du Gouvernement. La 15e législature a duré
-        cinq ans, la 16e deux ans, la 17e est en cours.</p>
+        autres orateurs sont les personnes qui ne sont ni députés ni membres du Gouvernement. Avant juin 2017 (13e et
+        14e législatures), les comptes rendus ne marquent pas les interruptions&nbsp;: elles sont comptées avec les
+        députés. La 13e législature est lue à partir du 1er janvier 2010&nbsp;; la 17e est en cours.</p>
       <ActionsGraphique :parent="versNiveau1" :tableau="tableau" :methode="methode"
         :descendre="parAnnee ? versToutesAnnees : undefined" descendre-libelle="Voir les emplois par année, toutes législatures" />
     </template>
@@ -183,10 +184,10 @@ function choisirSegment(serie: string) {
         :categories="annees.map(a => String(a.annee))" :series="series" />
       <p class="source"><template v-for="(o, i) in absents" :key="o.cle">{{ i ? ' ' : '' }}Aucun emploi par
         {{ o.aucun }}.</template> <template v-if="senat">Le Sénat ne marque pas les interruptions&nbsp;: elles sont
-        comptées avec les {{ t.parlementaires }}. 2017 commence le 21 juin, l'année en cours est incomplète.</template><template v-else-if="toutesAnnees"><template v-if="anneesDoubles.length">{{ anneesDoubles.length > 1
+        comptées avec les {{ t.parlementaires }}. L'année en cours est incomplète.</template><template v-else-if="toutesAnnees"><template v-if="anneesDoubles.length">{{ anneesDoubles.length > 1
         ? `Les années ${enumerer(anneesDoubles)} réunissent` : `L'année ${anneesDoubles[0]} réunit` }} deux législatures.
-        </template>La première année (depuis juin 2017) et l'année en cours sont
-        incomplètes.</template><template v-else>La première et la dernière année d'une législature sont incomplètes.</template></p>
+        </template>Avant juin 2017, les comptes rendus ne marquent pas les interruptions&nbsp;: elles sont comptées
+        avec les députés. L'année en cours est incomplète.</template><template v-else>La première et la dernière année d'une législature sont incomplètes.</template></p>
       <ActionsGraphique :parent="versParent" :tableau="tableau" :methode="methode" />
       <div v-if="anneeFiltre && anneesTableau.length < annees.length" class="filtres-actifs" role="group" aria-label="Filtre du tableau">
         <span>Filtre&nbsp;:</span>

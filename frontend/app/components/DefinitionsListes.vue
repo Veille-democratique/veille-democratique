@@ -14,9 +14,9 @@ const INDICATEURS: { code: string; ancien: string; intitule: string; texte: stri
     code: 'd1', ancien: 'L1',
     intitule: "trajectoire d'une expression (premier emploi)",
     texte: "Le premier emploi et le premier emploi par un membre du Gouvernement, avec la date, l'orateur et le lien "
-      + 'vers le compte rendu. Le corpus commence en juin 2017 : une date n\'est donnée qu\'à partir du 1er janvier 2018 '
+      + 'vers le compte rendu. Le corpus commence en janvier 2010 : une date n\'est donnée qu\'à partir du 1er janvier 2011 '
       + '(avant, c\'est le début des données, pas l\'apparition du mot : « \u00a0dès le début du corpus\u00a0 »). C\'est le premier '
-      + 'emploi depuis juin 2017, jamais une « \u00a0première fois\u00a0 ». Chaque date publiée a été relue une seconde fois par une IA.',
+      + 'emploi depuis 2010, jamais une « \u00a0première fois\u00a0 ». Chaque date publiée a été relue une seconde fois par une IA.',
   },
   { code: 'd2', ancien: 'L3', intitule: 'emplois comptés', texte: "Le nombre d'emplois, et pour un million de mots prononcés en séance." },
   {

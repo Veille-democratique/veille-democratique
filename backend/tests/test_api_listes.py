@@ -12,6 +12,7 @@ from django.utils import timezone
 from donnees.models import GroupePolitique, Legislature
 from listes import calculs
 from listes.importation import ErreurImport, importer
+from listes.models import Seance
 from tests.test_listes import _cl, _importer, _occ, fichiers  # noqa: F401  (fixture)
 
 
@@ -70,21 +71,24 @@ def test_l7_extraits_et_correction(fichiers, client):
         assert client.get(f"/api/listes/extraits?{q}").status_code == 404
 
 
-def test_premier_emploi_avant_2018_sans_date(fichiers, client):
-    Legislature.objects.create(numero=15, date_debut=dt.date(2017, 6, 21), date_fin=dt.date(2022, 6, 21))
+def test_premier_emploi_avant_2011_sans_date(fichiers, client):
+    # Corpus depuis le 01/01/2010 (06/12/2026) : séance de la 13e législature lue dans les pages HTML de l'Assemblée
+    Legislature.objects.create(numero=13, date_debut=dt.date(2007, 6, 20), date_fin=dt.date(2012, 6, 19))
+    url = "https://www.assemblee-nationale.fr/13/cri/2009-2010/20100120.asp"
     o = _occ(
-        "CRSANR5L15S2017O1N1-1-10",
+        "CRI13-2009-2010-20100120-ANCR201000000027-00163-10",
         ["I7 disqualifier les arbitres"],
         ["gouvernement des juges"],
-        jour="2017-07-04",
+        jour="2010-02-03",
     )
-    o["legislature"] = "15"
+    o.update(legislature="13", seance="CRI13-2009-2010-20100120", url=f"{url}#ANCR201000000027-00163")
     _ajouter(fichiers, [o])
     _importer(fichiers)
     e = client.get("/api/listes/expressions/gouvernement-des-juges").json()
     assert e["premier_emploi"] == {"date_donnee": False}  # « dès le début du corpus »
     assert e["premier_emploi_gouvernement"] is None
     assert e["par_annee"] is None  # L7 : par législature seulement
+    assert Seance.objects.get(uid="CRI13-2009-2010-20100120").url_compte_rendu == url
 
 
 def test_suite_des_groupes_renommes(fichiers):

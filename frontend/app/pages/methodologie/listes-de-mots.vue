@@ -58,11 +58,13 @@ useSeoMeta({
     <h2 id="corpus">Ce qui est compté</h2>
     <ul>
       <li><strong>Corpus</strong>&nbsp;: comptes rendus intégraux de la séance publique de l'Assemblée nationale
-        (format «&nbsp;syceron&nbsp;», data.assemblee-nationale.fr), 15e, 16e et 17e législatures, depuis juin 2017.
-        Seules des sources officielles en données ouvertes servent au comptage&nbsp;; la presse n'est jamais une
-        source de comptage.</li>
+        depuis le 1er janvier 2010&nbsp;: en données ouvertes (format «&nbsp;syceron&nbsp;», data.assemblee-nationale.fr)
+        pour les 15e, 16e et 17e législatures, depuis juin 2017&nbsp;; avant, pour la fin de la 13e et toute la 14e
+        législature, les pages des comptes rendus publiées sur assemblee-nationale.fr, téléchargées une fois et lues
+        avec les mêmes règles (<a href="#comparabilite">ce qui change entre les deux formats</a>). Seules des
+        sources officielles servent au comptage&nbsp;; la presse n'est jamais une source de comptage.</li>
       <li><strong>Sénat</strong>&nbsp;: comptes rendus intégraux de la séance publique du Sénat (data.senat.fr), depuis
-        le 21 juin 2017, comptés avec les mêmes listes, les mêmes consignes et le même modèle. <a href="#chambres">Les
+        le 1er janvier 2010, comptés avec les mêmes listes, les mêmes consignes et le même modèle. <a href="#chambres">Les
         chiffres des deux chambres sont séparés</a>.</li>
       <li><strong>Occurrence</strong>&nbsp;: une correspondance d'une expression, ou de l'une de ses variantes, dans un
         paragraphe du compte rendu. Deux emplois dans le même paragraphe font deux occurrences. Les interruptions sont
@@ -83,12 +85,32 @@ useSeoMeta({
       <li>Le Sénat se lit <strong>par année</strong>&nbsp;: il est renouvelé par moitié tous les trois ans, sans
         législature comparable à celles de l'Assemblée.</li>
       <li>Le Sénat ne marque pas les <strong>interruptions</strong> dans ses comptes rendus&nbsp;: une interjection
-        depuis les bancs y est comptée avec les sénateurs.</li>
+        depuis les bancs y est comptée avec les sénateurs. Il en va de même à l'Assemblée avant juin 2017 (pages des
+        13e et 14e législatures)&nbsp;: une interjection y est comptée avec les députés.</li>
       <li>Le compte rendu du Sénat ne donne pas le groupe de l'orateur&nbsp;: il est lu par son identifiant dans la
         base des sénateurs, avec le nom du groupe à la date de la séance.</li>
       <li>La fiabilité du classement a été mesurée sur des extraits de l'Assemblée. Au Sénat comme à l'Assemblée,
         toutes les occurrences de «&nbsp;Disqualifier les arbitres&nbsp;» et tous les emplois de «&nbsp;Hors de la
         communauté politique&nbsp;» sont relus une seconde fois.</li>
+    </ul>
+
+    <h3 id="comparabilite">De 2010 à juin 2017&nbsp;: les pages de l'Assemblée</h3>
+    <p>L'Assemblée ne publie ses comptes rendus en données ouvertes que depuis juin 2017. Pour la fin de la 13e
+      législature et la 14e, le site lit les pages publiées sur assemblee-nationale.fr (1&nbsp;942 séances,
+      téléchargées une fois). L'orateur y est lu de la même façon&nbsp;: le nom en gras porte le lien vers la fiche du
+      député, dont le numéro est celui des données de l'Assemblée, et son groupe est lu à la date de la séance dans
+      le même référentiel. La qualité (ministre, rapporteur…) suit le nom.</p>
+    <ul>
+      <li><strong>Contrôles</strong>&nbsp;: de part et d'autre de juin 2017, le volume de parole par séance (de 30&nbsp;000
+        à 34&nbsp;000 mots) et la fréquence des réactions de la salle (de 10 à 19 pour 10&nbsp;000 mots) restent du même
+        ordre&nbsp;; le changement de format ne crée pas de rupture visible dans les dénominateurs des taux.</li>
+      <li><strong>Fiabilité du classement</strong> sur la langue de ces années&nbsp;: 100 passages de 2010 à juin 2017 (50
+        de l'Assemblée, 50 du Sénat), tirés au sort (graine 20261206) et classés à la main avant le modèle&nbsp;: 94
+        accords sur 100, au-dessus du seuil de 90&nbsp;%.</li>
+      <li><strong>Limites</strong>&nbsp;: ces pages ne marquent pas les interruptions (comptées avec les députés)&nbsp;;
+        dans les mises en page de 2010 à 2013, «&nbsp;M. le président&nbsp;» n'a pas de lien vers sa fiche et il est
+        rattaché au député nommé en tête de la présidence de séance (huit pages n'en donnent pas&nbsp;: environ 1&nbsp;000
+        paragraphes de présidence y restent sans député rattaché).</li>
     </ul>
 
     <h3 id="plancher">Un plancher, pas un reflet du débat public</h3>
@@ -129,7 +151,7 @@ useSeoMeta({
       d'indécis est publié. Les codes commencent par D (débats)&nbsp;: en majuscule
       quand l'indicateur a sa page, en minuscule quand il sert dans les autres pages.</p>
     <DefinitionsListes forme="liste" />
-    <p class="source">Ces règles de présentation (dates après 2018, comptes par législature pour D2, années pour D1 et
+    <p class="source">Ces règles de présentation (dates données à partir de 2011, et de 2018 avant l'ajout des années 2010 à 2017, comptes par législature pour D2, années pour D1 et
       D3) ont été fixées après avoir vu les effectifs, et non les tendances&nbsp;; c'est écrit dans les
       définitions publiées, avec leur date.</p>
 
@@ -385,7 +407,7 @@ useSeoMeta({
         </tr>
       </tbody>
     </TableauDefilant>
-    <p class="source">2017 et l'année en cours sont incomplètes&nbsp;: le taux reste comparable, le compte non.</p>
+    <p class="source">L'année en cours est incomplète&nbsp;: le taux reste comparable, le compte non.</p>
     <TableauDefilant v-if="temoinsSenat?.temoins.length" libelle="Volume de parole et mots témoins, Sénat">
       <caption>Sénat&nbsp;: volume de parole en séance et fréquence des trois mots témoins, par année</caption>
       <thead>
@@ -404,7 +426,7 @@ useSeoMeta({
       </tbody>
     </TableauDefilant>
     <p v-if="temoinsSenat?.temoins.length" class="source">Sénat&nbsp;: mots prononcés dans les comptes rendus du Sénat,
-      depuis le 21 juin 2017&nbsp;; taux à comparer d'une année à l'autre dans la même chambre, pas avec l'Assemblée.</p>
+      depuis le 1er janvier 2010&nbsp;; taux à comparer d'une année à l'autre dans la même chambre, pas avec l'Assemblée.</p>
 
     <h2 id="production">Comment ces chiffres sont produits</h2>
     <ol>
@@ -431,7 +453,8 @@ useSeoMeta({
     <h2 id="sources">Sources</h2>
     <ul>
       <li>Assemblée nationale — comptes rendus intégraux de la séance publique et référentiel des acteurs, mandats et
-        organes (data.assemblee-nationale.fr), Licence ouverte.</li>
+        organes (data.assemblee-nationale.fr), Licence ouverte&nbsp;; de 2010 à juin 2017, pages des comptes rendus
+        publiées sur assemblee-nationale.fr.</li>
       <li>Sénat — comptes rendus intégraux de la séance publique, appartenances des sénateurs aux groupes et base des
         sénateurs (data.senat.fr), Licence ouverte.</li>
       <li>Classement&nbsp;: {{ consignes?.modele }}, modèle de langue d'Anthropic, consignes publiées ci-dessus.</li>

@@ -32,7 +32,7 @@ const somme = (k: 'emploi' | 'gouvernement' | 'mise_a_distance' | 'expressions')
 
 useSeoMeta({
   title: () => senat.value ? `${entree.libelle} (Sénat)` : entree.libelle,
-  description: "Expressions qui disqualifient les arbitres ou placent un adversaire hors de la communauté politique, cadres de la guerre et de l'exception appliqués à la vie civile, et familles de termes concurrents, comptées dans les débats de l'Assemblée nationale et du Sénat depuis 2017.",
+  description: "Expressions qui disqualifient les arbitres ou placent un adversaire hors de la communauté politique, cadres de la guerre et de l'exception appliqués à la vie civile, et familles de termes concurrents, comptées dans les débats de l'Assemblée nationale et du Sénat depuis 2010.",
 })
 </script>
 
@@ -41,7 +41,7 @@ useSeoMeta({
     <FilAriane />
     <h1>{{ entree.libelle }}</h1>
     <p class="chapo">{{ entree.question }} Certaines expressions sont comptées dans les comptes rendus de la séance publique de l'Assemblée
-      nationale et du Sénat, depuis juin 2017&nbsp;: quand elles apparaissent, qui les emploie, et quand elles
+      nationale et du Sénat, depuis 2010&nbsp;: quand elles apparaissent, qui les emploie, et quand elles
       atteignent le banc du Gouvernement. Chaque chambre est comptée à part.</p>
     <SelecteurChambre />
     <p class="avertissement" role="note"><strong>Partie moins factuelle que le reste du site.</strong> Le choix des
@@ -61,7 +61,7 @@ useSeoMeta({
           chaque terme et ses emplois pour un million de mots sont donnés par année.</p>
         <p><strong>{{ n(somme('emploi')) }}</strong> emplois, dont {{ n(somme('gouvernement')) }} par un membre du
           Gouvernement&nbsp;; {{ n(somme('mise_a_distance')) }} mises à distance ({{ somme('expressions') }} termes dans
-          {{ familles.length }} familles, depuis juin 2017, {{ senat ? 'au Sénat' : "à l'Assemblée nationale" }}).</p>
+          {{ familles.length }} familles, depuis 2010, {{ senat ? 'au Sénat' : "à l'Assemblée nationale" }}).</p>
         <p class="source">{{ familles.map(nomFamille).join(' · ') }}</p>
       </section>
     </div>
@@ -73,7 +73,7 @@ useSeoMeta({
         <p v-if="DESCRIPTIONS[l.adresse]">{{ DESCRIPTIONS[l.adresse] }}</p>
         <p><strong>{{ n(l.emploi) }}</strong> {{ pl(l.emploi, 'emploi') }}, dont {{ l.gouvernement ? n(l.gouvernement) : 'aucun' }} par un membre du
           Gouvernement&nbsp;; {{ n(l.mise_a_distance) }} {{ pl(l.mise_a_distance, 'mise', 'mises') }} à distance
-          ({{ l.expressions }} {{ l.code === 'L9' ? 'cadres' : 'expressions' }}, depuis juin 2017, {{ senat ? 'au Sénat' : "à l'Assemblée nationale" }}).</p>
+          ({{ l.expressions }} {{ l.code === 'L9' ? 'cadres' : 'expressions' }}, depuis 2010, {{ senat ? 'au Sénat' : "à l'Assemblée nationale" }}).</p>
       </section>
     </div>
 

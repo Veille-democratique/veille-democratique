@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// L1 : premier emploi depuis juin 2017 ; avant le 01/01/2018, ni date ni orateur (« dès le début du corpus »).
+// L1 : premier emploi depuis 2010 ; avant le 01/01/2011, ni date ni orateur (« dès le début du corpus »).
 import type { PremierEmploi } from '~/utils/listes'
 
 defineProps<{ p: PremierEmploi; court?: boolean }>()

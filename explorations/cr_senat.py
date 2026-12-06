@@ -2,7 +2,7 @@
 
 Usage :
   python3 -I explorations/cr_senat.py extraire <cri.zip> <ODSEN_HISTOGROUPES.csv> <export_sens.zip> <occurrences-senat.jsonl>
-      Lit les jours de séance depuis le 21/06/2017 (début de la période de l'Assemblée) et écrit une ligne JSON par
+      Lit les jours de séance depuis le 01/01/2010 (jusqu'au 06/12/2026 : depuis le 21/06/2017) et écrit une ligne JSON par
       occurrence, au même format que cr_listes.py (champ « chambre » en plus, « legislature » vide : le Sénat ne
       suit pas les législatures). Mêmes motifs (registre public), même règle pour deux expressions qui commencent
       au même endroit.
@@ -28,7 +28,7 @@ import zipfile
 from html.parser import HTMLParser
 from pathlib import Path
 
-DEBUT = "2017-06-21"
+DEBUT = "2010-01-01"  # débats depuis 2010, décision du porteur du 06/12/2026 (docs/jalon5/etude-frise-et-2010.md)
 CONTEXTE = 400  # comme cr_listes.py
 MOT = re.compile(r"\w+")
 TEMOINS = {
@@ -159,6 +159,13 @@ def lire_groupes(chemin):
     return groupes
 
 
+# Libellés courts manifestement réécrits dans libgrppol (lue le 06/12/2026, débats depuis 2010) : le groupe
+# communiste du 01/10/2011 au 08/07/2015 s'appelle « Communiste républicain et citoyen » (CRC ; CRCE n'existe
+# que du 03/10/2017 au 02/10/2023), et le groupe socialiste du 11/01/2012 au 10/06/2015 « Groupe socialiste et
+# apparentés » (libellé long de la même ligne ; SOCR ne vient qu'en juillet 2015). Clé : (code, début de la ligne).
+CORRECTIONS_LIBELLES = {("CRC", "2011-10-01"): "CRC", ("SOC", "2012-01-11"): "SOC"}
+
+
 def lire_libelles(export):
     """{code : [(debut, fin, libellé court)]} depuis la table libgrppol du dump PostgreSQL (export_sens.zip)."""
     res = {}
@@ -176,6 +183,7 @@ def lire_libelles(export):
                 # libellé court ; s'il est long (« Communiste républicain et citoyen »), le libellé
                 # « Groupe CRC » sans « Groupe » (20 caractères au plus en base)
                 nom = c[4] if len(c[4]) <= 20 else c[5].removeprefix("Groupe ").removeprefix("du ")
+                nom = CORRECTIONS_LIBELLES.get((c[0], c[1][:10]), nom)
                 res.setdefault(c[0], []).append((c[1][:10], fin, nom[:20]))
     return res
 

@@ -20,7 +20,7 @@ const autres = computed(() => (data.value?.familles ?? []).filter(x => x.slug !=
 useSeoMeta({
   title: () => f.value ? `Famille «\u00a0${f.value.famille}\u00a0»${senat.value ? ' (Sénat)' : ''}` : 'Famille de termes',
   description: () => f.value
-    ? `Part de chaque terme de la famille «\u00a0${f.value.famille}\u00a0» (${f.value.termes.slice(0, 4).map(x => x.expression).join(', ')}…), par année, dans les débats ${t.value.de} depuis 2017.`
+    ? `Part de chaque terme de la famille «\u00a0${f.value.famille}\u00a0» (${f.value.termes.slice(0, 4).map(x => x.expression).join(', ')}…), par année, dans les débats ${t.value.de} depuis 2010.`
     : '',
 })
 </script>
@@ -32,7 +32,7 @@ useSeoMeta({
       <span aria-current="page">{{ titre(f) }}</span>
     </FilAriane>
     <EnTeteListe :titre="`Famille « ${f.famille} »`" :date="data.import">
-      Depuis juin 2017, les {{ f.termes.length }} termes de la famille ont été employés <strong>{{ n(f.emploi) }}</strong>
+      Depuis 2010, les {{ f.termes.length }} termes de la famille ont été employés <strong>{{ n(f.emploi) }}</strong>
       fois dans {{ t.hemicycle }}, dont {{ n(f.gouvernement) }} par un membre du Gouvernement, et mis à distance
       {{ n(f.mise_a_distance) }} fois.
       <template #avertissement>Classement automatisé, à vérifier&nbsp;: chaque passage est classé par un
@@ -45,7 +45,7 @@ useSeoMeta({
 
     <h2 id="parts">Part de chaque terme, par année</h2>
     <FamilleTermes :f="f" :seuil-famille="data.seuil_famille" :seuil-terme="data.seuil_terme" />
-    <p class="source">2017 et l'année en cours sont incomplètes.</p>
+    <p class="source">L'année en cours est incomplète.</p>
 
     <h2 id="classement">Fiabilité du classement</h2>
     <p>Occurrences classées par le modèle&nbsp;: {{ n(f.emploi) }} emplois, {{ n(f.mise_a_distance) }} mises à distance,

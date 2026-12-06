@@ -12,7 +12,7 @@ useSeoMeta({ title: 'Accueil', description: "Données sourcées et vérifiables 
   <div>
     <h1>{{ NOM_SITE }}</h1>
     <p class="chapo">Des données publiques, sourcées et vérifiables sur les décisions de l'Assemblée nationale et du
-      Conseil constitutionnel, et sur les mots des débats de l'Assemblée et du Sénat, depuis 2017 (depuis 2010 pour les censures). Chiffres à jour au {{ c.dateDonnees.value }}.</p>
+      Conseil constitutionnel, et sur les mots des débats de l'Assemblée et du Sénat. Chaque indicateur donne sa période&nbsp;: depuis 1958 pour le 49.3, depuis 2010 pour les débats. Chiffres à jour au {{ c.dateDonnees.value }}.</p>
     <p class="vers-synthese">
       <NuxtLink :to="entree('S').chemin"><strong>{{ entree('S').libelle }}&nbsp;:</strong> {{ entree('S').question }}</NuxtLink>
       Ce site mesure l'usage que le pouvoir fait de certaines procédures (49.3, ordonnances, régimes d'exception,
@@ -40,7 +40,7 @@ useSeoMeta({ title: 'Accueil', description: "Données sourcées et vérifiables 
         <Pictogramme nom="mots" />
         <h2>{{ entree('D').libelle }}</h2>
         <p class="question">{{ entree('D').question }}</p>
-        <p>Des expressions comptées dans les débats depuis 2017. Partie moins factuelle&nbsp;: passages classés par
+        <p>Des expressions comptées dans les débats depuis 2010. Partie moins factuelle&nbsp;: passages classés par
           une intelligence artificielle, à vérifier.</p>
       </NuxtLink>
       <NuxtLink :to="entree('T').chemin" class="carte">

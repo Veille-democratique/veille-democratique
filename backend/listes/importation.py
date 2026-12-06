@@ -223,9 +223,10 @@ def importer(
                 chambre=SENAT if senat else "an",
                 legislature=None if senat else legs[o["legislature"]],
                 jour=dt.date.fromisoformat(o["jour"]),
-                # Sénat : page du jour de séance, sans l'ancre du paragraphe (lue dans l'identifiant)
+                # Sénat, et Assemblée avant juin 2017 (pages HTML, cr_an_html.py) : page de la séance, sans
+                # l'ancre du paragraphe
                 url_compte_rendu=o["url"].split("#")[0]
-                if senat
+                if senat or o.get("url")
                 else URL_SEANCE.format(leg=o["legislature"], uid=o["seance"]),
             )
         gardees.append((o, actives))

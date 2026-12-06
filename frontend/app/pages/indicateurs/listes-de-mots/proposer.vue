@@ -66,7 +66,7 @@ useSeoMeta({
         puisqu'aucune adresse n'est demandée.</li>
       <li>Un mot <strong>jamais employé</strong> en séance entre dans la <strong>liste d'attente</strong>, avec la liste
         visée. Il passe dans cette liste à son premier emploi, à la date de cette séance&nbsp;: son passé valant
-        zéro, il est alors compté comme les autres, depuis 2017.</li>
+        zéro, il est alors compté comme les autres, depuis 2010.</li>
       <li>Un mot <strong>déjà employé</strong> peut être inscrit directement dans une liste&nbsp;; ses emplois
         passés sont alors donnés comme rétrospective.</li>
       <li>Un mot <strong>déjà au registre</strong> est signalé dès l'envoi, avec sa fiche&nbsp;; la proposition est

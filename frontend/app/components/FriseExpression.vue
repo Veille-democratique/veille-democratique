@@ -43,7 +43,7 @@ onBeforeUnmount(() => observateur?.disconnect())
 const option = computed(() => {
   const palette = couleursDonnees(theme.value)
   const douce = style.value.axe.axisLabel.color
-  const premiere = props.annees[0]?.annee ?? 2017
+  const premiere = props.annees[0]?.annee ?? 2010
   const derniere = props.annees.at(-1)?.annee ?? premiere
   const serie = (nom: string, cle: 'assemblee' | 'senat', decalage: number, couleur: string) => ({
     type: 'bar', name: nom, barWidth: '30%', barMaxWidth: 18,
@@ -92,8 +92,10 @@ const option = computed(() => {
       data: tries.map((r, i) => ({ xAxis: position(r.jour), name: places[i]!.texte,
         label: { position: 'end', color: douce, formatter: '{b}', distance: [0, 4 + 16 * niveaux[i]!],
           align: places[i]!.align } })) } }),
+    // téléphone : année abrégée, une sur deux au-delà de dix années (sinon les étiquettes se touchent)
     media: [{ query: { maxWidth: 480 }, option: { xAxis: { axisLabel: {
-      formatter: (v: number) => (v % 1 === 0.5 ? `’${String(Math.floor(v)).slice(2)}` : '') } } } }],
+      formatter: (v: number) => (v % 1 === 0.5 && (derniere - premiere < 10 || (Math.floor(v) - premiere) % 2 === 0)
+        ? `’${String(Math.floor(v)).slice(2)}` : '') } } } }],
     animation: animations,
     animationDuration: 500,
   }

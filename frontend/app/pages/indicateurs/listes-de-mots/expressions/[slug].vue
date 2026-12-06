@@ -59,11 +59,11 @@ const reperesFrise = computed(() => {
   date(x.premier_emploi_gouvernement_assemblee, 'Gouvernement (Assemblée)', "premier emploi par un membre du Gouvernement à l'Assemblée", 3)
   date(x.premier_emploi_gouvernement_senat, 'Gouvernement (Sénat)', 'premier emploi par un membre du Gouvernement au Sénat', 4)
   const jo = x.premier_titre_jo
-  if (jo && jo.date_publication >= `${x.annees[0]?.annee ?? 2017}-01-01`)
+  if (jo && jo.date_publication >= `${x.annees[0]?.annee ?? 2010}-01-01`)
     r.push({ jour: jo.date_publication, court: 'Journal officiel', libelle: 'premier titre au Journal officiel', numero: 5 })
   return r
 })
-const debutFrise = computed(() => frise.value?.annees[0]?.annee ?? 2017)
+const debutFrise = computed(() => frise.value?.annees[0]?.annee ?? 2010)
 const finFrise = computed(() => frise.value?.annees.at(-1)?.annee ?? 2026)
 const avantFrise = computed(() => {
   const jo = frise.value?.premier_titre_jo
@@ -83,7 +83,7 @@ const listePage = (l: Fiche['listes'][number]) => lien(`/indicateurs/listes-de-m
 
 useSeoMeta({
   title: () => `« ${f.value?.expression ?? ''} »${senat.value ? ' (Sénat)' : ''} — Listes de mots`,
-  description: () => `Emplois de l'expression « ${f.value?.expression ?? ''} » dans les débats ${t.value.de} depuis 2017 : premier emploi, comptes par ${senat.value ? 'année' : 'législature'} et extraits classés.`,
+  description: () => `Emplois de l'expression « ${f.value?.expression ?? ''} » dans les débats ${t.value.de} depuis 2010 : premier emploi, comptes par ${senat.value ? 'année' : 'législature'} et extraits classés.`,
 })
 </script>
 
@@ -94,7 +94,7 @@ useSeoMeta({
       › {{ f.expression }}
     </FilAriane>
     <EnTeteListe :titre="`«\u00a0${f.expression}\u00a0»`" :date="f.import">
-      Depuis juin 2017, <strong>{{ f.emploi.toLocaleString('fr-FR') }}</strong> {{ pl(f.emploi, 'emploi') }}
+      Depuis 2010, <strong>{{ f.emploi.toLocaleString('fr-FR') }}</strong> {{ pl(f.emploi, 'emploi') }}
       dans les débats en séance publique {{ t.de }}, dont {{ f.gouvernement }} par un membre du Gouvernement, et
       {{ f.mise_a_distance.toLocaleString('fr-FR') }} {{ pl(f.mise_a_distance, 'mise', 'mises') }} à distance.
       <template #avertissement>Classement automatisé, à vérifier&nbsp;: chaque extrait est classé par un modèle
@@ -107,10 +107,10 @@ useSeoMeta({
       <section aria-labelledby="l1">
         <h2 id="l1">Trajectoire</h2>
         <dl>
-          <dt>Premier emploi depuis juin 2017</dt><dd><PremierEmploi :p="f.premier_emploi" /></dd>
+          <dt>Premier emploi depuis 2010</dt><dd><PremierEmploi :p="f.premier_emploi" /></dd>
           <dt>Premier emploi par un membre du Gouvernement</dt><dd><PremierEmploi :p="f.premier_emploi_gouvernement" /></dd>
         </dl>
-        <p class="source">Le corpus commence en juin 2017&nbsp;: avant le 1er janvier 2018, la date n'est pas donnée.</p>
+        <p class="source">Le corpus commence en janvier 2010&nbsp;: avant le 1er janvier 2011, la date n'est pas donnée.</p>
       </section>
       <GraphiqueClasses :sujet="`«\u00a0${f.expression}\u00a0»`" :comptes="f" :par-legislature="f.par_legislature"
         :par-annee="f.par_annee"
@@ -134,7 +134,7 @@ useSeoMeta({
     <section v-if="frise" aria-labelledby="frise">
       <h2 id="frise">Au fil du temps</h2>
       <p>Emplois de «&nbsp;{{ f.expression }}&nbsp;» par année, à l'Assemblée nationale et au Sénat (jamais
-        additionnés), et repères datés. Le corpus commence en juin&nbsp;{{ debutFrise }}&nbsp;; {{ finFrise }} est
+        additionnés), et repères datés. Le corpus commence en janvier&nbsp;{{ debutFrise }}&nbsp;; {{ finFrise }} est
         en cours.</p>
       <FriseExpression :titre="`Emplois de «\u00a0${f.expression}\u00a0» par année et par chambre`"
         :annees="frise.annees" :reperes="reperesFrise" />
@@ -153,7 +153,7 @@ useSeoMeta({
         <dd v-else>aucun texte relevé depuis 1990 (<NuxtLink to="/indicateurs/listes-de-mots/journal-officiel">titres du Journal officiel</NuxtLink>)</dd>
       </dl>
       <p class="source"><template v-if="debutCorpus">«&nbsp;Dès le début du corpus&nbsp;»&nbsp;: l'expression est déjà
-        employée dans les premiers mois lus (avant le 1er janvier 2018)&nbsp;; ce n'est pas la date de son apparition,
+        employée dans les premiers mois lus (avant le 1er janvier 2011)&nbsp;; ce n'est pas la date de son apparition,
         et le graphique n'en trace pas de repère. </template>Le Journal officiel est lu par ses titres, pas par le corps des textes, et la DILA met parfois à jour le titre
         d'un texte ancien (<NuxtLink to="/indicateurs/listes-de-mots/journal-officiel#regle">limites</NuxtLink>).</p>
       <TableauDefilant libelle="Emplois par année et par chambre" class="etroit">
@@ -161,7 +161,7 @@ useSeoMeta({
         <thead><tr><th>Année</th><th class="nombre">Assemblée</th><th class="nombre">Sénat</th></tr></thead>
         <tbody>
           <tr v-for="a in frise.annees" :key="a.annee">
-            <td>{{ a.annee }}<template v-if="a.annee === debutFrise"> (depuis juin)</template><template v-else-if="a.annee === finFrise"> (en cours)</template></td>
+            <td>{{ a.annee }}<template v-if="a.annee === finFrise"> (en cours)</template></td>
             <td class="nombre">{{ nombreFr(a.assemblee) }}</td><td class="nombre">{{ nombreFr(a.senat) }}</td>
           </tr>
         </tbody>

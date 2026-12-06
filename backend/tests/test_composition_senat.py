@@ -62,7 +62,7 @@ def _dump(tmp_path):
                 # appartenance sans date de début, qui dure au-delà du mandat (fin 2020-10-01)
                 ["10", "SOC", "N", N, N, "1A"],
                 ["11", "NI", "A", "2017-10-02 00:00:00", N, "2B"],
-                ["12", "SOC", "N", N, "2010-01-01 00:00:00", "3C"],  # avant 2017 : non gardée
+                ["12", "SOC", "N", N, "2009-12-31 00:00:00", "3C"],  # finie avant 2010 : non gardée
             ],
         )
         + _copy(

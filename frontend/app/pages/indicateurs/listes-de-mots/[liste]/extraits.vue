@@ -62,7 +62,7 @@ useSeoMeta({
     <h1>Extraits&nbsp;: {{ nom }}</h1>
     <SelecteurChambre />
     <p class="reponse"><strong>{{ quoi }}</strong>{{ actifs.length ? ', avec les filtres ci-dessous' : '' }}, dans
-      {{ t.hemicycle }} depuis juin 2017, du plus ancien au plus récent.
+      {{ t.hemicycle }} depuis 2010, du plus ancien au plus récent.
       <template v-if="toutesClasses">Seuls les emplois sont comptés dans les chiffres de la liste&nbsp;; les autres
         classes sont montrées pour vérifier le classement.</template></p>
     <p class="avertissement" role="note">Classement automatisé, à vérifier&nbsp;: chaque extrait est classé par un modèle

@@ -63,7 +63,7 @@ const occurrencesTotal = computed(() => data.value ? CLASSES.reduce((t, c) => t 
 
 useSeoMeta({
   title: () => senat.value ? "Cadres de la guerre et de l'exception (Sénat)" : "Cadres de la guerre et de l'exception",
-  description: () => `Cadres de la guerre et de l'exception appliqués à la vie civile (« état d'urgence sociale », « réarmement démographique », « nous sommes en guerre », « union sacrée ») et nombre de domaines auxquels ils s'appliquent, dans les débats ${senat.value ? 'du Sénat' : "de l'Assemblée nationale"} depuis 2017.`,
+  description: () => `Cadres de la guerre et de l'exception appliqués à la vie civile (« état d'urgence sociale », « réarmement démographique », « nous sommes en guerre », « union sacrée ») et nombre de domaines auxquels ils s'appliquent, dans les débats ${senat.value ? 'du Sénat' : "de l'Assemblée nationale"} depuis 2010.`,
 })
 </script>
 
@@ -71,7 +71,7 @@ useSeoMeta({
   <div v-if="data">
     <FilAriane page="Cadres de la guerre et de l'exception" />
     <EnTeteListe titre="Cadres de la guerre et de l'exception" :date="data.import">
-      Depuis juin 2017, des cadres de la guerre ou de l'exception appliqués à la vie civile («&nbsp;état d'urgence
+      Depuis 2010, des cadres de la guerre ou de l'exception appliqués à la vie civile («&nbsp;état d'urgence
       sociale&nbsp;», «&nbsp;réarmement démographique&nbsp;», «&nbsp;nous sommes en guerre&nbsp;», «&nbsp;union
       sacrée&nbsp;») ont été employés <strong>{{ n(data.emploi) }}</strong> fois dans {{ t.hemicycle }}, dont
       {{ n(data.gouvernement) }} par un membre du Gouvernement, et mis à distance {{ n(data.mise_a_distance) }} fois.
@@ -102,7 +102,7 @@ useSeoMeta({
     <GraphiqueBarres :titre="senat ? 'Emplois de la liste pour un million de mots prononcés en séance au Sénat, par année' : 'Emplois de la liste pour un million de mots prononcés en séance, par année et par législature'"
       toutes-etiquettes :decimales="1" :categories="listeAnnees.map(String)" :series="seriesTaux" :sans-legende="senat" />
     <p v-if="senat" class="source">Une barre par année. Le taux est calculé sur les mots prononcés en séance au Sénat,
-      jamais additionné à celui de l'Assemblée. 2017 commence le 21 juin et {{ listeAnnees.at(-1) }} est en
+      jamais additionné à celui de l'Assemblée. {{ listeAnnees.at(-1) }} est en
       cours&nbsp;: le taux reste comparable, le compte non.</p>
     <p v-else class="source">Une barre par année, une couleur par législature. Le taux est calculé sur les mots de toute
       l'année&nbsp;: en {{ doubles.join(' et ') }}, années de changement de législature, les deux blocs s'additionnent au
@@ -118,7 +118,7 @@ useSeoMeta({
         <tr v-for="a in annees" :key="`${a.annee}-${a.legislature}`">
           <td>{{ a.annee }}</td><td v-if="!senat">{{ a.legislature }}e</td><td class="nombre">{{ a.emploi }}</td>
           <td class="nombre">{{ taux(parMillion(a.emploi, a.annee)) }}</td><td class="nombre">{{ a.groupes }}</td>
-          <td class="nombre">{{ a.gouvernement }}</td><td v-if="!senat" class="nombre">{{ a.interruptions }}</td>
+          <td class="nombre">{{ a.gouvernement }}</td><td v-if="!senat" class="nombre">{{ a.annee < 2017 ? '–' : a.interruptions }}</td>
           <td class="nombre">{{ a.mise_a_distance }}</td><td class="nombre">{{ taux(parMillion(a.mise_a_distance, a.annee)) }}</td>
         </tr>
       </tbody>
@@ -129,7 +129,7 @@ useSeoMeta({
     </TableauDefilant>
     <p class="source">Groupes&nbsp;: nombre de groupes politiques dont au moins un {{ senat ? 'sénateur' : 'député' }} a
       employé un cadre de la liste dans l'année{{ senat ? '' : " (groupes nommés : tableau par groupe ci-dessous)" }}. Gouvernement&nbsp;: nombre d'emplois par un membre du
-      Gouvernement. 2017 et l'année en cours sont incomplètes&nbsp;: le taux reste comparable, le compte non.</p>
+      Gouvernement. L'année en cours est incomplète&nbsp;: le taux reste comparable, le compte non.</p>
 
     <EmploisParGroupe v-if="!senat && data.par_groupe" :lignes="data.par_groupe" titre="Cadres de la guerre et de l'exception, emplois par groupe" />
 
@@ -173,10 +173,10 @@ useSeoMeta({
           <td>{{ a.annee }}</td><td class="nombre">{{ a.domaines }}</td><td class="nombre">{{ a.nouveaux }}</td>
         </tr>
       </tbody>
-      <tfoot v-if="parAnneeDomaines.length > 1"><tr><th scope="row">Depuis juin 2017</th>
+      <tfoot v-if="parAnneeDomaines.length > 1"><tr><th scope="row">Depuis 2010</th>
         <td class="nombre">{{ domaines.length }}</td><td class="nombre">—</td></tr></tfoot>
     </TableauDefilant>
-    <p class="source">Nouveau&nbsp;: domaine dont c'est le premier emploi depuis juin 2017 dans {{ t.hemicycle }}. Les
+    <p class="source">Nouveau&nbsp;: domaine dont c'est le premier emploi depuis 2010 dans {{ t.hemicycle }}. Les
       cadres ont été inscrits le 26 novembre 2026&nbsp;: les premiers emplois antérieurs sont retrouvés après coup.</p>
 
     <!-- Tableau de référence, replié (audit des pages Débats, 27/11/2026) -->
