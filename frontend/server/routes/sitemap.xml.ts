@@ -1,4 +1,5 @@
 // Sitemap : pages fixes et niveaux de drill-down (une URL par niveau).
+import { PARAMETRE_SENAT, vueSenat } from '#shared/utils/chambre'
 export default defineEventHandler(async (event) => {
   const base = urlSite(event)
   const chemins = PAGES_FIXES.map(p => p.chemin)
@@ -41,13 +42,15 @@ export default defineEventHandler(async (event) => {
   } catch { /* listes non importées : pages fixes seulement */ }
   // Données pour les assistants d'IA (02/12/2026) : ChatGPT gratuit n'a demandé ni llms.txt ni l'API (journal
   // d'accès) ; il semble n'ouvrir que ce que son moteur de recherche connaît. On déclare donc llms.txt, l'accueil
-  // de l'API, sa description et les exports CSV, adresses sans paramètre (robots.txt écarte « /*? »).
+  // de l'API, sa description et les exports CSV, adresses sans paramètre (robots.txt écarte « /*? », sauf « ?chambre= »).
   chemins.push('/llms.txt', '/api/', '/api/openapi.json', '/api/export/engagements.csv', '/api/export/motions.csv',
     '/api/export/decisions.csv') // occurrences des listes de mots (15 Mo) : hors sitemap
   try {
     const accueil = await $fetch<{ indicateurs: { csv: string }[] }>('/api/')
     for (const i of accueil.indicateurs) chemins.push(new URL(i.csv).pathname)
   } catch { /* API indisponible : exports généraux seulement */ }
+  // Vue Sénat des pages des listes de mots, indexée à part (décision du porteur du 06/12/2026)
+  chemins.push(...chemins.filter(vueSenat).map(c => `${c}?${PARAMETRE_SENAT}`))
   setHeader(event, 'Content-Type', 'application/xml; charset=utf-8')
   const urls = chemins.map(c => `  <url><loc>${base}${c}</loc></url>`).join('\n')
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`

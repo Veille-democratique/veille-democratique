@@ -31,7 +31,7 @@ const majuscule = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 const somme = (k: 'emploi' | 'gouvernement' | 'mise_a_distance' | 'expressions') => familles.value.reduce((t, f) => t + f[k], 0)
 
 useSeoMeta({
-  title: entree.libelle,
+  title: () => senat.value ? `${entree.libelle} (Sénat)` : entree.libelle,
   description: "Expressions qui disqualifient les arbitres ou placent un adversaire hors de la communauté politique, cadres de la guerre et de l'exception appliqués à la vie civile, et familles de termes concurrents, comptées dans les débats de l'Assemblée nationale et du Sénat depuis 2017.",
 })
 </script>

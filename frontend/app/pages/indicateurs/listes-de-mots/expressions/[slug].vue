@@ -43,7 +43,7 @@ const variantes = computed(() => [...new Set((f.value?.listes ?? []).flatMap(l =
 const listePage = (l: Fiche['listes'][number]) => lien(`/indicateurs/listes-de-mots/${l.adresse}`)
 
 useSeoMeta({
-  title: () => `« ${f.value?.expression ?? ''} » — Listes de mots`,
+  title: () => `« ${f.value?.expression ?? ''} »${senat.value ? ' (Sénat)' : ''} — Listes de mots`,
   description: () => `Emplois de l'expression « ${f.value?.expression ?? ''} » dans les débats ${t.value.de} depuis 2017 : premier emploi, comptes par ${senat.value ? 'année' : 'législature'} et extraits classés.`,
 })
 </script>

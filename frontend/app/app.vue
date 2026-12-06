@@ -16,8 +16,12 @@ useSeoMeta({
 })
 // Adresse canonique de chaque page : le chemin sans paramètres. Les filtres (?detail=, ?classe=, ?chambre=…)
 // donnent la même page à d'autres adresses ; sans canonique, Google les comptait comme doublons (Search Console,
-// 26/11/2026 : 585 pages « en double sans URL canonique »).
-const canonique = () => `${site}${route.path.length > 1 ? route.path.replace(/\/+$/, '') : '/'}`
+// 26/11/2026 : 585 pages « en double sans URL canonique »). Exception du 06/12/2026 (décision du porteur) : la vue
+// Sénat des pages des listes de mots garde « ?chambre=senat », pour être indexée à part (shared/utils/chambre.ts).
+const canonique = () => {
+  const chemin = route.path.length > 1 ? route.path.replace(/\/+$/, '') : '/'
+  return `${site}${chemin}${route.query.chambre === 'senat' && vueSenat(chemin) ? `?${PARAMETRE_SENAT}` : ''}`
+}
 useHead({ link: [{ rel: 'canonical', href: canonique }] })
 </script>
 
