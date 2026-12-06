@@ -13,6 +13,7 @@ import csv
 import datetime as dt
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 from django.db import transaction
@@ -44,12 +45,41 @@ class ErreurImport(Exception):
 
 
 def empreinte(chemin):
-    return hashlib.sha256(Path(chemin).read_bytes()).hexdigest()
+    with open(chemin, "rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()  # lu par blocs (mémoire)
 
 
-def _jsonl(chemin):
+CHAMPS_CLASSEMENT = ("classe", "justification", "consignes", "modele", "effort")
+
+
+def _lignes(chemin):
     with open(chemin, encoding="utf-8") as f:
-        return [json.loads(x) for x in f if x.strip()]
+        yield from (json.loads(x) for x in f if x.strip())
+
+
+def _jsonl(chemin, sans=None):
+    """Lignes d'un fichier JSONL ; `sans` : champ retiré de chaque ligne à la lecture, et textes courts
+    partagés (sys.intern : séance, jour, liste, orateur… se répètent) : mémoire (06/12/2026)."""
+    return [{sys.intern(k): _partage(v) for k, v in d.items() if k != sans} for d in _lignes(chemin)]
+
+
+def _partage(v):
+    if isinstance(v, str):
+        return sys.intern(v) if len(v) <= 200 else v
+    if isinstance(v, list):
+        return [_partage(x) for x in v]
+    if isinstance(v, dict):
+        return {sys.intern(k): _partage(x) for k, x in v.items()}
+    return v
+
+
+def _extraits(chemin):
+    """Extraits des occurrences, relus dans l'ordre du fichier au moment de les écrire en base."""
+    with open(chemin, encoding="utf-8") as f:
+        for x in f:
+            if x.strip():
+                d = json.loads(x)
+                yield d["id"], d["extrait"]
 
 
 CHAMPS_SOURCES = {"source", "legislature", "fichier", "url", "last_modified", "md5_publie", "md5_calcule"}
@@ -185,13 +215,50 @@ def _groupe(groupes, sigle, leg, jour):
     return candidats[0][2] if len(candidats) == 1 else None
 
 
+PAQUET = 2000
+
+
+def _occurrence(o, extraits, seances, groupes, non_rattaches):
+    """Objet Occurrence d'une ligne lue ; `extraits` : lecture des extraits dans l'ordre du fichier."""
+    uid, extrait = next(extraits)
+    while uid != o["id"]:  # occurrence non importée (liste retirée) : on passe son extrait
+        uid, extrait = next(extraits)
+    categorie = CATEGORIES.get(o["categorie"], Occurrence.Categorie.AUTRE)
+    jour = dt.date.fromisoformat(o["jour"])
+    sigle = o["groupe"] or ""
+    # Groupes du Sénat : code seul, sans table (le référentiel en base est celui de l'Assemblée)
+    a_rattacher = sigle and sigle != "NI" and o.get("chambre") != SENAT
+    groupe = _groupe(groupes, sigle, int(o["legislature"]), jour) if a_rattacher else None
+    if a_rattacher and groupe is None:
+        non_rattaches[sigle] += 1
+    return Occurrence(
+        uid=o["id"],
+        seance=seances[o["seance"]],
+        forme=o["forme"],
+        extrait=extrait,
+        debut=o["position"][0],
+        fin=o["position"][1],
+        categorie=categorie,
+        qualite=o["qualite"] or "",
+        orateur="" if categorie == Occurrence.Categorie.AUTRE else o["orateur"],
+        groupe_sigle=sigle,
+        groupe=groupe,
+        acteur=o.get("acteur") or "",
+        interruption=o["interruption"],
+    )
+
+
 @transaction.atomic
 def importer(
     occurrences, classement, mots, registre, corrections, consignes, commit="", sources=None, reception=None
 ):
     expressions = charger_registre(registre)
-    occs = _jsonl(occurrences)
-    classes = {c["id"]: c for c in _jsonl(classement)}
+    occs = _jsonl(occurrences, sans="extrait")  # extraits relus par paquets (_extraits)
+    # champs utiles seulement, valeurs courtes partagées (sys.intern) : mémoire (06/12/2026)
+    classes = {
+        c["id"]: {k: c[k] if k == "justification" else sys.intern(c[k]) for k in CHAMPS_CLASSEMENT}
+        for c in _lignes(classement)
+    }
     with open(corrections, encoding="utf-8") as f:
         corr = {c["id"]: c for c in csv.DictReader(f)}
 
@@ -233,57 +300,35 @@ def importer(
     Seance.objects.bulk_create(seances.values())
     seances = {s.uid: s for s in Seance.objects.all()}
 
-    objets, non_rattaches = [], collections.Counter()
-    for o, _ in gardees:
-        categorie = CATEGORIES.get(o["categorie"], Occurrence.Categorie.AUTRE)
-        jour = dt.date.fromisoformat(o["jour"])
-        sigle = o["groupe"] or ""
-        # Groupes du Sénat : code seul, sans table (le référentiel en base est celui de l'Assemblée)
-        a_rattacher = sigle and sigle != "NI" and o.get("chambre") != SENAT
-        groupe = _groupe(groupes, sigle, int(o["legislature"]), jour) if a_rattacher else None
-        if a_rattacher and groupe is None:
-            non_rattaches[sigle] += 1
-        objets.append(
-            Occurrence(
-                uid=o["id"],
-                seance=seances[o["seance"]],
-                forme=o["forme"],
-                extrait=o["extrait"],
-                debut=o["position"][0],
-                fin=o["position"][1],
-                categorie=categorie,
-                qualite=o["qualite"] or "",
-                orateur="" if categorie == Occurrence.Categorie.AUTRE else o["orateur"],
-                groupe_sigle=sigle,
-                groupe=groupe,
-                acteur=o.get("acteur") or "",
-                interruption=o["interruption"],
+    # Par paquets de 2 000, extraits relus dans le fichier au fil de l'écriture : l'import tient dans les
+    # 512 Mo du service avec le corpus depuis 2010 (arrêt par manque de mémoire du 06/12/2026 ; 900 Mo avant).
+    non_rattaches = collections.Counter()
+    extraits = _extraits(occurrences)
+    for i in range(0, len(gardees), PAQUET):
+        paquet = gardees[i : i + PAQUET]
+        objets = [_occurrence(o, extraits, seances, groupes, non_rattaches) for o, _ in paquet]
+        Occurrence.objects.bulk_create(objets)  # PostgreSQL renvoie les clés : objets[k].pk
+        liens, cls = [], []
+        for occ, (o, actives) in zip(objets, paquet, strict=True):
+            liens += [OccurrenceExpression(occurrence_id=occ.pk, expression=e) for e in actives]
+            c = classes.pop(o["id"])
+            k = corr.get(o["id"])
+            cls.append(
+                Classement(
+                    occurrence_id=occ.pk,
+                    classe=k["classe"] if k else c["classe"],
+                    justification=c["justification"],
+                    consignes=consignes,
+                    empreinte_consignes=c["consignes"],
+                    modele=c["modele"],
+                    effort=c["effort"],
+                    corrige=bool(k),
+                    motif_correction=k["motif"] if k else "",
+                )
             )
-        )
-    Occurrence.objects.bulk_create(objets, batch_size=2000)
-    par_uid = {x.uid: x for x in Occurrence.objects.all()}
-
-    liens, cls = [], []
-    for o, actives in gardees:
-        occ = par_uid[o["id"]]
-        liens += [OccurrenceExpression(occurrence=occ, expression=e) for e in actives]
-        c = classes[o["id"]]
-        k = corr.get(o["id"])
-        cls.append(
-            Classement(
-                occurrence=occ,
-                classe=k["classe"] if k else c["classe"],
-                justification=c["justification"],
-                consignes=consignes,
-                empreinte_consignes=c["consignes"],
-                modele=c["modele"],
-                effort=c["effort"],
-                corrige=bool(k),
-                motif_correction=k["motif"] if k else "",
-            )
-        )
-    OccurrenceExpression.objects.bulk_create(liens, batch_size=5000)
-    Classement.objects.bulk_create(cls, batch_size=2000)
+        OccurrenceExpression.objects.bulk_create(liens)
+        Classement.objects.bulk_create(cls)
+        del objets, liens, cls
 
     volumes = json.loads(Path(mots).read_text(encoding="utf-8"))
     VolumeMensuel.objects.bulk_create(
@@ -302,7 +347,7 @@ def importer(
     fichiers += [f for f in (sources, reception) if f]
     imp = ImportListes.objects.create(
         consignes=consignes,
-        occurrences=len(objets),
+        occurrences=len(gardees),
         fichiers={Path(p).name: empreinte(p) for p in fichiers},
         commit=commit,
         sources=charger_sources(sources) if sources else [],
