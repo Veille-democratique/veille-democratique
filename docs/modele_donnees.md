@@ -560,3 +560,37 @@ Une loi organique ou constitutionnelle n'a pas forcément de modification : elle
 ### 14.3 Mesure sur le stock du 08/11/2026 (poste, 05/12/2026)
 
 Le filtre de collecte, relu sur le stock, garde 1 100 articles et les versions des lois constitutionnelles et organiques : 7,6 Mo de XML. Après exclusion des rectificatifs, il reste **449 textes** : 267 lois, 115 lois organiques, 47 ordonnances et 20 lois constitutionnelles. C'est le compte de l'étude (§ 9) ; les 352 lois et ordonnances qui modifient un texte de la liste sont les mêmes, à l'unité près. Les lois de référence de l'étude sont toutes inscrites : n° 2021-646, 2023-380, 2017-1510, 2015-912, 2019-290, 2021-1109 et 2018-1202.
+
+## 15. Titres du Journal officiel qui portent un mot du registre des listes (06/12/2026)
+
+*Étude du 06/12/2026 : `docs/jalon3/titres-journal-officiel.md`. Décisions du porteur du même jour : liste sans courbe, règle de relecture gardée, nouveaux titres relus par la revue de nuit, qui fusionne seule. Le porteur a été prévenu du changement de modèle.*
+
+### 15.1 Source nouvelle (provenance)
+
+**JORF_TITRES** est le même fonds que **JORF** (§ 8.1), relu avec son propre filtre, comme **JORF_ACTES** (§ 14.1). Le brut garde les **versions** (`JORFTEXT…`) des textes publiés depuis le 1er janvier 1990, de toute nature, dont le titre porte un mot du registre des listes (`docs/jalon3/registre.json`, mêmes règles que les débats : motif précédé de `\b`, casse ignorée ; `collecte/extraction.objets_jorf_titres`, règles dans `donnees/titres_jo.py`).
+
+Le registre est lu à chaque collecte : un mot inscrit plus tard n'est cherché que dans les archives collectées après son inscription, sauf relecture du stock.
+
+### 15.2 Faits (application `donnees`)
+
+**TitreJournalOfficiel** (`FaitSource` : identifiant `JORFTEXT…`, lien Légifrance vers le texte) : un texte dont le titre porte un mot du registre. Champs :
+- `nature` (telle que donnée par la DILA : `LOI`, `DECRET`, `ARRETE`…), `numero`, `date` (signature), `date_publication`, `titre` ;
+- `mots` : liste des mots trouvés (`liste`, `expression`), dans l'ordre du registre ;
+- `classe` : `emploi`, `hors sujet` ou `indécis`, lue dans la relecture versionnée (`docs/jalon3/titres-jo-relecture.csv`) ; `à relire` pour un titre qui n'y figure pas encore ; un rectificatif non relu est hors sujet d'office ;
+- `raison` : pourquoi un titre est hors sujet ou indécis ;
+- `publie` : emploi d'au moins une expression **active** du registre. Seuls ces textes paraissent sur le site.
+
+Tous les titres trouvés sont gardés, même hors sujet, pour que la page puisse dire combien ont été écartés et pourquoi.
+
+### 15.3 Mesure sur le stock du 08/11/2026 (poste, 06/12/2026)
+
+Le filtre de collecte, passé sur tout le stock (`Freemium_jorf_global_20261108-140000.tar.gz`), garde **822 textes** : exactement les 822 identifiants de la relecture, sans manque ni surplus. Le brut ne garde que des fichiers de version, sans les articles.
+
+Relecture : **173 emplois**, tous pour une expression active, donc tous publiés ; 648 hors sujet et 1 indécis. Principales raisons d'écart :
+- déportations de la Seconde Guerre mondiale (353) ;
+- nominations, délégations ou désignations dans un organisme nommé (82) ;
+- Vichy, ville ou établissement (60) ;
+- « direction de la mondialisation », nom d'une administration (59) ;
+- Seconde Guerre mondiale, autres sens (21) ;
+- avis sur un projet de texte dont le titre est cité (20) ;
+- expulsion locative (16).

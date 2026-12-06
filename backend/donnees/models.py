@@ -1028,6 +1028,41 @@ class ModificationActe(FaitSource):
         return f"{self.acte} modifie : {self.get_texte_modifie_display()}"
 
 
+# ---------- Titres du Journal officiel qui portent un mot du registre des listes (06/12/2026) ----------
+
+
+class TitreJournalOfficiel(FaitSource):
+    """Texte publié au Journal officiel depuis 1990 dont le titre porte un mot du registre public des listes
+    (donnees/titres_jo.py ; docs/jalon3/titres-journal-officiel.md). Tous les titres trouvés sont gardés,
+    avec leur classe relue (docs/jalon3/titres-jo-relecture.csv) ; seuls les emplois d'une expression active
+    sont publiés. `identifiant_source` = identifiant du texte (JORFTEXT…)."""
+
+    class Classe(models.TextChoices):
+        EMPLOI = "emploi", "emploi"
+        HORS_SUJET = "hors sujet", "hors sujet"
+        INDECIS = "indécis", "indécis"
+        A_RELIRE = "à relire", "à relire"
+
+    nature = models.CharField(max_length=30, help_text="Nature donnée par la DILA (LOI, DECRET, ARRETE…)")
+    numero = models.CharField(max_length=30, blank=True)
+    date = models.DateField(null=True, blank=True, help_text="Date du texte (signature)")
+    date_publication = models.DateField()
+    titre = models.TextField()
+    mots = models.JSONField(
+        default=list, help_text="Mots du registre présents dans le titre : liste, expression"
+    )
+    classe = models.CharField(max_length=10, choices=Classe.choices)
+    raison = models.CharField(max_length=200, blank=True, help_text="Raison d'un classement hors sujet")
+    publie = models.BooleanField(help_text="Emploi d'au moins une expression active du registre")
+
+    class Meta:
+        ordering = ["date_publication", "identifiant_source"]
+        constraints = [models.UniqueConstraint(fields=["identifiant_source"], name="titre_jo_unique")]
+
+    def __str__(self):
+        return self.titre[:80]
+
+
 # ---------- Phase E : 49.3 et motions de censure depuis 1958 (fiche 5, 30/11/2026) ----------
 
 

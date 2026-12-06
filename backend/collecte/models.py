@@ -39,6 +39,9 @@ class Source(models.TextChoices):
     # registre des actes structurants (étude du 05/12/2026) : même fonds JORF, filtre à part (lois
     # constitutionnelles et organiques, articles de loi ou d'ordonnance qui modifient un texte de la liste)
     JORF_ACTES = "JORF_ACTES", "DILA — JORF (registre des actes structurants)"
+    # titres du Journal officiel qui portent un mot du registre des listes (étude du 06/12/2026) : même fonds
+    # JORF, filtre à part (versions des textes publiés depuis 1990)
+    JORF_TITRES = "JORF_TITRES", "DILA — JORF (titres qui portent un mot du registre des listes)"
 
 
 class Collecte(models.Model):

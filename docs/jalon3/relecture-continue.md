@@ -43,3 +43,13 @@ Mis à jour chaque semaine par la tâche `observatoire-jalon3` (`deploiement/pos
 - Plafond : 60 occurrences relues par nuit ; au-delà, la suite la nuit suivante (la date ne dépasse pas la dernière séance entièrement relue).
 - Jamais de modification du registre, des consignes ou du classement brut : seulement `corrections-relecture.csv` et `relecture.json`.
 - Une correction contestée par le porteur ou un lecteur se reprend de la même façon : **remplacer** la ligne de cet `uid` (à l'import, la dernière ligne d'un même `uid` l'emporte ; garder une seule ligne par `uid`).
+
+## Titres du Journal officiel (depuis le 06/12/2026)
+
+Décision du porteur du 06/12/2026 : la même exception au « F » couvre `docs/jalon3/titres-jo-relecture.csv`, le classement des textes du Journal officiel dont le titre porte un mot du registre (`docs/jalon3/titres-journal-officiel.md`).
+
+1. **Ce qui est relu** : les titres « à relire » que donne l'API (`/api/journal-officiel/titres`, champ `a_relire`), c'est-à-dire ceux que la collecte a trouvés et qui ne figurent pas encore dans le fichier.
+2. **Règle** : celle de l'étude (§ « Relecture ») et les limites de chaque fiche du registre. Classe `emploi`, `hors sujet` (avec la raison) ou `indécis` (avec la raison ; non publié).
+3. **Publication** : une ligne par texte ajoutée au fichier (`id`, `date_publication`, `classe`, `raison`, `titre`), PR vers `main` fusionnée après les vérifications, puis `bash deploiement/deployer.sh`. La transformation de la nuit suivante applique le classement.
+4. **Rapport** : rubrique « Relecture continue » de la revue de nuit, avec chaque titre relu (date, titre court, classe, raison, lien Légifrance).
+5. **Garde-fous** : jamais de modification du registre ni du code ; une ligne existante ne se modifie que pour corriger une erreur signalée, en la remplaçant.

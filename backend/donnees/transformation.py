@@ -14,7 +14,9 @@ import re
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
+from pathlib import Path
 
+from django.conf import settings
 from django.db import transaction
 from django.utils.text import slugify
 
@@ -38,6 +40,7 @@ from . import (
     regimes,
     site_cc,
     tables_cc,
+    titres_jo,
 )
 from . import legifrance as historique
 from .censures import MOTIFS_MODELE, REGLES_VERSION, censures, normaliser
@@ -86,6 +89,7 @@ from .models import (
     Senateur,
     Session,
     Theme,
+    TitreJournalOfficiel,
     VoteCommissionNomination,
 )
 from .normes import norme_principale
@@ -237,6 +241,7 @@ FAITS_RECONSTRUITS = (
     # registre des actes structurants (étude du 05/12/2026)
     ModificationActe,
     ActeStructurant,
+    TitreJournalOfficiel,  # titres du Journal officiel (06/12/2026)
     ArticleLoiOrdonnances,
     # dissolutions administratives (phase D, 29/11/2026)
     RecoursDissolution,
@@ -1995,6 +2000,35 @@ class Transformation:
         self.rapport.comptes["actes_structurants"] = len(objets)
         self.rapport.comptes["modifications_actes"] = len(lignes)
 
+    def titres_journal_officiel(self):
+        """Textes du Journal officiel dont le titre porte un mot du registre des listes
+        (donnees/titres_jo.py ; docs/jalon3/titres-journal-officiel.md) : classe lue dans la relecture
+        versionnée ; publiés seulement les emplois d'une expression active du registre."""
+        dossier = Path(settings.RACINE_DEPOT) / "docs/jalon3"
+        relecture = titres_jo.lire_relecture(dossier / "titres-jo-relecture.csv")
+        liste_motifs = titres_jo.motifs(dossier / "registre.json")
+        actives = titres_jo.actives(dossier / "registre.json")
+        objets = {}
+        for brut in _bruts(Source.JORF_TITRES, "xml"):
+            v = titres_jo.lire_version(brut.contenu["xml"])
+            presents = titres_jo.mots(v["titre"], liste_motifs)
+            if not presents or v["date_publication"] is None:
+                continue
+            classe, raison = titres_jo.classe(brut.identifiant_source, v["titre"], relecture)
+            objets[brut.identifiant_source] = TitreJournalOfficiel(
+                nature=v["nature"][:30], numero=v["numero"][:30], date=v["date"],
+                date_publication=v["date_publication"], titre=v["titre"], mots=presents, classe=classe,
+                raison=raison[:200],
+                publie=classe == "emploi" and any(m["expression"] in actives for m in presents),
+                **_trace(brut, brut.identifiant_source, f"https://www.legifrance.gouv.fr/jorf/id/{brut.identifiant_source}"),
+            )  # fmt: skip
+        TitreJournalOfficiel.objects.bulk_create(objets.values())
+        self.rapport.comptes["titres_journal_officiel"] = len(objets)
+        self.rapport.comptes["titres_journal_officiel_publies"] = sum(o.publie for o in objets.values())
+        self.rapport.comptes["titres_journal_officiel_a_relire"] = sum(
+            o.classe == "à relire" for o in objets.values()
+        )
+
     def historique_49(self):
         """Engagements et motions des législatures 1 à 14, lus dans les pages « depuis 1958 » de l'Assemblée
         (donnees/historique49.py ; docs/synthese/sources.md, fiche 5), avec leurs corrections datées."""
@@ -2120,6 +2154,7 @@ class Transformation:
         self.ordonnances()
         self.regimes()
         self.actes_structurants()
+        self.titres_journal_officiel()
         self.historique_49()
         self.nominations_conseil()
         return self.rapport

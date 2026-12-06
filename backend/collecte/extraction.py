@@ -322,6 +322,32 @@ def objets_jorf_actes(chemin: Path) -> Iterator[tuple[str, dict]]:
                 yield article.group(1), {"xml": xml}
 
 
+def objets_jorf_titres(chemin: Path) -> Iterator[tuple[str, dict]]:
+    """Fonds JORF lu en flux (comme objets_jorf_dissolutions) : versions des textes publiés depuis 1990 dont
+    le titre porte un mot du registre des listes (donnees/titres_jo.py ; étude du 06/12/2026 : 822 textes
+    sur le stock du 08/11/2026). Le registre est lu à chaque collecte : un mot inscrit plus tard n'est cherché
+    que dans les archives collectées après son inscription, sauf relecture du stock."""
+    from django.conf import settings
+
+    from donnees import titres_jo  # fonctions pures, sans modèle
+
+    liste_motifs = titres_jo.motifs(Path(settings.RACINE_DEPOT) / "docs/jalon3/registre.json")
+    with tarfile.open(chemin, "r|gz") as archive:
+        for membre in archive:
+            archive.members = []  # voir objets_jorf_dissolutions
+            if not membre.isfile():
+                continue
+            texte = _VERSION_JORF.search(membre.name)
+            if not texte:
+                continue
+            fichier = archive.extractfile(membre)
+            if fichier is None:
+                continue
+            xml = fichier.read().decode("utf-8", "replace")
+            if titres_jo.garder_version(xml, liste_motifs):
+                yield texte.group(1), {"xml": xml}
+
+
 def objets_jade_dissolutions(chemin: Path) -> Iterator[tuple[str, dict]]:
     """Fonds JADE (tar.gz de la DILA), lu en flux : décisions du Conseil d'État qui parlent de dissolution et
     citent l'article L. 212-1 (identifiant CETATEXT…, adresse Légifrance des recours)."""
