@@ -53,7 +53,8 @@ function parAnnee(code: string, mesure: string, l: Liste | null | undefined, not
   const somme = (p: string, k: 'emploi' | 'mots' | 'gouvernement') => lignes.filter(a => a.a === p).reduce((t, a) => t + (a[k] ?? 0), 0)
   const c = {
     code, mesure, unite: 'par_million' as const, periodes, note,
-    incompletes: periodes.map(p => p === annee || p === '2017'),
+    // depuis 2010 (débats de 2010 à juin 2017 lus dans les pages HTML, 06/12/2026) : 2017 est complète
+    incompletes: periodes.map(p => p === annee),
     series: [
       { nom: 'Emplois pour 1 million de mots prononcés', valeurs: periodes.map(p => somme(p, 'mots') ? Math.round(1e8 * somme(p, 'emploi') / somme(p, 'mots')) / 100 : null) },
       { nom: 'dont emplois au banc du Gouvernement (nombre)', valeurs: periodes.map(p => somme(p, 'gouvernement')) },
@@ -91,7 +92,8 @@ const CARTES: Record<string, { besoins: Cle[]; carte: (d: Lu) => Carte }> = {
   D2: { besoins: ['l7'], carte: d => parLegislature('D2', "Emplois en séance à l'Assemblée nationale (nombre)", 'nombre', [
     { nom: 'Emplois', v: l => leg(L(d.l7), l, 'emploi') },
     { nom: 'dont au banc du Gouvernement', v: l => leg(L(d.l7), l, 'gouvernement') },
-  ], { legs: ['15', '16', '17'], note: 'Depuis juin 2017. Nombres bruts : les législatures n’ont pas la même durée.' }) },
+  ], { incomplete: l => l === '13' || l === EN_COURS,
+    note: 'La 13e législature (2007-2012) n’est comptée qu’à partir de 2010. Nombres bruts : les législatures n’ont pas la même durée.' }) },
   G1: { besoins: ['i1'], carte: d => parLegislature('G1', 'Engagements de responsabilité (49.3), nombre', 'nombre', [
     { nom: 'Hors textes budgétaires', v: l => valeur(R(d.i1), l, 'autres') ?? (valeur(R(d.i1), l, 'total') !== null ? 0 : null) },
     { nom: 'Textes budgétaires', v: l => valeur(R(d.i1), l, 'budgetaire') ?? (valeur(R(d.i1), l, 'total') !== null ? 0 : null) },
@@ -106,7 +108,7 @@ const CARTES: Record<string, { besoins: Cle[]; carte: (d: Lu) => Carte }> = {
   C6: { besoins: ['c5'], carte: d => parLegislature('C6', 'Part des lois soumises au Conseil dont au moins un article est censuré comme sans place dans la loi', 'part', [
     { nom: 'Lois avec au moins un tel article', v: l => valeur(R(d.c5), l, 'lois_avec/total/part_deferees') },
   ], { note: 'Décisions depuis 2010 (13e législature à partir de 2010).' }) },
-  D5: { besoins: ['l9'], carte: d => parAnnee('D5', "Cadres de la guerre et de l'exception appliqués à la vie civile, à l'Assemblée nationale", L(d.l9), 'Par année, depuis juin 2017 ; l’année en cours et 2017 sont incomplètes.') },
+  D5: { besoins: ['l9'], carte: d => parAnnee('D5', "Cadres de la guerre et de l'exception appliqués à la vie civile, à l'Assemblée nationale", L(d.l9), 'Par année, depuis 2010 ; l’année en cours est incomplète.') },
   G4: { besoins: ['ds'], carte: (d) => {
     const r = R(d.ds)
     const periodes = [...new Set((r?.valeurs ?? []).map(v => v.periode))].sort()
@@ -154,7 +156,7 @@ const CARTES: Record<string, { besoins: Cle[]; carte: (d: Lu) => Carte }> = {
     }
     return c
   } },
-  D3: { besoins: ['l8a'], carte: d => parAnnee('D3', "Expressions qui placent un adversaire hors de la communauté politique, à l'Assemblée nationale", L(d.l8a), 'Par année, depuis juin 2017 ; l’année en cours et 2017 sont incomplètes.') },
+  D3: { besoins: ['l8a'], carte: d => parAnnee('D3', "Expressions qui placent un adversaire hors de la communauté politique, à l'Assemblée nationale", L(d.l8a), 'Par année, depuis 2010 ; l’année en cours est incomplète.') },
 }
 
 export const aCarte = (code: string) => code in CARTES
