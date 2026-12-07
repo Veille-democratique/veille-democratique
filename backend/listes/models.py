@@ -181,11 +181,22 @@ class PropositionMot(models.Model):
     expression = models.CharField(max_length=80)
     liste = models.CharField(max_length=80, help_text="Liste visée, choisie parmi les listes publiées")
     motif = models.TextField(blank=True, max_length=500)
-    # Traitée : mot inscrit au registre (marqué à l'import), proposition écartée par le porteur
-    # (docs/jalon3/propositions-traitees.csv, lu à l'import) ou marquée dans l'administration. Au-delà de
-    # 100 propositions non traitées, le formulaire est fermé (décision du porteur du 28/11/2026).
-    traitee = models.BooleanField(default=False)
-    decision = models.CharField(max_length=200, blank=True, help_text="inscrite, écartée, et motif éventuel")
+
+    class Statut(models.TextChoices):
+        """« Ajouté » et « refusé » valent « traité » : ni comptés dans les 100 qui ferment le formulaire, ni
+        signalés par la revue de nuit (décision du porteur du 07/12/2026 ; avant : booléen `traitee`)."""
+
+        PROPOSE = "propose", "proposé"
+        AJOUTE = "ajoute", "ajouté"
+        REFUSE = "refuse", "refusé"
+
+    # Statut : changé par le porteur dans l'administration, ou à l'import (mot au registre : « ajouté » ;
+    # proposition écartée dans docs/jalon3/propositions-traitees.csv : « refusé »). Au-delà de 100
+    # propositions « proposé », le formulaire est fermé (décision du porteur du 28/11/2026).
+    statut = models.CharField(max_length=10, choices=Statut.choices, default=Statut.PROPOSE, db_index=True)
+    decision = models.CharField(
+        max_length=200, blank=True, help_text="précision libre : inscrite, déjà au registre, motif du refus…"
+    )
 
     class Meta:
         ordering = ["-recue"]

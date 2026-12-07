@@ -14,7 +14,7 @@ propositions attendent d'être traitées.
 
 Un mot déjà au registre (expression, variante ou motif, quel que soit son statut ; demande du porteur du
 06/12/2026) est signalé au visiteur dès l'envoi, avec sa fiche ; la proposition est gardée, déjà traitée
-(« déjà au registre »), et ne compte pas dans les 100 qui attendent.
+(statut « ajouté », précision « déjà au registre »), et ne compte pas dans les 100 qui attendent.
 """
 
 import hashlib
@@ -106,7 +106,7 @@ def deja_au_registre(expression):
 
 
 def ouvert():
-    return PropositionMot.objects.filter(traitee=False).count() < EN_ATTENTE
+    return PropositionMot.objects.filter(statut=PropositionMot.Statut.PROPOSE).count() < EN_ATTENTE
 
 
 @router.get("/listes")
@@ -153,7 +153,7 @@ def proposer(request, corps: Proposition):
             expression=expression,
             liste=corps.liste,
             motif=motif,
-            traitee=deja is not None,
+            statut=PropositionMot.Statut.AJOUTE if deja else PropositionMot.Statut.PROPOSE,
             decision="déjà au registre" if deja else "",
         )
     return Status(201, {"recue": True, "deja": deja} if deja else {"recue": True})

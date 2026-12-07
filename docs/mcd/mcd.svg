@@ -1918,7 +1918,7 @@
 <polygon fill="none" stroke="black" points="393.12,-4341.5 393.12,-4362.25 487.38,-4362.25 487.38,-4341.5 393.12,-4341.5"/>
 <text xml:space="preserve" text-anchor="start" x="397.12" y="-4348.75" font-family="Helvetica,sans-Serif" font-size="10.00">motif</text>
 <polygon fill="none" stroke="black" points="393.12,-4320.75 393.12,-4341.5 487.38,-4341.5 487.38,-4320.75 393.12,-4320.75"/>
-<text xml:space="preserve" text-anchor="start" x="397.12" y="-4328" font-family="Helvetica,sans-Serif" font-size="10.00">traitee</text>
+<text xml:space="preserve" text-anchor="start" x="397.12" y="-4328" font-family="Helvetica,sans-Serif" font-size="10.00">statut</text>
 <polygon fill="none" stroke="black" points="393.12,-4300 393.12,-4320.75 487.38,-4320.75 487.38,-4300 393.12,-4300"/>
 <text xml:space="preserve" text-anchor="start" x="397.12" y="-4307.25" font-family="Helvetica,sans-Serif" font-size="10.00">decision</text>
 </g>

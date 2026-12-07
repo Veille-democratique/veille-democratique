@@ -144,9 +144,11 @@ def _cle(texte):
 
 
 def marquer_propositions(registre, traitees=None):
-    """Propositions du formulaire traitées (plafond de 100 non traitées, décision du porteur du 28/11/2026) :
-    mot au registre (expression ou variante, quel que soit le statut), ou proposition écartée dans
-    `traitees` (CSV id,decision,date, tenu par l'agent sur la réponse du porteur). Un mot inscrit le jour de
+    """Propositions du formulaire traitées (plafond de 100 « proposé », décision du porteur du 28/11/2026) :
+    mot au registre (expression ou variante, quel que soit le statut de la fiche) : statut « ajouté » ;
+    proposition écartée dans `traitees` (CSV id,decision,date, tenu par l'agent sur la réponse du porteur) :
+    « refusé ». Seules les propositions encore « proposé » sont touchées : un statut choisi par le porteur
+    dans l'administration n'est jamais remplacé (07/12/2026). Un mot inscrit le jour de
     la proposition ou après est « inscrite au registre » ; un mot qui y était déjà est « déjà au registre »
     (revue n° 23, F2 : la revue de nuit les liste quand même, `cr_propositions.py --marquees-depuis`).
     Renvoie le nombre marqué."""
@@ -156,20 +158,20 @@ def marquer_propositions(registre, traitees=None):
         for x in [f["expression"], *f["variantes"]]:
             inscrits[_cle(x)] = min(inscrits.get(_cle(x), f["inscription"]), f["inscription"])
     n = 0
-    for p in PropositionMot.objects.filter(traitee=False):
+    for p in PropositionMot.objects.filter(statut=PropositionMot.Statut.PROPOSE):
         date = inscrits.get(_cle(p.expression))
         if date is not None:
             recue = timezone.localdate(p.recue).isoformat()
-            p.traitee = True
+            p.statut = PropositionMot.Statut.AJOUTE
             p.decision = "inscrite au registre" if date >= recue else "déjà au registre"
-            p.save(update_fields=["traitee", "decision"])
+            p.save(update_fields=["statut", "decision"])
             n += 1
     if traitees and Path(traitees).is_file():
         with open(traitees, encoding="utf-8") as f:
             for ligne in csv.DictReader(f):
-                n += PropositionMot.objects.filter(pk=int(ligne["id"]), traitee=False).update(
-                    traitee=True, decision=ligne["decision"]
-                )
+                n += PropositionMot.objects.filter(
+                    pk=int(ligne["id"]), statut=PropositionMot.Statut.PROPOSE
+                ).update(statut=PropositionMot.Statut.REFUSE, decision=ligne["decision"])
     return n
 
 

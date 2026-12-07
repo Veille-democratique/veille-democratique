@@ -31,7 +31,7 @@ Mis à jour chaque semaine par la tâche `observatoire-jalon3` (`deploiement/pos
 ## Publication
 
 1. Branche dédiée, commit, PR. **Avant la mise en ligne du jalon 3** : PR vers `jalon3`, fusionnée par l'agent après les vérifications (`gh pr checks N --watch && gh pr merge N --merge`), sans déploiement.
-2. **Après la mise en ligne** : PR vers `main`, fusionnée de même après les vérifications, puis `bash deploiement/deployer.sh` (copie le CSV et `relecture.json`) et `bash deploiement/envoyer_listes.sh` (import, qui applique les corrections).
+2. **Après la mise en ligne** : PR vers `main`, fusionnée de même après les vérifications, puis `bash deploiement/deployer.sh` (copie le CSV et `relecture.json`) et `bash deploiement/envoyer_listes.sh data/jalon5/envoi` (import des deux chambres, qui applique les corrections). Avant l'envoi, vérifier que ce dossier est à jour (date de `occurrences.jsonl` postérieure à celle des fichiers de `data/jalon3` et `data/jalon5`) ; sinon le refaire avec `explorations/cr_fusionner.py`, comme l'étape 4 de `deploiement/poste/jalon3-hebdo.sh` (revue n° 31 : un dossier périmé a retiré pour 8 minutes les débats de 2010 à 2017).
 3. Si les vérifications échouent : ne pas fusionner, le signaler dans le résumé de la revue de nuit. Les pages restent exactes : elles affichent la date de `relecture.json` et le nombre d'occurrences plus récentes en attente.
 4. Rapport de la revue de nuit, rubrique « Relecture continue », pour que le porteur relise (demande du 21/11/2026) :
    - chaque **correction** en détail : date de la séance, orateur et groupe, expression, citation courte de l'extrait, classe du modèle → classe retenue, motif, lien vers le compte rendu ;

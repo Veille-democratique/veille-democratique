@@ -12,12 +12,22 @@ le motif exact (variantes, pluriels) est fixé par le porteur à l'inscription.
 
 `--marquees-depuis` ajoute les propositions reçues depuis cette date et marquées « déjà au registre » à
 l'import (mot déjà inscrit) : la revue de nuit les montre une fois au porteur (revue n° 23, F2).
+
+La sauvegarde lue peut précéder l'import qui marque les propositions (revue n° 31 : « remigration » et
+« déportation », au registre, signalées comme non traitées) : une proposition non traitée dont le mot est au
+registre du dépôt (`docs/jalon3/registre.json`, expression ou variante, comme `marquer_propositions`) est
+comptée comme traitée et listée « au registre, marquée au prochain import ».
+
+Statut (07/12/2026, migration listes 0009) : seules les propositions « proposé » sont non traitées ; « ajouté »
+et « refusé », choisis par le porteur dans l'administration ou posés à l'import, ne sont pas signalés. Les
+sauvegardes antérieures (colonne booléenne `traitee`) restent lisibles.
 """
 
 import argparse
 import datetime as dt
 import glob
 import html
+import json
 import re
 import subprocess
 import sys
@@ -28,6 +38,22 @@ DEPOT = Path(__file__).resolve().parent.parent
 SAUVEGARDES = Path.home() / "Sauvegardes/observatoire/quotidiennes"
 CONTENEUR = "observatoire-postgres-1"
 BALISE = re.compile(r"<[^>]+>")
+LIBELLES = {"propose": "proposé", "ajoute": "ajouté", "refuse": "refusé"}
+
+
+def _cle(texte):  # même normalisation que backend/listes/importation.py
+    return " ".join(texte.replace("’", "'").casefold().split())
+
+
+def non_traitee(x):
+    """Proposition encore « proposé » (colonne `statut`, ou `traitee` dans les sauvegardes d'avant le 07/12)."""
+    return x["statut"] == "propose" if "statut" in x else x.get("traitee", "f") == "f"
+
+
+def registre_courant():
+    """Mots du registre du dépôt (expressions et variantes, tout statut), normalisés."""
+    fiches = json.loads((DEPOT / "docs/jalon3/registre.json").read_text(encoding="utf-8"))["fiches"]
+    return {_cle(x) for f in fiches for x in [f["expression"], *f.get("variantes", [])]}
 
 
 def derniere_sauvegarde():
@@ -94,18 +120,22 @@ def main():
     a = p.parse_args()
     dump = a.sauvegarde or derniere_sauvegarde()
     toutes = propositions(dump)
+    inscrits = registre_courant()
+    for x in toutes:  # sauvegarde antérieure à l'import qui les marque (revue n° 31)
+        if non_traitee(x) and _cle(x["expression"]) in inscrits:
+            x["statut"], x["decision"] = "ajoute", "au registre, marquée au prochain import"
     # non traitées seulement (ni inscrites ni écartées), sauf --toutes ; plafond de 100 (formulaire fermé)
     lignes = [
         x for x in toutes
-        if (a.toutes or x.get("traitee", "f") == "f") and (not a.depuis or x["recue"][:10] >= a.depuis.isoformat())
+        if (a.toutes or non_traitee(x)) and (not a.depuis or x["recue"][:10] >= a.depuis.isoformat())
     ]  # fmt: skip
     if a.marquees_depuis:
         lignes += [
             x for x in toutes
-            if x.get("decision") == "déjà au registre" and x["recue"][:10] >= a.marquees_depuis.isoformat()
+            if x.get("decision") in ("déjà au registre", "au registre, marquée au prochain import") and x["recue"][:10] >= a.marquees_depuis.isoformat()
             and x not in lignes
         ]  # fmt: skip
-    attente = sum(x.get("traitee", "f") == "f" for x in toutes)
+    attente = sum(map(non_traitee, toutes))
     print(f"Sauvegarde : {dump.name} ; non traitées : {attente} sur 100 (formulaire fermé à 100) ; listées : {len(lignes)}")
     if not lignes:
         return
@@ -114,8 +144,8 @@ def main():
         c = n[x["expression"]]
         voie = "liste d'attente possible" if c["an"] + c["senat"] == 0 else "déjà employé : liste ordinaire"
         motif = f" ; motif : {x['motif']}" if x["motif"] else ""
-        if x.get("traitee") == "t":
-            motif += f" ; déjà traitée : {x['decision']}"
+        if not non_traitee(x):
+            motif += f" ; déjà traitée : {LIBELLES.get(x.get('statut'), 'traitée')}, {x['decision']}".rstrip(", ")
         print(
             f"- n° {x['id']}, {x['recue'][:16]} « {x['expression']} » → {x['liste']} ; passages : Assemblée {c['an']}, "
             f"Sénat {c['senat']} ({voie}){motif}"

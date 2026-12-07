@@ -192,7 +192,9 @@ def test_formulaire_ferme_a_100_non_traitees(listes_ok, client):
     )
     assert client.get("/api/listes/propositions/listes").json()["ouvert"] is False
     assert _envoyer(client, adresse="203.0.113.9").status_code == 429
-    PropositionMot.objects.filter(pk=PropositionMot.objects.first().pk).update(traitee=True)
+    PropositionMot.objects.filter(pk=PropositionMot.objects.first().pk).update(
+        statut=PropositionMot.Statut.REFUSE
+    )
     assert client.get("/api/listes/propositions/listes").json()["ouvert"] is True
     assert _envoyer(client, adresse="203.0.113.9").status_code == 201
 
@@ -207,9 +209,9 @@ def test_marquer_propositions(listes_ok, fichiers):
     assert marquer_propositions(fichiers / "registre.json", fichiers / "traitees.csv") == 2
     a.refresh_from_db(), b.refresh_from_db(), c.refresh_from_db()
     # mot inscrit avant la proposition (17/11) : « déjà au registre » ; variante, casse et espaces ignorés
-    assert (a.traitee, a.decision) == (True, "déjà au registre")
-    assert (b.traitee, b.decision) == (True, "écartée")
-    assert not c.traitee
+    assert (a.statut, a.decision) == ("ajoute", "déjà au registre")
+    assert (b.statut, b.decision) == ("refuse", "écartée")
+    assert c.statut == "propose"
     assert marquer_propositions(fichiers / "registre.json", fichiers / "absent.csv") == 0
 
 
@@ -223,7 +225,7 @@ def test_mot_inscrit_apres_la_proposition(listes_ok, fichiers):
     (fichiers / "registre.json").write_text(json.dumps({"fiches": REGISTRE["fiches"] + [fiche]}))
     assert marquer_propositions(fichiers / "registre.json") == 1
     p.refresh_from_db()
-    assert (p.traitee, p.decision) == (True, "inscrite au registre")
+    assert (p.statut, p.decision) == ("ajoute", "inscrite au registre")
 
 
 def test_mot_deja_au_registre_signale(listes_ok, client):
@@ -236,8 +238,8 @@ def test_mot_deja_au_registre_signale(listes_ok, client):
     assert (deja["expression"], deja["liste"], deja["statut"]) == (e.expression, e.liste, "active")
     assert deja["slug"]
     p = PropositionMot.objects.get()
-    assert (p.traitee, p.decision) == (True, "déjà au registre")
-    assert not PropositionMot.objects.filter(traitee=False).exists()
+    assert (p.statut, p.decision) == ("ajoute", "déjà au registre")
+    assert not PropositionMot.objects.filter(statut="propose").exists()
 
 
 def test_mot_reconnu_par_son_motif(listes_ok, client):
@@ -249,4 +251,34 @@ def test_mot_reconnu_par_son_motif(listes_ok, client):
 def test_mot_nouveau_non_signale(listes_ok, client):
     r = _envoyer(client, expression="mot jamais vu")
     assert r.status_code == 201 and "deja" not in r.json()
-    assert not PropositionMot.objects.get().traitee
+    assert PropositionMot.objects.get().statut == "propose"
+
+
+def test_statut_du_porteur_garde_a_l_import(listes_ok, fichiers):
+    """Un statut choisi dans l'administration n'est jamais remplacé par l'import (porteur, 07/12/2026)."""
+    from listes.importation import marquer_propositions
+
+    p = PropositionMot.objects.create(
+        expression="Khmer Vert", liste="famille militants écologistes", statut="refuse", decision="non"
+    )
+    assert marquer_propositions(fichiers / "registre.json") == 0
+    p.refresh_from_db()
+    assert (p.statut, p.decision) == ("refuse", "non")
+
+
+def test_actions_de_l_administration(listes_ok, admin_client):
+    from django.urls import reverse
+
+    a = PropositionMot.objects.create(expression="mot a", liste="famille migrations")
+    b = PropositionMot.objects.create(expression="mot b", liste="famille migrations")
+    url = reverse("admin:listes_propositionmot_changelist")
+    assert admin_client.get(url).status_code == 200
+    admin_client.post(url, {"action": "marquer_ajoutees", "_selected_action": [a.pk]})
+    admin_client.post(url, {"action": "marquer_refusees", "_selected_action": [b.pk]})
+    a.refresh_from_db(), b.refresh_from_db()
+    assert (a.statut, b.statut) == ("ajoute", "refuse")
+    admin_client.post(url, {"action": "remettre_proposees", "_selected_action": [a.pk]})
+    a.refresh_from_db()
+    assert (a.statut, a.decision) == ("propose", "")
+    fiche = admin_client.get(reverse("admin:listes_propositionmot_change", args=[b.pk]))
+    assert fiche.status_code == 200 and b"mot b" in fiche.content
