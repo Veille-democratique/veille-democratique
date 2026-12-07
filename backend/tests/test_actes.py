@@ -86,6 +86,21 @@ def test_phrase_longue_pas_coupee_dans_un_mot():
     assert (" " + mot) in (" " + debut)
 
 
+def test_phrase_commence_apres_le_texte_insere():
+    # 07/12/2026 : la fin du texte inséré par le II (« … à cet effet. ») précédait la proposition du III
+    texte = (
+        "« Art. L. 211-11-3. - Est interdit le remisage d'engins motorisés dans les caves, sauf lorsque ces "
+        "espaces ont été spécialement aménagés à cet effet. » III. - Le livre II du code de la sécurité "
+        "intérieure est ainsi modifié : 1°"
+    )
+    assert (
+        a.modifications(texte)["csi"]
+        == "III. - Le livre II du code de la sécurité intérieure est ainsi modifié"
+    )
+    texte = "« Art. 1. - Texte inséré ; » II. - Le code de la sécurité intérieure est ainsi modifié : 1°"
+    assert a.modifications(texte)["csi"] == "II. - Le code de la sécurité intérieure est ainsi modifié"
+
+
 def test_cibles_et_choix_du_modele():
     assert {c: lib for c, (lib, _) in a.CIBLES.items()} == dict(ModificationActe.Cible.choices)
 

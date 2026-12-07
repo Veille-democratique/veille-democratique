@@ -30,6 +30,7 @@ const CHANGEMENTS: { date: string; texte: string }[] = [
   { date: '2026-12-04', texte: "Nouvel indicateur : lois adoptées en procédure accélérée (G7), depuis la 15e législature ; lois ordinaires et organiques, les traités, les lois financières et les lois constitutionnelles étant comptés à part." },
   { date: '2026-12-04', texte: "Nouvel indicateur : recours du Gouvernement à l'article 44 de la Constitution à l'Assemblée nationale (G8), amendements écartés (alinéa 2) et vote bloqué (alinéa 3), depuis 2017. Chaque recours est lu dans le compte rendu de la séance ; un recours par texte et par jour." },
   { date: '2026-12-05', texte: "Articles 47 et 47-1 de la Constitution (budget mis en vigueur par ordonnance, faute de vote du Parlement dans le délai) : vérifiés dans le Journal officiel et écrits sur la page du 49.3, sans série. Les ordonnances budgétaires de 1958 et 1959, prises sur les dispositions transitoires de la Constitution, ne comptent pas." },
+  { date: '2026-12-07', texte: "Registre des actes : la phrase citée commence après le texte inséré par l'article (entre guillemets), et non plus dans ce texte. Un texte de la liste seulement cité dans un texte inséré n'est plus pris pour un texte modifié, comme le veut le critère d'inscription : 22 rattachements faux sont retirés, et 10 lois ou ordonnances, qui n'en avaient pas d'autre, quittent le registre (449 actes à 439)." },
 ]
 
 useSeoMeta({

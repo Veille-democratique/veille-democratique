@@ -43,8 +43,10 @@ MODIFIE = re.compile(
     r"rédigée?s?|rétablie?s?)",
     re.IGNORECASE,
 )
-# début de la proposition : « : », « ; » ou fin de phrase (un point suivi d'une majuscule, sauf « L. 52-1 »)
-_COUPURE = re.compile(r"[:;]|(?<![A-Z])\.\s+(?=[A-ZÉÈÀÂ«])")
+# début de la proposition : « : », « ; » ou fin de phrase (un point suivi d'une majuscule, sauf « L. 52-1 »),
+# guillemet fermant compris : la fin d'un texte inséré (« … à cet effet. » III. - Le livre II … ») n'est pas
+# le début de la proposition (loi n° 2026-798, art. 7, épreuve du 06/12/2026)
+_COUPURE = re.compile(r"(?:[:;]|(?<![A-Z])\.)\s*»\s*|[:;]|(?<![A-Z])\.\s+(?=[A-ZÉÈÀÂ«])")
 # fin : comme le début, un point après une majuscule seule (« article L. 742-11 ») ne finit pas la phrase
 _FIN = re.compile(r"[:;]|(?<![^\w][A-Z])\.(?:\s|$)")
 # un rectificatif est publié au Journal officiel comme un texte à part (JORFTEXT propre) : pas un acte
