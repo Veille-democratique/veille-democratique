@@ -409,6 +409,7 @@ PERIODE_PAR_INDICATEUR = {
     "FC": "legislature",
     "DS": "annee",
     "OR": "annee",
+    "PA": "legislature",
     "RE": "annee",
     "HI": "legislature",
     "HC": "legislature",

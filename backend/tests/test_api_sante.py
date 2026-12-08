@@ -28,3 +28,10 @@ def test_accueil_de_l_api_donne_des_adresses_completes(client, db):
     assert d["openapi"] == "http://testserver/api/openapi.json"
     assert d["indicateurs"][0]["resultats"] == "http://testserver/api/indicateurs/I1?periode_type=legislature"
     assert all(v.startswith("http://testserver/api/") for v in d["faits"].values())
+
+
+def test_chaque_indicateur_publie_a_une_periode_dans_l_accueil():
+    """Revue n° 32 (08/12/2026) : /api/ répondait 500 depuis l'ajout de G7 (« PA » absent de la table)."""
+    from api.api import METHODES_PUBLIEES, PERIODE_PAR_INDICATEUR
+
+    assert set(METHODES_PUBLIEES) <= set(PERIODE_PAR_INDICATEUR)
