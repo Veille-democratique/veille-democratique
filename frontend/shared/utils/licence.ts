@@ -14,3 +14,9 @@ export const CODE_SOURCE = {
   licence: 'GNU AGPL v3',
   urlLicence: 'https://www.gnu.org/licenses/agpl-3.0.fr.html',
 }
+
+// Jeux de données republiés sur data.gouv.fr (décision du porteur du 08/12/2026, jeux publiés le 10/12/2026) :
+// liens distants vers les exports du site, relus par data.gouv.fr, sans copie à tenir à jour.
+export const DATA_GOUV = {
+  url: 'https://www.data.gouv.fr/organizations/veille-democratique',
+}

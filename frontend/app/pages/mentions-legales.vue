@@ -32,7 +32,8 @@ useSeoMeta({ title: 'Mentions légales', description: "Éditeur, hébergeur, con
       sous Licence ouverte, Sénat (data.senat.fr&nbsp;: lois promulguées, thèmes, comptes rendus des séances et groupes des sénateurs) et site du Conseil constitutionnel
       (décisions absentes du fonds CONSTIT, tables analytiques, liste des membres). Chaque chiffre
       renvoie à sa source et à sa méthode de calcul (<NuxtLink to="/methodologie">méthodologie</NuxtLink>). Les jeux de
-      données du site sont téléchargeables sur la page <NuxtLink to="/donnees">Données et API</NuxtLink>.</p>
+      données du site sont téléchargeables sur la page <NuxtLink to="/donnees">Données et API</NuxtLink>, et
+      référencés sur <a :href="DATA_GOUV.url">data.gouv.fr</a>.</p>
     <p>Les contenus et les données du site (textes, chiffres, exports CSV, API) sont publiés sous
       <a :href="LICENCE.url">{{ LICENCE.nom }}</a> (Etalab), compatible
       <a :href="LICENCE.urlCompatible">{{ LICENCE.compatible }}</a>&nbsp;: réutilisation libre, y compris commerciale,

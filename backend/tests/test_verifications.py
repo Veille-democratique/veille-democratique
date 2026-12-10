@@ -23,13 +23,20 @@ WIKITEXTE = """| colspan=9 | '''[[XVIIe législature de la Cinquième Républiqu
 |3 fév.
 |5 fév
 |-
+|Projet de loi de financement de la sécurité sociale ({{1e|partie}})
+|
+| align="right" |{{Date|8 décembre 2026}}<ref>{{Lien web |titre=Le 49.3 en 2026 |date=2026-12-08}}</ref>
+| align="right" |
+| align="right" |
+|-
 | colspan=9 bgcolor=#DDDDDD align=center | fin
 """
 
 
 def test_wikipedia_deux_formats_de_date_et_annee_dans_le_titre():
-    """Dates {{date|…}} ou en texte selon les contributeurs ; « pour {{date|2025}} » n'est pas une date."""
-    assert ve.compter_wikipedia(WIKITEXTE)[17] == {"engagements": 2, "motions_493": 3}
+    """Dates {{date|…}}, {{Date|…}} suivie d'un appel de note (révision du 09/12/2026) ou en texte selon
+    les contributeurs ; « pour {{date|2025}} » n'est pas une date."""
+    assert ve.compter_wikipedia(WIKITEXTE)[17] == {"engagements": 3, "motions_493": 3}
 
 
 def test_fiche_statistique_an():

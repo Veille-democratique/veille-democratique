@@ -15,6 +15,10 @@ const jeux = [
       <a :href="LICENCE.url">{{ LICENCE.nom }}</a>, compatible <a :href="LICENCE.urlCompatible">{{ LICENCE.compatible }}</a>&nbsp;:
       réutilisation libre, y compris commerciale, à condition de citer la source («&nbsp;{{ NOM_SITE }}&nbsp;») et la date de dernière mise à jour. Merci de citer aussi les sources primaires
       (Assemblée nationale, Conseil constitutionnel, DILA, Sénat).</p>
+    <!-- Republication sur data.gouv.fr (10/12/2026) : quatre jeux, liens distants vers les exports ci-dessous -->
+    <p>Les principaux jeux de données sont aussi référencés sur
+      <a :href="DATA_GOUV.url">data.gouv.fr</a>, la plateforme ouverte des données publiques, avec leur description
+      et celle de leurs colonnes. Les fichiers y sont les mêmes qu'ici&nbsp;: data.gouv.fr renvoie vers les exports du site.</p>
     <h2>Téléchargements (CSV, UTF-8, séparateur «&nbsp;;&nbsp;»)</h2>
     <ul><li v-for="j in jeux" :key="j.id"><a :href="`/api/export/${j.id}.csv`">{{ j.libelle }}</a></li>
       <!-- Épreuve D2 du jalon 3 (décision du porteur du 21/11/2026) : de quoi refaire les comptes des listes -->

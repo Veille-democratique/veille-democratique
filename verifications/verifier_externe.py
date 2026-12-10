@@ -45,7 +45,7 @@ EXPLIQUES = {
     ),
 }
 DATE = (
-    r"\{\{date\|[^}]*\d{4}[^}]*\}\}"
+    r"\{\{[Dd]ate\|[^}]*\d{4}[^}]*\}\}"
     r"|\b\d{1,2}(?:er)? (?:janv|févr?|fév|mars|avr|mai|juin|juil|août|sept|oct|nov|déc)\w*\.?(?: \d{4})?"
 )
 
@@ -71,6 +71,8 @@ def cellule_de_dates(ligne: str) -> str | None:
     if not ligne.startswith("|"):
         return None
     contenu = re.sub(r'^\|\s*(?:align="?\w+"?\s*\|)?', "", ligne).strip()
+    # Appels de note (<ref>…</ref>, <ref … />) : pas du contenu de la cellule (ligne du 08/12/2026)
+    contenu = re.sub(r"<ref[^>]*/>|<ref[^>]*>.*?</ref>", "", contenu).strip()
     reste = re.sub(DATE, "", contenu)
     if not contenu or not re.search(DATE, contenu) or re.sub(r"<br\s*/?>|\s|-", "", reste):
         return None
