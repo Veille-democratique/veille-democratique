@@ -197,6 +197,10 @@ class DossierLegislatif(FaitSource):
     date_procedure_acceleree = models.DateField(
         null=True, blank=True, help_text="Engagement de la procédure accélérée (article 45, alinéa 2)"
     )
+    # révisions de la Constitution (étude du 11/12/2026) : procédure 7 seulement ; lue dans le premier dépôt
+    nature_texte = models.CharField(
+        max_length=12, blank=True, help_text="Procédure 7 : « projet » (Gouvernement) ou « proposition »"
+    )
 
     def __str__(self):
         return self.uid
@@ -1029,6 +1033,89 @@ class ModificationActe(FaitSource):
 
 
 # ---------- Titres du Journal officiel qui portent un mot du registre des listes (06/12/2026) ----------
+
+
+class EtapeRevision(FaitSource):
+    """Étape d'un dossier de révision de la Constitution (procédure 7 de l'Assemblée ; étude du 11/12/2026,
+    donnees/revisions.py) : dépôt, décision d'une assemblée, réunion et décision du Congrès, promulgation,
+    retrait. `identifiant_source` = uid du dossier et numéro d'ordre."""
+
+    dossier = models.ForeignKey(DossierLegislatif, on_delete=models.CASCADE, related_name="etapes_revision")
+    ordre = models.PositiveSmallIntegerField()
+    code = models.CharField(max_length=30, help_text="Code de l'acte (AN1-DEPOT, SN1-DEBATS-DEC, CG22-CONV…)")
+    chambre = models.CharField(max_length=40)
+    date = models.DateField()
+    type = models.CharField(
+        max_length=30, help_text="dépôt, décision, réunion du Congrès, promulgation, retrait"
+    )
+    issue = models.CharField(max_length=120, blank=True, help_text="Libellé de la décision (adopté, rejeté…)")
+    scrutin = models.CharField(max_length=30, blank=True, help_text="Identifiant du scrutin de l'Assemblée")
+    texte = models.CharField(max_length=40, blank=True, help_text="Texte déposé ou adopté (PRJL…, PION…)")
+    url_legifrance = models.URLField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ["dossier", "ordre"]
+        constraints = [models.UniqueConstraint(fields=["dossier", "ordre"], name="etape_revision_unique")]
+
+    def __str__(self):
+        return f"{self.dossier_id} {self.code} {self.date}"
+
+
+class DecretRevision(FaitSource):
+    """Décret publié au Journal officiel qui soumet un texte au référendum ou au Parlement réuni en Congrès,
+    ou qui abroge un tel décret (étude du 11/12/2026, donnees/revisions.py). Article de la Constitution lu
+    dans les visas quand le fonds les donne. `identifiant_source` = identifiant du texte (JORFTEXT…)."""
+
+    class Type(models.TextChoices):
+        CONGRES = "congrès", "Congrès"
+        REFERENDUM_REVISION = "référendum (révision)", "Référendum sur une révision de la Constitution"
+        REFERENDUM_LOI = "référendum (loi)", "Référendum sur un projet de loi"
+        ABROGATION = "abrogation", "Abrogation d'un décret de convocation"
+
+    numero = models.CharField(max_length=30, blank=True)
+    date = models.DateField(null=True, blank=True, help_text="Date du décret (signature)")
+    date_publication = models.DateField(null=True, blank=True)
+    titre = models.TextField()
+    type = models.CharField(max_length=25, choices=Type.choices)
+    articles_visas = models.JSONField(
+        default=list, help_text="Articles de la Constitution cités par les visas"
+    )
+    fondement = models.CharField(max_length=2, blank=True, help_text="« 89 », « 11 » ou vide (visas muets)")
+
+    class Meta:
+        ordering = ["date_publication", "identifiant_source"]
+        constraints = [models.UniqueConstraint(fields=["identifiant_source"], name="decret_revision_unique")]
+
+    def __str__(self):
+        return self.titre[:80]
+
+
+class DecisionReferendumCC(FaitSource):
+    """Décision du Conseil constitutionnel sur un référendum (REF) ou un référendum d'initiative partagée
+    (RIP), lue dans CONSTIT (étude du 11/12/2026). Table à part de DecisionCC, que lisent les indicateurs DC
+    et QPC. `identifiant_source` = identifiant CONSTIT (CONSTEXT…)."""
+
+    class Nature(models.TextChoices):
+        REF = "REF", "Référendum"
+        RIP = "RIP", "Référendum d'initiative partagée"
+
+    ecli = models.CharField(max_length=60, blank=True)
+    numero = models.CharField(max_length=30)
+    nature = models.CharField(max_length=3, choices=Nature.choices)
+    date = models.DateField()
+    titre = models.TextField()
+    solution = models.CharField(max_length=200, blank=True)
+    type = models.CharField(max_length=40, help_text="Proclamation des résultats, requête, observations…")
+    url_cc = models.URLField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ["date", "numero"]
+        constraints = [
+            models.UniqueConstraint(fields=["nature", "numero"], name="decision_referendum_unique")
+        ]
+
+    def __str__(self):
+        return f"{self.numero} {self.nature}"
 
 
 class TitreJournalOfficiel(FaitSource):

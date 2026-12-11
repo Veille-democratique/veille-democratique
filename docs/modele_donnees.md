@@ -594,3 +594,31 @@ Relecture : **173 emplois**, tous pour une expression active, donc tous publiés
 - Seconde Guerre mondiale, autres sens (21) ;
 - avis sur un projet de texte dont le titre est cité (20) ;
 - expulsion locative (16).
+
+## 16. Révisions de la Constitution et référendums (11/12/2026)
+
+*Étude du 11/12/2026 : `docs/synthese/etude-revisions-constitution.md`. Décisions du porteur du même jour : suivi lancé avant l'étude des sources européennes, décisions REF collectées, articles visés dans une PR suivante. Le porteur a été prévenu du changement de modèle et l'a validé.*
+
+### 16.1 Source nouvelle (provenance)
+
+**JORF_REVISIONS** est le même fonds que **JORF** (§ 8.1), relu avec son propre filtre, comme **JORF_ACTES** (§ 14.1). Le brut garde les **versions** (`JORFTEXT…`) des décrets, de toutes dates, dont le titre dit qu'ils soumettent un texte « au référendum » ou « au Parlement réuni (convoqué) en Congrès », ou qui abrogent un tel décret (`collecte/extraction.objets_jorf_revisions`, règles dans `donnees/revisions.py`). Les rectificatifs sont écartés. Les décrets qui réunissent le Congrès pour l'article 18 (message du Président) et ceux qui concernent le congrès de la Nouvelle-Calédonie ne sont pas gardés.
+
+Les décisions **REF** et **RIP** du Conseil constitutionnel sont déjà dans le brut de **CONSTIT** : aucune collecte nouvelle.
+
+### 16.2 Faits (application `donnees`)
+
+**DossierLegislatif.nature_texte** (nouveau champ) : pour la procédure 7 (« Projet ou proposition de loi constitutionnelle »), « projet » si le premier texte déposé est un projet du Gouvernement (identifiant `PRJL…`), sinon « proposition » ; vide pour les autres procédures.
+
+**EtapeRevision** (`FaitSource` : identifiant `<uid du dossier>#<ordre>`, lien vers le dossier de l'Assemblée) : une étape d'un dossier de la procédure 7, dans l'ordre des actes. Champs : `dossier`, `ordre`, `code` (code de l'acte : `AN1-DEPOT`, `SN1-DEBATS-DEC`, `CG22-CONV`, `PROM-PUB`…), `chambre` (Assemblée nationale, Sénat, Commission mixte paritaire, Congrès, Président de la République), `date`, `type` (dépôt, décision, réunion du Congrès, promulgation, retrait), `issue` (libellé de la décision : « adopté », « rejeté », « voté par les deux assemblées du Parlement en termes identiques »…), `scrutin` (identifiant du scrutin de l'Assemblée), `texte` (texte déposé), `url_legifrance` (promulgation).
+
+**DecretRevision** (`FaitSource` : identifiant `JORFTEXT…`, lien Légifrance) : un décret de référendum ou de convocation du Congrès. Champs : `numero`, `date` (signature), `date_publication`, `titre`, `type` (`congrès`, `référendum (révision)`, `référendum (loi)`, `abrogation`), `articles_visas` (articles de la Constitution cités par les visas), `fondement` (« 89 », « 11 » ou vide si les visas ne le disent pas : versions anciennes du fonds).
+
+**DecisionReferendumCC** (`FaitSource` : identifiant CONSTIT, lien vers le site du Conseil) : une décision REF ou RIP. Champs : `ecli`, `numero`, `nature` (REF, RIP), `date`, `titre`, `solution`, `type` (proclamation des résultats, requête, observations, désignation des délégués, contrôle d'une proposition (RIP), autre), `url_cc`. **Table à part de DecisionCC** : les indicateurs DC et QPC lisent DecisionCC sans toujours filtrer la nature ; y ajouter ces décisions risquerait de les compter.
+
+Les **articles de la Constitution visés** par un texte en cours ne sont pas encore lus : ils ne figurent pas dans les fichiers de l'Assemblée (PR suivante, avant toute page).
+
+### 16.3 Mesure sur les données réelles (poste, 11/12/2026)
+
+- Dossiers de la procédure 7 (fichiers de l'Assemblée du 01/11/2026) : 290, dont 8 projets et 282 propositions ; 360 étapes (323 dépôts, 25 décisions, 10 retraits, 1 réunion du Congrès, 1 promulgation : la révision du 8 mars 2024 sur l'IVG). 17 textes « vivants » (projet, ou proposition adoptée par une assemblée).
+- Stock JORF du 08/11/2026 : 25 décrets gardés (27 avec les rectificatifs), de 1960 à 2024 : 18 Congrès, 5 référendums sur un projet de loi, 1 référendum sur une révision (2000), 1 abrogation (19 janvier 2000). Les visas donnent l'article (11 ou 89) pour 16 d'entre eux ; ceux des versions anciennes sont vides.
+- CONSTIT : 47 décisions (38 REF, 9 RIP), dont 9 proclamations de résultats (1961 à 2005).

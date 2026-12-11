@@ -38,6 +38,7 @@ from . import (
     ordonnances,
     qpc,
     regimes,
+    revisions,
     site_cc,
     tables_cc,
     titres_jo,
@@ -57,12 +58,15 @@ from .models import (
     CorrespondanceRubrique,
     DecisionCC,
     DecisionHistoriqueCC,
+    DecisionReferendumCC,
     DecretDissolution,
+    DecretRevision,
     Depute,
     DispositionCensuree,
     DossierLegislatif,
     Engagement493,
     EngagementHistorique,
+    EtapeRevision,
     FamilleNorme,
     Gouvernement,
     GroupementDissous,
@@ -242,6 +246,10 @@ FAITS_RECONSTRUITS = (
     ModificationActe,
     ActeStructurant,
     TitreJournalOfficiel,  # titres du Journal officiel (06/12/2026)
+    # révisions de la Constitution et référendums (étude du 11/12/2026)
+    EtapeRevision,
+    DecretRevision,
+    DecisionReferendumCC,
     ArticleLoiOrdonnances,
     # dissolutions administratives (phase D, 29/11/2026)
     RecoursDissolution,
@@ -514,11 +522,13 @@ class Transformation:
                 self.rapport.comptes["dossiers_ignores_legislature_inconnue"] += 1
                 continue
             proc = dp.get("procedureParlementaire") or {}
+            liste_actes = an.actes(dp.get("actesLegislatifs"))
             acceleree = [
                 _jour(a.get("dateActe"))
-                for a in an.actes(dp.get("actesLegislatifs"))
+                for a in liste_actes
                 if (a.get("codeActe") or "").endswith("-PROCACC") and a.get("dateActe")
             ]
+            revision = proc.get("code") == revisions.PROCEDURE_REVISION
             objets.append(
                 DossierLegislatif(
                     uid=uid,
@@ -526,6 +536,7 @@ class Transformation:
                     titre=(dp.get("titreDossier") or {}).get("titre") or "",
                     procedure_code=proc.get("code") or "",
                     procedure_libelle=proc.get("libelle") or "",
+                    nature_texte=revisions.nature_texte(liste_actes) if revision else "",
                     legislature=leg,
                     **_trace(brut, uid, an.url_dossier(dp["legislature"], uid)),
                 )
@@ -534,6 +545,32 @@ class Transformation:
         DossierLegislatif.objects.bulk_create(objets, batch_size=2000)
         self.dos = {d.uid: d for d in DossierLegislatif.objects.all()}
         self.rapport.comptes["dossiers"] = len(objets)
+        self.etapes_revision()
+
+    def etapes_revision(self):
+        """Étapes des dossiers de révision de la Constitution (procédure 7 ; étude du 11/12/2026)."""
+        lignes = []
+        for uid, (brut, dp) in self.dossiers_json.items():
+            if (dp.get("procedureParlementaire") or {}).get("code") != revisions.PROCEDURE_REVISION:
+                continue
+            for ordre, e in enumerate(revisions.etapes(an.actes(dp.get("actesLegislatifs"))), 1):
+                lignes.append(
+                    EtapeRevision(
+                        dossier=self.dos[uid],
+                        ordre=ordre,
+                        code=e["code"],
+                        chambre=e["chambre"],
+                        date=e["date"],
+                        type=e["type"],
+                        issue=e["issue"],
+                        scrutin=e["scrutin"],
+                        texte=e["texte"],
+                        url_legifrance=e["url_legifrance"],
+                        **_trace(brut, f"{uid}#{ordre}", an.url_dossier(dp["legislature"], uid)),
+                    )  # fmt: skip
+                )
+        EtapeRevision.objects.bulk_create(lignes, batch_size=2000)
+        self.rapport.comptes["etapes_revision"] = len(lignes)
 
     @staticmethod
     def nature_loi(procedure_code: str, titre: str) -> str:
@@ -887,6 +924,9 @@ class Transformation:
         `objets`, son texte à `textes` pour le repérage des censures."""
         nature = (r.findtext(".//NATURE") or "").strip()
         jour = _jour((r.findtext(".//DATE_DEC") or "").strip())
+        if nature in DecisionReferendumCC.Nature.values and jour and r.tag != "DECISION_SITE_CC":
+            self._decision_referendum(brut, r, nature, jour)
+            return
         # QPC depuis le jalon 2 (11/11/2026) : seulement depuis 2010, période du jalon 2
         if not (nature == "DC" or (nature == "QPC" and jour and jour >= DEBUT_JALON2)):
             return
@@ -1002,8 +1042,20 @@ class Transformation:
             )
         )
 
+    def _decision_referendum(self, brut, r, nature: str, jour: dt.date):
+        """Décision REF ou RIP (étude du 11/12/2026) : table à part, une par nature et numéro."""
+        numero = (r.findtext(".//NUMERO") or "").strip()[:30]
+        titre = (r.findtext(".//TITRE") or "").strip()
+        self.decisions_referendum.setdefault((nature, numero), DecisionReferendumCC(
+            ecli=(r.findtext(".//ECLI") or "").strip()[:60], numero=numero, nature=nature, date=jour,
+            titre=titre, solution=(r.findtext(".//SOLUTION") or "").strip()[:200],
+            type=revisions.type_decision(nature, titre), url_cc=(r.findtext(".//URL_CC") or "").strip()[:300],
+            **_trace(brut, (r.findtext(".//ID") or "").strip(), (r.findtext(".//URL_CC") or "").strip()),
+        ))  # fmt: skip
+
     def decisions(self):
         objets, textes = [], {}
+        self.decisions_referendum: dict[tuple, DecisionReferendumCC] = {}
         self.decisions_historiques: list[DecisionHistoriqueCC] = []
         for brut in _bruts(Source.CONSTIT, "xml"):
             self._decision(brut, ET.fromstring(brut.contenu["xml"]), objets, textes)
@@ -1023,6 +1075,8 @@ class Transformation:
             self.rapport.comptes["decisions_site_cc"] += len(objets) - avant
         objets = self._sans_doublons(objets, textes)
         DecisionCC.objects.bulk_create(objets)
+        DecisionReferendumCC.objects.bulk_create(self.decisions_referendum.values())
+        self.rapport.comptes["decisions_referendum"] = len(self.decisions_referendum)
         # 33 décisions anciennes publiées deux fois : la DILA les a reprises (CONSTEXT00004741… à
         # CONSTEXT00005237…), avec la réserve ajoutée à la solution (30 cas, jamais retirée) ; issue
         # principale inchangée, sauf 77-82 DC (rejet, puis irrecevabilité : « autre » dans les deux cas). La
@@ -2000,6 +2054,17 @@ class Transformation:
         self.rapport.comptes["actes_structurants"] = len(objets)
         self.rapport.comptes["modifications_actes"] = len(lignes)
 
+    def decrets_revision(self):
+        """Décrets de référendum et de convocation du Congrès (donnees/revisions.py ; étude du 11/12/2026)."""
+        objets = {}
+        for brut in _bruts(Source.JORF_REVISIONS, "xml"):
+            d = revisions.lire_decret(brut.contenu["xml"])
+            objets[brut.identifiant_source] = DecretRevision(
+                **d, **_trace(brut, brut.identifiant_source, f"https://www.legifrance.gouv.fr/jorf/id/{brut.identifiant_source}"),
+            )  # fmt: skip
+        DecretRevision.objects.bulk_create(objets.values())
+        self.rapport.comptes["decrets_revision"] = len(objets)
+
     def titres_journal_officiel(self):
         """Textes du Journal officiel dont le titre porte un mot du registre des listes
         (donnees/titres_jo.py ; docs/jalon3/titres-journal-officiel.md) : classe lue dans la relecture
@@ -2155,6 +2220,7 @@ class Transformation:
         self.regimes()
         self.actes_structurants()
         self.titres_journal_officiel()
+        self.decrets_revision()
         self.historique_49()
         self.nominations_conseil()
         return self.rapport

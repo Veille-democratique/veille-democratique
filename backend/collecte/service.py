@@ -22,6 +22,7 @@ from .extraction import (
     objets_jorf_dissolutions,
     objets_jorf_ordonnances,
     objets_jorf_regimes,
+    objets_jorf_revisions,
     objets_jorf_titres,
     objets_senateurs,
     texte_pdf,
@@ -197,6 +198,7 @@ def collecter_fonds_dila(source: str) -> list[Collecte]:
                 Source.JORF_REGIMES: objets_jorf_regimes,
                 Source.JORF_ACTES: objets_jorf_actes,
                 Source.JORF_TITRES: objets_jorf_titres,
+                Source.JORF_REVISIONS: objets_jorf_revisions,
             }.get(source, objets_archive_dila)
             try:
                 _finaliser(collecte, enregistrer(collecte, extraire(chemin)))

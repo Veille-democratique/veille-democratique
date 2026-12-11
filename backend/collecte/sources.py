@@ -116,11 +116,13 @@ FONDS_DILA = {
     Source.JORF_ACTES: f"{DILA}/JORF/",
     # Titres qui portent un mot du registre des listes (06/12/2026) : le même fonds, son propre filtre
     Source.JORF_TITRES: f"{DILA}/JORF/",
+    # Décrets de référendum et de convocation du Congrès (11/12/2026) : le même fonds, son propre filtre
+    Source.JORF_REVISIONS: f"{DILA}/JORF/",
 }
 # Fonds dont l'archive est supprimée après intégration (seul un filtre en est gardé dans le brut)
 FONDS_FILTRES = {
     Source.JORF, Source.JADE, Source.JORF_ORDONNANCES, Source.JORF_REGIMES, Source.JORF_ACTES,
-    Source.JORF_TITRES,
+    Source.JORF_TITRES, Source.JORF_REVISIONS,
 }  # fmt: skip
 # Décisions du Conseil d'État en open data : une archive zip par mois (DCE/AAAA/MM/CE_AAAAMM.zip), depuis 2021
 CE_DECISIONS = "https://opendata.justice-administrative.fr/DCE/"

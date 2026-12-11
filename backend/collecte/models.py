@@ -42,6 +42,9 @@ class Source(models.TextChoices):
     # titres du Journal officiel qui portent un mot du registre des listes (étude du 06/12/2026) : même fonds
     # JORF, filtre à part (versions des textes publiés depuis 1990)
     JORF_TITRES = "JORF_TITRES", "DILA — JORF (titres qui portent un mot du registre des listes)"
+    # révisions de la Constitution et référendums (étude du 11/12/2026) : même fonds JORF, filtre à part
+    # (décrets qui soumettent un texte au référendum ou au Congrès)
+    JORF_REVISIONS = "JORF_REVISIONS", "DILA — JORF (décrets de référendum et de convocation du Congrès)"
 
 
 class Collecte(models.Model):

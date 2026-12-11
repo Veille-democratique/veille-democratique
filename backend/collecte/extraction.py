@@ -349,6 +349,28 @@ def objets_jorf_titres(chemin: Path) -> Iterator[tuple[str, dict]]:
                 yield texte.group(1), {"xml": xml}
 
 
+def objets_jorf_revisions(chemin: Path) -> Iterator[tuple[str, dict]]:
+    """Fonds JORF lu en flux (comme objets_jorf_dissolutions) : versions des décrets qui soumettent un texte
+    au référendum ou au Parlement réuni en Congrès, ou qui abrogent un tel décret (donnees/revisions.py ;
+    étude du 11/12/2026 : 25 décrets sur le stock du 08/11/2026, rectificatifs exclus)."""
+    from donnees import revisions  # fonctions pures, sans modèle
+
+    with tarfile.open(chemin, "r|gz") as archive:
+        for membre in archive:
+            archive.members = []  # voir objets_jorf_dissolutions
+            if not membre.isfile():
+                continue
+            texte = _VERSION_JORF.search(membre.name)
+            if not texte:
+                continue
+            fichier = archive.extractfile(membre)
+            if fichier is None:
+                continue
+            xml = fichier.read().decode("utf-8", "replace")
+            if revisions.garder_decret(xml):
+                yield texte.group(1), {"xml": xml}
+
+
 def objets_jade_dissolutions(chemin: Path) -> Iterator[tuple[str, dict]]:
     """Fonds JADE (tar.gz de la DILA), lu en flux : décisions du Conseil d'État qui parlent de dissolution et
     citent l'article L. 212-1 (identifiant CETATEXT…, adresse Légifrance des recours)."""
