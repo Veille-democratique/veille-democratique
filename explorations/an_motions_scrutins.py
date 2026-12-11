@@ -10,6 +10,7 @@ import datetime as dt
 import glob
 import json
 import sys
+from pathlib import Path
 
 from an_engagements_motions import actes, est_engagement_493
 
@@ -19,7 +20,7 @@ FENETRE_JOURS = (1, 10)  # écart admis entre engagement et vote des motions pro
 def charger_scrutins_moc(base, leg):
     res = []
     for f in glob.glob(f"{base}/sc{leg}/**/*.json", recursive=True):
-        s = json.load(open(f, encoding="utf-8"))["scrutin"]
+        s = json.loads(Path(f).read_text(encoding="utf-8"))["scrutin"]
         if s["typeVote"]["codeTypeVote"] == "MOC":
             res.append(s)
     return sorted(res, key=lambda s: int(s["numero"]))
@@ -29,7 +30,7 @@ def charger_engagements(base, leg):
     """Engagements 49.3 de la législature, avec leurs motions (imbriquées ; en 15e, celles du dossier)."""
     res = []
     for f in glob.glob(f"{base}/dl{leg}/**/dossierParlementaire/*.json", recursive=True):
-        dp = json.load(open(f, encoding="utf-8"))["dossierParlementaire"]
+        dp = json.loads(Path(f).read_text(encoding="utf-8"))["dossierParlementaire"]
         if dp["procedureParlementaire"]["code"] != "13" or dp["legislature"] != str(leg):
             continue
         for a in actes(dp["actesLegislatifs"]):

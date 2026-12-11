@@ -7,11 +7,16 @@ const entree = MENU.find(m => m.cle === 'X')!
 useSeoMeta({ title: entree.libelle, description: entree.question })
 const pages = [
   { chemin: '/a-propos', titre: 'À propos', texte: "Qui fait ce site, pourquoi, avec quelles règles, et le rôle de l'intelligence artificielle." },
+  { chemin: '/questions-frequentes', titre: 'Questions fréquentes', texte: "Qui finance, le rôle de l'IA, le choix des mots comptés, les corrections, la réutilisation." },
+  { chemin: '/ligne-editoriale', titre: 'Notre ligne éditoriale', texte: "Les règles suivies pour publier un chiffre, et la façon dont les erreurs sont corrigées." },
   { chemin: '/comprendre/comment-lire-les-chiffres', titre: 'Comment lire les chiffres', texte: "Ce que les chiffres disent et ne disent pas : faits et interprétations, marges, périodes comparables." },
   { chemin: '/methodologie', titre: 'Méthodologie', texte: 'Comment chaque chiffre est défini et calculé, et ses limites.' },
   { chemin: '/glossaire', titre: 'Glossaire', texte: 'Les termes juridiques et parlementaires employés sur le site, expliqués simplement.' },
   { chemin: '/sources-et-corrections', titre: 'Sources et corrections', texte: 'Les fichiers officiels utilisés, leur date, et les corrections apportées aux données.' },
   { chemin: '/donnees', titre: 'Données et API', texte: 'Télécharger les données ou les interroger par programme.' },
+  { chemin: '/citer', titre: 'Citer le site', texte: 'Citer une page, un chiffre ou un jeu de données, avec sa date.' },
+  { chemin: '/contribuer', titre: 'Contribuer', texte: 'Relire une méthode, une table ou des extraits, signaler une erreur, proposer un mot.' },
+  { chemin: '/presse', titre: 'Presse', texte: 'Pour les journalistes : trouver et citer un chiffre, contact.' },
 ]
 // Documentation de fond (§ 3.3) : pour qui veut vérifier le détail d'une méthode
 const documentation = [

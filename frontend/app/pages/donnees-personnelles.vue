@@ -109,6 +109,13 @@ function basculer() {
       QPC&nbsp;: il indique seulement leur numéro, leur date, les articles de loi examinés et un lien vers la décision
       publiée par le Conseil constitutionnel.</p>
 
+    <h2 id="courriels">Courriels reçus (signalements, questions, relectures)</h2>
+    <p>Si vous écrivez au site (signalement d'une erreur, question, relecture), votre adresse électronique et votre
+      message servent seulement à vous répondre et à traiter votre demande. Ils ne sont ni publiés ni transmis, et
+      sont conservés un an après le traitement de la demande. Base légale&nbsp;: intérêt légitime (correction et
+      vérification des données publiées). Un relecteur n'est cité, par son nom ou un pseudonyme, qu'avec son accord
+      écrit, qu'il peut retirer à tout moment&nbsp;; base légale&nbsp;: consentement.</p>
+
     <h2>Vos droits</h2>
     <p>Vous disposez des droits d'accès, de rectification, d'effacement, de limitation et d'opposition prévus par le
       règlement général sur la protection des données (RGPD). Pour les exercer, écrivez à

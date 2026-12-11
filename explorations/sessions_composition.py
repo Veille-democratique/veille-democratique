@@ -10,6 +10,7 @@ import datetime as dt
 import glob
 import json
 import sys
+from pathlib import Path
 
 
 def _premier_ouvrable(annee, mois):
@@ -38,13 +39,13 @@ def type_session(date_iso):
 def scrutins(base):
     for leg in (15, 16, 17):
         for f in glob.glob(f"{base}/sc{leg}/**/VTAN*.json", recursive=True):  # VTCG = Congrès, exclu
-            yield json.load(open(f, encoding="utf-8"))["scrutin"]
+            yield json.loads(Path(f).read_text(encoding="utf-8"))["scrutin"]
 
 
 def mandats_gp(base):
     res = []
     for f in glob.glob(f"{base}/amo30/json/acteur/*.json"):
-        a = json.load(open(f, encoding="utf-8"))["acteur"]
+        a = json.loads(Path(f).read_text(encoding="utf-8"))["acteur"]
         uid = a["uid"]["#text"] if isinstance(a["uid"], dict) else a["uid"]
         ms = a["mandats"]["mandat"]
         for m in ms if isinstance(ms, list) else [ms]:

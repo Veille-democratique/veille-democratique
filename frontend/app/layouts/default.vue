@@ -8,6 +8,13 @@ const ouvert = ref(false)
 const route = useRoute()
 watch(() => route.fullPath, () => { ouvert.value = false })
 const active = computed(() => entreeDuChemin(route.path))
+// Signaler une erreur (plan de communication, S19) : courriel prérempli avec l'adresse de la page, sans formulaire
+const signaler = computed(() => {
+  const page = `https://${DOMAINE}${route.path}`
+  const sujet = `Erreur sur la page ${route.path}`
+  const corps = `Page : ${page}\n\nCe qui est faux, et la source qui le montre :\n`
+  return `mailto:${CONTACT}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`
+})
 const fermer = (e: KeyboardEvent) => { if (e.key === 'Escape') ouvert.value = false }
 onMounted(() => window.addEventListener('keydown', fermer))
 onBeforeUnmount(() => window.removeEventListener('keydown', fermer))
@@ -49,6 +56,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', fermer))
     </main>
     <footer class="pied">
       <div class="conteneur">
+        <p class="signaler"><a :href="signaler">Signaler une erreur sur cette page</a></p>
         <p>
           Sources&nbsp;: Assemblée nationale (data.assemblee-nationale.fr, Licence ouverte)&nbsp;; Conseil constitutionnel et
           dossiers législatifs via la DILA (fonds CONSTIT et DOLE, Licence ouverte 2.0), complétés par le site du Conseil
@@ -56,6 +64,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', fermer))
           Contenus et données du site sous <a :href="LICENCE.url">{{ LICENCE.nom }}</a>, compatible
           {{ LICENCE.compatible }}.
           <NuxtLink to="/a-propos">À propos</NuxtLink> ·
+          <NuxtLink to="/questions-frequentes">Questions fréquentes</NuxtLink> ·
+          <NuxtLink to="/ligne-editoriale">Ligne éditoriale</NuxtLink> ·
+          <NuxtLink to="/contribuer">Contribuer</NuxtLink> ·
+          <NuxtLink to="/presse">Presse</NuxtLink> ·
+          <NuxtLink to="/citer">Citer le site</NuxtLink> ·
           <NuxtLink to="/methodologie">Méthodologie</NuxtLink> ·
           <NuxtLink to="/sources-et-corrections">Sources et corrections</NuxtLink> ·
           <NuxtLink to="/glossaire">Glossaire</NuxtLink> ·
@@ -116,6 +129,7 @@ nav a.actif { text-decoration: underline; text-underline-offset: .3rem; }
 }
 @media (max-width: 30rem) { .nom span { display: none; } .logo { width: 40px; height: 40px; } .burger span { display: none; }
   .titre-site { font-size: 1.05rem; gap: .45rem; } .nom { white-space: normal; } }
+.signaler { margin: 0 0 .6rem; font-weight: 500; }
 .pied { margin-top: 3rem; border-top: 1px solid var(--bordure); background: var(--fond-doux); font-size: .9rem;
   color: var(--encre-douce); padding: 1rem 0; }
 </style>

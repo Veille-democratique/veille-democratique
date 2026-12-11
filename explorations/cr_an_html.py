@@ -38,7 +38,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import cr_listes  # noqa: E402  (motifs du registre, groupes AMO30)
+import cr_listes
 
 SITE = "https://www.assemblee-nationale.fr"
 AGENT = {"User-Agent": "veille-democratique (lecture des comptes rendus, une page toutes les 3 s)"}
@@ -53,7 +53,11 @@ SESSIONS = {
 MOIS = {
     m: i
     for i, m in enumerate(
-        "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(), 1
+        [
+            "janvier", "février", "mars", "avril", "mai", "juin",
+            "juillet", "août", "septembre", "octobre", "novembre", "décembre",
+        ],
+        1,
     )
 }
 DATE = re.compile(r"(\d{1,2})(?:er)?\s+(" + "|".join(MOIS) + r")\s+(\d{4})", re.IGNORECASE)
@@ -214,7 +218,7 @@ class Lecteur(HTMLParser):
             self.p["qualite"] += data
         else:
             if data.strip():
-                if self.etat == "debut":
+                if self.etat == "debut":  # noqa: SIM114 (deux cas distincts, plus lisibles séparés)
                     self.etat = "corps"
                 elif self.etat == "apres_gras" and data.strip(" ,.\n\t\xa0"):
                     self.etat = "corps"

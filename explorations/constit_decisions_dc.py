@@ -7,7 +7,6 @@ Script d'exploration (tâche 4 d'AVANCEMENT.md), pas du code de production.
 """
 import collections
 import glob
-import re
 import sys
 import xml.etree.ElementTree as ET
 

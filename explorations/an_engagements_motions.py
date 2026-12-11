@@ -9,6 +9,7 @@ import collections
 import glob
 import json
 import sys
+from pathlib import Path
 
 
 def actes(a):
@@ -36,7 +37,7 @@ def main(base, detail=False):
     legislatures = collections.Counter()
     engagements, motions = [], []
     for f in glob.glob(f"{base}/**/dossierParlementaire/*.json", recursive=True):
-        dp = json.load(open(f, encoding="utf-8"))["dossierParlementaire"]
+        dp = json.loads(Path(f).read_text(encoding="utf-8"))["dossierParlementaire"]
         legislatures[dp["legislature"]] += 1
         if dp["procedureParlementaire"]["code"] != "13":
             continue

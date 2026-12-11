@@ -13,6 +13,7 @@ import json
 import re
 import sys
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 from an_engagements_motions import actes
 
@@ -23,7 +24,7 @@ def lois_an(base):
     res = {}
     for leg in (15, 16, 17):
         for f in glob.glob(f"{base}/an/dl{leg}/**/dossierParlementaire/*.json", recursive=True):
-            dp = json.load(open(f, encoding="utf-8"))["dossierParlementaire"]
+            dp = json.loads(Path(f).read_text(encoding="utf-8"))["dossierParlementaire"]
             for a in actes(dp["actesLegislatifs"]):
                 if a.get("codeActe") == "PROM-PUB" and a.get("codeLoi"):
                     res[a["codeLoi"]] = {"date": (a.get("dateActe") or "")[:10],
@@ -37,7 +38,7 @@ def lois_dole(base):
     for f in glob.glob(f"{base}/dole/merged/**/*.xml", recursive=True):
         r = ET.parse(f).getroot()
         titre = r.findtext(".//TITRE") or ""
-        m = re.match(r"\s*LOI\s+(?:organique\s+|constitutionnelle\s+)?n°\s*(\d{4}-\d+)", titre, re.I)
+        m = re.match(r"\s*LOI\s+(?:organique\s+|constitutionnelle\s+)?n°\s*(\d{4}-\d+)", titre, re.IGNORECASE)
         if r.findtext(".//TYPE") in ("LOI_PUBLIEE", "") and m:
             res[m.group(1)] = {"legislature": r.findtext(".//LEGISLATURE/NUMERO"), "titre": titre, "id": r.findtext(".//ID")}
     return res

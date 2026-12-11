@@ -47,8 +47,14 @@ useSeoMeta({ title: 'À propos', description: `Qui fait ${NOM_SITE}, pourquoi, a
         licence {{ CODE_SOURCE.licence }}, à chaque mise en ligne&nbsp;; on peut y relire chaque calcul.</li>
     </ul>
 
+    <p>Le détail de ces règles et de la correction des erreurs&nbsp;: <NuxtLink to="/ligne-editoriale">notre ligne
+      éditoriale</NuxtLink>. Les questions qu'on nous pose&nbsp;: <NuxtLink to="/questions-frequentes">questions
+      fréquentes</NuxtLink>.</p>
+
     <h2>Contact</h2>
-    <p>Une erreur, une question, une source à proposer&nbsp;: <a :href="`mailto:${CONTACT}`">{{ CONTACT }}</a>.</p>
+    <p>Une erreur, une question, une source à proposer&nbsp;: <a :href="`mailto:${CONTACT}`">{{ CONTACT }}</a>.
+      Pour aider le site&nbsp;: <NuxtLink to="/contribuer">contribuer</NuxtLink>&nbsp;; pour les journalistes&nbsp;:
+      <NuxtLink to="/presse">presse</NuxtLink>.</p>
   </div>
 </template>
 
