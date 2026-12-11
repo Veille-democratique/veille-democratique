@@ -1061,6 +1061,25 @@ class EtapeRevision(FaitSource):
         return f"{self.dossier_id} {self.code} {self.date}"
 
 
+class TexteRevision(FaitSource):
+    """Premier texte déposé d'un dossier de révision de la Constitution (PR 2 du 11/12/2026,
+    donnees/revisions.py) : articles de la Constitution qu'il modifie, lus dans son dispositif sur le site de
+    l'Assemblée ou du Sénat. `identifiant_source` = identifiant du texte (PIONAN…, PRJLSN…) ; `url_source` =
+    sa page."""
+
+    dossier = models.OneToOneField(DossierLegislatif, on_delete=models.CASCADE, related_name="texte_revision")
+    articles = models.JSONField(
+        default=list, help_text="Articles de la Constitution nommés (« 11 », « 72-4 »)"
+    )
+    autres = models.JSONField(
+        default=list, help_text="Autres parties nommées : titre, Préambule, Charte de l'environnement…"
+    )
+    dispositif_lu = models.BooleanField(help_text="Faux si le dispositif n'a pas été trouvé dans la page")
+
+    def __str__(self):
+        return f"{self.identifiant_source} {', '.join(self.articles)}"
+
+
 class DecretRevision(FaitSource):
     """Décret publié au Journal officiel qui soumet un texte au référendum ou au Parlement réuni en Congrès,
     ou qui abroge un tel décret (étude du 11/12/2026, donnees/revisions.py). Article de la Constitution lu

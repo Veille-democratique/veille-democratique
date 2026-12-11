@@ -92,6 +92,7 @@ from .models import (
     ScrutinGroupe,
     Senateur,
     Session,
+    TexteRevision,
     Theme,
     TitreJournalOfficiel,
     VoteCommissionNomination,
@@ -248,6 +249,7 @@ FAITS_RECONSTRUITS = (
     TitreJournalOfficiel,  # titres du Journal officiel (06/12/2026)
     # révisions de la Constitution et référendums (étude du 11/12/2026)
     EtapeRevision,
+    TexteRevision,
     DecretRevision,
     DecisionReferendumCC,
     ArticleLoiOrdonnances,
@@ -546,6 +548,7 @@ class Transformation:
         self.dos = {d.uid: d for d in DossierLegislatif.objects.all()}
         self.rapport.comptes["dossiers"] = len(objets)
         self.etapes_revision()
+        self.textes_revision()
 
     def etapes_revision(self):
         """Étapes des dossiers de révision de la Constitution (procédure 7 ; étude du 11/12/2026)."""
@@ -571,6 +574,29 @@ class Transformation:
                 )
         EtapeRevision.objects.bulk_create(lignes, batch_size=2000)
         self.rapport.comptes["etapes_revision"] = len(lignes)
+
+    def textes_revision(self):
+        """Articles de la Constitution modifiés par le premier texte de chaque dossier de révision, lus dans
+        les pages gardées par la collecte TEXTES_REVISION (donnees/revisions.py, PR 2 du 11/12/2026)."""
+        objets = {}  # un texte par dossier (le premier dépôt pourrait changer d'identifiant)
+        for brut in _bruts(Source.TEXTES_REVISION, "texte"):
+            dossier = self.dos.get(brut.contenu["dossier"])
+            if dossier is None:
+                continue
+            disp = revisions.dispositif(brut.contenu["texte"])
+            lu = revisions.articles_modifies(disp)
+            objets[dossier.uid] = TexteRevision(
+                dossier=dossier,
+                articles=lu["articles"],
+                autres=lu["autres"],
+                dispositif_lu=bool(disp),
+                **_trace(brut, brut.identifiant_source, brut.contenu["url"]),
+            )
+        TexteRevision.objects.bulk_create(objets.values())
+        self.rapport.comptes["textes_revision"] = len(objets)
+        self.rapport.comptes["textes_revision_sans_dispositif"] = sum(
+            not o.dispositif_lu for o in objets.values()
+        )
 
     @staticmethod
     def nature_loi(procedure_code: str, titre: str) -> str:

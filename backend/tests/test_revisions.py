@@ -8,9 +8,18 @@ import xml.etree.ElementTree as ET
 
 import pytest
 
+from collecte import site_cc
 from collecte.models import Collecte, EnregistrementBrut, Source
+from collecte.service import collecter_textes_revision, textes_revision_a_lire
 from donnees import revisions as r
-from donnees.models import DecisionCC, DecisionReferendumCC, DecretRevision
+from donnees.models import (
+    DecisionCC,
+    DecisionReferendumCC,
+    DecretRevision,
+    DossierLegislatif,
+    Legislature,
+    TexteRevision,
+)
 from donnees.transformation import Transformation
 
 
@@ -298,3 +307,180 @@ def test_transformation_decisions_ref_a_part(brut):
     assert (ref.nature, ref.type, ref.solution, ref.date) == ("REF", "requête", "Rejet", dt.date(2000, 7, 25))
     assert DecisionReferendumCC.objects.get(numero="62-9").type == "proclamation des résultats"
     assert DecisionReferendumCC.objects.get(numero="2023-4").type == "contrôle d'une proposition (RIP)"
+
+
+# ---------- PR 2 : articles de la Constitution modifiés par le texte déposé ----------
+# Extraits des textes réels (pages lues le 11/12/2026)
+
+MOTION_CONSTRUCTIVE = (  # PIONANR5L17B3395
+    "EXPOSÉ DES MOTIFS La présente proposition modifie l’article 49. PROPOSITION DE LOI CONSTITUTIONNELLE "
+    "Article 1 er Le premier alinéa de l’article 8 de la Constitution est complété par une phrase ainsi rédigée : "
+    "« Lorsque l’Assemblée nationale adopte une motion de censure désignant une personne appelée à exercer les "
+    "fonctions de Premier ministre dans les conditions prévues au deuxième alinéa de l’article 49, le Président "
+    "de la République nomme cette personne Premier ministre. » Article 2 Le deuxième alinéa de l’article 49 de "
+    "la Constitution est ainsi modifié : 1° Après la première phrase, est insérée une phrase ainsi rédigée : "
+    "« Sauf dans le cas prévu à l’alinéa suivant, cette motion désigne la personne appelée à exercer les "
+    "fonctions de Premier ministre en cas d’adoption. »"
+)
+CORSE = (  # PRJLANR5L17B3423
+    "PROJET DE LOI CONSTITUTIONNELLE REJETÉ PAR LE SÉNAT EN PREMIÈRE LECTURE – 1 – Article unique Après "
+    "l’article 72\u20114 de la Constitution, il est inséré un article 72\u20115 ainsi rédigé : « Art. 72\u20115. – La "
+    "Corse est dotée d’un statut d’autonomie. « Une loi organique, adoptée après consultation de l’Assemblée de "
+    "Corse, définit les conditions dans lesquelles l’article 73 s’applique. »"
+)
+OUTRE_MER = (  # ppl26-002 (Sénat) : « La Constitution est ainsi modifiée » puis « L'article 73 »
+    "PROPOSITION DE LOI CONSTITUTIONNELLE visant à refonder le statut constitutionnel des outre-mer en "
+    "substituant aux articles 73 et 74 un article 73 unique Article 1 er La Constitution est ainsi modifiée : "
+    "1° L’article 73 est ainsi rédigé : « Art. 73. – Les collectivités d’outre-mer régies par le présent "
+    "article… » ; 2° L’article 74 est abrogé. Les thèmes associés à ce texte Outre-mer article 12 du pied de page"
+)
+CHARTE = (  # PIONANR5L15B0498
+    "PROPOSITION DE LOI CONSTITUTIONNELLE Article unique Après l’article 2 de la Charte de l’environnement, il "
+    "est inséré un article 2-1 ainsi rédigé : « Art. 2-1. – Toute personne a le devoir… »"
+)
+CESE = "PROPOSITION DE LOI CONSTITUTIONNELLE Article unique Le titre XI de la Constitution est abrogé."
+RIC = (  # PIONANR5L17B2081 : renvoi aux articles du texte lui-même
+    "PROPOSITION DE LOI CONSTITUTIONNELLE Article 1 er I. - L’article 89 de la Constitution est ainsi modifié : "
+    "1° À la fin du premier alinéa, les mots : « sur la proposition du Premier ministre » sont supprimés. "
+    "Article 3 I. - Après l’article 72-1 de la Constitution, il est inséré un article 72-1-1 ainsi rédigé : "
+    "« Art. 72-1-1. – … » II. - Les présentes dispositions entrent en vigueur le premier jour du mois suivant "
+    "l’adoption de la loi organique mentionnée aux articles 1, 2 et 3."
+)
+NOUVELLE_CALEDONIE = (  # PRJLSNR5S479B0023 : article d'une loi organique
+    "PROJET DE LOI CONSTITUTIONNELLE Article 1 er Le titre XIII de la Constitution est ainsi modifié. "
+    "Article 2 Jusqu’à l’entrée en vigueur de la loi organique, l’article 218 de la loi organique n° 99-209 "
+    "du 19 mars 1999 demeure applicable, selon les modalités définies aux articles 218-1, 218-2 et au I de "
+    "l’article 219 de celle-ci et au II de l’article 189 de la même loi organique. Article 3 La présente loi "
+    "entre en vigueur dans les conditions prévues à l’article 1 er , à compter de sa publication. Article 4 "
+    "Ces dispositions ne peuvent être révisées que selon les procédures prévues à l’article 11 et aux deux "
+    "premiers alinéas de l’article 89 de la Constitution."
+)
+ORGANIQUE_MAL_SAISIE = (  # PIONANR5L16B0377 : intitulé « ORGANIQUE » au-dessus d'un texte constitutionnel
+    "PROPOSITION DE LOI CONSTITUTIONNELLE Exposé : cet article unique inscrit ce délai. proposition de loi "
+    "ORGANIQUE Article unique L’article 37 de la Constitution est complété par un alinéa ainsi rédigé : « Le "
+    "Gouvernement procède à la publication… » ( [1] ) Rapport sur l’article 21 de la Constitution, 2023."
+)
+
+
+@pytest.mark.parametrize(
+    ("texte", "articles", "autres"),
+    [
+        (MOTION_CONSTRUCTIVE, ["8", "49"], []),
+        (CORSE, ["72-4", "72-5"], []),
+        (OUTRE_MER, ["73", "74"], []),
+        (CHARTE, [], ["Charte de l'environnement"]),
+        (CESE, [], ["titre XI"]),
+        (RIC, ["72-1", "72-1-1", "89"], []),
+        (NOUVELLE_CALEDONIE, ["11", "89"], ["titre XIII"]),
+        (ORGANIQUE_MAL_SAISIE, ["37"], []),
+        (
+            "PROPOSITION DE LOI CONSTITUTIONNELLE Article unique L’article premier de la Constitution est complété.",
+            ["1er"],
+            [],
+        ),
+    ],
+)
+def test_articles_modifies(texte, articles, autres):
+    lu = r.articles_modifies(r.dispositif(texte))
+    assert (lu["articles"], lu["autres"]) == (articles, autres)
+
+
+def test_dispositif():
+    # l'exposé des motifs n'est pas lu ; notes et pied de page coupés
+    assert r.dispositif(MOTION_CONSTRUCTIVE).startswith("Article 1 er Le premier alinéa")
+    assert "pied de page" not in r.dispositif(OUTRE_MER)
+    assert r.dispositif(ORGANIQUE_MAL_SAISIE).endswith("publication… »")
+    # page publiée sans le texte (PIONANR5L15B1362)
+    assert (
+        r.dispositif("PROPOSITION DE LOI CONSTITUTIONNELLE visant à garantir les revenus des retraités") == ""
+    )
+    assert r.texte_page("<p>A<script>var x = 1;</script> &amp; <b>B</b></p>") == "A & B"
+
+
+def _dossier_an(uid, texte, senat=""):
+    return {
+        "uid": uid,
+        "legislature": "17",
+        "procedureParlementaire": {"code": "7"},
+        "titreDossier": {"titre": "Titre", "senatChemin": senat},
+        "actesLegislatifs": {
+            "acteLegislatif": [
+                {
+                    "codeActe": "AN1",
+                    "actesLegislatifs": {"acteLegislatif": {"codeActe": "AN1-DEPOT", "texteAssocie": texte}},
+                }
+            ]
+        },
+    }
+
+
+def test_texte_initial():
+    assert r.texte_initial(_dossier_an("D1", "PIONANR5L17B3395")) == (
+        "PIONANR5L17B3395",
+        "https://www.assemblee-nationale.fr/dyn/docs/PIONANR5L17B3395.raw",
+    )
+    senat = _dossier_an("D2", "PIONSNR5S499B0002", "http://www.senat.fr/dossier-legislatif/ppl26-002.html")
+    assert r.texte_initial(senat) == ("PIONSNR5S499B0002", "https://www.senat.fr/leg/ppl26-002.html")
+    assert r.texte_initial(_dossier_an("D3", "PIONSNR5S499B0002")) is None
+    assert r.texte_initial({"uid": "D4"}) is None
+
+
+def test_collecte_et_transformation_des_textes(brut):
+    url = "https://www.assemblee-nationale.fr/dyn/docs/PIONANR5L17B3395.raw"
+    brut(Source.AN_DOSSIERS, "D1", {"dossierParlementaire": _dossier_an("D1", "PIONANR5L17B3395")})
+    autre = _dossier_an("D9", "PIONANR5L17B0001") | {"procedureParlementaire": {"code": "1"}}
+    brut(Source.AN_DOSSIERS, "D9", {"dossierParlementaire": autre})  # loi ordinaire : pas lue
+    assert textes_revision_a_lire() == [("PIONANR5L17B3395", url, "D1")]
+
+    pages = {url: f"<html><body><p>{MOTION_CONSTRUCTIVE}</p></body></html>"}
+    lecteur = site_cc.Lecteur(obtenir=pages.get, dormir=lambda s: None)
+    collecte = collecter_textes_revision(lecteur)
+    assert collecte.statut == Collecte.Statut.OK
+    assert textes_revision_a_lire() == []  # lu une seule fois
+    garde = EnregistrementBrut.objects.get(source=Source.TEXTES_REVISION)
+    assert (garde.identifiant_source, garde.contenu["dossier"]) == ("PIONANR5L17B3395", "D1")
+
+    leg = Legislature.objects.create(numero=17, date_debut=dt.date(2024, 7, 18))
+    dossier = DossierLegislatif.objects.create(
+        uid="D1", titre="Motion de censure constructive", procedure_code="7", procedure_libelle="x",
+        legislature=leg, identifiant_source="D1", enregistrement_brut=garde, date_verification=garde.derniere_collecte.date_collecte,
+    )  # fmt: skip
+    tr = Transformation()
+    tr.dos = {"D1": dossier}
+    tr.textes_revision()
+    t = TexteRevision.objects.get()
+    assert (t.dossier, t.articles, t.autres, t.dispositif_lu, t.url_source) == (
+        dossier,
+        ["8", "49"],
+        [],
+        True,
+        url,
+    )
+
+
+def test_collecte_des_textes_page_illisible(brut):
+    """Page sans intitulé (site changé) : rien n'est gardé, la collecte est en échec, le texte sera redemandé."""
+    url = "https://www.assemblee-nationale.fr/dyn/docs/PIONANR5L17B3395.raw"
+    brut(Source.AN_DOSSIERS, "D1", {"dossierParlementaire": _dossier_an("D1", "PIONANR5L17B3395")})
+    lecteur = site_cc.Lecteur(obtenir={url: "<p>Page en maintenance</p>"}.get, dormir=lambda s: None)
+    collecte = collecter_textes_revision(lecteur)
+    assert collecte.statut == Collecte.Statut.ECHEC
+    assert url in collecte.message
+    assert textes_revision_a_lire() != []
+
+
+def test_collecte_des_textes_page_absente(brut):
+    """Texte jamais mis en ligne (404) : noté et redemandé, sans échec (pas d'alerte chaque nuit)."""
+    import requests
+
+    brut(Source.AN_DOSSIERS, "D1", {"dossierParlementaire": _dossier_an("D1", "PIONANR5L15B0551")})
+
+    def absent(url):
+        reponse = requests.Response()
+        reponse.status_code = 404
+        raise requests.HTTPError(response=reponse)
+
+    collecte = collecter_textes_revision(site_cc.Lecteur(obtenir=absent, dormir=lambda s: None))
+    assert collecte.statut == Collecte.Statut.OK
+    assert "pages absentes (404)" in collecte.message
+    assert textes_revision_a_lire() != []

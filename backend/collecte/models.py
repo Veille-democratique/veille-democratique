@@ -45,6 +45,10 @@ class Source(models.TextChoices):
     # révisions de la Constitution et référendums (étude du 11/12/2026) : même fonds JORF, filtre à part
     # (décrets qui soumettent un texte au référendum ou au Congrès)
     JORF_REVISIONS = "JORF_REVISIONS", "DILA — JORF (décrets de référendum et de convocation du Congrès)"
+    # textes déposés des révisions de la Constitution (11/12/2026) : page du premier texte de chaque dossier
+    # de la procédure 7, sur le site de l'Assemblée ou du Sénat, lue une fois (articles de la Constitution
+    # visés)
+    TEXTES_REVISION = "TEXTES_REVISION", "AN et Sénat — textes déposés des révisions de la Constitution"
 
 
 class Collecte(models.Model):

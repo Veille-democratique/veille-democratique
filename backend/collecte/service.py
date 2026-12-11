@@ -27,7 +27,7 @@ from .extraction import (
     objets_senateurs,
     texte_pdf,
 )
-from .models import Collecte, Source
+from .models import Collecte, EnregistrementBrut, Source
 from .sources import (
     BASES_SENATEURS,
     CE_DECISIONS,
@@ -486,6 +486,87 @@ def collecter_site_cc(source: str | None = None, lecteur: site_cc.Lecteur | None
     return resultats
 
 
+# Textes lus au plus par nuit (290 dossiers de révision de la 14e à la 17e législature le 11/12/2026 : la
+# première collecte s'étale sur trois nuits, puis quelques textes par mois)
+TEXTES_REVISION_NUIT = 100
+
+
+def textes_revision_a_lire() -> list[tuple[str, str, str]]:
+    """(identifiant du texte, adresse de sa page, uid du dossier) des premiers textes des dossiers de
+    révision de la Constitution (procédure 7) qui ne sont pas encore gardés ; lus dans le brut courant des
+    dossiers de l'Assemblée, collecté juste avant (nouveau dépôt visible le lendemain)."""
+    from donnees import revisions
+
+    gardes = set(
+        EnregistrementBrut.objects.filter(source=Source.TEXTES_REVISION).values_list(
+            "identifiant_source", flat=True
+        )
+    )
+    dossiers = EnregistrementBrut.objects.filter(
+        source=Source.AN_DOSSIERS,
+        est_courant=True,
+        contenu__dossierParlementaire__procedureParlementaire__code=revisions.PROCEDURE_REVISION,
+    )
+    a_lire = {}
+    for brut in dossiers.iterator(chunk_size=500):
+        dp = brut.contenu["dossierParlementaire"]
+        texte = revisions.texte_initial(dp)
+        if texte and texte[0] not in gardes:
+            a_lire[texte[0]] = (texte[0], texte[1], dp["uid"])
+    return sorted(a_lire.values())
+
+
+def collecter_textes_revision(lecteur: site_cc.Lecteur | None = None) -> Collecte | None:
+    """Premier texte de chaque dossier de révision de la Constitution, lu une fois sur le site de l'Assemblée
+    ou du Sénat (articles de la Constitution visés, donnees/revisions.py). Une page absente (404 : texte
+    jamais mis en ligne, 5 cas le 11/12/2026) est notée et redemandée la nuit suivante, sans échec. Échec si
+    une page reçue n'a pas d'intitulé de proposition ou de projet de loi (site modifié), ou si aucune page
+    n'a pu être lue pour une autre raison (site indisponible). Aucune collecte enregistrée s'il n'y a rien à
+    lire."""
+    from donnees import revisions
+
+    a_lire = textes_revision_a_lire()
+    if not a_lire:
+        return None
+    lecteur = lecteur or site_cc.Lecteur()
+    collecte = Collecte.objects.create(
+        source=Source.TEXTES_REVISION,
+        url=revisions.AN_DOCS.format(""),
+        nom_fichier="textes",
+        statut=Collecte.Statut.OK,
+    )
+    try:
+        objets, absents, sans_intitule, erreurs = [], [], [], []
+        for texte, url, dossier in a_lire[:TEXTES_REVISION_NUIT]:
+            try:
+                contenu = revisions.texte_page(lecteur.get(url))
+            except requests.RequestException as erreur:
+                code = getattr(getattr(erreur, "response", None), "status_code", None)
+                (absents if code == 404 else erreurs).append(
+                    f"{url} ({erreur.__class__.__name__} {code or ''})"
+                )
+                continue
+            if not revisions.INTITULE_LARGE.search(contenu):
+                sans_intitule.append(url)
+                continue
+            objets.append((texte, {"url": url, "dossier": dossier, "texte": contenu}))
+        bilan = enregistrer(collecte, objets)
+        note = f"{bilan} ; {len(a_lire)} textes à lire, {lecteur.requetes} requêtes"
+        for libelle, liste in (
+            ("pages sans intitulé", sans_intitule),
+            ("erreurs", erreurs),
+            ("pages absentes (404)", absents),
+        ):
+            if liste:
+                note += f" ; {libelle} : " + " ".join(liste)
+        if sans_intitule or (erreurs and not objets):
+            collecte.statut = Collecte.Statut.ECHEC
+            collecte.save(update_fields=["statut"])
+        return _finaliser(collecte, None, note)
+    except Exception as erreur:  # noqa: BLE001
+        return _echec(collecte, erreur)
+
+
 def collecter(source: str | None = None) -> list[Collecte]:
     fichiers = [f for f in FICHIERS_AN if source in (None, f.source)]
     resultats = [collecter_fichier_an(f) for f in fichiers]
@@ -514,6 +595,8 @@ def collecter(source: str | None = None) -> list[Collecte]:
         resultats += [collecter_senateurs(url) for url in BASES_SENATEURS]
     if source in (None, Source.AN_HISTORIQUE_49):
         resultats += collecter_historique_49()
+    if source in (None, Source.TEXTES_REVISION) and (textes := collecter_textes_revision()) is not None:
+        resultats.append(textes)
     if source in (None, Source.CC_TABLES, Source.CC_DECISIONS, Source.CC_MEMBRES):
         resultats += collecter_site_cc(source)
     if source in (None, Source.LEGIFRANCE):
