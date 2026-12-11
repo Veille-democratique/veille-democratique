@@ -25,6 +25,10 @@ const titre = `mesure-${props.code}`
         <dt>Règle à connaître</dt>
         <dd>{{ m.regle }}.</dd>
       </template>
+      <template v-if="m.repere">
+        <dt>Repère</dt>
+        <dd>{{ m.repere }}.</dd>
+      </template>
       <template v-if="m.bilan">
         <dt>Quand la lire</dt>
         <dd>{{ m.bilan }}.</dd>

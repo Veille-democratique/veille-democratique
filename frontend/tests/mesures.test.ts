@@ -5,7 +5,7 @@ import { ecartsCuisine, ecartsTypo } from '#shared/utils/cuisineInterne'
 
 const textes = [
   ...Object.values(LIBELLE_SENS),
-  ...MESURES.flatMap(m => [m.mesure, m.neMesurePas, ...m.variations, m.regle ?? '', m.bilan ?? '']),
+  ...MESURES.flatMap(m => [m.mesure, m.neMesurePas, ...m.variations, m.regle ?? '', m.bilan ?? '', m.repere ?? '']),
   ...ETAGES.flatMap(e => [e.titre, e.texte]),
 ]
 
@@ -24,6 +24,7 @@ describe('mesure et limites des indicateurs (refonte du 04/12/2026)', () => {
     expect(etageDe('G1')?.code).toBe('usage')
     expect(mesureDe('C2')?.sens).toBe('ambigu')
     expect(MESURES.filter(m => m.bilan).map(m => m.code)).toEqual(['C2', 'C3', 'C4', 'G5'])
+    expect(MESURES.filter(m => m.repere).map(m => m.code)).toEqual(['G1', 'G2', 'G7', 'G8'])
   })
   it('les trois rubriques remplies pour chaque série', () => {
     for (const m of MESURES) {

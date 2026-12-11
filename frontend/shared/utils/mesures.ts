@@ -31,6 +31,8 @@ export interface MesureIndicateur {
   regle?: string
   /** Série connue avec retard : à lire comme un bilan, pas comme un signal récent (épreuve du 06/12, recommandation 8). */
   bilan?: string
+  /** Fait daté qui aide à lire la série (épreuve du 06/12, recommandation 6 : causes communes). */
+  repere?: string
 }
 
 export const MESURES: readonly MesureIndicateur[] = [
@@ -44,6 +46,7 @@ export const MESURES: readonly MesureIndicateur[] = [
       'la révision constitutionnelle du 23 juillet 2008',
     ],
     regle: 'depuis la révision du 23 juillet 2008, le Gouvernement peut engager sa responsabilité sur les projets de loi de finances et de financement de la sécurité sociale sans limite, et sur un seul autre texte par session',
+    repere: 'depuis 2017, un groupe n’a eu seul la majorité absolue de l’Assemblée nationale (289 sièges sur 577) que du 27 juin 2017 au 19 mai 2020 (La République en marche, 313 membres et apparentés au départ, 288 le 20 mai 2020) ; aucun groupe ne l’a eue depuis, ni en 16e ni en 17e législature',
   },
   {
     code: 'G2', sens: 'contre-pouvoir',
@@ -54,6 +57,7 @@ export const MESURES: readonly MesureIndicateur[] = [
       'la composition de l’Assemblée nationale et le nombre de groupes d’opposition',
     ],
     regle: 'une motion déposée sans 49.3 doit être signée par un dixième des députés, et chaque député en signe trois au plus par session ordinaire ; une motion est adoptée à la majorité des membres de l’Assemblée, et le Gouvernement doit alors démissionner (articles 49 et 50 de la Constitution)',
+    repere: 'depuis 2017, un groupe n’a eu seul la majorité absolue de l’Assemblée nationale (289 sièges sur 577) que du 27 juin 2017 au 19 mai 2020 (La République en marche, 313 membres et apparentés au départ, 288 le 20 mai 2020) ; aucun groupe ne l’a eue depuis, ni en 16e ni en 17e législature',
   },
   {
     code: 'C1', sens: 'contre-pouvoir',
@@ -131,6 +135,7 @@ export const MESURES: readonly MesureIndicateur[] = [
       'le calendrier : fin de session, fin de législature',
     ],
     regle: 'depuis la révision du 23 juillet 2008, les Conférences des présidents des deux assemblées peuvent s’y opposer conjointement (article 45, alinéa 2, de la Constitution)',
+    repere: 'depuis 2017, un groupe n’a eu seul la majorité absolue de l’Assemblée nationale (289 sièges sur 577) que du 27 juin 2017 au 19 mai 2020 (La République en marche, 313 membres et apparentés au départ, 288 le 20 mai 2020) ; aucun groupe ne l’a eue depuis, ni en 16e ni en 17e législature',
   },
   {
     code: 'G8', sens: 'usage',
@@ -142,6 +147,7 @@ export const MESURES: readonly MesureIndicateur[] = [
       'la composition de l’Assemblée nationale',
     ],
     regle: 'l’alinéa 2 joue après l’ouverture du débat en séance ; l’alinéa 3 ne retient que les amendements proposés ou acceptés par le Gouvernement (article 44 de la Constitution)',
+    repere: 'depuis 2017, un groupe n’a eu seul la majorité absolue de l’Assemblée nationale (289 sièges sur 577) que du 27 juin 2017 au 19 mai 2020 (La République en marche, 313 membres et apparentés au départ, 288 le 20 mai 2020) ; aucun groupe ne l’a eue depuis, ni en 16e ni en 17e législature',
   },
   {
     code: 'G6', sens: 'usage',
