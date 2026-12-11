@@ -29,6 +29,8 @@ export interface MesureIndicateur {
   variations: readonly string[]
   /** Règle de droit qui change la lecture de la série, avec son texte. */
   regle?: string
+  /** Série connue avec retard : à lire comme un bilan, pas comme un signal récent (épreuve du 06/12, recommandation 8). */
+  bilan?: string
 }
 
 export const MESURES: readonly MesureIndicateur[] = [
@@ -73,6 +75,7 @@ export const MESURES: readonly MesureIndicateur[] = [
       'le délai : une loi récente a eu moins de temps pour être contestée',
       'la jurisprudence du Conseil constitutionnel',
     ],
+    bilan: 'série de bilan : elle compte les questions prioritaires de constitutionnalité jugées dans les 5 ans qui suivent la promulgation, les chiffres d’une année ne sont donc complets que 5 ans plus tard ; ils ne renseignent pas sur les lois des derniers mois',
   },
   {
     code: 'C3', sens: 'ambigu',
@@ -83,6 +86,7 @@ export const MESURES: readonly MesureIndicateur[] = [
       'le délai : une loi récente a eu moins de temps pour être contestée',
       'la jurisprudence du Conseil constitutionnel',
     ],
+    bilan: 'série de bilan : elle compte les questions prioritaires de constitutionnalité jugées dans les 5 ans qui suivent la promulgation, les chiffres d’une année ne sont donc complets que 5 ans plus tard ; ils ne renseignent pas sur les lois des derniers mois',
   },
   {
     code: 'C4', sens: 'contre-pouvoir',
@@ -93,6 +97,7 @@ export const MESURES: readonly MesureIndicateur[] = [
       'la nature des lois adoptées chaque année',
       'le nombre de députés et de sénateurs d’opposition, qui saisissent le Conseil',
     ],
+    bilan: 'série de bilan : elle compte les questions prioritaires de constitutionnalité jugées dans les 5 ans qui suivent la promulgation, la part d’une année n’est donc connue que 5 ans plus tard ; elle ne renseigne pas sur les lois des derniers mois',
   },
   {
     code: 'C6', sens: 'ambigu',
@@ -114,6 +119,7 @@ export const MESURES: readonly MesureIndicateur[] = [
       'le délai : les ordonnances récentes peuvent encore être ratifiées',
     ],
     regle: 'une ordonnance devient caduque si le projet de loi de ratification n’est pas déposé dans le délai fixé ; depuis 2008, la ratification doit être expresse (article 38 de la Constitution)',
+    bilan: 'le nombre d’ordonnances est connu dès leur publication au Journal officiel ; la part ratifiée est un bilan, complet seulement 3 ans après',
   },
   {
     code: 'G7', sens: 'usage',

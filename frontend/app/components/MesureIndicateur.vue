@@ -25,6 +25,10 @@ const titre = `mesure-${props.code}`
         <dt>Règle à connaître</dt>
         <dd>{{ m.regle }}.</dd>
       </template>
+      <template v-if="m.bilan">
+        <dt>Quand la lire</dt>
+        <dd>{{ m.bilan }}.</dd>
+      </template>
     </dl>
     <p class="source"><NuxtLink to="/synthese">Toutes les séries&nbsp;: vue d'ensemble</NuxtLink>.</p>
   </section>

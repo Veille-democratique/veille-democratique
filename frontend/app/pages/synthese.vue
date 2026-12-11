@@ -63,6 +63,7 @@ useSeoMeta({
             <dt>Elle ne mesure pas</dt><dd>{{ m.neMesurePas }}.</dd>
             <dt>Ce qui peut la faire varier</dt><dd>{{ m.variations.join(' ; ') }}.</dd>
             <template v-if="m.regle"><dt>Règle à connaître</dt><dd>{{ m.regle }}.</dd></template>
+            <template v-if="m.bilan"><dt>Quand la lire</dt><dd>{{ m.bilan }}.</dd></template>
           </dl>
           <template v-if="carte(m.code)">
             <p class="mesure">{{ carte(m.code)!.mesure }}</p>
