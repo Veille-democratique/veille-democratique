@@ -33,6 +33,11 @@ describe('dateFr, pl et palette', async () => {
   it('affiche les horodatages à l\'heure de Paris', () => {
     expect(dateFr('2026-10-31T23:30:00Z')).toBe('1er novembre 2026')
   })
+  it('donne l\'heure de Paris pour distinguer deux collectes du même jour', async () => {
+    const { dateHeureFr } = await import('../app/composables/useObservatoire')
+    expect(dateHeureFr('2026-11-01T20:17:12Z')).toBe('1er novembre 2026 à 21\u00a0h\u00a017')
+    expect(dateHeureFr('2026-07-01T07:05:00Z')).toBe('1er juillet 2026 à 9\u00a0h\u00a005')
+  })
   it('accorde en nombre (0 et 1 au singulier)', () => {
     expect(pl(0, 'motion')).toBe('motion')
     expect(pl(1, 'adoptée')).toBe('adoptée')

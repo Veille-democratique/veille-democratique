@@ -14,6 +14,7 @@ const parSource = computed(() => {
     fichiers,
     derniere: fichiers.reduce((a, c) => (c.date_collecte > a ? c.date_collecte : a), fichiers[0]!.date_collecte),
     anomalies: fichiers.filter(c => c.statut !== 'ok').length,
+    successives: Math.max(0, ...fichiers.map(c => c.echecs_successifs ?? 0)),
   }))
 })
 const anomalies = computed(() => parSource.value.reduce((n, g) => n + g.anomalies, 0))
@@ -63,20 +64,31 @@ useSeoMeta({ title: 'Sources et corrections', description: "Fichiers sources col
     </TableauDefilant>
     <h2 id="collectes">Dernières collectes</h2>
     <p>Fichiers téléchargés lors des collectes de nuit, regroupés par source. Ouvrir une source pour voir ses fichiers, leurs
-      empreintes MD5 et leur statut.</p>
+      empreintes MD5 et leur statut. Heures de Paris.</p>
     <details v-for="g in parSource" :key="g.source" class="collecte">
       <summary><strong>{{ g.libelle }}</strong> · dernière collecte le {{ dateFr(g.derniere) }} ·
         {{ g.fichiers.length }} {{ g.fichiers.length > 1 ? 'fichiers' : 'fichier' }} ·
-        <span :class="{ anomalie: g.anomalies }">{{ g.anomalies ? `${g.anomalies} en anomalie` : (g.fichiers.length > 1 ? 'tous vérifiés' : 'vérifié') }}</span></summary>
+        <span :class="{ anomalie: g.anomalies }">{{ g.anomalies ? `${g.anomalies} en anomalie${g.successives > 1 ? ` (jusqu’à ${g.successives} successives)` : ''}` : (g.fichiers.length > 1 ? 'tous vérifiés' : 'vérifié') }}</span></summary>
       <TableauDefilant :libelle="`Collectes : ${g.libelle}`">
         <thead><tr><th>Fichier</th><th>Collecté le</th><th>MD5 publié</th><th>MD5 calculé</th><th>Statut</th></tr></thead>
         <tbody>
-          <tr v-for="c in g.fichiers" :key="c.url + c.date_collecte">
+          <template v-for="c in g.fichiers" :key="c.url + c.date_collecte">
+          <tr>
             <td><a :href="c.url" rel="external">{{ c.nom_fichier }}</a>{{ c.legislature ? ` (${c.legislature}e)` : '' }}</td>
-            <td class="date">{{ dateFr(c.date_collecte) }}</td>
+            <td class="date">{{ dateHeureFr(c.date_collecte) }}</td>
             <td class="empreinte">{{ c.md5_publie || '—' }}</td><td class="empreinte">{{ c.md5_calcule || '—' }}</td>
             <td>{{ STATUTS_COLLECTE[c.statut] ?? c.statut }}</td>
           </tr>
+          <tr v-if="c.statut !== 'ok'" class="reussie">
+            <td colspan="5">
+              <template v-if="c.derniere_reussie">↳ Le site utilise encore le téléchargement vérifié précédent, du
+                {{ dateHeureFr(c.derniere_reussie.date_collecte) }}<template v-if="c.derniere_reussie.md5_calcule || c.derniere_reussie.md5_publie"> (MD5 <span class="empreinte">{{ c.derniere_reussie.md5_calcule || c.derniere_reussie.md5_publie }}</span>)</template>.
+                {{ c.echecs_successifs > 1 ? `${c.echecs_successifs} téléchargements en anomalie depuis.` : 'Un seul téléchargement en anomalie depuis.' }}</template>
+              <template v-else>↳ Aucun téléchargement vérifié de ce fichier&nbsp;: le site n'en a pas de version
+                ({{ c.echecs_successifs }} {{ c.echecs_successifs > 1 ? 'téléchargements en anomalie' : 'téléchargement en anomalie' }}).</template>
+            </td>
+          </tr>
+          </template>
         </tbody>
       </TableauDefilant>
     </details>
@@ -92,4 +104,5 @@ useSeoMeta({ title: 'Sources et corrections', description: "Fichiers sources col
 .collecte summary strong { color: var(--accent); }
 .collecte[open] summary { margin-bottom: .4rem; }
 .anomalie { color: var(--alerte); font-weight: 600; }
+.reussie td { color: var(--encre-douce); font-size: .9em; border-top: 0; }
 </style>

@@ -152,6 +152,14 @@ export function dateFr(iso: string): string {
   return texte.replace(/^1 /, '1er ')
 }
 
+/** Date et heure de Paris (« 1er novembre 2026 à 21 h 17 ») : collectes d'un même jour (13/12/2026). */
+export function dateHeureFr(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return iso
+  const [h, m] = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }).split(':')
+  return `${dateFr(iso)} à ${Number(h)}\u00a0h\u00a0${m}`
+}
+
 /** Typographie française à l'affichage des textes venus de l'API (méthodes, corrections, libellés) : espace
  * insécable avant « : ; ! ? » (règle du porteur, 07/11/2026) et à l'intérieur des guillemets (22/11/2026). Les textes en base ne sont pas modifiés : une
  * méthode réécrite créerait une nouvelle version de la définition. */
@@ -183,7 +191,9 @@ export interface Decision {
 }
 export interface Definition { code: string; version: number; date: string; intitule: string; texte_methode: string; reference_journal: string }
 export interface Correction { entite: string; identifiant: string; champ: string; valeur_source: string; valeur_retenue: string; justification: string; preuve: string }
-export interface Collecte { source: string; source_libelle: string; legislature: number | null; nom_fichier: string; url: string; date_collecte: string; last_modified: string | null; md5_publie: string; md5_calcule: string; statut: string; message: string }
+// Dernier téléchargement vérifié d'un fichier dont la dernière collecte est en anomalie (13/12/2026)
+export interface CollecteReussie { nom_fichier: string; url: string; date_collecte: string; md5_publie: string; md5_calcule: string }
+export interface Collecte { source: string; source_libelle: string; legislature: number | null; nom_fichier: string; url: string; date_collecte: string; last_modified: string | null; md5_publie: string; md5_calcule: string; statut: string; message: string; echecs_successifs: number; derniere_reussie: CollecteReussie | null }
 
 
 // Dates des législatures (API), pour les afficher sous le numéro dans les graphiques.

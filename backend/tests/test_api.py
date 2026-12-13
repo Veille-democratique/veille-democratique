@@ -380,3 +380,23 @@ def test_collectes_donnent_un_libelle_lisible(faits, client):
     r = client.get("/api/collectes").json()
     c = next(x for x in r if x["source"] == "AN_DOSSIERS")
     assert c["source_libelle"] == "Assemblée nationale — dossiers législatifs"
+
+
+def test_collecte_en_anomalie_remonte_a_la_derniere_verifiee(db, client):
+    """Demande du porteur du 13/12/2026 : sous une collecte en anomalie, la dernière vérifiée et le nombre
+    d'anomalies successives."""
+    maintenant = timezone.now()
+    for jours, statut in ((5, "ok"), (4, "ok"), (2, "echec"), (1, "md5_discordant"), (0, "echec")):
+        c = Collecte.objects.create(
+            source=Source.AN_SCRUTINS,
+            url="https://x/s.zip",
+            nom_fichier="s.zip",
+            statut=statut,
+            md5_calcule=f"md5-{jours}",
+        )
+        Collecte.objects.filter(pk=c.pk).update(date_collecte=maintenant - dt.timedelta(days=jours))
+    Collecte.objects.create(source=Source.AN_ACTEURS, url="https://x/a.zip", nom_fichier="a.zip", statut="ok")
+    r = {x["nom_fichier"]: x for x in client.get("/api/collectes").json()}
+    assert r["s.zip"]["statut"] == "echec" and r["s.zip"]["echecs_successifs"] == 3
+    assert r["s.zip"]["derniere_reussie"]["md5_calcule"] == "md5-4"
+    assert r["a.zip"]["echecs_successifs"] == 0 and r["a.zip"]["derniere_reussie"] is None

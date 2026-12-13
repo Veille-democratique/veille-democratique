@@ -1946,6 +1946,21 @@ def deputes(request, date: dt.date, groupe: str | None = None):
     return res
 
 
+class CollecteReussieSortie(Schema):
+    """Dernier téléchargement vérifié d'un fichier dont le dernier est en anomalie (version utilisée)."""
+
+    nom_fichier: str
+    url: str
+
+    @staticmethod
+    def resolve_url(c) -> str:
+        return c.url_publique
+
+    date_collecte: dt.datetime
+    md5_publie: str
+    md5_calcule: str
+
+
 class CollecteSortie(Schema):
     source: str
     source_libelle: str  # libellé lisible de la source (le code reste pour les réutilisateurs)
@@ -1968,18 +1983,36 @@ class CollecteSortie(Schema):
     md5_calcule: str
     statut: str
     message: str
+    # Si le dernier téléchargement est en anomalie (demande du porteur du 13/12/2026) : nombre d'anomalies
+    # successives (celle-ci comprise) et dernier téléchargement vérifié, dont le site se sert encore
+    echecs_successifs: int = 0
+    derniere_reussie: CollecteReussieSortie | None = None
 
 
 @api.get("/collectes", response=list[CollecteSortie], tags=["transparence"])
 def collectes(request):
-    """Dernière collecte de chaque fichier source (date, MD5 publié et calculé, statut)."""
+    """Dernière collecte de chaque fichier source (date, MD5 publié et calculé, statut) ; si elle est en
+    anomalie, nombre d'anomalies successives et dernier téléchargement vérifié."""
     from collecte.models import Collecte
 
-    vus, res = set(), []
+    dernieres, res = (
+        {},
+        [],
+    )  # fichier -> dernière collecte ; une collecte en anomalie remonte à la dernière vérifiée
     for c in Collecte.objects.order_by("-date_collecte").exclude(source__in=["CONSTIT", "DOLE"]):
-        if (c.source, c.legislature, c.nom_fichier) not in vus:
-            vus.add((c.source, c.legislature, c.nom_fichier))
+        cle = (c.source, c.legislature, c.nom_fichier)
+        if cle not in dernieres:
+            dernieres[cle] = c
+            c.echecs_successifs, c.derniere_reussie = (0, None) if c.statut == "ok" else (1, None)
             res.append(c)
+            continue
+        d = dernieres[cle]
+        if d.statut == "ok" or d.derniere_reussie is not None:
+            continue
+        if c.statut == "ok":
+            d.derniere_reussie = c
+        else:
+            d.echecs_successifs += 1
     for source in ("CONSTIT", "DOLE"):  # fonds DILA : dernier incrément intégré
         if c := Collecte.objects.filter(source=source, statut="ok").order_by("-date_collecte").first():
             res.append(c)
