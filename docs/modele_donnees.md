@@ -52,6 +52,7 @@ Les diagrammes `mcd_jalon2` et `mcd_jalon3` gardent les propositions validées a
 
 **Collecte** : un téléchargement d'un fichier source.
 - `source` (AN_DOSSIERS, AN_SCRUTINS, AN_ACTEURS, CONSTIT, DOLE ; depuis : SENAT_*, CC_*, LEGIFRANCE, JORF et CE_DECISIONS, § 8), `legislature` (si applicable), `url`, `nom_fichier`
+- chaque code de `source` a un libellé lisible (`Source`, `collecte/models.py`), publié par `/api/collectes` dans `source_libelle` et affiché sur la page Sources et corrections ; libellés reformulés le 13/12/2026 (« Assemblée nationale » au lieu de « AN », migration `collecte` 0018, sans effet sur les données)
 - `date_collecte`, `last_modified` (en-tête HTTP), `md5_publie` (AN uniquement), `md5_calcule`, `taille`
 - `chemin_local` (archive conservée hors Git, décision du 01/11/2026), `statut` (ok, échec, MD5 discordant)
 

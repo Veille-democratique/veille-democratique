@@ -183,7 +183,7 @@ export interface Decision {
 }
 export interface Definition { code: string; version: number; date: string; intitule: string; texte_methode: string; reference_journal: string }
 export interface Correction { entite: string; identifiant: string; champ: string; valeur_source: string; valeur_retenue: string; justification: string; preuve: string }
-export interface Collecte { source: string; legislature: number | null; nom_fichier: string; url: string; date_collecte: string; last_modified: string | null; md5_publie: string; md5_calcule: string; statut: string; message: string }
+export interface Collecte { source: string; source_libelle: string; legislature: number | null; nom_fichier: string; url: string; date_collecte: string; last_modified: string | null; md5_publie: string; md5_calcule: string; statut: string; message: string }
 
 
 // Dates des législatures (API), pour les afficher sous le numéro dans les graphiques.

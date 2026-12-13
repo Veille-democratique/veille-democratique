@@ -4,9 +4,9 @@ from django.db import models
 
 
 class Source(models.TextChoices):
-    AN_DOSSIERS = "AN_DOSSIERS", "AN — dossiers législatifs"
-    AN_SCRUTINS = "AN_SCRUTINS", "AN — scrutins"
-    AN_ACTEURS = "AN_ACTEURS", "AN — acteurs, mandats, organes (AMO30)"
+    AN_DOSSIERS = "AN_DOSSIERS", "Assemblée nationale — dossiers législatifs"
+    AN_SCRUTINS = "AN_SCRUTINS", "Assemblée nationale — scrutins"
+    AN_ACTEURS = "AN_ACTEURS", "Assemblée nationale — acteurs, mandats, organes (AMO30)"
     CONSTIT = "CONSTIT", "DILA — CONSTIT"
     DOLE = "DOLE", "DILA — DOLE"
     SENAT_PROMULGUEES = "SENAT_PROMULGUEES", "Sénat — lois promulguées (thèmes)"
@@ -20,7 +20,7 @@ class Source(models.TextChoices):
     # officiel et
     # leurs articles, seuls gardés ; décisions du Conseil d'État sur ces décrets
     JORF = "JORF", "DILA — JORF (décrets de dissolution)"
-    CE_DECISIONS = "CE_DECISIONS", "Conseil d'État — décisions (open data)"
+    CE_DECISIONS = "CE_DECISIONS", "Conseil d'État — décisions (données ouvertes)"
     # adresse Légifrance (CETATEXT) des décisions du Conseil d'État sur les dissolutions (demande du
     # porteur du 29/11/2026) : fonds JADE de la DILA, filtré comme le JORF
     JADE = "JADE", "DILA — JADE (décisions du Conseil d'État sur les dissolutions)"
@@ -32,7 +32,7 @@ class Source(models.TextChoices):
     JORF_REGIMES = "JORF_REGIMES", "DILA — JORF (état d'urgence et état d'urgence sanitaire)"
     # historique du 49.3 et des motions de censure depuis 1958 (phase E, fiche 5, 30/11/2026) : deux pages
     # tenues par l'Assemblée, seule liste complète avant les données ouvertes (15e législature)
-    AN_HISTORIQUE_49 = "AN_HISTORIQUE_49", "AN — 49.3 et motions de censure depuis 1958"
+    AN_HISTORIQUE_49 = "AN_HISTORIQUE_49", "Assemblée nationale — 49.3 et motions de censure depuis 1958"
     # nominations au Conseil constitutionnel (étude du 05/12/2026) : page « Les membres depuis 1959 », lue
     # chaque nuit, et fiche de chaque membre, lue une fois
     CC_MEMBRES = "CC_MEMBRES", "Conseil constitutionnel — membres depuis 1959 et leurs fiches"
@@ -41,14 +41,17 @@ class Source(models.TextChoices):
     JORF_ACTES = "JORF_ACTES", "DILA — JORF (registre des actes structurants)"
     # titres du Journal officiel qui portent un mot du registre des listes (étude du 06/12/2026) : même fonds
     # JORF, filtre à part (versions des textes publiés depuis 1990)
-    JORF_TITRES = "JORF_TITRES", "DILA — JORF (titres qui portent un mot du registre des listes)"
+    JORF_TITRES = "JORF_TITRES", "DILA — JORF (titres qui portent un mot des listes de mots)"
     # révisions de la Constitution et référendums (étude du 11/12/2026) : même fonds JORF, filtre à part
     # (décrets qui soumettent un texte au référendum ou au Congrès)
     JORF_REVISIONS = "JORF_REVISIONS", "DILA — JORF (décrets de référendum et de convocation du Congrès)"
     # textes déposés des révisions de la Constitution (11/12/2026) : page du premier texte de chaque dossier
     # de la procédure 7, sur le site de l'Assemblée ou du Sénat, lue une fois (articles de la Constitution
     # visés)
-    TEXTES_REVISION = "TEXTES_REVISION", "AN et Sénat — textes déposés des révisions de la Constitution"
+    TEXTES_REVISION = (
+        "TEXTES_REVISION",
+        "Assemblée nationale et Sénat — textes déposés des révisions de la Constitution",
+    )
 
 
 class Collecte(models.Model):

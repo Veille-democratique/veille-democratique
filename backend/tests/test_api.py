@@ -373,3 +373,10 @@ def test_themes_avec_cavaliers_et_qpc(client, faits, monkeypatch):
     assert lo["cavaliers"] == 2 and lo["qpc"] == [
         {"decision": "2025-1 QPC", "date": "2025-03-01", "url": "u", "probable": True}
     ]
+
+
+def test_collectes_donnent_un_libelle_lisible(faits, client):
+    """Page Sources et corrections (13/12/2026) : libellé de la source à côté de son code interne."""
+    r = client.get("/api/collectes").json()
+    c = next(x for x in r if x["source"] == "AN_DOSSIERS")
+    assert c["source_libelle"] == "Assemblée nationale — dossiers législatifs"

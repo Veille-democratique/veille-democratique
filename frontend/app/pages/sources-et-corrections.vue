@@ -3,6 +3,21 @@ import { STATUTS_COLLECTE, type Collecte, type Correction } from '~/composables/
 const { data: collectes, error: erreurCollectes } = await useFetch<Collecte[]>('/api/collectes', { key: 'collectes' })
 const { data: corrections, error: erreurCorrections } = await useFetch<Correction[]>('/api/corrections', { key: 'corrections' })
 exigerDonnees(erreurCollectes, erreurCorrections)
+// Collectes regroupées par source (13/12/2026 : 6 filtres du JO × 69 archives quotidiennes = plus de 500 lignes) :
+// une ligne rétractable par source, ordre de l'API (plus récente d'abord)
+const parSource = computed(() => {
+  const groupes = new Map<string, Collecte[]>()
+  for (const c of collectes.value ?? []) groupes.set(c.source, [...(groupes.get(c.source) ?? []), c])
+  return [...groupes].map(([source, fichiers]) => ({
+    source,
+    libelle: fichiers[0]!.source_libelle || source,
+    fichiers,
+    derniere: fichiers.reduce((a, c) => (c.date_collecte > a ? c.date_collecte : a), fichiers[0]!.date_collecte),
+    anomalies: fichiers.filter(c => c.statut !== 'ok').length,
+  }))
+})
+const anomalies = computed(() => parSource.value.reduce((n, g) => n + g.anomalies, 0))
+const derniere = computed(() => parSource.value.reduce((a, g) => (g.derniere > a ? g.derniere : a), ''))
 useSeoMeta({ title: 'Sources et corrections', description: "Fichiers sources collectés (dates, empreintes MD5) et corrections appliquées aux données publiées par les sources." })
 </script>
 
@@ -10,7 +25,13 @@ useSeoMeta({ title: 'Sources et corrections', description: "Fichiers sources col
   <div>
     <FilAriane page="Sources et corrections" />
     <h1>Sources et corrections</h1>
-    <h2>Sources</h2>
+    <p class="chapo">{{ parSource.length }} sources collectées, dernière collecte le {{ derniere ? dateFr(derniere) : '—' }}&nbsp;;
+      {{ anomalies ? `${anomalies} fichier${anomalies > 1 ? 's' : ''} en anomalie` : 'aucun fichier en anomalie' }}&nbsp;;
+      {{ corrections?.length ?? 0 }} corrections appliquées aux données des sources.</p>
+    <nav aria-label="Parties de la page" class="sommaire">
+      <a href="#sources">Sources</a> · <a href="#corrections">Corrections appliquées</a> · <a href="#collectes">Dernières collectes</a>
+    </nav>
+    <h2 id="sources">Sources</h2>
     <ul>
       <li>Assemblée nationale — dossiers législatifs, scrutins, acteurs, mandats et organes, comptes rendus intégraux de la séance publique (data.assemblee-nationale.fr), Licence ouverte.</li>
       <li>DILA — fonds CONSTIT (décisions du Conseil constitutionnel) et DOLE (dossiers législatifs), Licence ouverte 2.0.</li>
@@ -29,21 +50,7 @@ useSeoMeta({ title: 'Sources et corrections', description: "Fichiers sources col
         (conseil-constitutionnel.fr).</li>
       <li>Sénat — liste des lois promulguées et thèmes des lois&nbsp;; comptes rendus intégraux de la séance publique, appartenances des sénateurs aux groupes et base des sénateurs, pour les listes de mots (data.senat.fr), Licence ouverte.</li>
     </ul>
-    <h2>Dernières collectes</h2>
-    <TableauDefilant libelle="Dernières collectes">
-      <thead><tr><th>Source</th><th>Fichier</th><th>Collecté le</th><th>MD5 publié</th><th>MD5 calculé</th><th>Statut</th></tr></thead>
-      <tbody>
-        <tr v-for="c in collectes" :key="c.url + c.date_collecte">
-          <td>{{ c.source }}{{ c.legislature ? ` (${c.legislature}e)` : '' }}</td>
-          <td><a :href="c.url" rel="external">{{ c.nom_fichier }}</a></td>
-          <td class="date">{{ dateFr(c.date_collecte) }}</td>
-          <td class="empreinte">{{ c.md5_publie || '—' }}</td><td class="empreinte">{{ c.md5_calcule }}</td>
-          <td>{{ STATUTS_COLLECTE[c.statut] ?? c.statut }}</td>
-        </tr>
-      </tbody>
-    </TableauDefilant>
-    <p v-if="collectes?.some(c => c.statut === 'md5_discordant')" class="source">Une empreinte discordante signifie que le fichier téléchargé ne correspond pas à l'empreinte MD5 publiée par la source&nbsp;: il est écarté et la version précédente, vérifiée, reste utilisée.</p>
-    <h2>Corrections appliquées</h2>
+    <h2 id="corrections">Corrections appliquées</h2>
     <p>Écarts entre la valeur publiée par une source et la valeur retenue par le site, avec leur justification.</p>
     <TableauDefilant libelle="Corrections appliquées">
       <thead><tr><th>Objet</th><th>Champ</th><th>Valeur de la source</th><th>Valeur retenue</th><th>Justification</th></tr></thead>
@@ -54,5 +61,35 @@ useSeoMeta({ title: 'Sources et corrections', description: "Fichiers sources col
         </tr>
       </tbody>
     </TableauDefilant>
+    <h2 id="collectes">Dernières collectes</h2>
+    <p>Fichiers téléchargés lors des collectes de nuit, regroupés par source. Ouvrir une source pour voir ses fichiers, leurs
+      empreintes MD5 et leur statut.</p>
+    <details v-for="g in parSource" :key="g.source" class="collecte">
+      <summary><strong>{{ g.libelle }}</strong> · dernière collecte le {{ dateFr(g.derniere) }} ·
+        {{ g.fichiers.length }} {{ g.fichiers.length > 1 ? 'fichiers' : 'fichier' }} ·
+        <span :class="{ anomalie: g.anomalies }">{{ g.anomalies ? `${g.anomalies} en anomalie` : (g.fichiers.length > 1 ? 'tous vérifiés' : 'vérifié') }}</span></summary>
+      <TableauDefilant :libelle="`Collectes : ${g.libelle}`">
+        <thead><tr><th>Fichier</th><th>Collecté le</th><th>MD5 publié</th><th>MD5 calculé</th><th>Statut</th></tr></thead>
+        <tbody>
+          <tr v-for="c in g.fichiers" :key="c.url + c.date_collecte">
+            <td><a :href="c.url" rel="external">{{ c.nom_fichier }}</a>{{ c.legislature ? ` (${c.legislature}e)` : '' }}</td>
+            <td class="date">{{ dateFr(c.date_collecte) }}</td>
+            <td class="empreinte">{{ c.md5_publie || '—' }}</td><td class="empreinte">{{ c.md5_calcule || '—' }}</td>
+            <td>{{ STATUTS_COLLECTE[c.statut] ?? c.statut }}</td>
+          </tr>
+        </tbody>
+      </TableauDefilant>
+    </details>
+    <p v-if="collectes?.some(c => c.statut === 'md5_discordant')" class="source">Une empreinte discordante signifie que le fichier téléchargé ne correspond pas à l'empreinte MD5 publiée par la source&nbsp;: il est écarté et la version précédente, vérifiée, reste utilisée.</p>
   </div>
 </template>
+
+<style scoped>
+.sommaire { margin: .5rem 0 1rem; }
+.collecte { border-top: 1px solid var(--bordure); padding: .3rem 0; }
+.collecte:last-of-type { border-bottom: 1px solid var(--bordure); }
+.collecte summary { cursor: pointer; }
+.collecte summary strong { color: var(--accent); }
+.collecte[open] summary { margin-bottom: .4rem; }
+.anomalie { color: var(--alerte); font-weight: 600; }
+</style>

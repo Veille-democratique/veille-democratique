@@ -1948,6 +1948,12 @@ def deputes(request, date: dt.date, groupe: str | None = None):
 
 class CollecteSortie(Schema):
     source: str
+    source_libelle: str  # libellé lisible de la source (le code reste pour les réutilisateurs)
+
+    @staticmethod
+    def resolve_source_libelle(c) -> str:
+        return c.get_source_display()
+
     legislature: int | None
     nom_fichier: str
     url: str
