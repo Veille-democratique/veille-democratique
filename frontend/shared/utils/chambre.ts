@@ -1,5 +1,6 @@
 // Pages qui ont une vue Sénat (?chambre=senat, jalon 5) à indexer (décision du porteur du 06/12/2026) : robots.txt
-// ouvre « ?chambre= » à tous les robots, le lien canonique garde le paramètre et le sitemap déclare ces adresses.
+// ouvre l'adresse exacte « ?chambre=senat » à tous les robots (shared/utils/robots.ts), le lien canonique garde le
+// paramètre et le sitemap déclare ces adresses.
 // Les autres pages (indicateurs de l'Assemblée, réception en séance, extraits en noindex) gardent le chemin seul.
 const PAGES_SENAT = [
   /^\/debats$/,

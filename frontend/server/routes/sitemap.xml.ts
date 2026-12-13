@@ -42,7 +42,7 @@ export default defineEventHandler(async (event) => {
   } catch { /* listes non importées : pages fixes seulement */ }
   // Données pour les assistants d'IA (02/12/2026) : ChatGPT gratuit n'a demandé ni llms.txt ni l'API (journal
   // d'accès) ; il semble n'ouvrir que ce que son moteur de recherche connaît. On déclare donc llms.txt, l'accueil
-  // de l'API, sa description et les exports CSV, adresses sans paramètre (robots.txt écarte « /*? », sauf « ?chambre= »).
+  // de l'API, sa description et les exports CSV, adresses sans paramètre (robots.txt écarte « /*? », sauf « ?chambre=senat » seul).
   chemins.push('/llms.txt', '/api/', '/api/openapi.json', '/api/export/engagements.csv', '/api/export/motions.csv',
     '/api/export/decisions.csv') // occurrences des listes de mots (15 Mo) : hors sitemap
   try {
