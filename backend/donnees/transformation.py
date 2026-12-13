@@ -2175,7 +2175,6 @@ class Transformation:
         self.rapport.comptes["engagements_historiques"] = EngagementHistorique.objects.count()
         self.rapport.comptes["motions_historiques"] = len(motions)
 
-    @transaction.atomic
     def nominations_conseil(self):
         """Membres du Conseil constitutionnel depuis 1959 (page des membres) et parcours de chacun (sa fiche),
         avec la personne qui exerçait l'autorité de nomination (donnees/nominations_conseil.py)."""
@@ -2253,7 +2252,12 @@ class Transformation:
 
 
 def transformer() -> Rapport:
-    return Transformation().executer()
+    # Une seule transaction pour toute la reconstruction : si une étape échoue, la base garde les
+    # faits de la veille (pas de tables vides ni à moitié reconstruites, liens de groupe conservés).
+    # Ne pas poser @transaction.atomic sur une méthode de Transformation à la place : un décorateur
+    # déplacé par l'insertion d'une méthode (c5fe1c7, 05/12/2026) avait rendu executer non atomique.
+    with transaction.atomic():
+        return Transformation().executer()
 
 
 def composition(jour: dt.date) -> dict[str, int]:

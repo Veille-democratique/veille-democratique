@@ -224,3 +224,27 @@ def test_themes_casse_differente_et_lien_https():
     assert sorted(Theme.objects.values_list("slug", flat=True)) == ["justice", "societe"]
     assert LoiTheme.objects.filter(theme__slug="societe").count() == 2
     assert set(LoiTheme.objects.values_list("url_source", flat=True)) == {"https://www.senat.fr/d.html"}
+
+
+@pytest.mark.django_db
+def test_transformation_annulee_si_une_etape_echoue(monkeypatch):
+    """Une étape qui échoue annule toute la reconstruction : les faits de la veille restent en base."""
+    from donnees.models import Correction
+    from donnees.transformation import transformer
+
+    Correction.objects.create(
+        entite="Loi",
+        identifiant="2024-1",
+        champ="titre",
+        valeur_source="a",
+        valeur_retenue="b",
+        justification="Automatique : essai",
+    )
+
+    def panne(self):
+        raise RuntimeError("panne simulée")
+
+    monkeypatch.setattr(Transformation, "legislatures", panne)
+    with pytest.raises(RuntimeError, match="panne simulée"):
+        transformer()
+    assert Correction.objects.filter(justification="Automatique : essai").exists()
