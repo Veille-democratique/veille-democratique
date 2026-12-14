@@ -2,9 +2,9 @@
 // Jalon 3 : méthode des listes de mots (docs/jalon3/jalon3-definitions.md ; décisions du porteur du 16 au 19/11/2026).
 // Partie signalée « moins factuelle » (décision du 16/11) ; classement = interprétation automatisée, consignes
 // publiées en entier (lues dans l'API), mesures de fiabilité de la v7 (utils/listes.ts).
-import { CLASSES, MESURE_V7, MESURE_V9, MESURE_V10, NOMS_CLASSES, etatRelecture, pourcentage } from '~/utils/listes'
+import { CLASSES, MESURE_V7, MESURE_V9, MESURE_V10, NOMS_CLASSES, etatRelecture, pourcentage, type Relecture } from '~/utils/listes'
 
-interface Consignes { consignes: string; import: string; modele: string; texte: string }
+interface Consignes { consignes: string; import: string; modele: string; texte: string; relecture?: Record<string, Relecture> }
 interface Temoin { annee: number; legislature: number | null; mots: number; amendement: number | null; commission: number | null; article: number | null }
 const { data: consignes, error: e1 } = await useFetch<Consignes>('/api/listes/consignes', { key: 'listes-consignes' })
 const { data: temoins, error: e2 } = await useFetch<{ temoins: Temoin[] }>('/api/listes/temoins', { key: 'listes-temoins' })

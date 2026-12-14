@@ -22,7 +22,7 @@ export function useChambre() {
   const chambre = computed<Chambre>(() => route.query.chambre === 'senat' ? 'senat' : 'an')
   const senat = computed(() => chambre.value === 'senat')
   /** Paramètres de l'API et des liens : rien pour l'Assemblée (adresses inchangées), ?chambre=senat sinon. */
-  const requete = computed<Record<string, string>>(() => senat.value ? { chambre: 'senat' } : {})
+  const requete = computed((): Record<string, string> => senat.value ? { chambre: 'senat' } : {})
   const t = computed(() => TEXTES_CHAMBRE[chambre.value])
   /** Lien vers une page des listes dans la même chambre. */
   const lien = (path: string, query: Record<string, string | number> = {}, hash?: string) =>

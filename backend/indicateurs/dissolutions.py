@@ -23,7 +23,7 @@ ALINEAS = ["1", "2", "3", "4", "5", "6", "7"]  # article L. 212-1 du code de la 
 PERIODE = "annee"
 
 
-def charger():
+def charger() -> tuple[list, list]:
     decrets = list(DecretDissolution.objects.filter(date__year__gte=DEBUT).prefetch_related("groupements"))
     recours = list(
         RecoursDissolution.objects.exclude(
@@ -38,7 +38,7 @@ def _satisfait(solution: str) -> bool:
 
 
 def resultats(decrets, recours, aujourdhui: dt.date) -> list[dict]:
-    comptes = {a: Counter() for a in range(DEBUT, aujourdhui.year + 1)}
+    comptes: dict[int, Counter] = {a: Counter() for a in range(DEBUT, aujourdhui.year + 1)}
     for d in decrets:
         c = comptes.get(d.date.year)
         if c is None:

@@ -171,7 +171,7 @@ def lois_deferees():
     return set(SaisineDC.objects.exclude(solution__iregex=SANS_EXAMEN).values_list("loi_id", flat=True))
 
 
-def charger_c3a():
+def charger_c3a() -> tuple[dict, set, dict]:
     from donnees.models import Loi, LoiCiteeQPC
 
     lois = {
@@ -243,12 +243,12 @@ def detail_c3b(dispositions, epoque_de, deferees, infos) -> list[dict]:
 
     `infos` : une entrée par disposition, dans l'ordre de `dispositions` : (numéro, date, adresse,
     article[, source Légifrance d'un rattachement probable])."""
-    categories = {}
+    categories: dict = {}
     for serie, modes in SERIES_C3B:
         lois, changement = lois_c3b(dispositions, modes)
         for loi in lois:
             categories.setdefault(loi, {})[serie] = categorie_c3b(loi, deferees, changement)
-    censures = defaultdict(dict)
+    censures: defaultdict = defaultdict(dict)
     for (_dec, loi, mode, _ordo, chgt), (numero, jour, url, article, *src) in zip(
         dispositions, infos, strict=True
     ):

@@ -147,7 +147,7 @@ def code_calcul(code: str) -> list[dict]:
     # rattachement des censures QPC aux lois et classement par famille de normes
     rattachement = [t.dispositions_qpc, t._lois_du_dispositif, t.historique]
     familles = [t.classements_c1, correspondance.classer, correspondance.familles_comptees]
-    lecture = {
+    lectures: dict[str, list] = {
         "I1": [t.engagements_et_motions],
         "I2": [t.engagements_et_motions, t._rattacher_scrutins],
         "I3": [t.classer_solution, t.decisions, t._loi_deferee],
@@ -224,7 +224,8 @@ def code_calcul(code: str) -> list[dict]:
             censures_dc.charger,
             censures_dc.resultats,
         ],
-    }[code]
+    }
+    lecture = lectures[code]
     bloc = {
         "nom": f"calculer() — bloc {BLOCS.get(code, code)}",
         "module": calcul.__name__,
@@ -249,11 +250,11 @@ def _faits(code: str) -> list[dict]:
             {"libelle": "dont textes budgétaires", "nombre": sum(e.budgetaire for e in retenus)},
         ]
     if code == "I2":
-        tous = list(MotionCensure.objects.all())
-        retenues = [m for m in tous if dans(m.date_depot)]
+        motions = list(MotionCensure.objects.all())
+        retenues = [m for m in motions if dans(m.date_depot)]
         rattachements = Counter(m.mode_rattachement_scrutin for m in retenues if m.scrutin_id)
         return [
-            {"libelle": "motions de censure lues dans les dossiers", "nombre": len(tous)},
+            {"libelle": "motions de censure lues dans les dossiers", "nombre": len(motions)},
             {"libelle": f"retenues ({periode})", "nombre": len(retenues)},
             {"libelle": "dont votées (scrutin rattaché)", "nombre": sum(1 for m in retenues if m.scrutin_id)},
         ] + [

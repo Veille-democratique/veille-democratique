@@ -302,7 +302,7 @@ class _Legislatures:
 
 def _compter(elements, cle_legislature, cle_date, ventilations) -> dict:
     """{(periode_type, periode): Counter(ventilation)}"""
-    comptes = defaultdict(Counter)
+    comptes: defaultdict = defaultdict(Counter)
     for e in elements:
         leg = cle_legislature(e)
         if leg not in LEGISLATURES_JALON:
@@ -375,8 +375,8 @@ def calculer() -> uuid.UUID:
     for e in engagements:
         leg = legs.a_la_date(e.date)
         if leg in LEGISLATURES_JALON and e.dossier_texte_id:
-            for periode in periodes(e.date, leg):
-                textes[periode].add(e.dossier_texte_id)
+            for cle in periodes(e.date, leg):
+                textes[cle].add(e.dossier_texte_id)
     for (ptype, periode), ids in textes.items():
         resultats.append(
             ResultatIndicateur(

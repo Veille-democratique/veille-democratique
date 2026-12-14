@@ -137,14 +137,14 @@ def _avec_promulguees(ptype: str, periode: str) -> bool:
 
 
 def resultats(decisions, promulguees, aujourdhui: dt.date) -> list[dict]:
-    comptes = defaultdict(Counter)
+    comptes: defaultdict = defaultdict(Counter)
     for d in decisions:
         sorte = "ordinaires" if d["nature"] == ORDINAIRE else "organiques"
-        v = [f"decisions_lois_{sorte}"] + ([f"censures_lois_{sorte}"] if d["censure"] else [])
+        cles = [f"decisions_lois_{sorte}"] + ([f"censures_lois_{sorte}"] if d["censure"] else [])
         if d["nature"] == ORDINAIRE and d["totale"]:
-            v.append("lois_ordinaires_promulguees")  # jamais promulguée : comptée à la date de la décision
+            cles.append("lois_ordinaires_promulguees")  # jamais promulguée : comptée à la date de la décision
         for p in _periodes(d):
-            comptes[p].update(v)
+            comptes[p].update(cles)
     for lo in promulguees:
         for p in _periodes(lo):
             comptes[p]["lois_ordinaires_promulguees"] += 1

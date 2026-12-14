@@ -142,7 +142,8 @@ export function dateComposition(premiere: string | undefined, legislature: numbe
 
 // Date en toutes lettres (« 1er novembre 2026 »). Une date seule (AAAA-MM-JJ) est lue telle quelle, sans
 // décalage de fuseau ; un horodatage est affiché à l'heure de Paris.
-export function dateFr(iso: string): string {
+export function dateFr(iso: string | null | undefined): string {
+  if (!iso) return ''
   const seule = /^\d{4}-\d{2}-\d{2}$/.test(iso)
   const d = seule ? new Date(`${iso}T00:00:00Z`) : new Date(iso)
   if (Number.isNaN(d.getTime())) return iso
@@ -179,7 +180,7 @@ export function dateCourte(iso: string): string {
 export const pl = (n: number, mot: string, pluriel = `${mot}s`) => (Math.abs(n) < 2 ? mot : pluriel)
 
 export interface Motion extends ContexteGouvernement {
-  identifiant: string; date_depot: string; legislature: number; alinea: number; statut: string
+  identifiant: string; date_depot: string; legislature: number; annee_parlementaire: string; alinea: number; statut: string
   engagement: string | null; rattachement_engagement: string; rattachement_scrutin: string
   scrutin: { uid: string; numero: number; url: string; date: string; sort: string; pour: number; seuil: number | null; ecart_au_seuil: number | null } | null
   source: { identifiant: string; url: string; verifie_le: string }
@@ -230,8 +231,10 @@ export function useLegislatures() {
   return r
 }
 /** « 17e » suivi, à la ligne, des années de début et de fin (« 2017–2022 », « depuis 2024 »). */
-export function libelleLegislature(numero: string, liste: Legislature[] | null | undefined): string {
-  const l = liste?.find(x => String(x.numero) === numero)
+// numero : chaîne ou nombre (les pages G7 et G8 passent un nombre : avant la vérification des types du 14/12/2026,
+// la comparaison échouait et l'axe n'affichait que « 17e », sans les années)
+export function libelleLegislature(numero: string | number, liste: Legislature[] | null | undefined): string {
+  const l = liste?.find(x => String(x.numero) === String(numero))
   if (!l) return `${numero}e`
   const debut = l.date_debut.slice(0, 4)
   return `${numero}e\n${l.date_fin ? `${debut}–${l.date_fin.slice(0, 4)}` : `depuis ${debut}`}`

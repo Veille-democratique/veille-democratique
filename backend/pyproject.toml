@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=9", "pytest-django>=4.14", "ruff>=0.17", "pip-audit>=2.10"]
+dev = ["pytest>=9", "pytest-django>=4.14", "ruff>=0.17", "pip-audit>=2.10", "mypy==2.4.1", "django-stubs==6.1.3"]
 
 [tool.setuptools]
 packages = []
@@ -30,3 +30,17 @@ extend-exclude = ["*/migrations/*"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+# Vérification des types, en mode souple (audit de qualité du 13/12/2026, B2) : seules les fonctions annotées
+# sont vérifiées ; périmètre : api/ et indicateurs/ (lancer : .venv/bin/mypy)
+[tool.mypy]
+files = ["api", "indicateurs"]
+python_version = "3.12"
+plugins = ["mypy_django_plugin.main"]
+ignore_missing_imports = true
+follow_imports = "silent"
+check_untyped_defs = false
+warn_unused_ignores = true
+
+[tool.django-stubs]
+django_settings_module = "config.settings"

@@ -6,12 +6,18 @@ import { PieChart } from 'echarts/charts'
 import { AriaComponent, LegendComponent, TooltipComponent } from 'echarts/components'
 import { SVGRenderer } from 'echarts/renderers'
 import VChart from 'vue-echarts'
+import type { ECElementEvent } from 'echarts/core'
 import type { GroupeEffectif } from '~/composables/useObservatoire'
 
 use([AriaComponent, LegendComponent, PieChart, TooltipComponent, SVGRenderer]) // légende déclarée (masquée) : évite l'avertissement d'ECharts
 const props = defineProps<{ groupes: GroupeEffectif[]; titre: string; choisi?: string }>()
 // Clic sur un secteur : filtre la liste sur le groupe (page Composition, demande du porteur du 05/11/2026)
 const emit = defineEmits<{ choisir: [uid: string] }>()
+// Clic sur un siège : identifiant du groupe porté par la donnée du secteur
+const surClic = (e: ECElementEvent) => {
+  const uid = (e.data as { uid?: string } | null)?.uid
+  if (uid) emit('choisir', uid)
+}
 const animations = import.meta.client && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const { style } = useStyleGraphique()
 const option = computed(() => ({
@@ -41,7 +47,7 @@ const option = computed(() => ({
 
 <template>
   <ClientOnly>
-    <VChart :option="option" :autoresize="true" @click="(e: { data?: { uid?: string } }) => e.data?.uid && emit('choisir', e.data.uid)" class="hemicycle" :aria-label="titre" />
+    <VChart :option="option" :autoresize="true" @click="surClic" class="hemicycle" :aria-label="titre" />
   </ClientOnly>
 </template>
 

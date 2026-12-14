@@ -53,7 +53,7 @@ def resultats(lois, deferees, decisions_qpc, periodes_de):
     return lignes
 
 
-def charger():
+def charger() -> tuple[dict, set, list]:
     from donnees.models import DecisionCC, Loi
 
     from .c3 import lois_deferees

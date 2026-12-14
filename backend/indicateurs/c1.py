@@ -75,7 +75,7 @@ def lois_censurees(censures, lois: dict[str, LoiC1]) -> dict[tuple[str, str], di
 
     Séries : « » pour la partie DC seule (unique), SERIE_CITE et SERIE_PROBABLES pour les contrôles qui
     comprennent des QPC. Contrôles : dc, qpc, qpc_5ans, ensemble, ensemble_5ans."""
-    res = defaultdict(lambda: defaultdict(set))
+    res: dict[tuple[str, str], dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
     for c in censures:
         fams = ["toutes", *(str(f) for f in sorted(c.familles))] + ([H] if c.familles & FAMILLES_H else [])
         for cle, mode in c.lois:

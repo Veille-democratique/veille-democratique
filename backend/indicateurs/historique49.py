@@ -65,15 +65,15 @@ def charger() -> tuple[list[dict], list[dict]]:
 
 
 def resultats(engagements, motions, aujourdhui: dt.date) -> list[dict]:
-    comptes = defaultdict(Counter)
+    comptes: defaultdict = defaultdict(Counter)
     for e in engagements:
-        v = ["engagements", "engagements_budgetaires" if e["budgetaire"] else "engagements_autres"]
+        cles = ["engagements", "engagements_budgetaires" if e["budgetaire"] else "engagements_autres"]
         for p in _periodes(e):
-            comptes[p].update(v)
+            comptes[p].update(cles)
     for m in motions:
-        v = [f"motions_alinea_{m['alinea']}"] + (["motions_adoptees"] if m["adoptee"] else [])
+        cles = [f"motions_alinea_{m['alinea']}"] + (["motions_adoptees"] if m["adoptee"] else [])
         for p in _periodes(m):
-            comptes[p].update(v)
+            comptes[p].update(cles)
     en_cours = annee_parlementaire(aujourdhui)
     derniere = max((x["legislature"] for x in engagements + motions), default=None)
     lignes = []

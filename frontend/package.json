@@ -9,7 +9,8 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "test": "vitest run",
-    "test:parcours": "playwright test"
+    "test:parcours": "playwright test",
+    "typecheck": "nuxi typecheck"
   },
   "dependencies": {
     "echarts": "^6.1.0",
@@ -23,7 +24,9 @@
     "@playwright/test": "1.66.0",
     "@vue/test-utils": "^2.6.0",
     "happy-dom": "^21.0.4",
-    "vitest": "^5.1.2"
+    "typescript": "6.0.3",
+    "vitest": "^5.1.2",
+    "vue-tsc": "3.4.1"
   },
   "overrides": {
     "tar": "^8.0.5"

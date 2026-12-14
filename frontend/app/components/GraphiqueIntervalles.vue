@@ -5,6 +5,7 @@
 // page (même échelle pour tous les graphiques qu'elle compare). Période incomplète (partie QPC tronquée) :
 // point creux et mention dans le libellé, jamais par la seule couleur.
 import { use } from 'echarts/core'
+import type { ECElementEvent } from 'echarts/core'
 import { CustomChart } from 'echarts/charts'
 import { AriaComponent, GridComponent, LegendComponent, MarkLineComponent, TooltipComponent } from 'echarts/components'
 import { SVGRenderer } from 'echarts/renderers'
@@ -28,12 +29,12 @@ const props = defineProps<{
 // indice de la catégorie ; rang de la série cliquée (absent pour un clic sur le libellé de l'axe)
 const emit = defineEmits<{ choisir: [indice: number, serie?: number] }>()
 // Clic sur un point (valeur [indice, …]) ou sur le libellé de l'axe (valeur = libellé) : cible plus large
-function surClic(p: { componentType?: string; seriesIndex?: number; value?: number[] | string }) {
+function surClic(p: ECElementEvent) {
   if (!props.cliquable || p.value == null) return
   if (typeof p.value === 'string') {
     const i = props.categories.indexOf(p.value)
     if (i >= 0) emit('choisir', i)
-  } else emit('choisir', p.value[0]!, p.seriesIndex)
+  } else if (Array.isArray(p.value) && typeof p.value[0] === 'number') emit('choisir', p.value[0], p.seriesIndex)
 }
 
 const animations = import.meta.client && !window.matchMedia('(prefers-reduced-motion: reduce)').matches

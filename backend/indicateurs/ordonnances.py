@@ -24,7 +24,7 @@ DELAI_ANS = 3  # réponse 2 du porteur du 29/11/2026
 PERIODE = "annee"
 
 
-def charger():
+def charger() -> tuple[list, list]:
     ordonnances = list(
         Ordonnance.objects.filter(date__year__gte=DEBUT, fondement__in=["38", "74-1"]).select_related(
             "ratification"
@@ -49,7 +49,7 @@ def ratifiee_dans_le_delai(o) -> bool:
 
 def resultats(ordonnances, habilitations, aujourdhui: dt.date) -> list[dict]:
     annees = range(DEBUT, aujourdhui.year + 1)
-    comptes = {a: Counter() for a in annees}
+    comptes: dict = {a: Counter() for a in annees}
     for o in ordonnances:
         c = comptes.get(o.date.year)
         if c is None:

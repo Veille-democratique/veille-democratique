@@ -698,7 +698,7 @@ class LoiCensureeSortie(Schema):
     censures: list[CensureLoiSortie]
 
 
-_LOIS_CENSUREES = {}  # {lot du dernier calcul de C1 : liste} : recalculée après chaque calcul
+_LOIS_CENSUREES: dict = {}  # {lot du dernier calcul de C1 : liste} : recalculée après chaque calcul
 
 
 def _lois_censurees():
@@ -789,7 +789,7 @@ class LoiC3bSortie(Schema):
     censures: list[CensureC3bSortie]
 
 
-_DETAILS = {}  # {(code, lot du dernier calcul) : liste} : recalculée après chaque calcul
+_DETAILS: dict = {}  # {(code, lot du dernier calcul) : liste} : recalculée après chaque calcul
 
 
 def _detail_lois(code, charger, avec_lois=True, nom=""):
@@ -1649,13 +1649,13 @@ def complements_jalon2(detail_c5, detail_c3b) -> tuple[dict, dict]:
       ligne par décision ; `probable` : la décision ne désigne pas la loi, le rattachement vient seulement de
       l'historique des articles sur Légifrance (série « avec les rattachements probables »).
     """
-    cavaliers = Counter()
+    cavaliers: Counter = Counter()
     for x in detail_c5:
         if x.get("loi_id") is not None:
             cavaliers[x["loi_id"]] += x["total"]
     qpc = {}
     for x in detail_c3b:
-        par_decision = {}
+        par_decision: dict = {}
         for c in x["censures"]:
             ligne = {"decision": c["decision"], "date": c["date"], "url": c["url"], "probable": True}
             d = par_decision.setdefault(c["decision"], ligne)
@@ -1921,7 +1921,7 @@ def deputes(request, date: dt.date, groupe: str | None = None):
         qs = qs.filter(groupe__uid=groupe)
     appartenances = {a.acteur: a for a in qs.order_by("date_debut")}  # une ligne par député
     identites = Depute.objects.in_bulk(list(appartenances), field_name="uid")
-    res = []
+    res: list[dict] = []
     for uid, a in appartenances.items():
         d = identites.get(uid)
         res.append(
@@ -1935,7 +1935,7 @@ def deputes(request, date: dt.date, groupe: str | None = None):
                 "place_hemicycle": a.place_hemicycle,
                 "circonscription": a.circonscription,
                 "url": d.url_source if d else "",
-                "_tri": (d.nom_tri or d.nom) if d else uid,
+                "_tri": str((d.nom_tri or d.nom) if d else uid),
             }
         )
     res.sort(key=lambda x: (x["place_hemicycle"] is None, x["place_hemicycle"] or 0, x["_tri"].lower()))

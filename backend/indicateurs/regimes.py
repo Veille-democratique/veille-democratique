@@ -54,7 +54,7 @@ def _jour(a):
 def periodes(actes) -> list[dict]:
     """Périodes ouvertes par les déclarations, prorogées et arrêtées selon la règle du module."""
     res = []
-    par_numero = {}
+    par_numero: dict = {}
     for a in sorted(actes, key=lambda a: (a.date or dt.date.min, a.identifiant_source)):
         if a.acte == "declaration":
             debut = _jour(a)
@@ -101,7 +101,7 @@ def periodes(actes) -> list[dict]:
 
 def episodes(periodes_) -> list[dict]:
     """Périodes d'un même régime qui se chevauchent ou se suivent, réunies."""
-    res = []
+    res: list = []
     for p in sorted(periodes_, key=lambda p: (p["regime"], p["debut"])):
         e = res[-1] if res else None
         if e and e["regime"] == p["regime"] and p["debut"] <= e["fin"] + dt.timedelta(days=1):

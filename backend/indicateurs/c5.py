@@ -54,7 +54,7 @@ def resultats(articles, deferees, periodes_de):
     return lignes
 
 
-def charger():
+def charger() -> tuple[list[tuple], dict]:
     from donnees.models import Censure, DecisionCC, DispositionCensuree
 
     deferees = {
@@ -81,7 +81,7 @@ def detail(articles, deferees, legislature_de) -> list[dict]:
     """Décisions avec au moins un article censuré (mêmes filtres que `resultats`) : articles par catégorie.
 
     `legislature_de(date)` : législature de la décision (None hors du champ)."""
-    par_decision = defaultdict(lambda: defaultdict(list))
+    par_decision: defaultdict = defaultdict(lambda: defaultdict(list))
     dates = {}
     for cle, jour, categorie, article in articles:
         if cle not in deferees or jour < DEBUT or legislature_de(jour) is None:

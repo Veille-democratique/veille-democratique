@@ -30,6 +30,6 @@ export default <RouterConfig>{
     // Comme Nuxt par défaut : attendre que la nouvelle page soit affichée, sinon la position est appliquée à une
     // page encore vide (et ramenée en haut)
     const nuxtApp = useNuxtApp()
-    return new Promise(resolve => nuxtApp.hooks.hookOnce('page:finish', () => requestAnimationFrame(() => resolve(cible))))
+    return new Promise(resolve => nuxtApp.hooks.hookOnce('page:finish', () => { requestAnimationFrame(() => resolve(cible)) }))
   },
 }

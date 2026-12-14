@@ -25,7 +25,7 @@ PERIODE = "legislature"
 PERIODE_ANNEE = "legislature_annee"
 LEGISLATURES = (15, 16, 17)
 RETENUES = (Loi.Nature.ORDINAIRE, Loi.Nature.ORGANIQUE)
-ECARTEES = {
+ECARTEES: dict[str, str] = {
     Loi.Nature.TRAITE: "ecartees_traites",
     Loi.Nature.FINANCES: "ecartees_finances",
     Loi.Nature.FINANCEMENT_SS: "ecartees_finances",
@@ -55,7 +55,7 @@ def classer(loi: Loi) -> str:
 
 
 def resultats(lois, legislatures, aujourd_hui: dt.date | None = None):
-    comptes = {(PERIODE, str(leg)): Counter() for leg in LEGISLATURES}
+    comptes: dict = {(PERIODE, str(leg)): Counter() for leg in LEGISLATURES}
     for loi in lois:
         leg = legislature_a_la_date(legislatures, loi.date_promulgation)
         if leg in LEGISLATURES:

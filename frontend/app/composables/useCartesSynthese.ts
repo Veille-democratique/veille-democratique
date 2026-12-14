@@ -5,7 +5,8 @@ import type { ResultatsIndicateur, Valeur } from '~/composables/useObservatoire'
 import type { ParAnnee, ParLegislature } from '~/utils/listes'
 import { incomplet, valeur, type Carte } from '~/utils/synthese'
 
-type Liste = { par_legislature: ParLegislature[]; par_annee?: ParAnnee[]; import: string }
+// par_annee des listes D3 et D5 : avec le volume de mots prononcés de l'année (listes/calculs.py)
+type Liste = { par_legislature: ParLegislature[]; par_annee?: (ParAnnee & { mots?: number })[]; import: string }
 type Donnee = ResultatsIndicateur | Liste | null | undefined
 
 const CITE = 'decision_cite_loi'

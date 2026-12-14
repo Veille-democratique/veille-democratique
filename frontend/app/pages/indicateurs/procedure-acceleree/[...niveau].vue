@@ -41,7 +41,7 @@ const nomCle = (c: string) => c.includes('/') ? libelleAnnee(c, cles.value) : `$
 const ligne = (l: string, v: string) => (l.includes('/') ? paAnnees.value : pa.value)?.valeurs.find(x => x.periode === l && x.ventilation === v)
 const n = (l: string, v: string) => ligne(l, v)?.numerateur ?? 0
 const incomplete = (l: string) => !!ligne(l, 'lois')?.incomplet
-const part = (l: string) => { const x = ligne(l, 'part_acceleree'); return x ? pourcentage(x.numerateur, x.denominateur!) : '—' }
+const part = (l: string) => { const x = ligne(l, 'part_acceleree'); return x?.numerateur != null && x.denominateur ? pourcentage(x.numerateur, x.denominateur) : '—' }
 const marge = (l: string) => {
   const x = ligne(l, 'part_acceleree')
   const f = (v: string | null | undefined) => `${(100 * Number(v)).toLocaleString('fr-FR', { maximumFractionDigits: 0 })}\u00a0%`
