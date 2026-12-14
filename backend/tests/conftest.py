@@ -23,3 +23,11 @@ def _sans_reseau(monkeypatch):
         return connecter(self, adresse)
 
     monkeypatch.setattr(socket.socket, "connect", garde)
+
+
+@pytest.fixture(autouse=True)
+def _volumes_a_part(monkeypatch, tmp_path):
+    """Volumes de fin de nuit (donnees/volumes.py) : fichier temporaire, jamais celui du poste."""
+    from donnees import volumes
+
+    monkeypatch.setattr(volumes, "fichier_par_defaut", lambda: tmp_path / "volumes-nuit.json")
