@@ -197,10 +197,26 @@ _ARTICLE_JORF = re.compile(r"/article/.*(JORFARTI\d+)\.xml$")
 _DISSOLUTION = re.compile(r"portant\s+dissolution", re.IGNORECASE)
 
 
-def objets_jorf_dissolutions(chemin: Path) -> Iterator[tuple[str, dict]]:
-    """Fonds JORF (tar.gz de la DILA), lu en flux : versions des décrets dont le titre contient « portant
-    dissolution », et articles de ces décrets (le titre et la nature du texte figurent dans chaque
-    article)."""
+def garder_dissolution(texte, article, xml: str) -> str | None:
+    """Versions des décrets dont le titre contient « portant dissolution », et articles de ces décrets
+    (le titre et la nature du texte figurent dans chaque article)."""
+    if texte:
+        titre = re.search(r"<TITREFULL>([^<]*)", xml)
+        if "<NATURE>DECRET</NATURE>" in xml and titre and _DISSOLUTION.search(titre.group(1)):
+            return texte.group(1)
+        return None
+    contexte = re.search(r'<TEXTE [^>]*nature="DECRET"[^>]*>\s*<TITRE_TXT[^>]*>([^<]*)', xml)
+    if contexte and _DISSOLUTION.search(contexte.group(1)):
+        return article.group(1)
+    return None
+
+
+def parcourir_jorf(chemin: Path, filtres: dict) -> Iterator[tuple[str, str, dict]]:
+    """Fonds JORF (tar.gz de la DILA) lu UNE fois, en flux, pour plusieurs filtres (audit du 13/12/2026, A5 :
+    les six sources du fonds relisaient chacune le même stock de 1,7 Go). `filtres` : clé → fonction
+    (texte, article, xml) → identifiant gardé ou None, où texte et article sont les correspondances de
+    _VERSION_JORF et _ARTICLE_JORF sur le nom du fichier (une seule des deux). Renvoie (clé, identifiant,
+    objet) pour chaque objet gardé, dans l'ordre de l'archive."""
     with tarfile.open(chemin, "r|gz") as archive:
         for membre in archive:
             archive.members = []  # tarfile en flux garde chaque fiche lue (oom-kill du 29/11)
@@ -213,14 +229,19 @@ def objets_jorf_dissolutions(chemin: Path) -> Iterator[tuple[str, dict]]:
             if fichier is None:
                 continue
             xml = fichier.read().decode("utf-8", "replace")
-            if texte:
-                titre = re.search(r"<TITREFULL>([^<]*)", xml)
-                if "<NATURE>DECRET</NATURE>" in xml and titre and _DISSOLUTION.search(titre.group(1)):
-                    yield texte.group(1), {"xml": xml}
-            else:
-                contexte = re.search(r'<TEXTE [^>]*nature="DECRET"[^>]*>\s*<TITRE_TXT[^>]*>([^<]*)', xml)
-                if contexte and _DISSOLUTION.search(contexte.group(1)):
-                    yield article.group(1), {"xml": xml}
+            for cle, garder in filtres.items():
+                if (identifiant := garder(texte, article, xml)) is not None:
+                    yield cle, identifiant, {"xml": xml}
+
+
+def _un_filtre(chemin: Path, garder) -> Iterator[tuple[str, dict]]:
+    for _, identifiant, objet in parcourir_jorf(chemin, {None: garder}):
+        yield identifiant, objet
+
+
+def objets_jorf_dissolutions(chemin: Path) -> Iterator[tuple[str, dict]]:
+    """Fonds JORF lu en flux : objets retenus par garder_dissolution."""
+    return _un_filtre(chemin, garder_dissolution)
 
 
 # ---------- Ordonnances de l'article 38 (phase D, docs/synthese/sources.md, fiche 2) ----------
@@ -240,25 +261,16 @@ def article_loi_ordonnances(xml: str) -> bool:
     return ("ratifi" in xml and "rdonnance" in xml) or bool(_HABILITATION.search(xml))
 
 
+def garder_ordonnance(texte, article, xml: str) -> str | None:
+    """Versions des ordonnances et articles de loi retenus par article_loi_ordonnances."""
+    if texte:
+        return texte.group(1) if "<NATURE>ORDONNANCE</NATURE>" in xml else None
+    return article.group(1) if article_loi_ordonnances(xml) else None
+
+
 def objets_jorf_ordonnances(chemin: Path) -> Iterator[tuple[str, dict]]:
-    """Fonds JORF lu en flux (comme objets_jorf_dissolutions) : versions des ordonnances et articles de loi
-    retenus par article_loi_ordonnances."""
-    with tarfile.open(chemin, "r|gz") as archive:
-        for membre in archive:
-            archive.members = []  # voir objets_jorf_dissolutions
-            if not membre.isfile():
-                continue
-            texte, article = _VERSION_JORF.search(membre.name), _ARTICLE_JORF.search(membre.name)
-            if not (texte or article):
-                continue
-            fichier = archive.extractfile(membre)
-            if fichier is None:
-                continue
-            xml = fichier.read().decode("utf-8", "replace")
-            if texte and "<NATURE>ORDONNANCE</NATURE>" in xml:
-                yield texte.group(1), {"xml": xml}
-            elif article and article_loi_ordonnances(xml):
-                yield article.group(1), {"xml": xml}
+    """Fonds JORF lu en flux : objets retenus par garder_ordonnance."""
+    return _un_filtre(chemin, garder_ordonnance)
 
 
 # ---------- Régimes d'exception (phase D, docs/synthese/sources.md, fiche 3) ----------
@@ -280,95 +292,66 @@ def article_regime(xml: str) -> bool:
     return bool(_ETAT_URGENCE.search(xml) and _ACTE_REGIME.search(xml))
 
 
+def garder_regime(texte, article, xml: str) -> str | None:
+    """Articles retenus par article_regime (les versions de textes ne sont pas gardées)."""
+    return article.group(1) if article and article_regime(xml) else None
+
+
 def objets_jorf_regimes(chemin: Path) -> Iterator[tuple[str, dict]]:
-    """Fonds JORF lu en flux (comme objets_jorf_dissolutions) : articles retenus par article_regime."""
-    with tarfile.open(chemin, "r|gz") as archive:
-        for membre in archive:
-            archive.members = []  # voir objets_jorf_dissolutions
-            if not membre.isfile():
-                continue
-            article = _ARTICLE_JORF.search(membre.name)
-            if not article:
-                continue
-            fichier = archive.extractfile(membre)
-            if fichier is None:
-                continue
-            xml = fichier.read().decode("utf-8", "replace")
-            if article_regime(xml):
-                yield article.group(1), {"xml": xml}
+    """Fonds JORF lu en flux : objets retenus par garder_regime."""
+    return _un_filtre(chemin, garder_regime)
+
+
+def garder_acte(texte, article, xml: str) -> str | None:
+    """Registre des actes structurants (étude du 05/12/2026) : versions des lois constitutionnelles et
+    organiques depuis 1990, et articles de loi ou d'ordonnance qui modifient un texte de la liste
+    (donnees/actes.py, critère strict). Volume mesuré sur le stock du 08/11/2026 : 449 textes."""
+    from donnees import actes  # fonctions pures, sans modèle
+
+    if texte:
+        return texte.group(1) if actes.garder_version(xml) else None
+    return article.group(1) if actes.garder_article(xml) else None
 
 
 def objets_jorf_actes(chemin: Path) -> Iterator[tuple[str, dict]]:
-    """Fonds JORF lu en flux (comme objets_jorf_dissolutions), registre des actes structurants (étude du
-    05/12/2026) : versions des lois constitutionnelles et organiques depuis 1990, et articles de loi ou
-    d'ordonnance qui modifient un texte de la liste (donnees/actes.py, critère strict). Volume mesuré sur le
-    stock du 08/11/2026 : 449 textes."""
-    from donnees import actes  # fonctions pures, sans modèle
-
-    with tarfile.open(chemin, "r|gz") as archive:
-        for membre in archive:
-            archive.members = []  # voir objets_jorf_dissolutions
-            if not membre.isfile():
-                continue
-            texte, article = _VERSION_JORF.search(membre.name), _ARTICLE_JORF.search(membre.name)
-            if not (texte or article):
-                continue
-            fichier = archive.extractfile(membre)
-            if fichier is None:
-                continue
-            xml = fichier.read().decode("utf-8", "replace")
-            if texte and actes.garder_version(xml):
-                yield texte.group(1), {"xml": xml}
-            elif article and actes.garder_article(xml):
-                yield article.group(1), {"xml": xml}
+    """Fonds JORF lu en flux : objets retenus par garder_acte."""
+    return _un_filtre(chemin, garder_acte)
 
 
-def objets_jorf_titres(chemin: Path) -> Iterator[tuple[str, dict]]:
-    """Fonds JORF lu en flux (comme objets_jorf_dissolutions) : versions des textes publiés depuis 1990 dont
-    le titre porte un mot du registre des listes (donnees/titres_jo.py ; étude du 06/12/2026 : 822 textes
-    sur le stock du 08/11/2026). Le registre est lu à chaque collecte : un mot inscrit plus tard n'est cherché
-    que dans les archives collectées après son inscription, sauf relecture du stock."""
+def filtre_titres():
+    """Versions des textes publiés depuis 1990 dont le titre porte un mot du registre des listes
+    (donnees/titres_jo.py ; étude du 06/12/2026 : 822 textes sur le stock du 08/11/2026). Le registre est lu
+    à chaque collecte : un mot inscrit plus tard n'est cherché que dans les archives collectées après son
+    inscription, sauf relecture du stock."""
     from django.conf import settings
 
     from donnees import titres_jo  # fonctions pures, sans modèle
 
     liste_motifs = titres_jo.motifs(Path(settings.RACINE_DEPOT) / "docs/jalon3/registre.json")
-    with tarfile.open(chemin, "r|gz") as archive:
-        for membre in archive:
-            archive.members = []  # voir objets_jorf_dissolutions
-            if not membre.isfile():
-                continue
-            texte = _VERSION_JORF.search(membre.name)
-            if not texte:
-                continue
-            fichier = archive.extractfile(membre)
-            if fichier is None:
-                continue
-            xml = fichier.read().decode("utf-8", "replace")
-            if titres_jo.garder_version(xml, liste_motifs):
-                yield texte.group(1), {"xml": xml}
+
+    def garder(texte, article, xml: str) -> str | None:
+        return texte.group(1) if texte and titres_jo.garder_version(xml, liste_motifs) else None
+
+    return garder
+
+
+def objets_jorf_titres(chemin: Path) -> Iterator[tuple[str, dict]]:
+    """Fonds JORF lu en flux : objets retenus par filtre_titres()."""
+    return _un_filtre(chemin, filtre_titres())
+
+
+def garder_revision(texte, article, xml: str) -> str | None:
+    """Versions des décrets qui soumettent un texte au référendum ou au Parlement réuni en Congrès, ou qui
+    abrogent un tel décret (donnees/revisions.py ; étude du 11/12/2026 : 25 décrets sur le stock du
+    08/11/2026, rectificatifs exclus)."""
+    from donnees import revisions  # fonctions pures, sans modèle
+
+    return texte.group(1) if texte and revisions.garder_decret(xml) else None
 
 
 def objets_jorf_revisions(chemin: Path) -> Iterator[tuple[str, dict]]:
-    """Fonds JORF lu en flux (comme objets_jorf_dissolutions) : versions des décrets qui soumettent un texte
-    au référendum ou au Parlement réuni en Congrès, ou qui abrogent un tel décret (donnees/revisions.py ;
-    étude du 11/12/2026 : 25 décrets sur le stock du 08/11/2026, rectificatifs exclus)."""
-    from donnees import revisions  # fonctions pures, sans modèle
-
-    with tarfile.open(chemin, "r|gz") as archive:
-        for membre in archive:
-            archive.members = []  # voir objets_jorf_dissolutions
-            if not membre.isfile():
-                continue
-            texte = _VERSION_JORF.search(membre.name)
-            if not texte:
-                continue
-            fichier = archive.extractfile(membre)
-            if fichier is None:
-                continue
-            xml = fichier.read().decode("utf-8", "replace")
-            if revisions.garder_decret(xml):
-                yield texte.group(1), {"xml": xml}
+    """Fonds JORF lu en flux : objets retenus par garder_revision."""
+    return _un_filtre(chemin, garder_revision)
 
 
 def objets_jade_dissolutions(chemin: Path) -> Iterator[tuple[str, dict]]:

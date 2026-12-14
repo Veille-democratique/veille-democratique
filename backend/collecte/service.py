@@ -1,9 +1,12 @@
 """Orchestration de la collecte : téléchargement → contrôle → extraction → brut versionné."""
 
 import email.utils
+import json
 import logging
 import re
+import tempfile
 import time
+from pathlib import Path
 
 import requests
 from django.conf import settings
@@ -12,19 +15,20 @@ from . import site_cc
 from .enregistrement import Bilan, enregistrer
 from .extraction import (
     fiches_senateurs,
+    filtre_titres,
+    garder_acte,
+    garder_dissolution,
+    garder_ordonnance,
+    garder_regime,
+    garder_revision,
     lignes_historique_49,
     objets_archive_an,
     objets_archive_dila,
     objets_ce_dissolutions,
     objets_csv_senat,
     objets_jade_dissolutions,
-    objets_jorf_actes,
-    objets_jorf_dissolutions,
-    objets_jorf_ordonnances,
-    objets_jorf_regimes,
-    objets_jorf_revisions,
-    objets_jorf_titres,
     objets_senateurs,
+    parcourir_jorf,
     texte_pdf,
 )
 from .models import Collecte, EnregistrementBrut, Source
@@ -147,10 +151,9 @@ def horodatage_dila(nom: str) -> str:
     return nom.removesuffix(".tar.gz").split("_")[-1]
 
 
-def collecter_fonds_dila(source: str) -> list[Collecte]:
-    """Stock global (si jamais intégré) puis incréments non encore intégrés, dans l'ordre."""
-    url = FONDS_DILA[source]
-    noms = lister_fichiers_dila(url)
+def archives_a_traiter(source: str, noms: list[str]) -> list[str]:
+    """Archives du fonds à intégrer pour `source`, dans l'ordre : stock global (si jamais intégré, ou plus
+    récent que tout ce qui l'est) puis incréments non encore intégrés."""
     deja = set(
         Collecte.objects.filter(
             source=source, statut=Collecte.Statut.OK, message__startswith="intégré"
@@ -188,19 +191,31 @@ def collecter_fonds_dila(source: str) -> list[Collecte]:
         # du stock (correctif du 04/11/2026, collecte/reparation.py).
         increments = [n for n in increments if horodatage_dila(n) >= horodatage_dila(stock)]
     a_traiter += [n for n in increments if n not in deja]
+    return a_traiter
+
+
+# Sources du fonds JORF : une seule lecture de chaque archive, chaque objet passé aux filtres de toutes
+# (audit du 13/12/2026, A5 et X3). Valeur : fabrique du filtre (registre des titres relu à chaque fois).
+FILTRES_JORF = {
+    Source.JORF: lambda: garder_dissolution,
+    Source.JORF_ORDONNANCES: lambda: garder_ordonnance,
+    Source.JORF_REGIMES: lambda: garder_regime,
+    Source.JORF_ACTES: lambda: garder_acte,
+    Source.JORF_TITRES: filtre_titres,
+    Source.JORF_REVISIONS: lambda: garder_revision,
+}
+
+
+def collecter_fonds_dila(source: str) -> list[Collecte]:
+    """Stock global (si jamais intégré) puis incréments non encore intégrés, dans l'ordre."""
+    if source in FILTRES_JORF:
+        return collecter_fonds_jorf([source])
+    url = FONDS_DILA[source]
     resultats = []
-    for nom in a_traiter:
+    for nom in archives_a_traiter(source, lister_fichiers_dila(url)):
         collecte, chemin = telecharger(source, url + nom)
         if chemin is not None:
-            extraire = {
-                Source.JORF: objets_jorf_dissolutions,
-                Source.JADE: objets_jade_dissolutions,
-                Source.JORF_ORDONNANCES: objets_jorf_ordonnances,
-                Source.JORF_REGIMES: objets_jorf_regimes,
-                Source.JORF_ACTES: objets_jorf_actes,
-                Source.JORF_TITRES: objets_jorf_titres,
-                Source.JORF_REVISIONS: objets_jorf_revisions,
-            }.get(source, objets_archive_dila)
+            extraire = objets_jade_dissolutions if source == Source.JADE else objets_archive_dila
             try:
                 _finaliser(collecte, enregistrer(collecte, extraire(chemin)))
             except Exception as erreur:  # noqa: BLE001
@@ -213,6 +228,97 @@ def collecter_fonds_dila(source: str) -> list[Collecte]:
         if collecte.statut != Collecte.Statut.OK:
             break  # ne pas appliquer un incrément plus récent après un échec
     return resultats
+
+
+def collecter_fonds_jorf(sources: list[str]) -> list[Collecte]:
+    """Fonds JORF pour plusieurs sources (audit du 13/12/2026, A5) : chaque archive est téléchargée et lue
+    une seule fois pour toutes les sources qui l'attendent, chacune gardant sa collecte et son brut. Les
+    archives sont prises dans l'ordre chronologique ; une source en échec sur une archive n'applique plus les
+    suivantes (comme collecter_fonds_dila), les autres continuent."""
+    url = FONDS_DILA[sources[0]]
+    noms = lister_fichiers_dila(url)
+    plans = {s: archives_a_traiter(s, noms) for s in sources}
+    ordre = sorted(
+        set().union(*plans.values()), key=lambda n: (horodatage_dila(n), not n.startswith("Freemium_"))
+    )
+    arretees, resultats = set(), []
+    for nom in ordre:
+        attendue = [s for s in sources if nom in plans[s] and s not in arretees]
+        if not attendue:
+            continue
+        premiere, chemin = telecharger(attendue[0], url + nom)
+        collectes = {attendue[0]: premiere} | {s: _copie_collecte(premiere, s) for s in attendue[1:]}
+        if chemin is not None:
+            try:
+                _integrer_jorf(chemin, collectes)
+            finally:
+                chemin.unlink(missing_ok=True)  # seul le filtre est gardé (brut)
+        for source, collecte in collectes.items():
+            resultats.append(collecte)
+            if collecte.statut != Collecte.Statut.OK:
+                arretees.add(source)
+    return resultats
+
+
+def _copie_collecte(collecte: Collecte, source: str) -> Collecte:
+    """Même téléchargement, enregistré pour une autre source du fonds (provenance de son brut)."""
+    champs = ("legislature", "url", "nom_fichier", "md5_publie", "md5_calcule", "taille", "last_modified")
+    return Collecte.objects.create(
+        source=source,
+        statut=collecte.statut,
+        message=collecte.message,
+        chemin_local=collecte.chemin_local,
+        **{c: getattr(collecte, c) for c in champs},
+    )
+
+
+def _integrer_jorf(chemin: Path, collectes: dict[str, Collecte]) -> None:
+    """Une lecture de l'archive ; les objets gardés par chaque filtre vont dans un fichier temporaire (le
+    stock en garde des dizaines de Mo), puis chaque source enregistre les siens. Un filtre qui lève une
+    exception ne met en échec que sa source."""
+    erreurs: dict[str, Exception] = {}
+
+    def protege(source, garder):
+        def filtre(texte, article, xml):
+            if source in erreurs:
+                return None
+            try:
+                return garder(texte, article, xml)
+            except Exception as erreur:  # noqa: BLE001
+                erreurs[source] = erreur
+                return None
+
+        return filtre
+
+    with tempfile.TemporaryDirectory(dir=chemin.parent) as dossier:
+        fichiers = {s: Path(dossier) / f"{s}.jsonl" for s in collectes}
+        sorties = {s: f.open("w", encoding="utf-8") for s, f in fichiers.items()}
+        try:
+            filtres = {s: protege(s, FILTRES_JORF[s]()) for s in collectes}
+            for source, identifiant, objet in parcourir_jorf(chemin, filtres):
+                sorties[source].write(json.dumps([identifiant, objet], ensure_ascii=False) + "\n")
+        except Exception as erreur:  # noqa: BLE001 — archive illisible : toutes ses sources en échec
+            for collecte in collectes.values():
+                _echec(collecte, erreur)
+            return
+        finally:
+            for sortie in sorties.values():
+                sortie.close()
+        for source, collecte in collectes.items():
+            if source in erreurs:
+                _echec(collecte, erreurs[source])
+                continue
+            try:
+                _finaliser(collecte, enregistrer(collecte, _relire(fichiers[source])))
+            except Exception as erreur:  # noqa: BLE001
+                _echec(collecte, erreur)
+
+
+def _relire(fichier: Path):
+    with fichier.open(encoding="utf-8") as entree:
+        for ligne in entree:
+            identifiant, objet = json.loads(ligne)
+            yield identifiant, objet
 
 
 def mois_ce(index: str) -> list[str]:
@@ -586,8 +692,10 @@ def collecter(source: str | None = None) -> list[Collecte]:
         time.sleep(delai)
         resultats += [collecter_fichier_an(f) for f in a_refaire]
     for fonds in FONDS_DILA:
-        if source in (None, fonds):
+        if fonds not in FILTRES_JORF and source in (None, fonds):
             resultats += collecter_fonds_dila(fonds)
+    if jorf := [s for s in FONDS_DILA if s in FILTRES_JORF and source in (None, s)]:
+        resultats += collecter_fonds_jorf(jorf)
     if source in (None, Source.CE_DECISIONS):
         resultats += collecter_decisions_ce()
     if source in (None, Source.SENAT_PROMULGUEES):

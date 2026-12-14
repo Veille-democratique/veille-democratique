@@ -202,6 +202,56 @@ def test_filtre_jorf(tmp_path):
     assert [i for i, _ in objets_jorf_dissolutions(tmp_path / "j.tar.gz")] == ["JORFTEXT1", "JORFARTI1"]
 
 
+@pytest.mark.django_db
+def test_fonds_jorf_lu_une_fois_pour_toutes_ses_sources(tmp_path, monkeypatch, settings):
+    """Audit du 13/12/2026, A5 : chaque archive du JORF est téléchargée et lue une fois ; chaque source garde
+    sa collecte et son brut. Une source qui a déjà le stock ne reçoit que l’incrément."""
+    from collecte import service
+
+    settings.DONNEES_BRUTES_DIR = tmp_path
+    t = "Décret du 3 avril 2024 portant dissolution d'un groupement de fait"
+    stock, increment = "Freemium_jorf_global_20261108-140000.tar.gz", "JORF_20261109-210000.tar.gz"
+    Collecte.objects.create(
+        source=Source.JORF_ORDONNANCES,
+        url=f"https://x/{stock}",
+        nom_fichier=stock,
+        statut="ok",
+        message="intégré : test",
+    )
+    archives = {
+        stock: {"x/texte/version/JORF/TEXT/JORFTEXT1.xml": _texte("JORFTEXT1", t)},
+        increment: {
+            "x/texte/version/JORF/TEXT/JORFTEXT2.xml": _texte(
+                "JORFTEXT2", "Ordonnance relative aux routes", nature="ORDONNANCE"
+            ),
+        },
+    }
+    telecharges = []
+
+    def telecharger(source, url):
+        nom = url.rsplit("/", 1)[-1]
+        telecharges.append(nom)
+        chemin = tmp_path / source / nom
+        chemin.parent.mkdir(parents=True, exist_ok=True)
+        _tar(chemin, archives[nom])
+        c = Collecte.objects.create(
+            source=source, url=url, nom_fichier=nom, statut="ok", chemin_local=str(chemin)
+        )
+        return c, chemin
+
+    monkeypatch.setattr(service, "lister_fichiers_dila", lambda url: [stock, increment])
+    monkeypatch.setattr(service, "telecharger", telecharger)
+    resultats = service.collecter_fonds_jorf([Source.JORF, Source.JORF_ORDONNANCES])
+    assert telecharges == [stock, increment]
+    assert sorted((c.source, c.nom_fichier) for c in resultats) == sorted(
+        [(Source.JORF, stock), (Source.JORF, increment), (Source.JORF_ORDONNANCES, increment)]
+    )
+    assert all(c.statut == "ok" and c.message.startswith("intégré") for c in resultats)
+    brut = sorted(EnregistrementBrut.objects.values_list("source", "identifiant_source"))
+    assert brut == [(Source.JORF, "JORFTEXT1"), (Source.JORF_ORDONNANCES, "JORFTEXT2")]
+    assert not list(tmp_path.rglob("*.tar.gz"))  # archives supprimées, seul le filtre est gardé
+
+
 def test_filtre_jade(tmp_path):
     from collecte.extraction import objets_jade_dissolutions
 
