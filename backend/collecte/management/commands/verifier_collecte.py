@@ -21,6 +21,7 @@ from django.utils import timezone
 from collecte.models import Collecte
 from donnees import signalements, volumes
 from listes.models import CompteurPropositions
+from listes.propositions import purger_propositions
 
 
 class Command(BaseCommand):
@@ -52,6 +53,8 @@ class Command(BaseCommand):
         # Empreintes du formulaire des jours passés : effacées chaque nuit, pas seulement au premier envoi
         # (la page des données personnelles promet « jusqu'au lendemain » ; audit du 13/12/2026, O2)
         CompteurPropositions.objects.filter(jour__lt=timezone.localdate()).delete()
+        if n := purger_propositions():
+            self.stdout.write(f"{n} proposition(s) de mot traitée(s) de plus de 12 mois supprimée(s)")
         # volumes mesurés même si un fichier est en échec : la transformation et le calcul ont tourné
         chutes = [] if sans_volumes else volumes.verifier(sortie=self.stdout.write)
         if echecs:

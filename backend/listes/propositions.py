@@ -19,6 +19,7 @@ Un mot déjà au registre (expression, variante ou motif, quel que soit son stat
 (statut « ajouté », précision « déjà au registre »), et ne compte pas dans les 100 qui attendent.
 """
 
+import datetime as dt
 import hashlib
 import hmac
 import ipaddress
@@ -131,6 +132,18 @@ def deja_au_registre(expression):
         "statut": e.statut,
         "slug": slug(e.expression) if e.statut == Expression.Statut.ACTIVE else None,
     }
+
+
+# Durée de conservation des propositions traitées (ajoutées ou refusées), comptée depuis leur réception
+# (décision du porteur du 14/12/2026, audit du 13/12/2026, O2). Les propositions encore à traiter restent.
+CONSERVATION = dt.timedelta(days=365)
+
+
+def purger_propositions() -> int:
+    """Supprime les propositions traitées reçues il y a plus de CONSERVATION ; renvoie leur nombre."""
+    limite = timezone.now() - CONSERVATION
+    anciennes = PropositionMot.objects.filter(recue__lt=limite).exclude(statut=PropositionMot.Statut.PROPOSE)
+    return anciennes.delete()[0]
 
 
 def ouvert():

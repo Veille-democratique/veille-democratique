@@ -315,3 +315,21 @@ def test_actions_de_l_administration(listes_ok, admin_client):
     assert (a.statut, a.decision) == ("propose", "")
     fiche = admin_client.get(reverse("admin:listes_propositionmot_change", args=[b.pk]))
     assert fiche.status_code == 200 and b"mot b" in fiche.content
+
+
+def test_propositions_traitees_supprimees_apres_12_mois(db):
+    """O2 (décision du porteur du 14/12/2026) : une proposition traitée est supprimée 12 mois après sa
+    réception ; une proposition encore à traiter reste, quel que soit son âge."""
+    from django.utils import timezone
+
+    from listes.propositions import purger_propositions
+
+    S = PropositionMot.Statut
+    vieux = timezone.now() - dt.timedelta(days=400)
+    recent = timezone.now() - dt.timedelta(days=300)
+    for statut, recue in [(S.AJOUTE, vieux), (S.REFUSE, vieux), (S.PROPOSE, vieux), (S.REFUSE, recent)]:
+        p = PropositionMot.objects.create(expression=f"{statut}-{recue.date()}", liste="l", statut=statut)
+        PropositionMot.objects.filter(pk=p.pk).update(recue=recue)  # recue est en auto_now_add
+    assert purger_propositions() == 2
+    restes = sorted((p.statut, p.recue < recent) for p in PropositionMot.objects.all())
+    assert restes == [(S.PROPOSE, True), (S.REFUSE, False)]

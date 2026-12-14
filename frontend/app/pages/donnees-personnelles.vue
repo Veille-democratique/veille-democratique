@@ -91,8 +91,10 @@ function basculer() {
       l'envoi&nbsp;; la proposition n'est jamais publiée telle quelle. Pour limiter les envois à cinq par jour, le
       serveur garde, jusqu'au lendemain, une empreinte de votre adresse IP calculée avec une clé secrète et qui change
       chaque jour&nbsp;: elle ne permet pas de retrouver l'adresse et n'est pas reliée à la proposition. N'écrivez
-      aucune donnée personnelle dans le motif. Les propositions sont conservées dans la base du site et dans ses
-      sauvegardes.</p>
+      aucune donnée personnelle dans le motif. Une proposition traitée (ajoutée à une liste ou refusée) est
+      supprimée de la base du site douze mois après sa réception&nbsp;; une proposition qui attend encore d'être
+      traitée est conservée jusqu'à son traitement. Les sauvegardes du site en gardent une copie jusqu'à deux ans de
+      plus.</p>
 
     <h2>Données publiques sur les membres du Conseil constitutionnel</h2>
     <p>Le site affiche les noms des membres du Conseil constitutionnel qui ont siégé depuis 2010, leur qualité (membre
