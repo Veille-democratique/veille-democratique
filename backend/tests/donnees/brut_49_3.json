@@ -1,0 +1,4259 @@
+[
+ {
+  "source": "AN_ACTEURS",
+  "identifiant_source": "PO838901",
+  "contenu": {
+   "organe": {
+    "uid": "PO838901",
+    "@xmlns": "http://schemas.assemblee-nationale.fr/referentiel",
+    "regime": "5ème République",
+    "viMoDe": {
+     "dateFin": null,
+     "dateDebut": "2024-07-01",
+     "dateAgrement": null
+    },
+    "chambre": null,
+    "libelle": "Assemblée nationale de la 17ème législature",
+    "codeType": "ASSEMBLEE",
+    "@xsi:type": "OrganeParlementaire_Type",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "legislature": "17",
+    "secretariat": {
+     "secretaire01": null,
+     "secretaire02": null
+    },
+    "libelleAbrev": "AN",
+    "organeParent": null,
+    "libelleAbrege": "Assemblée",
+    "libelleEdition": "de l'Assemblée"
+   }
+  }
+ },
+ {
+  "source": "AN_ACTEURS",
+  "identifiant_source": "PO791932",
+  "contenu": {
+   "organe": {
+    "uid": "PO791932",
+    "@xmlns": "http://schemas.assemblee-nationale.fr/referentiel",
+    "regime": "5ème République",
+    "viMoDe": {
+     "dateFin": "2024-06-09",
+     "dateDebut": "2022-06-22",
+     "dateAgrement": null
+    },
+    "chambre": null,
+    "libelle": "Assemblée nationale de la 16ème législature",
+    "codeType": "ASSEMBLEE",
+    "@xsi:type": "OrganeParlementaire_Type",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "legislature": "16",
+    "secretariat": {
+     "secretaire01": null,
+     "secretaire02": null
+    },
+    "libelleAbrev": "AN",
+    "organeParent": null,
+    "libelleAbrege": "Assemblée",
+    "libelleEdition": "de l'Assemblée"
+   }
+  }
+ },
+ {
+  "source": "AN_DOSSIERS",
+  "identifiant_source": "L17/DLR5L17N50975",
+  "contenu": {
+   "dossierParlementaire": {
+    "uid": "DLR5L17N50975",
+    "@xmlns": "http://schemas.assemblee-nationale.fr/referentiel",
+    "@xsi:type": "DossierIniativeExecutif_Type",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "initiateur": {
+     "acteurs": {
+      "acteur": {
+       "acteurRef": "PA368",
+       "mandatRef": "PM847741"
+      }
+     }
+    },
+    "legislature": "17",
+    "titreDossier": {
+     "titre": "Engagement de la responsabilité du Gouvernement sur l’ensemble du projet de loi de financement de la sécurité sociale pour 2025, dans sa version résultant de la commission mixte paritaire",
+     "senatChemin": null,
+     "titreChemin": "49al3CMPPLFSS2025"
+    },
+    "fusionDossier": null,
+    "actesLegislatifs": {
+     "acteLegislatif": {
+      "uid": "L17-AN21-50975",
+      "codeActe": "AN21",
+      "dateActe": null,
+      "@xsi:type": "Etape_Type",
+      "organeRef": "PO838901",
+      "libelleActe": {
+       "libelleCourt": "Débat",
+       "nomCanonique": "Débat"
+      },
+      "actesLegislatifs": {
+       "acteLegislatif": [
+        {
+         "uid": "L17-VD222534",
+         "codeActe": "AN21-DGVT",
+         "dateActe": "2024-12-02T00:00:00.000+01:00",
+         "@xsi:type": "DeclarationGouvernement_Type",
+         "organeRef": "PO838901",
+         "libelleActe": {
+          "libelleCourt": "Dépôt d'une déclaration du gouvernement",
+          "nomCanonique": "Dépôt d'une déclaration du gouvernement"
+         },
+         "texteAssocie": "DECLANR5L17B0638-N0",
+         "typeDeclaration": {
+          "libelle": "Déclaration engageant la responsabilité du Gouvernement devant l'Assemblée nationale sur le vote d'un texte",
+          "fam_code": "Art.49.3"
+         },
+         "actesLegislatifs": {
+          "acteLegislatif": [
+           {
+            "uid": "L17-VD222536",
+            "codeActe": "AN21-MOTION",
+            "dateActe": "2024-12-02T00:00:00.000+01:00",
+            "@xsi:type": "DepotMotionCensure_Type",
+            "organeRef": "PO838901",
+            "dateRetrait": null,
+            "libelleActe": {
+             "libelleCourt": "Motion de censure",
+             "nomCanonique": "Motion de censure"
+            },
+            "texteAssocie": "MIONANR5L17B0638-N2",
+            "actesLegislatifs": {
+             "acteLegislatif": {
+              "uid": "L17-VD222690",
+              "codeActe": "AN21-MOTION-VOTE",
+              "dateActe": "2024-12-04T00:00:00.000+01:00",
+              "decision": {
+               "libelle": "Motion adoptée",
+               "fam_code": "TSORTMOT01"
+              },
+              "voteRefs": {
+               "voteRef": "VTANR5L17V519"
+              },
+              "@xsi:type": "DecisionMotionCensure_Type",
+              "organeRef": "PO838901",
+              "libelleActe": {
+               "libelleCourt": "Décision sur une motion de censure",
+               "nomCanonique": "Décision sur une motion de censure"
+              },
+              "odSeancejRef": null,
+              "actesLegislatifs": null
+             }
+            }
+           },
+           {
+            "uid": "L17-VD222537",
+            "codeActe": "AN21-MOTION",
+            "dateActe": "2024-12-02T00:00:00.000+01:00",
+            "@xsi:type": "DepotMotionCensure_Type",
+            "organeRef": "PO838901",
+            "dateRetrait": null,
+            "libelleActe": {
+             "libelleCourt": "Motion de censure",
+             "nomCanonique": "Motion de censure"
+            },
+            "texteAssocie": "MIONANR5L17B0638-N3",
+            "actesLegislatifs": null
+           }
+          ]
+         }
+        },
+        {
+         "uid": "L17-AN21-DEBATS-50975",
+         "codeActe": "AN21-DEBATS",
+         "dateActe": null,
+         "@xsi:type": "Etape_Type",
+         "organeRef": "PO838901",
+         "libelleActe": {
+          "libelleCourt": "Discussion en séance publique",
+          "nomCanonique": "Discussion en séance publique"
+         },
+         "actesLegislatifs": {
+          "acteLegislatif": [
+           {
+            "uid": "L17-VD222665S48548",
+            "odjRef": "RUANR5L17S2025IDS28742PT48548",
+            "codeActe": "AN21-DEBATS-SEANCE",
+            "dateActe": "2024-12-04T00:00:00.000+01:00",
+            "@xsi:type": "DiscussionSeancePublique_Type",
+            "organeRef": "PO838901",
+            "reunionRef": "RUANR5L17S2025IDS28742",
+            "libelleActe": {
+             "libelleCourt": "Discussion en séance publique",
+             "nomCanonique": "Discussion en séance publique"
+            },
+            "actesLegislatifs": null
+           },
+           {
+            "uid": "L17-VD222665S48549",
+            "odjRef": "RUANR5L17S2025IDS28742PT48549",
+            "codeActe": "AN21-DEBATS-SEANCE",
+            "dateActe": "2024-12-04T00:00:00.000+01:00",
+            "@xsi:type": "DiscussionSeancePublique_Type",
+            "organeRef": "PO838901",
+            "reunionRef": "RUANR5L17S2025IDS28742",
+            "libelleActe": {
+             "libelleCourt": "Discussion en séance publique",
+             "nomCanonique": "Discussion en séance publique"
+            },
+            "actesLegislatifs": null
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    },
+    "procedureParlementaire": {
+     "code": "13",
+     "libelle": "Engagement de la responsabilité gouvernementale"
+    }
+   }
+  }
+ },
+ {
+  "source": "AN_DOSSIERS",
+  "identifiant_source": "L17/DLR5L17N50588",
+  "contenu": {
+   "dossierParlementaire": {
+    "uid": "DLR5L17N50588",
+    "@xmlns": "http://schemas.assemblee-nationale.fr/referentiel",
+    "@xsi:type": "DossierLegislatif_Type",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "initiateur": {
+     "acteurs": {
+      "acteur": [
+       {
+        "acteurRef": "PA368",
+        "mandatRef": "PM847741"
+       },
+       {
+        "acteurRef": "PA719914",
+        "mandatRef": "PM847681"
+       },
+       {
+        "acteurRef": "PA642868",
+        "mandatRef": "PM847683"
+       },
+       {
+        "acteurRef": "PA720878",
+        "mandatRef": "PM847701"
+       }
+      ]
+     }
+    },
+    "legislature": "17",
+    "titreDossier": {
+     "titre": "Projet de loi de financement de la sécurité sociale pour 2025",
+     "senatChemin": "https://www.senat.fr/dossier-legislatif/plfss2025.html",
+     "titreChemin": "plfss_pour_2025"
+    },
+    "fusionDossier": null,
+    "actesLegislatifs": {
+     "acteLegislatif": [
+      {
+       "uid": "L17-AN1-50588",
+       "codeActe": "AN1",
+       "dateActe": null,
+       "@xsi:type": "Etape_Type",
+       "organeRef": "PO838901",
+       "libelleActe": {
+        "libelleCourt": "1ère lecture",
+        "nomCanonique": "1ère lecture (1ère assemblée saisie)"
+       },
+       "actesLegislatifs": {
+        "acteLegislatif": [
+         {
+          "uid": "L17-VD221234DI",
+          "codeActe": "AN1-DEPOT",
+          "dateActe": "2024-10-10T00:00:00.000+02:00",
+          "@xsi:type": "DepotInitiative_Type",
+          "organeRef": "PO838901",
+          "libelleActe": {
+           "libelleCourt": "1er dépôt d'une initiative.",
+           "nomCanonique": "1er dépôt d'une initiative."
+          },
+          "texteAssocie": "PRJLANR5L17B0325",
+          "actesLegislatifs": null
+         },
+         {
+          "uid": "L17-AN1-COM-50588",
+          "codeActe": "AN1-COM",
+          "dateActe": null,
+          "@xsi:type": "Etape_Type",
+          "organeRef": "PO838901",
+          "libelleActe": {
+           "libelleCourt": "Travaux des commissions",
+           "nomCanonique": "Travaux des commissions"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": [
+            {
+             "uid": "L17-VD221235CF",
+             "codeActe": "AN1-COM-FOND",
+             "dateActe": null,
+             "@xsi:type": "Etape_Type",
+             "organeRef": "PO420120",
+             "libelleActe": {
+              "libelleCourt": "Travaux de la commission saisie au fond",
+              "nomCanonique": "Travaux de la commission saisie au fond"
+             },
+             "actesLegislatifs": {
+              "acteLegislatif": [
+               {
+                "uid": "L17-VD221235CFS",
+                "codeActe": "AN1-COM-FOND-SAISIE",
+                "dateActe": "2024-10-10T00:00:00.000+02:00",
+                "@xsi:type": "SaisieComFond_Type",
+                "organeRef": "PO420120",
+                "libelleActe": {
+                 "libelleCourt": "Renvoi en commission au fond",
+                 "nomCanonique": "Renvoi en commission au fond"
+                },
+                "actesLegislatifs": null
+               },
+               {
+                "uid": "L17-VD221353",
+                "reunion": null,
+                "codeActe": "AN1-COM-FOND-NOMIN",
+                "dateActe": "2024-07-24T00:00:00.000+02:00",
+                "@xsi:type": "NominRapporteurs_Type",
+                "organeRef": "PO420120",
+                "libelleActe": {
+                 "libelleCourt": "Nomination de rapporteur",
+                 "nomCanonique": "Nomination de rapporteur"
+                },
+                "rapporteurs": {
+                 "rapporteur": [
+                  {
+                   "acteurRef": "PA794038",
+                   "typeRapporteur": "rapporteur"
+                  },
+                  {
+                   "acteurRef": "PA795318",
+                   "typeRapporteur": "rapporteur"
+                  },
+                  {
+                   "acteurRef": "PA795076",
+                   "typeRapporteur": "rapporteur"
+                  },
+                  {
+                   "acteurRef": "PA267318",
+                   "typeRapporteur": "rapporteur"
+                  },
+                  {
+                   "acteurRef": "PA840143",
+                   "typeRapporteur": "rapporteur"
+                  }
+                 ]
+                },
+                "actesLegislatifs": null
+               },
+               {
+                "uid": "L17-VD221351R34435",
+                "odjRef": "RUANR5L17S2024IDC453234PT34435",
+                "codeActe": "AN1-COM-FOND-REUNION",
+                "dateActe": "2024-07-24T09:30:00.000+02:00",
+                "@xsi:type": "DiscussionCommission_Type",
+                "organeRef": "PO420120",
+                "reunionRef": "RUANR5L17S2024IDC453234",
+                "libelleActe": {
+                 "libelleCourt": "Réunion de commission",
+                 "nomCanonique": "Réunion de commission"
+                },
+                "actesLegislatifs": null
+               },
+               {
+                "uid": "L17-VD221351R34468",
+                "odjRef": "RUANR5L17S2025IDC453462PT34468",
+                "codeActe": "AN1-COM-FOND-REUNION",
+                "dateActe": "2024-10-16T17:00:00.000+02:00",
+                "@xsi:type": "DiscussionCommission_Type",
+                "organeRef": "PO420120",
+                "reunionRef": "RUANR5L17S2025IDC453462",
+                "libelleActe": {
+                 "libelleCourt": "Réunion de commission",
+                 "nomCanonique": "Réunion de commission"
+                },
+                "actesLegislatifs": null
+               },
+               {
+                "uid": "L17-VD221351R34456",
+                "odjRef": "RUANR5L17S2025IDC453537PT34456",
+                "codeActe": "AN1-COM-FOND-REUNION",
+                "dateActe": "2024-10-21T17:00:00.000+02:00",
+                "@xsi:type": "DiscussionCommission_Type",
+                "organeRef": "PO420120",
+                "reunionRef": "RUANR5L17S2025IDC453537",
+                "libelleActe": {
+                 "libelleCourt": "Réunion de commission",
+                 "nomCanonique": "Réunion de commission"
+                },
+                "actesLegislatifs": null
+               },
+               {
+                "uid": "L17-VD221351R34469",
+                "odjRef": "RUANR5L17S2025IDC453538PT34469",
+                "codeActe": "AN1-COM-FOND-REUNION",
+                "dateActe": "2024-10-21T21:15:00.000+02:00",
+                "@xsi:type": "DiscussionCommission_Type",
+                "organeRef": "PO420120",
+                "reunionRef": "RUANR5L17S2025IDC453538",
+                "libelleActe": {
+                 "libelleCourt": "Réunion de commission",
+                 "nomCanonique": "Réunion de commission"
+                },
+                "actesLegislatifs": null
+               },
+               {
+                "uid": "L17-VD221351R34460",
+                "odjRef": "RUANR5L17S2025IDC453539PT34460",
+                "codeActe": "AN1-COM-FOND-REUNION",
+                "dateActe": "2024-10-22T19:20:00.000+02:00",
+                "@xsi:type": "DiscussionCommission_Type",
+                "organeRef": "PO420120",
+                "reunionRef": "RUANR5L17S2025IDC453539",
+                "libelleActe": {
+                 "libelleCourt": "Réunion de commission",
+                 "nomCanonique": "Réunion de commission"
+                },
+                "actesLegislatifs": null
+               },
+               {
+                "uid": "L17-VD221351R34465",
+                "odjRef": "RUANR5L17S2025IDC453540PT34465",
+                "codeActe": "AN1-COM-FOND-REUNION",
+                "dateActe": "2024-10-22T21:30:00.000+02:00",
+                "@xsi:type": "DiscussionCommission_Type",
+                "organeRef": "PO420120",
+                "reunionRef": "RUANR5L17S2025IDC453540",
+                "libelleActe": {
+                 "libelleCourt": "Réunion de commission",
+                 "nomCanonique": "Réunion de commission"
+                },
+                "actesLegislatifs": null
+               },
+               {
+                "uid": "L17-VD221351R34461",
+                "odjRef": "RUANR5L17S2025IDC453541PT34461",
+                "codeActe": "AN1-COM-FOND-REUNION",
+                "dateActe": "2024-10-23T09:30:00.000+02:00",
+                "@xsi:type": "DiscussionCommission_Type",
+                "organeRef": "PO420120",
+                "reunionRef": "RUANR5L17S2025IDC453541",
+                "libelleActe": {
+                 "libelleCourt": "Réunion de commission",
+                 "nomCanonique": "Réunion de commission"
+                },
+                "actesLegislatifs": null
+               },
+               {
+                "uid": "L17-VD221351R34459",
+                "odjRef": "RUANR5L17S2025IDC453542PT34459",
+                "codeActe": "AN1-COM-FOND-REUNION",
+                "dateActe": "2024-10-23T15:00:00.000+02:00",
+                "@xsi:type": "DiscussionCommission_Type",
+                "organeRef": "PO420120",
+                "reunionRef": "RUANR5L17S2025IDC453542",
+                "libelleActe": {
+                 "libelleCourt": "Réunion de commission",
+                 "nomCanonique": "Réunion de commission"
+                },
+                "actesLegislatifs": null
+               },
+               {
+                "uid": "L17-VD221351R34463",
+                "odjRef": "RUANR5L17S2025IDC453544PT34463",
+                "codeActe": "AN1-COM-FOND-REUNION",
+                "dateActe": "2024-10-23T21:35:00.000+02:00",
+                "@xsi:type": "DiscussionCommission_Type",
+                "organeRef": "PO420120",
+                "reunionRef": "RUANR5L17S2025IDC453544",
+                "libelleActe": {
+                 "libelleCourt": "Réunion de commission",
+                 "nomCanonique": "Réunion de commission"
+                },
+                "actesLegislatifs": null
+               },
+               {
+                "uid": "L17-VD221351R34464",
+                "odjRef": "RUANR5L17S2025IDC453543PT34464",
+                "codeActe": "AN1-COM-FOND-REUNION",
+                "dateActe": "2024-10-24T09:30:00.000+02:00",
+                "@xsi:type": "DiscussionCommission_Type",
+                "organeRef": "PO420120",
+                "reunionRef": "RUANR5L17S2025IDC453543",
+                "libelleActe": {
+                 "libelleCourt": "Réunion de commission",
+                 "nomCanonique": "Réunion de commission"
+                },
+                "actesLegislatifs": null
+               },
+               {
+                "uid": "L17-VD221351R34466",
+                "odjRef": "RUANR5L17S2025IDC453545PT34466",
+                "codeActe": "AN1-COM-FOND-REUNION",
+                "dateActe": "2024-10-24T15:05:00.000+02:00",
+                "@xsi:type": "DiscussionCommission_Type",
+                "organeRef": "PO420120",
+                "reunionRef": "RUANR5L17S2025IDC453545",
+                "libelleActe": {
+                 "libelleCourt": "Réunion de commission",
+                 "nomCanonique": "Réunion de commission"
+                },
+                "actesLegislatifs": null
+               },
+               {
+                "uid": "L17-VD221351R34467",
+                "odjRef": "RUANR5L17S2025IDC453546PT34467",
+                "codeActe": "AN1-COM-FOND-REUNION",
+                "dateActe": "2024-10-24T21:30:00.000+02:00",
+                "@xsi:type": "DiscussionCommission_Type",
+                "organeRef": "PO420120",
+                "reunionRef": "RUANR5L17S2025IDC453546",
+                "libelleActe": {
+                 "libelleCourt": "Réunion de commission",
+                 "nomCanonique": "Réunion de commission"
+                },
+                "actesLegislatifs": null
+               },
+               {
+                "uid": "L17-VD221351R34484",
+                "odjRef": "RUANR5L17S2025IDC453656PT34484",
+                "codeActe": "AN1-COM-FOND-REUNION",
+                "dateActe": "2024-10-25T09:30:00.000+02:00",
+                "@xsi:type": "DiscussionCommission_Type",
+                "organeRef": "PO420120",
+                "reunionRef": "RUANR5L17S2025IDC453656",
+                "libelleActe": {
+                 "libelleCourt": "Réunion de commission",
+                 "nomCanonique": "Réunion de commission"
+                },
+                "actesLegislatifs": null
+               },
+               {
+                "uid": "L17-VD221351R34482",
+                "odjRef": "RUANR5L17S2025IDC453655PT34482",
+                "codeActe": "AN1-COM-FOND-REUNION",
+                "dateActe": "2024-10-28T15:45:00.000+01:00",
+                "@xsi:type": "DiscussionCommission_Type",
+                "organeRef": "PO420120",
+                "reunionRef": "RUANR5L17S2025IDC453655",
+                "libelleActe": {
+                 "libelleCourt": "Réunion de commission",
+                 "nomCanonique": "Réunion de commission"
+                },
+                "actesLegislatifs": null
+               },
+               {
+                "uid": "L17-VD221351R34496",
+                "odjRef": "RUANR5L17S2025IDC453686PT34496",
+                "codeActe": "AN1-COM-FOND-REUNION",
+                "dateActe": "2024-10-30T13:45:00.000+01:00",
+                "@xsi:type": "DiscussionCommission_Type",
+                "organeRef": "PO420120",
+                "reunionRef": "RUANR5L17S2025IDC453686",
+                "libelleActe": {
+                 "libelleCourt": "Réunion de commission",
+                 "nomCanonique": "Réunion de commission"
+                },
+                "actesLegislatifs": null
+               },
+               {
+                "uid": "L17-VD221802",
+                "codeActe": "AN1-COM-FOND-RAPPORT",
+                "dateActe": "2024-10-25T00:00:00.000+02:00",
+                "@xsi:type": "DepotRapport_Type",
+                "organeRef": "PO420120",
+                "libelleActe": {
+                 "libelleCourt": "Dépôt de rapport",
+                 "nomCanonique": "Dépôt de rapport"
+                },
+                "texteAdopte": null,
+                "texteAssocie": "RAPPANR5L17B0487",
+                "actesLegislatifs": null
+               }
+              ]
+             }
+            },
+            {
+             "uid": "L17-VD221238CA",
+             "codeActe": "AN1-COM-AVIS",
+             "dateActe": null,
+             "@xsi:type": "Etape_Type",
+             "organeRef": "PO59048",
+             "libelleActe": {
+              "libelleCourt": "Travaux d'une commission saisie pour avis",
+              "nomCanonique": "Travaux d'une commission saisie pour avis"
+             },
+             "actesLegislatifs": {
+              "acteLegislatif": [
+               {
+                "uid": "L17-VD221238CAS",
+                "codeActe": "AN1-COM-AVIS-SAISIE",
+                "dateActe": "2024-10-10T00:00:00.000+02:00",
+                "@xsi:type": "SaisieComAvis_Type",
+                "organeRef": "PO59048",
+                "libelleActe": {
+                 "libelleCourt": "Saisine pour avis d'une commission",
+                 "nomCanonique": "Saisine pour avis d'une commission"
+                },
+                "actesLegislatifs": null
+               },
+               {
+                "uid": "L17-VD221325",
+                "reunion": null,
+                "codeActe": "AN1-COM-AVIS-NOMIN",
+                "dateActe": "2024-10-09T00:00:00.000+02:00",
+                "@xsi:type": "NominRapporteurs_Type",
+                "organeRef": "PO59048",
+                "libelleActe": {
+                 "libelleCourt": "Nomination de rapporteur",
+                 "nomCanonique": "Nomination de rapporteur"
+                },
+                "rapporteurs": {
+                 "rapporteur": {
+                  "acteurRef": "PA408578",
+                  "typeRapporteur": "rapporteur pour avis"
+                 }
+                },
+                "actesLegislatifs": null
+               },
+               {
+                "uid": "L17-VD221759",
+                "codeActe": "AN1-COM-AVIS-RAPPORT",
+                "dateActe": "2024-10-23T00:00:00.000+02:00",
+                "@xsi:type": "DepotRapport_Type",
+                "organeRef": "PO59048",
+                "libelleActe": {
+                 "libelleCourt": "Dépôt de rapport",
+                 "nomCanonique": "Dépôt de rapport"
+                },
+                "texteAdopte": null,
+                "texteAssocie": "AVISANR5L17B0480",
+                "actesLegislatifs": null
+               }
+              ]
+             }
+            }
+           ]
+          }
+         },
+         {
+          "uid": "L17-AN1-DEBATS-50588",
+          "codeActe": "AN1-DEBATS",
+          "dateActe": null,
+          "@xsi:type": "Etape_Type",
+          "organeRef": "PO838901",
+          "libelleActe": {
+           "libelleCourt": "Discussion en séance publique",
+           "nomCanonique": "Discussion en séance publique"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": [
+            {
+             "uid": "L17-VD221329S48154",
+             "odjRef": "RUANR5L17S2025IDS28620PT48154",
+             "codeActe": "AN1-DEBATS-SEANCE",
+             "dateActe": "2024-10-28T00:00:00.000+01:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO838901",
+             "reunionRef": "RUANR5L17S2025IDS28620",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L17-VD221329S48155",
+             "odjRef": "RUANR5L17S2025IDS28621PT48155",
+             "codeActe": "AN1-DEBATS-SEANCE",
+             "dateActe": "2024-10-28T00:00:00.000+01:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO838901",
+             "reunionRef": "RUANR5L17S2025IDS28621",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L17-VD221329S48158",
+             "odjRef": "RUANR5L17S2025IDS28625PT48158",
+             "codeActe": "AN1-DEBATS-SEANCE",
+             "dateActe": "2024-10-29T00:00:00.000+01:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO838901",
+             "reunionRef": "RUANR5L17S2025IDS28625",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L17-VD221329S48159",
+             "odjRef": "RUANR5L17S2025IDS28626PT48159",
+             "codeActe": "AN1-DEBATS-SEANCE",
+             "dateActe": "2024-10-29T00:00:00.000+01:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO838901",
+             "reunionRef": "RUANR5L17S2025IDS28626",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L17-VD221329S48161",
+             "odjRef": "RUANR5L17S2025IDS28632PT48161",
+             "codeActe": "AN1-DEBATS-SEANCE",
+             "dateActe": "2024-10-30T00:00:00.000+01:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO838901",
+             "reunionRef": "RUANR5L17S2025IDS28632",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L17-VD221329S48162",
+             "odjRef": "RUANR5L17S2025IDS28635PT48162",
+             "codeActe": "AN1-DEBATS-SEANCE",
+             "dateActe": "2024-10-30T00:00:00.000+01:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO838901",
+             "reunionRef": "RUANR5L17S2025IDS28635",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L17-VD221329S48163",
+             "odjRef": "RUANR5L17S2025IDS28650PT48163",
+             "codeActe": "AN1-DEBATS-SEANCE",
+             "dateActe": "2024-11-04T00:00:00.000+01:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO838901",
+             "reunionRef": "RUANR5L17S2025IDS28650",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L17-VD221329S48164",
+             "odjRef": "RUANR5L17S2025IDS28651PT48164",
+             "codeActe": "AN1-DEBATS-SEANCE",
+             "dateActe": "2024-11-04T00:00:00.000+01:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO838901",
+             "reunionRef": "RUANR5L17S2025IDS28651",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L17-VD221329S48304",
+             "odjRef": "RUANR5L17S2025IDS28622PT48304",
+             "codeActe": "AN1-DEBATS-SEANCE",
+             "dateActe": "2024-11-05T00:00:00.000+01:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO838901",
+             "reunionRef": "RUANR5L17S2025IDS28622",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L17-VD221329S48315",
+             "odjRef": "RUANR5L17S2025IDS28623PT48315",
+             "codeActe": "AN1-DEBATS-SEANCE",
+             "dateActe": "2024-11-05T00:00:00.000+01:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO838901",
+             "reunionRef": "RUANR5L17S2025IDS28623",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            }
+           ]
+          }
+         }
+        ]
+       }
+      },
+      {
+       "uid": "L17-SN1-50588",
+       "codeActe": "SN1",
+       "dateActe": null,
+       "@xsi:type": "Etape_Type",
+       "organeRef": "PO78718",
+       "libelleActe": {
+        "libelleCourt": "1ère lecture",
+        "nomCanonique": "1ère lecture (2ème assemblée saisie)"
+       },
+       "actesLegislatifs": {
+        "acteLegislatif": [
+         {
+          "uid": "L17-VD222142DIN",
+          "codeActe": "SN1-DEPOT",
+          "dateActe": "2024-11-08T00:00:00.000+01:00",
+          "@xsi:type": "DepotInitiativeNavette_Type",
+          "organeRef": "PO78718",
+          "provenance": "PO838901",
+          "libelleActe": {
+           "libelleCourt": "Dépôt d'une initiative en navette",
+           "nomCanonique": "Dépôt d'une initiative en navette"
+          },
+          "texteAssocie": "PRJLSNR5S459B0129",
+          "actesLegislatifs": null,
+          "depotInitialLectureDefinitiveRef": null
+         },
+         {
+          "uid": "L17-SN1-COM-50588",
+          "codeActe": "SN1-COM",
+          "dateActe": null,
+          "@xsi:type": "Etape_Type",
+          "organeRef": "PO78718",
+          "libelleActe": {
+           "libelleCourt": "Travaux des commissions",
+           "nomCanonique": "Travaux des commissions"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": {
+            "uid": "L17-VD222143CF",
+            "codeActe": "SN1-COM-FOND",
+            "dateActe": null,
+            "@xsi:type": "Etape_Type",
+            "organeRef": "PO211493",
+            "libelleActe": {
+             "libelleCourt": "Travaux de la commission saisie au fond",
+             "nomCanonique": "Travaux de la commission saisie au fond"
+            },
+            "actesLegislatifs": {
+             "acteLegislatif": [
+              {
+               "uid": "L17-VD222143CFS",
+               "codeActe": "SN1-COM-FOND-SAISIE",
+               "dateActe": "2024-11-08T00:00:00.000+01:00",
+               "@xsi:type": "SaisieComFond_Type",
+               "organeRef": "PO211493",
+               "libelleActe": {
+                "libelleCourt": "Renvoi en commission au fond",
+                "nomCanonique": "Renvoi en commission au fond"
+               },
+               "actesLegislatifs": null
+              },
+              {
+               "uid": "L17-VD222163",
+               "reunion": null,
+               "codeActe": "SN1-COM-FOND-NOMIN",
+               "dateActe": null,
+               "@xsi:type": "NominRapporteurs_Type",
+               "organeRef": "PO211493",
+               "libelleActe": {
+                "libelleCourt": "Nomination de rapporteur",
+                "nomCanonique": "Nomination de rapporteur"
+               },
+               "rapporteurs": {
+                "rapporteur": [
+                 {
+                  "acteurRef": "PA703498",
+                  "typeRapporteur": "rapporteur"
+                 },
+                 {
+                  "acteurRef": "PA703515",
+                  "typeRapporteur": "rapporteur"
+                 },
+                 {
+                  "acteurRef": "PA267081",
+                  "typeRapporteur": "rapporteur"
+                 },
+                 {
+                  "acteurRef": "PA736223",
+                  "typeRapporteur": "rapporteur"
+                 },
+                 {
+                  "acteurRef": "PA763158",
+                  "typeRapporteur": "rapporteur"
+                 },
+                 {
+                  "acteurRef": "PA267112",
+                  "typeRapporteur": "rapporteur"
+                 }
+                ]
+               },
+               "actesLegislatifs": null
+              },
+              {
+               "uid": "L17-VD222169",
+               "codeActe": "SN1-COM-FOND-RAPPORT",
+               "dateActe": "2024-11-13T00:00:00.000+01:00",
+               "@xsi:type": "DepotRapport_Type",
+               "organeRef": "PO211493",
+               "libelleActe": {
+                "libelleCourt": "Dépôt de rapport",
+                "nomCanonique": "Dépôt de rapport"
+               },
+               "texteAdopte": null,
+               "texteAssocie": "RAPPSNR5S459B0138",
+               "actesLegislatifs": null
+              }
+             ]
+            }
+           }
+          }
+         },
+         {
+          "uid": "L17-SN1-DEBATS-50588",
+          "codeActe": "SN1-DEBATS",
+          "dateActe": null,
+          "@xsi:type": "Etape_Type",
+          "organeRef": "PO78718",
+          "libelleActe": {
+           "libelleCourt": "Discussion en séance publique",
+           "nomCanonique": "Discussion en séance publique"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": [
+            {
+             "uid": "L17-VD222454S48512",
+             "odjRef": "RUSNR5L17S2025IDS28817PT48512",
+             "codeActe": "SN1-DEBATS-SEANCE",
+             "dateActe": "2024-11-26T00:00:00.000+01:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO78718",
+             "reunionRef": "RUSNR5L17S2025IDS28817",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L17-VD222455DEC",
+             "codeActe": "SN1-DEBATS-DEC",
+             "dateActe": "2024-11-26T00:00:00.000+01:00",
+             "voteRefs": null,
+             "@xsi:type": "Decision_Type",
+             "organeRef": "PO78718",
+             "reunionRef": "RUSNR5L17S2025IDS28817",
+             "libelleActe": {
+              "libelleCourt": "Décision",
+              "nomCanonique": "Décision"
+             },
+             "textesAssocies": {
+              "texteAssocie": {
+               "typeTexte": "BTA",
+               "refTexteAssocie": "PRJLSNR5S459BTA0029"
+              }
+             },
+             "actesLegislatifs": null,
+             "statutConclusion": {
+              "libelle": "modifié",
+              "fam_code": "TSORTF05"
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      },
+      {
+       "uid": "L17-CMP-50588",
+       "codeActe": "CMP",
+       "dateActe": null,
+       "@xsi:type": "Etape_Type",
+       "organeRef": "PO851140",
+       "libelleActe": {
+        "libelleCourt": "Commission Mixte Paritaire",
+        "nomCanonique": "Commission Mixte Paritaire"
+       },
+       "actesLegislatifs": {
+        "acteLegislatif": [
+         {
+          "uid": "L17-VD222458CMPS",
+          "codeActe": "CMP-SAISIE",
+          "dateActe": "2024-11-26T00:00:00.000+01:00",
+          "@xsi:type": "RenvoiCMP_Type",
+          "organeRef": "PO851140",
+          "initiateur": {
+           "acteurs": {
+            "acteur": {
+             "acteurRef": "PA368",
+             "mandatRef": "PM847741"
+            }
+           }
+          },
+          "libelleActe": {
+           "libelleCourt": "Convocation d'une CMP",
+           "nomCanonique": "Convocation d'une CMP"
+          },
+          "actesLegislatifs": null
+         },
+         {
+          "uid": "L17-VD222458COM",
+          "codeActe": "CMP-COM",
+          "dateActe": null,
+          "@xsi:type": "Etape_Type",
+          "organeRef": "PO851140",
+          "libelleActe": {
+           "libelleCourt": "Commission Mixte Paritaire",
+           "nomCanonique": "Commission Mixte Paritaire"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": [
+            {
+             "uid": "L17-VD222479",
+             "reunion": null,
+             "codeActe": "CMP-COM-NOMIN",
+             "dateActe": "2024-11-27T00:00:00.000+01:00",
+             "@xsi:type": "NominRapporteurs_Type",
+             "organeRef": "PO851140",
+             "libelleActe": {
+              "libelleCourt": "Nomination de rapporteur",
+              "nomCanonique": "Nomination de rapporteur"
+             },
+             "rapporteurs": {
+              "rapporteur": [
+               {
+                "acteurRef": "PA703498",
+                "typeRapporteur": "rapporteur"
+               },
+               {
+                "acteurRef": "PA794038",
+                "typeRapporteur": "rapporteur"
+               }
+              ]
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L17-VD222494",
+             "codeActe": "CMP-COM-RAPPORT-AN",
+             "dateActe": "2024-11-27T00:00:00.000+01:00",
+             "@xsi:type": "DepotRapport_Type",
+             "organeRef": "PO838901",
+             "libelleActe": {
+              "libelleCourt": "Dépôt du rapport d'une CMP",
+              "nomCanonique": "Dépôt du rapport d'une CMP"
+             },
+             "texteAdopte": "PRJLANR5L17BTC0638",
+             "texteAssocie": "RAPPANR5L17B0638",
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L17-VD222495",
+             "codeActe": "CMP-COM-RAPPORT-SN",
+             "dateActe": "2024-11-27T00:00:00.000+01:00",
+             "@xsi:type": "DepotRapport_Type",
+             "organeRef": "PO78718",
+             "libelleActe": {
+              "libelleCourt": "Dépôt du rapport d'une CMP",
+              "nomCanonique": "Dépôt du rapport d'une CMP"
+             },
+             "texteAdopte": "PRJLSNR5S459BTC0169",
+             "texteAssocie": "RAPPSNR5S459B0168",
+             "actesLegislatifs": null
+            }
+           ]
+          }
+         },
+         {
+          "uid": "L17-CMP-DEBATS-AN-50975",
+          "codeActe": "CMP-DEBATS-AN",
+          "dateActe": null,
+          "@xsi:type": "Etape_Type",
+          "organeRef": "PO838901",
+          "libelleActe": {
+           "libelleCourt": "Discussion en séance publique",
+           "nomCanonique": "Discussion en séance publique"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": [
+            {
+             "uid": "L17-VD222665S48548",
+             "odjRef": "RUANR5L17S2025IDS28742PT48548",
+             "codeActe": "CMP-DEBATS-AN-SEANCE",
+             "dateActe": "2024-12-04T00:00:00.000+01:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO838901",
+             "reunionRef": "RUANR5L17S2025IDS28742",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L17-VD222665S48549",
+             "odjRef": "RUANR5L17S2025IDS28742PT48549",
+             "codeActe": "CMP-DEBATS-AN-SEANCE",
+             "dateActe": "2024-12-04T00:00:00.000+01:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO838901",
+             "reunionRef": "RUANR5L17S2025IDS28742",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            }
+           ]
+          }
+         },
+         {
+          "uid": "L17-CMP-DEBATS-AN-50588",
+          "codeActe": "CMP-DEBATS-AN",
+          "dateActe": null,
+          "@xsi:type": "Etape_Type",
+          "organeRef": "PO838901",
+          "libelleActe": {
+           "libelleCourt": "Discussion en séance publique",
+           "nomCanonique": "Discussion en séance publique"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": [
+            {
+             "uid": "L17-VD222511S48472",
+             "odjRef": "RUANR5L17S2025IDS28738PT48472",
+             "codeActe": "CMP-DEBATS-AN-SEANCE",
+             "dateActe": "2024-12-02T00:00:00.000+01:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO838901",
+             "reunionRef": "RUANR5L17S2025IDS28738",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L17-VD222686DEC",
+             "codeActe": "CMP-DEBATS-AN-DEC",
+             "dateActe": "2024-12-04T00:00:00.000+01:00",
+             "voteRefs": null,
+             "@xsi:type": "Decision_Type",
+             "organeRef": "PO838901",
+             "reunionRef": "RUANR5L17S2025IDS28738",
+             "libelleActe": {
+              "libelleCourt": "Décision",
+              "nomCanonique": "Décision"
+             },
+             "textesAssocies": {
+              "texteAssocie": [
+               {
+                "typeTexte": "BTA",
+                "refTexteAssocie": "PRJLANR5L17BTA0018"
+               },
+               {
+                "typeTexte": "TAP",
+                "refTexteAssocie": "PRJLANR5L17TAP0018"
+               }
+              ]
+             },
+             "actesLegislatifs": null,
+             "statutConclusion": {
+              "libelle": "considéré comme rejeté par l'Assemblée nationale en application de l'article 49, alinéa 3 de la Constitution",
+              "fam_code": "TSORTF24"
+             }
+            }
+           ]
+          }
+         },
+         {
+          "uid": "L17-CMP-DEBATS-SN-50588",
+          "codeActe": "CMP-DEBATS-SN",
+          "dateActe": null,
+          "@xsi:type": "Etape_Type",
+          "organeRef": "PO78718",
+          "libelleActe": {
+           "libelleCourt": "Discussion en séance publique",
+           "nomCanonique": "Discussion en séance publique"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": [
+            {
+             "uid": "L17-VD223358S48914",
+             "odjRef": "RUSNR5L17S2025IDS29037PT48914",
+             "codeActe": "CMP-DEBATS-SN-SEANCE",
+             "dateActe": "2025-01-23T00:00:00.000+01:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO78718",
+             "reunionRef": "RUSNR5L17S2025IDS29037",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L17-VD223359DEC",
+             "codeActe": "CMP-DEBATS-SN-DEC",
+             "dateActe": "2025-01-23T00:00:00.000+01:00",
+             "voteRefs": null,
+             "@xsi:type": "Decision_Type",
+             "organeRef": "PO78718",
+             "reunionRef": "RUSNR5L17S2025IDS29037",
+             "libelleActe": {
+              "libelleCourt": "Décision",
+              "nomCanonique": "Décision"
+             },
+             "textesAssocies": {
+              "texteAssocie": {
+               "typeTexte": "BTA",
+               "refTexteAssocie": "PRJLSNR5S459BTA0040"
+              }
+             },
+             "actesLegislatifs": null,
+             "statutConclusion": {
+              "libelle": "adopté, dans les conditions prévues à l'article 45, alinéa 3, de la Constitution",
+              "fam_code": "TSORTF18"
+             }
+            }
+           ]
+          }
+         },
+         {
+          "uid": "L17-VD222458DEC",
+          "codeActe": "CMP-DEC",
+          "dateActe": "2024-11-28T00:00:00.000+01:00",
+          "voteRefs": null,
+          "@xsi:type": "Decision_Type",
+          "organeRef": "PO851140",
+          "reunionRef": null,
+          "libelleActe": {
+           "libelleCourt": "Décision de la CMP",
+           "nomCanonique": "Décision de la CMP"
+          },
+          "actesLegislatifs": null,
+          "statutConclusion": {
+           "libelle": "Accord",
+           "fam_code": "TCCMP01"
+          }
+         },
+         {
+          "uid": "L17-VD222534",
+          "codeActe": "CMP-DGVT",
+          "dateActe": "2024-12-02T00:00:00.000+01:00",
+          "@xsi:type": "DeclarationGouvernement_Type",
+          "organeRef": "PO838901",
+          "libelleActe": {
+           "libelleCourt": "Dépôt d'une déclaration du gouvernement",
+           "nomCanonique": "Dépôt d'une déclaration du gouvernement"
+          },
+          "texteAssocie": "DECLANR5L17B0638-N0",
+          "typeDeclaration": {
+           "libelle": "Déclaration engageant la responsabilité du Gouvernement devant l'Assemblée nationale sur le vote d'un texte",
+           "fam_code": "Art.49.3"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": [
+            {
+             "uid": "L17-VD222536",
+             "codeActe": "CMP-MOTION",
+             "dateActe": "2024-12-02T00:00:00.000+01:00",
+             "@xsi:type": "DepotMotionCensure_Type",
+             "organeRef": "PO838901",
+             "dateRetrait": null,
+             "libelleActe": {
+              "libelleCourt": "Motion de censure",
+              "nomCanonique": "Motion de censure"
+             },
+             "texteAssocie": "MIONANR5L17B0638-N2",
+             "actesLegislatifs": {
+              "acteLegislatif": {
+               "uid": "L17-VD222690",
+               "codeActe": "CMP-MOTION-VOTE",
+               "dateActe": "2024-12-04T00:00:00.000+01:00",
+               "decision": {
+                "libelle": "Motion adoptée",
+                "fam_code": "TSORTMOT01"
+               },
+               "voteRefs": {
+                "voteRef": "VTANR5L17V519"
+               },
+               "@xsi:type": "DecisionMotionCensure_Type",
+               "organeRef": "PO838901",
+               "libelleActe": {
+                "libelleCourt": "Décision sur une motion de censure",
+                "nomCanonique": "Décision sur une motion de censure"
+               },
+               "odSeancejRef": null,
+               "actesLegislatifs": null
+              }
+             }
+            },
+            {
+             "uid": "L17-VD222537",
+             "codeActe": "CMP-MOTION",
+             "dateActe": "2024-12-02T00:00:00.000+01:00",
+             "@xsi:type": "DepotMotionCensure_Type",
+             "organeRef": "PO838901",
+             "dateRetrait": null,
+             "libelleActe": {
+              "libelleCourt": "Motion de censure",
+              "nomCanonique": "Motion de censure"
+             },
+             "texteAssocie": "MIONANR5L17B0638-N3",
+             "actesLegislatifs": null
+            }
+           ]
+          }
+         }
+        ]
+       }
+      },
+      {
+       "uid": "L17-ANNLEC-50588",
+       "codeActe": "ANNLEC",
+       "dateActe": null,
+       "@xsi:type": "Etape_Type",
+       "organeRef": "PO838901",
+       "libelleActe": {
+        "libelleCourt": "Nouvelle lecture",
+        "nomCanonique": "Nouvelle Lecture"
+       },
+       "actesLegislatifs": {
+        "acteLegislatif": [
+         {
+          "uid": "L17-VD222456DIN",
+          "codeActe": "ANNLEC-DEPOT",
+          "dateActe": "2024-11-26T00:00:00.000+01:00",
+          "@xsi:type": "DepotInitiativeNavette_Type",
+          "organeRef": "PO838901",
+          "provenance": "PO851140",
+          "libelleActe": {
+           "libelleCourt": "Dépôt d'une initiative en navette",
+           "nomCanonique": "Dépôt d'une initiative en navette"
+          },
+          "texteAssocie": "PRJLANR5L17B0622",
+          "actesLegislatifs": null,
+          "depotInitialLectureDefinitiveRef": null
+         },
+         {
+          "uid": "L17-VD223530",
+          "codeActe": "ANNLEC-DGVT",
+          "dateActe": "2025-02-03T00:00:00.000+01:00",
+          "@xsi:type": "DeclarationGouvernement_Type",
+          "organeRef": "PO838901",
+          "libelleActe": {
+           "libelleCourt": "Dépôt d'une déclaration du gouvernement",
+           "nomCanonique": "Dépôt d'une déclaration du gouvernement"
+          },
+          "texteAssocie": "DECLANR5L17B0622-N0",
+          "typeDeclaration": {
+           "libelle": "Déclaration engageant la responsabilité du Gouvernement devant l'Assemblée nationale sur le vote d'un texte",
+           "fam_code": "Art.49.3"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": {
+            "uid": "L17-VD223550",
+            "codeActe": "ANNLEC-MOTION",
+            "dateActe": "2025-02-03T00:00:00.000+01:00",
+            "@xsi:type": "DepotMotionCensure_Type",
+            "organeRef": "PO838901",
+            "dateRetrait": null,
+            "libelleActe": {
+             "libelleCourt": "Motion de censure",
+             "nomCanonique": "Motion de censure"
+            },
+            "texteAssocie": "MIONANR5L17B0622-N6",
+            "actesLegislatifs": {
+             "acteLegislatif": {
+              "uid": "L17-VD223655",
+              "codeActe": "ANNLEC-MOTION-VOTE",
+              "dateActe": "2025-02-05T00:00:00.000+01:00",
+              "decision": {
+               "libelle": "Motion rejetée",
+               "fam_code": "TSORTMOT02"
+              },
+              "voteRefs": {
+               "voteRef": "VTANR5L17V694"
+              },
+              "@xsi:type": "DecisionMotionCensure_Type",
+              "organeRef": "PO838901",
+              "libelleActe": {
+               "libelleCourt": "Décision sur une motion de censure",
+               "nomCanonique": "Décision sur une motion de censure"
+              },
+              "odSeancejRef": null,
+              "actesLegislatifs": null
+             }
+            }
+           }
+          }
+         },
+         {
+          "uid": "L17-VD223653",
+          "codeActe": "ANNLEC-DGVT",
+          "dateActe": "2025-02-05T00:00:00.000+01:00",
+          "@xsi:type": "DeclarationGouvernement_Type",
+          "organeRef": "PO838901",
+          "libelleActe": {
+           "libelleCourt": "Dépôt d'une déclaration du gouvernement",
+           "nomCanonique": "Dépôt d'une déclaration du gouvernement"
+          },
+          "texteAssocie": "DECLANR5L17B0622-N1",
+          "typeDeclaration": {
+           "libelle": "Déclaration engageant la responsabilité du Gouvernement devant l'Assemblée nationale sur le vote d'un texte",
+           "fam_code": "Art.49.3"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": {
+            "uid": "L17-VD223676",
+            "codeActe": "ANNLEC-MOTION",
+            "dateActe": "2025-02-06T00:00:00.000+01:00",
+            "@xsi:type": "DepotMotionCensure_Type",
+            "organeRef": "PO838901",
+            "dateRetrait": null,
+            "libelleActe": {
+             "libelleCourt": "Motion de censure",
+             "nomCanonique": "Motion de censure"
+            },
+            "texteAssocie": "MIONANR5L17B0622-N7",
+            "actesLegislatifs": {
+             "acteLegislatif": {
+              "uid": "L17-VD223719",
+              "codeActe": "ANNLEC-MOTION-VOTE",
+              "dateActe": "2025-02-10T00:00:00.000+01:00",
+              "decision": {
+               "libelle": "Motion rejetée",
+               "fam_code": "TSORTMOT02"
+              },
+              "voteRefs": {
+               "voteRef": "VTANR5L17V739"
+              },
+              "@xsi:type": "DecisionMotionCensure_Type",
+              "organeRef": "PO838901",
+              "libelleActe": {
+               "libelleCourt": "Décision sur une motion de censure",
+               "nomCanonique": "Décision sur une motion de censure"
+              },
+              "odSeancejRef": null,
+              "actesLegislatifs": null
+             }
+            }
+           }
+          }
+         },
+         {
+          "uid": "L17-VD223710",
+          "codeActe": "ANNLEC-DGVT",
+          "dateActe": "2025-02-10T00:00:00.000+01:00",
+          "@xsi:type": "DeclarationGouvernement_Type",
+          "organeRef": "PO838901",
+          "libelleActe": {
+           "libelleCourt": "Dépôt d'une déclaration du gouvernement",
+           "nomCanonique": "Dépôt d'une déclaration du gouvernement"
+          },
+          "texteAssocie": "DECLANR5L17B0622-N2",
+          "typeDeclaration": {
+           "libelle": "Déclaration engageant la responsabilité du Gouvernement devant l'Assemblée nationale sur le vote d'un texte",
+           "fam_code": "Art.49.3"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": {
+            "uid": "L17-VD223717",
+            "codeActe": "ANNLEC-MOTION",
+            "dateActe": "2025-02-10T00:00:00.000+01:00",
+            "@xsi:type": "DepotMotionCensure_Type",
+            "organeRef": "PO838901",
+            "dateRetrait": null,
+            "libelleActe": {
+             "libelleCourt": "Motion de censure",
+             "nomCanonique": "Motion de censure"
+            },
+            "texteAssocie": "MIONANR5L17B0622-N8",
+            "actesLegislatifs": {
+             "acteLegislatif": {
+              "uid": "L17-VD223799",
+              "codeActe": "ANNLEC-MOTION-VOTE",
+              "dateActe": "2025-02-12T00:00:00.000+01:00",
+              "decision": {
+               "libelle": "Motion rejetée",
+               "fam_code": "TSORTMOT02"
+              },
+              "voteRefs": {
+               "voteRef": "VTANR5L17V791"
+              },
+              "@xsi:type": "DecisionMotionCensure_Type",
+              "organeRef": "PO838901",
+              "libelleActe": {
+               "libelleCourt": "Décision sur une motion de censure",
+               "nomCanonique": "Décision sur une motion de censure"
+              },
+              "odSeancejRef": null,
+              "actesLegislatifs": null
+             }
+            }
+           }
+          }
+         },
+         {
+          "uid": "L17-ANNLEC-COM-50588",
+          "codeActe": "ANNLEC-COM",
+          "dateActe": null,
+          "@xsi:type": "Etape_Type",
+          "organeRef": "PO838901",
+          "libelleActe": {
+           "libelleCourt": "Travaux des commissions",
+           "nomCanonique": "Travaux des commissions"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": {
+            "uid": "L17-VD222457CF",
+            "codeActe": "ANNLEC-COM-FOND",
+            "dateActe": null,
+            "@xsi:type": "Etape_Type",
+            "organeRef": "PO420120",
+            "libelleActe": {
+             "libelleCourt": "Travaux de la commission saisie au fond",
+             "nomCanonique": "Travaux de la commission saisie au fond"
+            },
+            "actesLegislatifs": {
+             "acteLegislatif": [
+              {
+               "uid": "L17-VD222457CFS",
+               "codeActe": "ANNLEC-COM-FOND-SAISIE",
+               "dateActe": "2024-11-26T00:00:00.000+01:00",
+               "@xsi:type": "SaisieComFond_Type",
+               "organeRef": "PO420120",
+               "libelleActe": {
+                "libelleCourt": "Renvoi en commission au fond",
+                "nomCanonique": "Renvoi en commission au fond"
+               },
+               "actesLegislatifs": null
+              },
+              {
+               "uid": "L17-VD223339",
+               "reunion": null,
+               "codeActe": "ANNLEC-COM-FOND-NOMIN",
+               "dateActe": "2025-01-22T00:00:00.000+01:00",
+               "@xsi:type": "NominRapporteurs_Type",
+               "organeRef": "PO420120",
+               "libelleActe": {
+                "libelleCourt": "Nomination de rapporteur",
+                "nomCanonique": "Nomination de rapporteur"
+               },
+               "rapporteurs": {
+                "rapporteur": [
+                 {
+                  "acteurRef": "PA642847",
+                  "typeRapporteur": "rapporteur"
+                 },
+                 {
+                  "acteurRef": "PA331582",
+                  "typeRapporteur": "rapporteur"
+                 }
+                ]
+               },
+               "actesLegislatifs": null
+              },
+              {
+               "uid": "L17-VD223136R34975",
+               "odjRef": "RUANR5L17S2025IDC454391PT34975",
+               "codeActe": "ANNLEC-COM-FOND-REUNION",
+               "dateActe": "2025-01-22T09:30:00.000+01:00",
+               "@xsi:type": "DiscussionCommission_Type",
+               "organeRef": "PO420120",
+               "reunionRef": "RUANR5L17S2025IDC454391",
+               "libelleActe": {
+                "libelleCourt": "Réunion de commission",
+                "nomCanonique": "Réunion de commission"
+               },
+               "actesLegislatifs": null
+              },
+              {
+               "uid": "L17-VD223136R34923",
+               "odjRef": "RUANR5L17S2025IDC454462PT34923",
+               "codeActe": "ANNLEC-COM-FOND-REUNION",
+               "dateActe": "2025-01-27T17:35:00.000+01:00",
+               "@xsi:type": "DiscussionCommission_Type",
+               "organeRef": "PO420120",
+               "reunionRef": "RUANR5L17S2025IDC454462",
+               "libelleActe": {
+                "libelleCourt": "Réunion de commission",
+                "nomCanonique": "Réunion de commission"
+               },
+               "actesLegislatifs": null
+              },
+              {
+               "uid": "L17-VD223136R34984",
+               "odjRef": "RUANR5L17S2025IDC454577PT34984",
+               "codeActe": "ANNLEC-COM-FOND-REUNION",
+               "dateActe": "2025-01-27T21:00:00.000+01:00",
+               "@xsi:type": "DiscussionCommission_Type",
+               "organeRef": "PO420120",
+               "reunionRef": "RUANR5L17S2025IDC454577",
+               "libelleActe": {
+                "libelleCourt": "Réunion de commission",
+                "nomCanonique": "Réunion de commission"
+               },
+               "actesLegislatifs": null
+              },
+              {
+               "uid": "L17-VD223136R34987",
+               "odjRef": "RUANR5L17S2025IDC454578PT34987",
+               "codeActe": "ANNLEC-COM-FOND-REUNION",
+               "dateActe": "2025-01-28T16:30:00.000+01:00",
+               "@xsi:type": "DiscussionCommission_Type",
+               "organeRef": "PO420120",
+               "reunionRef": "RUANR5L17S2025IDC454578",
+               "libelleActe": {
+                "libelleCourt": "Réunion de commission",
+                "nomCanonique": "Réunion de commission"
+               },
+               "actesLegislatifs": null
+              },
+              {
+               "uid": "L17-VD223136R34988",
+               "odjRef": "RUANR5L17S2025IDC454579PT34988",
+               "codeActe": "ANNLEC-COM-FOND-REUNION",
+               "dateActe": "2025-01-28T21:30:00.000+01:00",
+               "@xsi:type": "DiscussionCommission_Type",
+               "organeRef": "PO420120",
+               "reunionRef": "RUANR5L17S2025IDC454579",
+               "libelleActe": {
+                "libelleCourt": "Réunion de commission",
+                "nomCanonique": "Réunion de commission"
+               },
+               "actesLegislatifs": null
+              },
+              {
+               "uid": "L17-VD223136R34991",
+               "odjRef": "RUANR5L17S2025IDC454581PT34991",
+               "codeActe": "ANNLEC-COM-FOND-REUNION",
+               "dateActe": "2025-01-29T15:00:00.000+01:00",
+               "@xsi:type": "DiscussionCommission_Type",
+               "organeRef": "PO420120",
+               "reunionRef": "RUANR5L17S2025IDC454581",
+               "libelleActe": {
+                "libelleCourt": "Réunion de commission",
+                "nomCanonique": "Réunion de commission"
+               },
+               "actesLegislatifs": null
+              },
+              {
+               "uid": "L17-VD223136R34992",
+               "odjRef": "RUANR5L17S2025IDC454582PT34992",
+               "codeActe": "ANNLEC-COM-FOND-REUNION",
+               "dateActe": "2025-01-29T21:30:00.000+01:00",
+               "@xsi:type": "DiscussionCommission_Type",
+               "organeRef": "PO420120",
+               "reunionRef": "RUANR5L17S2025IDC454582",
+               "libelleActe": {
+                "libelleCourt": "Réunion de commission",
+                "nomCanonique": "Réunion de commission"
+               },
+               "actesLegislatifs": null
+              },
+              {
+               "uid": "L17-VD223136R34994",
+               "odjRef": "RUANR5L17S2025IDC454584PT34994",
+               "codeActe": "ANNLEC-COM-FOND-REUNION",
+               "dateActe": "2025-02-03T15:45:00.000+01:00",
+               "@xsi:type": "DiscussionCommission_Type",
+               "organeRef": "PO420120",
+               "reunionRef": "RUANR5L17S2025IDC454584",
+               "libelleActe": {
+                "libelleCourt": "Réunion de commission",
+                "nomCanonique": "Réunion de commission"
+               },
+               "actesLegislatifs": null
+              },
+              {
+               "uid": "L17-VD223475",
+               "codeActe": "ANNLEC-COM-FOND-RAPPORT",
+               "dateActe": "2025-01-30T00:00:00.000+01:00",
+               "@xsi:type": "DepotRapport_Type",
+               "organeRef": "PO420120",
+               "libelleActe": {
+                "libelleCourt": "Dépôt de rapport",
+                "nomCanonique": "Dépôt de rapport"
+               },
+               "texteAdopte": null,
+               "texteAssocie": "RAPPANR5L17B0869",
+               "actesLegislatifs": null
+              }
+             ]
+            }
+           }
+          }
+         },
+         {
+          "uid": "L17-ANNLEC-DEBATS-50588",
+          "codeActe": "ANNLEC-DEBATS",
+          "dateActe": null,
+          "@xsi:type": "Etape_Type",
+          "organeRef": "PO838901",
+          "libelleActe": {
+           "libelleCourt": "Discussion en séance publique",
+           "nomCanonique": "Discussion en séance publique"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": [
+            {
+             "uid": "L17-VD223114S48752",
+             "odjRef": "RUANR5L17S2025IDS28967PT48752",
+             "codeActe": "ANNLEC-DEBATS-SEANCE",
+             "dateActe": "2025-02-03T00:00:00.000+01:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO838901",
+             "reunionRef": "RUANR5L17S2025IDS28967",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L17-VD223114S49005",
+             "odjRef": "RUANR5L17S2025IDS28966PT49005",
+             "codeActe": "ANNLEC-DEBATS-SEANCE",
+             "dateActe": "2025-02-05T00:00:00.000+01:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO838901",
+             "reunionRef": "RUANR5L17S2025IDS28966",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L17-VD223559S49002",
+             "odjRef": "RUANR5L17S2025IDS28966PT49002",
+             "codeActe": "ANNLEC-DEBATS-SEANCE",
+             "dateActe": "2025-02-05T00:00:00.000+01:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO838901",
+             "reunionRef": "RUANR5L17S2025IDS28966",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L17-VD223684S49040",
+             "odjRef": "RUANR5L17S2025IDS29017PT49040",
+             "codeActe": "ANNLEC-DEBATS-SEANCE",
+             "dateActe": "2025-02-10T00:00:00.000+01:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO838901",
+             "reunionRef": "RUANR5L17S2025IDS29017",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L17-VD223733S49079",
+             "odjRef": "RUANR5L17S2025IDS29021PT49079",
+             "codeActe": "ANNLEC-DEBATS-SEANCE",
+             "dateActe": "2025-02-12T00:00:00.000+01:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO838901",
+             "reunionRef": "RUANR5L17S2025IDS29021",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L17-VD223800DEC",
+             "codeActe": "ANNLEC-DEBATS-DEC",
+             "dateActe": "2025-02-12T00:00:00.000+01:00",
+             "voteRefs": null,
+             "@xsi:type": "Decision_Type",
+             "organeRef": "PO838901",
+             "reunionRef": "RUANR5L17S2025IDS28966",
+             "libelleActe": {
+              "libelleCourt": "Décision",
+              "nomCanonique": "Décision"
+             },
+             "textesAssocies": {
+              "texteAssocie": [
+               {
+                "typeTexte": "BTA",
+                "refTexteAssocie": "PRJLANR5L17BTA0049"
+               },
+               {
+                "typeTexte": "TAP",
+                "refTexteAssocie": "PRJLANR5L17TAP0049"
+               }
+              ]
+             },
+             "actesLegislatifs": null,
+             "statutConclusion": {
+              "libelle": "considéré comme adopté par l'Assemblée nationale en application de l'article 49, alinéa 3 de la Constitution",
+              "fam_code": "TSORTF06"
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      },
+      {
+       "uid": "L17-SNNLEC-50588",
+       "codeActe": "SNNLEC",
+       "dateActe": null,
+       "@xsi:type": "Etape_Type",
+       "organeRef": "PO78718",
+       "libelleActe": {
+        "libelleCourt": "Nouvelle lecture",
+        "nomCanonique": "Nouvelle Lecture"
+       },
+       "actesLegislatifs": {
+        "acteLegislatif": [
+         {
+          "uid": "L17-VD223883DIN",
+          "codeActe": "SNNLEC-DEPOT",
+          "dateActe": "2025-02-12T00:00:00.000+01:00",
+          "@xsi:type": "DepotInitiativeNavette_Type",
+          "organeRef": "PO78718",
+          "provenance": "PO838901",
+          "libelleActe": {
+           "libelleCourt": "Dépôt d'une initiative en navette",
+           "nomCanonique": "Dépôt d'une initiative en navette"
+          },
+          "texteAssocie": "PRJLSNR5S459B0341",
+          "actesLegislatifs": null,
+          "depotInitialLectureDefinitiveRef": null
+         },
+         {
+          "uid": "L17-SNNLEC-COM-50588",
+          "codeActe": "SNNLEC-COM",
+          "dateActe": null,
+          "@xsi:type": "Etape_Type",
+          "organeRef": "PO78718",
+          "libelleActe": {
+           "libelleCourt": "Travaux des commissions",
+           "nomCanonique": "Travaux des commissions"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": {
+            "uid": "L17-VD223884CF",
+            "codeActe": "SNNLEC-COM-FOND",
+            "dateActe": null,
+            "@xsi:type": "Etape_Type",
+            "organeRef": "PO211493",
+            "libelleActe": {
+             "libelleCourt": "Travaux de la commission saisie au fond",
+             "nomCanonique": "Travaux de la commission saisie au fond"
+            },
+            "actesLegislatifs": {
+             "acteLegislatif": [
+              {
+               "uid": "L17-VD223884CFS",
+               "codeActe": "SNNLEC-COM-FOND-SAISIE",
+               "dateActe": "2025-02-12T00:00:00.000+01:00",
+               "@xsi:type": "SaisieComFond_Type",
+               "organeRef": "PO211493",
+               "libelleActe": {
+                "libelleCourt": "Renvoi en commission au fond",
+                "nomCanonique": "Renvoi en commission au fond"
+               },
+               "actesLegislatifs": null
+              },
+              {
+               "uid": "L17-VD223885",
+               "codeActe": "SNNLEC-COM-FOND-RAPPORT",
+               "dateActe": "2025-02-13T00:00:00.000+01:00",
+               "@xsi:type": "DepotRapport_Type",
+               "organeRef": "PO211493",
+               "libelleActe": {
+                "libelleCourt": "Dépôt de rapport",
+                "nomCanonique": "Dépôt de rapport"
+               },
+               "texteAdopte": null,
+               "texteAssocie": "RAPPSNR5S459B0344",
+               "actesLegislatifs": null
+              }
+             ]
+            }
+           }
+          }
+         },
+         {
+          "uid": "L17-SNNLEC-DEBATS-50588",
+          "codeActe": "SNNLEC-DEBATS",
+          "dateActe": null,
+          "@xsi:type": "Etape_Type",
+          "organeRef": "PO78718",
+          "libelleActe": {
+           "libelleCourt": "Discussion en séance publique",
+           "nomCanonique": "Discussion en séance publique"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": {
+            "uid": "L17-VD223916DEC",
+            "codeActe": "SNNLEC-DEBATS-DEC",
+            "dateActe": "2025-02-17T00:00:00.000+01:00",
+            "voteRefs": null,
+            "@xsi:type": "Decision_Type",
+            "organeRef": "PO78718",
+            "reunionRef": null,
+            "libelleActe": {
+             "libelleCourt": "Décision",
+             "nomCanonique": "Décision"
+            },
+            "textesAssocies": {
+             "texteAssocie": {
+              "typeTexte": "BTA",
+              "refTexteAssocie": "PRJLSNR5S459BTA0056"
+             }
+            },
+            "actesLegislatifs": null,
+            "statutConclusion": {
+             "fam_code": "TSORTFnull"
+            }
+           }
+          }
+         }
+        ]
+       }
+      },
+      {
+       "uid": "L17-CC-50588",
+       "codeActe": "CC",
+       "dateActe": null,
+       "@xsi:type": "Etape_Type",
+       "organeRef": "PO76034",
+       "libelleActe": {
+        "libelleCourt": "Conseil constitutionnel",
+        "nomCanonique": "Conseil constitutionnel"
+       },
+       "actesLegislatifs": {
+        "acteLegislatif": [
+         {
+          "uid": "L17-VD224056CCS3627",
+          "motif": "En application de l'article 61§2 de la Constitution",
+          "codeActe": "CC-SAISIE-AN",
+          "dateActe": "2025-02-20T00:00:00.000+01:00",
+          "@xsi:type": "SaisineConseilConstit_Type",
+          "organeRef": "PO838901",
+          "casSaisine": {
+           "libelle": "Soixante députés au moins",
+           "fam_code": "TSCCONT05"
+          },
+          "initiateurs": null,
+          "libelleActe": {
+           "libelleCourt": "Saisine du conseil constitutionnel",
+           "nomCanonique": "Saisine du conseil constitutionnel"
+          },
+          "actesLegislatifs": null
+         },
+         {
+          "uid": "L17-VD224056CCC",
+          "codeActe": "CC-CONCLUSION",
+          "dateActe": "2025-02-28T00:00:00.000+01:00",
+          "@xsi:type": "ConclusionEtapeCC_Type",
+          "organeRef": "PO76034",
+          "libelleActe": {
+           "libelleCourt": "Conclusion du conseil constitutionnel",
+           "nomCanonique": "Conclusion du conseil constitutionnel"
+          },
+          "numDecision": "875",
+          "anneeDecision": "2025",
+          "urlConclusion": "http://www.conseil-constitutionnel.fr/decision/2025/2025875DC.htm",
+          "actesLegislatifs": null,
+          "statutConclusion": {
+           "libelle": "Partiellement conforme",
+           "fam_code": "TCD02"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "uid": "L17-PROM-50588",
+       "codeActe": "PROM",
+       "dateActe": null,
+       "@xsi:type": "Etape_Type",
+       "organeRef": "PO717136",
+       "libelleActe": {
+        "libelleCourt": "Promulgation de la loi",
+        "nomCanonique": "Promulgation de la loi"
+       },
+       "actesLegislatifs": {
+        "acteLegislatif": {
+         "uid": "L17-VD224133PL",
+         "infoJO": {
+          "numJO": "89",
+          "dateJO": "2025-02-28+01:00",
+          "pageJO": null,
+          "typeJO": "JO_LOI_DECRET",
+          "referenceNOR": "ECOX2421198L",
+          "urlLegifrance": "http://www.legifrance.gouv.fr/WAspad/UnTexteDeJorf?numjo=ECOX2421198L"
+         },
+         "codeLoi": "2025-199",
+         "codeActe": "PROM-PUB",
+         "dateActe": "2025-02-28T00:00:00.000+01:00",
+         "titreLoi": "de financement de la sécurité sociale pour 2025",
+         "@xsi:type": "Promulgation_Type",
+         "organeRef": "PO717136",
+         "libelleActe": {
+          "libelleCourt": "Promulgation d'une loi",
+          "nomCanonique": "Promulgation d'une loi"
+         },
+         "texteLoiRef": "PRJLSNR5S459BTA0040",
+         "actesLegislatifs": null,
+         "urlEcheancierLoi": null
+        }
+       }
+      }
+     ]
+    },
+    "procedureParlementaire": {
+     "code": "4",
+     "libelle": "Projet de loi de financement de la sécurité sociale"
+    }
+   }
+  }
+ },
+ {
+  "source": "AN_DOSSIERS",
+  "identifiant_source": "L16/DLR5L16N48685",
+  "contenu": {
+   "dossierParlementaire": {
+    "uid": "DLR5L16N48685",
+    "@xmlns": "http://schemas.assemblee-nationale.fr/referentiel",
+    "@xsi:type": "DossierIniativeExecutif_Type",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "initiateur": {
+     "acteurs": {
+      "acteur": {
+       "acteurRef": "PA717161",
+       "mandatRef": "PM791583"
+      }
+     }
+    },
+    "legislature": "16",
+    "titreDossier": {
+     "titre": "Engagement de la responsabilité du Gouvernement sur le projet de loi, en nouvelle lecture, de programmation des finances publiques pour les années 2023 à 2027",
+     "senatChemin": null,
+     "titreChemin": "engagement_responsabilite_gvt_loi_programmation_fp_2023-2027"
+    },
+    "fusionDossier": null,
+    "actesLegislatifs": {
+     "acteLegislatif": {
+      "uid": "L16-AN21-48685",
+      "codeActe": "AN21",
+      "dateActe": null,
+      "@xsi:type": "Etape_Type",
+      "organeRef": "PO791932",
+      "libelleActe": {
+       "libelleCourt": "Débat",
+       "nomCanonique": "Débat"
+      },
+      "actesLegislatifs": {
+       "acteLegislatif": [
+        {
+         "uid": "L16-VD215458",
+         "codeActe": "AN21-DGVT",
+         "dateActe": "2023-09-27T00:00:00.000+02:00",
+         "@xsi:type": "DeclarationGouvernement_Type",
+         "organeRef": "PO791932",
+         "libelleActe": {
+          "libelleCourt": "Dépôt d'une déclaration du gouvernement",
+          "nomCanonique": "Dépôt d'une déclaration du gouvernement"
+         },
+         "texteAssocie": "DECLANR5L16B1675-N0",
+         "typeDeclaration": {
+          "libelle": "Déclaration engageant la responsabilité du Gouvernement devant l'Assemblée nationale sur le vote d'un texte",
+          "fam_code": "Art.49.3"
+         },
+         "actesLegislatifs": {
+          "acteLegislatif": {
+           "uid": "L16-VD215462",
+           "codeActe": "AN21-MOTION",
+           "dateActe": "2023-09-28T00:00:00.000+02:00",
+           "@xsi:type": "DepotMotionCensure_Type",
+           "organeRef": "PO791932",
+           "dateRetrait": null,
+           "libelleActe": {
+            "libelleCourt": "Motion de censure",
+            "nomCanonique": "Motion de censure"
+           },
+           "texteAssocie": "MIONANR5L16B1675-N18",
+           "actesLegislatifs": {
+            "acteLegislatif": {
+             "uid": "L16-VD215557",
+             "codeActe": "AN21-MOTION-VOTE",
+             "dateActe": "2023-09-30T00:00:00.000+02:00",
+             "decision": {
+              "libelle": "Motion rejetée",
+              "fam_code": "TSORTMOT02"
+             },
+             "voteRefs": null,
+             "@xsi:type": "DecisionMotionCensure_Type",
+             "organeRef": "PO791932",
+             "libelleActe": {
+              "libelleCourt": "Décision sur une motion de censure",
+              "nomCanonique": "Décision sur une motion de censure"
+             },
+             "odSeancejRef": null,
+             "actesLegislatifs": null
+            }
+           }
+          }
+         }
+        },
+        {
+         "uid": "L16-AN21-DEBATS-48685",
+         "codeActe": "AN21-DEBATS",
+         "dateActe": null,
+         "@xsi:type": "Etape_Type",
+         "organeRef": "PO791932",
+         "libelleActe": {
+          "libelleCourt": "Discussion en séance publique",
+          "nomCanonique": "Discussion en séance publique"
+         },
+         "actesLegislatifs": {
+          "acteLegislatif": {
+           "uid": "L16-VD215556S46565",
+           "odjRef": "RUANR5L16S2023IDS27608PT46565",
+           "codeActe": "AN21-DEBATS-SEANCE",
+           "dateActe": "2023-09-29T00:00:00.000+02:00",
+           "@xsi:type": "DiscussionSeancePublique_Type",
+           "organeRef": "PO791932",
+           "reunionRef": "RUANR5L16S2023IDS27608",
+           "libelleActe": {
+            "libelleCourt": "Discussion en séance publique",
+            "nomCanonique": "Discussion en séance publique"
+           },
+           "actesLegislatifs": null
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "procedureParlementaire": {
+     "code": "13",
+     "libelle": "Engagement de la responsabilité gouvernementale"
+    }
+   }
+  }
+ },
+ {
+  "source": "AN_DOSSIERS",
+  "identifiant_source": "L16/DLR5L16N46346",
+  "contenu": {
+   "dossierParlementaire": {
+    "uid": "DLR5L16N46346",
+    "@xmlns": "http://schemas.assemblee-nationale.fr/referentiel",
+    "@xsi:type": "DossierLegislatif_Type",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "initiateur": {
+     "acteurs": {
+      "acteur": [
+       {
+        "acteurRef": "PA717161",
+        "mandatRef": "PM791583"
+       },
+       {
+        "acteurRef": "PA331481",
+        "mandatRef": "PM791666"
+       },
+       {
+        "acteurRef": "PA722190",
+        "mandatRef": "PM791668"
+       }
+      ]
+     }
+    },
+    "legislature": "16",
+    "titreDossier": {
+     "titre": "Programmation des finances publiques pour les années 2023 à 2027",
+     "senatChemin": "http://www.senat.fr/dossier-legislatif/pjl22-071.html",
+     "titreChemin": "programmation_finances_publiques_2023_2027"
+    },
+    "fusionDossier": null,
+    "actesLegislatifs": {
+     "acteLegislatif": [
+      {
+       "uid": "L16-AN1-46346",
+       "codeActe": "AN1",
+       "dateActe": null,
+       "@xsi:type": "Etape_Type",
+       "organeRef": "PO791932",
+       "libelleActe": {
+        "libelleCourt": "1ère lecture",
+        "nomCanonique": "1ère lecture (1ère assemblée saisie)"
+       },
+       "actesLegislatifs": {
+        "acteLegislatif": [
+         {
+          "uid": "L16-VD209204DI",
+          "codeActe": "AN1-DEPOT",
+          "dateActe": "2022-09-26T00:00:00.000+02:00",
+          "@xsi:type": "DepotInitiative_Type",
+          "organeRef": "PO791932",
+          "libelleActe": {
+           "libelleCourt": "1er dépôt d'une initiative.",
+           "nomCanonique": "1er dépôt d'une initiative."
+          },
+          "texteAssocie": "PRJLANR5L16B0272",
+          "actesLegislatifs": null
+         },
+         {
+          "uid": "L16-VD209204ETI",
+          "codeActe": "AN1-ETI",
+          "dateActe": "2022-09-26T00:00:00.000+02:00",
+          "@xsi:type": "EtudeImpact_Type",
+          "organeRef": "PO791932",
+          "libelleActe": {
+           "libelleCourt": "Etude d'impact",
+           "nomCanonique": "Etude d'impact"
+          },
+          "texteAssocie": "ETDIANR5L16B0272",
+          "actesLegislatifs": null,
+          "contributionInternaute": {
+           "dateFermeture": "2022-10-10+02:00",
+           "dateOuverture": "2022-10-04+02:00"
+          }
+         },
+         {
+          "uid": "L16-VD209210",
+          "codeActe": "AN1-PROCACC",
+          "dateActe": "2022-09-26T00:00:00.000+02:00",
+          "@xsi:type": "ProcedureAccelere_Type",
+          "organeRef": "PO791579",
+          "libelleActe": {
+           "libelleCourt": "Le gouvernement déclare l'urgence / engage la procédure accélérée",
+           "nomCanonique": "Le gouvernement déclare l'urgence / engage la procédure accélérée"
+          },
+          "actesLegislatifs": null
+         },
+         {
+          "uid": "L16-AN1-COM-46346",
+          "codeActe": "AN1-COM",
+          "dateActe": null,
+          "@xsi:type": "Etape_Type",
+          "organeRef": "PO791932",
+          "libelleActe": {
+           "libelleCourt": "Travaux des commissions",
+           "nomCanonique": "Travaux des commissions"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": {
+            "uid": "L16-VD209205CF",
+            "codeActe": "AN1-COM-FOND",
+            "dateActe": null,
+            "@xsi:type": "Etape_Type",
+            "organeRef": "PO59048",
+            "libelleActe": {
+             "libelleCourt": "Travaux de la commission saisie au fond",
+             "nomCanonique": "Travaux de la commission saisie au fond"
+            },
+            "actesLegislatifs": {
+             "acteLegislatif": [
+              {
+               "uid": "L16-VD209205CFS",
+               "codeActe": "AN1-COM-FOND-SAISIE",
+               "dateActe": "2022-09-26T00:00:00.000+02:00",
+               "@xsi:type": "SaisieComFond_Type",
+               "organeRef": "PO59048",
+               "libelleActe": {
+                "libelleCourt": "Renvoi en commission au fond",
+                "nomCanonique": "Renvoi en commission au fond"
+               },
+               "actesLegislatifs": null
+              },
+              {
+               "uid": "L16-VD209263",
+               "reunion": null,
+               "codeActe": "AN1-COM-FOND-NOMIN",
+               "dateActe": "2022-06-30T00:00:00.000+02:00",
+               "@xsi:type": "NominRapporteurs_Type",
+               "organeRef": "PO59048",
+               "libelleActe": {
+                "libelleCourt": "Nomination de rapporteur",
+                "nomCanonique": "Nomination de rapporteur"
+               },
+               "rapporteurs": {
+                "rapporteur": {
+                 "acteurRef": "PA719472",
+                 "typeRapporteur": "rapporteur"
+                }
+               },
+               "actesLegislatifs": null
+              },
+              {
+               "uid": "L16-VD209360R31659",
+               "odjRef": "RUANR5L16S2022IDC445583PT31659",
+               "codeActe": "AN1-COM-FOND-REUNION",
+               "dateActe": "2022-09-26T15:00:00.000+02:00",
+               "@xsi:type": "DiscussionCommission_Type",
+               "organeRef": "PO59048",
+               "reunionRef": "RUANR5L16S2022IDC445583",
+               "libelleActe": {
+                "libelleCourt": "Réunion de commission",
+                "nomCanonique": "Réunion de commission"
+               },
+               "actesLegislatifs": null
+              },
+              {
+               "uid": "L16-VD209360R31661",
+               "odjRef": "RUANR5L16S2022IDC445585PT31661",
+               "codeActe": "AN1-COM-FOND-REUNION",
+               "dateActe": "2022-09-28T09:30:00.000+02:00",
+               "@xsi:type": "DiscussionCommission_Type",
+               "organeRef": "PO59048",
+               "reunionRef": "RUANR5L16S2022IDC445585",
+               "libelleActe": {
+                "libelleCourt": "Réunion de commission",
+                "nomCanonique": "Réunion de commission"
+               },
+               "actesLegislatifs": null
+              },
+              {
+               "uid": "L16-VD209360R31639",
+               "odjRef": "RUANR5L16S2023IDC445587PT31639",
+               "codeActe": "AN1-COM-FOND-REUNION",
+               "dateActe": "2022-10-04T10:30:00.000+02:00",
+               "@xsi:type": "DiscussionCommission_Type",
+               "organeRef": "PO59048",
+               "reunionRef": "RUANR5L16S2023IDC445587",
+               "libelleActe": {
+                "libelleCourt": "Réunion de commission",
+                "nomCanonique": "Réunion de commission"
+               },
+               "actesLegislatifs": null
+              },
+              {
+               "uid": "L16-VD209360R31640",
+               "odjRef": "RUANR5L16S2023IDC445588PT31640",
+               "codeActe": "AN1-COM-FOND-REUNION",
+               "dateActe": "2022-10-04T17:15:00.000+02:00",
+               "@xsi:type": "DiscussionCommission_Type",
+               "organeRef": "PO59048",
+               "reunionRef": "RUANR5L16S2023IDC445588",
+               "libelleActe": {
+                "libelleCourt": "Réunion de commission",
+                "nomCanonique": "Réunion de commission"
+               },
+               "actesLegislatifs": null
+              },
+              {
+               "uid": "L16-VD209318",
+               "codeActe": "AN1-COM-FOND-RAPPORT",
+               "dateActe": "2022-10-04T00:00:00.000+02:00",
+               "@xsi:type": "DepotRapport_Type",
+               "organeRef": "PO59048",
+               "libelleActe": {
+                "libelleCourt": "Dépôt de rapport",
+                "nomCanonique": "Dépôt de rapport"
+               },
+               "texteAdopte": null,
+               "texteAssocie": "RAPPANR5L16B0282",
+               "actesLegislatifs": null
+              }
+             ]
+            }
+           }
+          }
+         },
+         {
+          "uid": "L16-AN1-DEBATS-46346",
+          "codeActe": "AN1-DEBATS",
+          "dateActe": null,
+          "@xsi:type": "Etape_Type",
+          "organeRef": "PO791932",
+          "libelleActe": {
+           "libelleCourt": "Discussion en séance publique",
+           "nomCanonique": "Discussion en séance publique"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": [
+            {
+             "uid": "L16-VD209311S44385",
+             "odjRef": "RUANR5L16S2023IDS26386PT44385",
+             "codeActe": "AN1-DEBATS-SEANCE",
+             "dateActe": "2022-10-10T00:00:00.000+02:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO791932",
+             "reunionRef": "RUANR5L16S2023IDS26386",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L16-VD209311S44414",
+             "odjRef": "RUANR5L16S2023IDS26387PT44414",
+             "codeActe": "AN1-DEBATS-SEANCE",
+             "dateActe": "2022-10-10T00:00:00.000+02:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO791932",
+             "reunionRef": "RUANR5L16S2023IDS26387",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L16-VD209311S44415",
+             "odjRef": "RUANR5L16S2023IDS26388PT44415",
+             "codeActe": "AN1-DEBATS-SEANCE",
+             "dateActe": "2022-10-11T00:00:00.000+02:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO791932",
+             "reunionRef": "RUANR5L16S2023IDS26388",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L16-VD209311S44416",
+             "odjRef": "RUANR5L16S2023IDS26389PT44416",
+             "codeActe": "AN1-DEBATS-SEANCE",
+             "dateActe": "2022-10-11T00:00:00.000+02:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO791932",
+             "reunionRef": "RUANR5L16S2023IDS26389",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L16-VD209693DEC",
+             "codeActe": "AN1-DEBATS-DEC",
+             "dateActe": "2022-10-25T00:00:00.000+02:00",
+             "voteRefs": null,
+             "@xsi:type": "Decision_Type",
+             "organeRef": "PO791932",
+             "reunionRef": "RUANR5L16S2023IDS26389",
+             "libelleActe": {
+              "libelleCourt": "Décision",
+              "nomCanonique": "Décision"
+             },
+             "textesAssocies": {
+              "texteAssocie": {
+               "typeTexte": "BTA",
+               "refTexteAssocie": "PRJLANR5L16BTA0024"
+              }
+             },
+             "actesLegislatifs": null,
+             "statutConclusion": {
+              "libelle": "rejeté",
+              "fam_code": "TSORTF07"
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      },
+      {
+       "uid": "L16-SN1-46346",
+       "codeActe": "SN1",
+       "dateActe": null,
+       "@xsi:type": "Etape_Type",
+       "organeRef": "PO78718",
+       "libelleActe": {
+        "libelleCourt": "1ère lecture",
+        "nomCanonique": "1ère lecture (2ème assemblée saisie)"
+       },
+       "actesLegislatifs": {
+        "acteLegislatif": [
+         {
+          "uid": "L16-VD209699DIN",
+          "codeActe": "SN1-DEPOT",
+          "dateActe": "2022-10-25T00:00:00.000+02:00",
+          "@xsi:type": "DepotInitiativeNavette_Type",
+          "organeRef": "PO78718",
+          "provenance": "PO791932",
+          "libelleActe": {
+           "libelleCourt": "Dépôt d'une initiative en navette",
+           "nomCanonique": "Dépôt d'une initiative en navette"
+          },
+          "texteAssocie": "PRJLSNR5S399B0071",
+          "actesLegislatifs": null,
+          "depotInitialLectureDefinitiveRef": null
+         },
+         {
+          "uid": "L16-SN1-COM-46346",
+          "codeActe": "SN1-COM",
+          "dateActe": null,
+          "@xsi:type": "Etape_Type",
+          "organeRef": "PO78718",
+          "libelleActe": {
+           "libelleCourt": "Travaux des commissions",
+           "nomCanonique": "Travaux des commissions"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": {
+            "uid": "L16-VD209700CF",
+            "codeActe": "SN1-COM-FOND",
+            "dateActe": null,
+            "@xsi:type": "Etape_Type",
+            "organeRef": "PO211494",
+            "libelleActe": {
+             "libelleCourt": "Travaux de la commission saisie au fond",
+             "nomCanonique": "Travaux de la commission saisie au fond"
+            },
+            "actesLegislatifs": {
+             "acteLegislatif": [
+              {
+               "uid": "L16-VD209700CFS",
+               "codeActe": "SN1-COM-FOND-SAISIE",
+               "dateActe": "2022-10-25T00:00:00.000+02:00",
+               "@xsi:type": "SaisieComFond_Type",
+               "organeRef": "PO211494",
+               "libelleActe": {
+                "libelleCourt": "Renvoi en commission au fond",
+                "nomCanonique": "Renvoi en commission au fond"
+               },
+               "actesLegislatifs": null
+              },
+              {
+               "uid": "L16-VD209749",
+               "reunion": null,
+               "codeActe": "SN1-COM-FOND-NOMIN",
+               "dateActe": null,
+               "@xsi:type": "NominRapporteurs_Type",
+               "organeRef": "PO211494",
+               "libelleActe": {
+                "libelleCourt": "Nomination de rapporteur",
+                "nomCanonique": "Nomination de rapporteur"
+               },
+               "rapporteurs": {
+                "rapporteur": {
+                 "acteurRef": "PA429875",
+                 "typeRapporteur": "rapporteur"
+                }
+               },
+               "actesLegislatifs": null
+              },
+              {
+               "uid": "L16-VD209750",
+               "codeActe": "SN1-COM-FOND-RAPPORT",
+               "dateActe": "2022-10-27T00:00:00.000+02:00",
+               "@xsi:type": "DepotRapport_Type",
+               "organeRef": "PO211494",
+               "libelleActe": {
+                "libelleCourt": "Dépôt de rapport",
+                "nomCanonique": "Dépôt de rapport"
+               },
+               "texteAdopte": "PRJLSNR5S399BTC0087",
+               "texteAssocie": "RAPPSNR5S399B0086",
+               "actesLegislatifs": null
+              }
+             ]
+            }
+           }
+          }
+         },
+         {
+          "uid": "L16-SN1-DEBATS-46346",
+          "codeActe": "SN1-DEBATS",
+          "dateActe": null,
+          "@xsi:type": "Etape_Type",
+          "organeRef": "PO78718",
+          "libelleActe": {
+           "libelleCourt": "Discussion en séance publique",
+           "nomCanonique": "Discussion en séance publique"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": {
+            "uid": "L16-VD209937DEC",
+            "codeActe": "SN1-DEBATS-DEC",
+            "dateActe": "2022-11-02T00:00:00.000+01:00",
+            "voteRefs": null,
+            "@xsi:type": "Decision_Type",
+            "organeRef": "PO78718",
+            "reunionRef": null,
+            "libelleActe": {
+             "libelleCourt": "Décision",
+             "nomCanonique": "Décision"
+            },
+            "textesAssocies": {
+             "texteAssocie": {
+              "typeTexte": "BTA",
+              "refTexteAssocie": "PRJLSNR5S399BTA0015"
+             }
+            },
+            "actesLegislatifs": null,
+            "statutConclusion": {
+             "libelle": "modifié",
+             "fam_code": "TSORTF05"
+            }
+           }
+          }
+         }
+        ]
+       }
+      },
+      {
+       "uid": "L16-CMP-46346",
+       "codeActe": "CMP",
+       "dateActe": null,
+       "@xsi:type": "Etape_Type",
+       "organeRef": "PO806319",
+       "libelleActe": {
+        "libelleCourt": "Commission Mixte Paritaire",
+        "nomCanonique": "Commission Mixte Paritaire"
+       },
+       "actesLegislatifs": {
+        "acteLegislatif": [
+         {
+          "uid": "L16-VD210359CMPS",
+          "codeActe": "CMP-SAISIE",
+          "dateActe": "2022-11-28T00:00:00.000+01:00",
+          "@xsi:type": "RenvoiCMP_Type",
+          "organeRef": "PO806319",
+          "initiateur": {
+           "acteurs": {
+            "acteur": {
+             "acteurRef": "PA717161",
+             "mandatRef": "PM791583"
+            }
+           }
+          },
+          "libelleActe": {
+           "libelleCourt": "Convocation d'une CMP",
+           "nomCanonique": "Convocation d'une CMP"
+          },
+          "actesLegislatifs": null
+         },
+         {
+          "uid": "L16-VD210359COM",
+          "codeActe": "CMP-COM",
+          "dateActe": null,
+          "@xsi:type": "Etape_Type",
+          "organeRef": "PO806319",
+          "libelleActe": {
+           "libelleCourt": "Commission Mixte Paritaire",
+           "nomCanonique": "Commission Mixte Paritaire"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": [
+            {
+             "uid": "L16-VD210735",
+             "reunion": null,
+             "codeActe": "CMP-COM-NOMIN",
+             "dateActe": "2022-12-15T00:00:00.000+01:00",
+             "@xsi:type": "NominRapporteurs_Type",
+             "organeRef": "PO806319",
+             "libelleActe": {
+              "libelleCourt": "Nomination de rapporteur",
+              "nomCanonique": "Nomination de rapporteur"
+             },
+             "rapporteurs": {
+              "rapporteur": [
+               {
+                "acteurRef": "PA719472",
+                "typeRapporteur": "rapporteur"
+               },
+               {
+                "acteurRef": "PA429875",
+                "typeRapporteur": "rapporteur"
+               }
+              ]
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L16-VD210737",
+             "codeActe": "CMP-COM-RAPPORT-AN",
+             "dateActe": "2022-12-15T00:00:00.000+01:00",
+             "@xsi:type": "DepotRapport_Type",
+             "organeRef": "PO791932",
+             "libelleActe": {
+              "libelleCourt": "Dépôt du rapport d'une CMP",
+              "nomCanonique": "Dépôt du rapport d'une CMP"
+             },
+             "texteAdopte": null,
+             "texteAssocie": "RAPPANR5L16B0621",
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L16-VD210738",
+             "codeActe": "CMP-COM-RAPPORT-SN",
+             "dateActe": "2022-12-15T00:00:00.000+01:00",
+             "@xsi:type": "DepotRapport_Type",
+             "organeRef": "PO78718",
+             "libelleActe": {
+              "libelleCourt": "Dépôt du rapport d'une CMP",
+              "nomCanonique": "Dépôt du rapport d'une CMP"
+             },
+             "texteAdopte": "PRJLSNR5S399BTC0212",
+             "texteAssocie": "RAPPSNR5S399B0211",
+             "actesLegislatifs": null
+            }
+           ]
+          }
+         },
+         {
+          "uid": "L16-VD210359DEC",
+          "codeActe": "CMP-DEC",
+          "dateActe": "2023-09-12T00:00:00.000+02:00",
+          "voteRefs": null,
+          "@xsi:type": "Decision_Type",
+          "organeRef": "PO806319",
+          "reunionRef": null,
+          "libelleActe": {
+           "libelleCourt": "Décision de la CMP",
+           "nomCanonique": "Décision de la CMP"
+          },
+          "actesLegislatifs": null,
+          "statutConclusion": {
+           "libelle": "Désaccord",
+           "fam_code": "TCCMP02"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "uid": "L16-ANNLEC-46346",
+       "codeActe": "ANNLEC",
+       "dateActe": null,
+       "@xsi:type": "Etape_Type",
+       "organeRef": "PO791932",
+       "libelleActe": {
+        "libelleCourt": "Nouvelle lecture",
+        "nomCanonique": "Nouvelle Lecture"
+       },
+       "actesLegislatifs": {
+        "acteLegislatif": [
+         {
+          "uid": "L16-VD210357DIN",
+          "codeActe": "ANNLEC-DEPOT",
+          "dateActe": "2022-11-28T00:00:00.000+01:00",
+          "@xsi:type": "DepotInitiativeNavette_Type",
+          "organeRef": "PO791932",
+          "provenance": "PO806319",
+          "libelleActe": {
+           "libelleCourt": "Dépôt d'une initiative en navette",
+           "nomCanonique": "Dépôt d'une initiative en navette"
+          },
+          "texteAssocie": "PRJLANR5L16B0530",
+          "actesLegislatifs": null,
+          "depotInitialLectureDefinitiveRef": null
+         },
+         {
+          "uid": "L16-VD215458",
+          "codeActe": "ANNLEC-DGVT",
+          "dateActe": "2023-09-27T00:00:00.000+02:00",
+          "@xsi:type": "DeclarationGouvernement_Type",
+          "organeRef": "PO791932",
+          "libelleActe": {
+           "libelleCourt": "Dépôt d'une déclaration du gouvernement",
+           "nomCanonique": "Dépôt d'une déclaration du gouvernement"
+          },
+          "texteAssocie": "DECLANR5L16B1675-N0",
+          "typeDeclaration": {
+           "libelle": "Déclaration engageant la responsabilité du Gouvernement devant l'Assemblée nationale sur le vote d'un texte",
+           "fam_code": "Art.49.3"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": {
+            "uid": "L16-VD215462",
+            "codeActe": "MOTION",
+            "dateActe": "2023-09-28T00:00:00.000+02:00",
+            "@xsi:type": "DepotMotionCensure_Type",
+            "organeRef": "PO791932",
+            "dateRetrait": null,
+            "libelleActe": {
+             "libelleCourt": "Motion de censure",
+             "nomCanonique": "Motion de censure"
+            },
+            "texteAssocie": "MIONANR5L16B1675-N18",
+            "actesLegislatifs": {
+             "acteLegislatif": {
+              "uid": "L16-VD215557",
+              "codeActe": "MOTION-VOTE",
+              "dateActe": "2023-09-30T00:00:00.000+02:00",
+              "decision": {
+               "libelle": "Motion rejetée",
+               "fam_code": "TSORTMOT02"
+              },
+              "voteRefs": null,
+              "@xsi:type": "DecisionMotionCensure_Type",
+              "organeRef": "PO791932",
+              "libelleActe": {
+               "libelleCourt": "Décision sur une motion de censure",
+               "nomCanonique": "Décision sur une motion de censure"
+              },
+              "odSeancejRef": null,
+              "actesLegislatifs": null
+             }
+            }
+           }
+          }
+         },
+         {
+          "uid": "L16-ANNLEC-COM-46346",
+          "codeActe": "ANNLEC-COM",
+          "dateActe": null,
+          "@xsi:type": "Etape_Type",
+          "organeRef": "PO791932",
+          "libelleActe": {
+           "libelleCourt": "Travaux des commissions",
+           "nomCanonique": "Travaux des commissions"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": {
+            "uid": "L16-VD210358CF",
+            "codeActe": "ANNLEC-COM-FOND",
+            "dateActe": null,
+            "@xsi:type": "Etape_Type",
+            "organeRef": "PO59048",
+            "libelleActe": {
+             "libelleCourt": "Travaux de la commission saisie au fond",
+             "nomCanonique": "Travaux de la commission saisie au fond"
+            },
+            "actesLegislatifs": {
+             "acteLegislatif": [
+              {
+               "uid": "L16-VD210358CFS",
+               "codeActe": "ANNLEC-COM-FOND-SAISIE",
+               "dateActe": "2022-11-28T00:00:00.000+01:00",
+               "@xsi:type": "SaisieComFond_Type",
+               "organeRef": "PO59048",
+               "libelleActe": {
+                "libelleCourt": "Renvoi en commission au fond",
+                "nomCanonique": "Renvoi en commission au fond"
+               },
+               "actesLegislatifs": null
+              },
+              {
+               "uid": "L16-VD214997R33140",
+               "odjRef": "RUANR5L16S2023IDC449824PT33140",
+               "codeActe": "ANNLEC-COM-FOND-REUNION",
+               "dateActe": "2023-09-25T16:30:00.000+02:00",
+               "@xsi:type": "DiscussionCommission_Type",
+               "organeRef": "PO59048",
+               "reunionRef": "RUANR5L16S2023IDC449824",
+               "libelleActe": {
+                "libelleCourt": "Réunion de commission",
+                "nomCanonique": "Réunion de commission"
+               },
+               "actesLegislatifs": null
+              },
+              {
+               "uid": "L16-VD214997R33141",
+               "odjRef": "RUANR5L16S2023IDC449829PT33141",
+               "codeActe": "ANNLEC-COM-FOND-REUNION",
+               "dateActe": "2023-09-27T21:15:00.000+02:00",
+               "@xsi:type": "DiscussionCommission_Type",
+               "organeRef": "PO59048",
+               "reunionRef": "RUANR5L16S2023IDC449829",
+               "libelleActe": {
+                "libelleCourt": "Réunion de commission",
+                "nomCanonique": "Réunion de commission"
+               },
+               "actesLegislatifs": null
+              },
+              {
+               "uid": "L16-VD214997R33399",
+               "odjRef": "RUANR5L16S2024IDC450345PT33399",
+               "codeActe": "ANNLEC-COM-FOND-REUNION",
+               "dateActe": "2023-11-13T14:30:00.000+01:00",
+               "@xsi:type": "DiscussionCommission_Type",
+               "organeRef": "PO59048",
+               "reunionRef": "RUANR5L16S2024IDC450345",
+               "libelleActe": {
+                "libelleCourt": "Réunion de commission",
+                "nomCanonique": "Réunion de commission"
+               },
+               "actesLegislatifs": null
+              },
+              {
+               "uid": "L16-VD215413",
+               "codeActe": "ANNLEC-COM-FOND-RAPPORT",
+               "dateActe": "2023-09-26T00:00:00.000+02:00",
+               "@xsi:type": "DepotRapport_Type",
+               "organeRef": "PO59048",
+               "libelleActe": {
+                "libelleCourt": "Dépôt de rapport",
+                "nomCanonique": "Dépôt de rapport"
+               },
+               "texteAdopte": "PRJLANR5L16BTC1675",
+               "texteAssocie": "RAPPANR5L16B1675",
+               "actesLegislatifs": null
+              }
+             ]
+            }
+           }
+          }
+         },
+         {
+          "uid": "L16-ANNLEC-DEBATS-46346",
+          "codeActe": "ANNLEC-DEBATS",
+          "dateActe": null,
+          "@xsi:type": "Etape_Type",
+          "organeRef": "PO791932",
+          "libelleActe": {
+           "libelleCourt": "Discussion en séance publique",
+           "nomCanonique": "Discussion en séance publique"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": [
+            {
+             "uid": "L16-VD215352S46420",
+             "odjRef": "RUANR5L16S2023IDS27602PT46420",
+             "codeActe": "ANNLEC-DEBATS-SEANCE",
+             "dateActe": "2023-09-27T00:00:00.000+02:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO791932",
+             "reunionRef": "RUANR5L16S2023IDS27602",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L16-VD215556S46565",
+             "odjRef": "RUANR5L16S2023IDS27608PT46565",
+             "codeActe": "ANNLEC-DEBATS-SEANCE",
+             "dateActe": "2023-09-29T00:00:00.000+02:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO791932",
+             "reunionRef": "RUANR5L16S2023IDS27608",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L16-VD215558DEC",
+             "codeActe": "ANNLEC-DEBATS-DEC",
+             "dateActe": "2023-09-29T00:00:00.000+02:00",
+             "voteRefs": null,
+             "@xsi:type": "Decision_Type",
+             "organeRef": "PO791932",
+             "reunionRef": "RUANR5L16S2023IDS27602",
+             "libelleActe": {
+              "libelleCourt": "Décision",
+              "nomCanonique": "Décision"
+             },
+             "textesAssocies": {
+              "texteAssocie": [
+               {
+                "typeTexte": "BTA",
+                "refTexteAssocie": "PRJLANR5L16BTA0168"
+               },
+               {
+                "typeTexte": "TAP",
+                "refTexteAssocie": "PRJLANR5L16TAP0168"
+               }
+              ]
+             },
+             "actesLegislatifs": null,
+             "statutConclusion": {
+              "libelle": "considéré comme adopté par l'Assemblée nationale en application de l'article 49, alinéa 3 de la Constitution",
+              "fam_code": "TSORTF06"
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      },
+      {
+       "uid": "L16-SNNLEC-46346",
+       "codeActe": "SNNLEC",
+       "dateActe": null,
+       "@xsi:type": "Etape_Type",
+       "organeRef": "PO78718",
+       "libelleActe": {
+        "libelleCourt": "Nouvelle lecture",
+        "nomCanonique": "Nouvelle Lecture"
+       },
+       "actesLegislatifs": {
+        "acteLegislatif": [
+         {
+          "uid": "L16-VD215586DIN",
+          "codeActe": "SNNLEC-DEPOT",
+          "dateActe": "2023-10-02T00:00:00.000+02:00",
+          "@xsi:type": "DepotInitiativeNavette_Type",
+          "organeRef": "PO78718",
+          "provenance": "PO791932",
+          "libelleActe": {
+           "libelleCourt": "Dépôt d'une initiative en navette",
+           "nomCanonique": "Dépôt d'une initiative en navette"
+          },
+          "texteAssocie": "PRJLSNR5S419B0002",
+          "actesLegislatifs": null,
+          "depotInitialLectureDefinitiveRef": null
+         },
+         {
+          "uid": "L16-SNNLEC-COM-46346",
+          "codeActe": "SNNLEC-COM",
+          "dateActe": null,
+          "@xsi:type": "Etape_Type",
+          "organeRef": "PO78718",
+          "libelleActe": {
+           "libelleCourt": "Travaux des commissions",
+           "nomCanonique": "Travaux des commissions"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": {
+            "uid": "L16-VD215587CF",
+            "codeActe": "SNNLEC-COM-FOND",
+            "dateActe": null,
+            "@xsi:type": "Etape_Type",
+            "organeRef": "PO211494",
+            "libelleActe": {
+             "libelleCourt": "Travaux de la commission saisie au fond",
+             "nomCanonique": "Travaux de la commission saisie au fond"
+            },
+            "actesLegislatifs": {
+             "acteLegislatif": [
+              {
+               "uid": "L16-VD215587CFS",
+               "codeActe": "SNNLEC-COM-FOND-SAISIE",
+               "dateActe": "2023-10-02T00:00:00.000+02:00",
+               "@xsi:type": "SaisieComFond_Type",
+               "organeRef": "PO211494",
+               "libelleActe": {
+                "libelleCourt": "Renvoi en commission au fond",
+                "nomCanonique": "Renvoi en commission au fond"
+               },
+               "actesLegislatifs": null
+              },
+              {
+               "uid": "L16-VD215717",
+               "codeActe": "SNNLEC-COM-FOND-RAPPORT",
+               "dateActe": "2023-10-11T00:00:00.000+02:00",
+               "@xsi:type": "DepotRapport_Type",
+               "organeRef": "PO211494",
+               "libelleActe": {
+                "libelleCourt": "Dépôt de rapport",
+                "nomCanonique": "Dépôt de rapport"
+               },
+               "texteAdopte": "PRJLSNR5S419BTC0024",
+               "texteAssocie": "RAPPSNR5S419B0023",
+               "actesLegislatifs": null
+              }
+             ]
+            }
+           }
+          }
+         },
+         {
+          "uid": "L16-SNNLEC-DEBATS-46346",
+          "codeActe": "SNNLEC-DEBATS",
+          "dateActe": null,
+          "@xsi:type": "Etape_Type",
+          "organeRef": "PO78718",
+          "libelleActe": {
+           "libelleCourt": "Discussion en séance publique",
+           "nomCanonique": "Discussion en séance publique"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": {
+            "uid": "L16-VD215801DEC",
+            "codeActe": "SNNLEC-DEBATS-DEC",
+            "dateActe": "2023-10-16T00:00:00.000+02:00",
+            "voteRefs": null,
+            "@xsi:type": "Decision_Type",
+            "organeRef": "PO78718",
+            "reunionRef": null,
+            "libelleActe": {
+             "libelleCourt": "Décision",
+             "nomCanonique": "Décision"
+            },
+            "textesAssocies": {
+             "texteAssocie": {
+              "typeTexte": "BTA",
+              "refTexteAssocie": "PRJLSNR5S419BTA0006"
+             }
+            },
+            "actesLegislatifs": null,
+            "statutConclusion": {
+             "fam_code": "TSORTFnull"
+            }
+           }
+          }
+         }
+        ]
+       }
+      },
+      {
+       "uid": "L16-ANLDEF-46346",
+       "codeActe": "ANLDEF",
+       "dateActe": null,
+       "@xsi:type": "Etape_Type",
+       "organeRef": "PO791932",
+       "libelleActe": {
+        "libelleCourt": "Lecture définitive",
+        "nomCanonique": "Lecture définitive"
+       },
+       "actesLegislatifs": {
+        "acteLegislatif": [
+         {
+          "uid": "L16-VD215815DIN",
+          "codeActe": "ANLDEF-DEPOT",
+          "dateActe": "2023-10-17T00:00:00.000+02:00",
+          "@xsi:type": "DepotInitiativeNavette_Type",
+          "organeRef": "PO791932",
+          "provenance": "PO78718",
+          "libelleActe": {
+           "libelleCourt": "Dépôt d'une initiative en navette",
+           "nomCanonique": "Dépôt d'une initiative en navette"
+          },
+          "texteAssocie": "PRJLSNR5S419BTA0006",
+          "actesLegislatifs": null,
+          "depotInitialLectureDefinitiveRef": "PRJLANR5L16B1746"
+         },
+         {
+          "uid": "L16-VD216273",
+          "codeActe": "ANLDEF-DGVT",
+          "dateActe": "2023-11-13T00:00:00.000+01:00",
+          "@xsi:type": "DeclarationGouvernement_Type",
+          "organeRef": "PO791932",
+          "libelleActe": {
+           "libelleCourt": "Dépôt d'une déclaration du gouvernement",
+           "nomCanonique": "Dépôt d'une déclaration du gouvernement"
+          },
+          "texteAssocie": "DECLANR5L16B1746-N0",
+          "typeDeclaration": {
+           "libelle": "Déclaration engageant la responsabilité du Gouvernement devant l'Assemblée nationale sur le vote d'un texte",
+           "fam_code": "Art.49.3"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": {
+            "uid": "L16-VD216277",
+            "codeActe": "MOTION",
+            "dateActe": "2023-11-13T00:00:00.000+01:00",
+            "@xsi:type": "DepotMotionCensure_Type",
+            "organeRef": "PO791932",
+            "dateRetrait": null,
+            "libelleActe": {
+             "libelleCourt": "Motion de censure",
+             "nomCanonique": "Motion de censure"
+            },
+            "texteAssocie": "MIONANR5L16B1746-N25",
+            "actesLegislatifs": {
+             "acteLegislatif": {
+              "uid": "L16-VD216392",
+              "codeActe": "MOTION-VOTE",
+              "dateActe": "2023-11-15T00:00:00.000+01:00",
+              "decision": {
+               "libelle": "Motion rejetée",
+               "fam_code": "TSORTMOT02"
+              },
+              "voteRefs": null,
+              "@xsi:type": "DecisionMotionCensure_Type",
+              "organeRef": "PO791932",
+              "libelleActe": {
+               "libelleCourt": "Décision sur une motion de censure",
+               "nomCanonique": "Décision sur une motion de censure"
+              },
+              "odSeancejRef": null,
+              "actesLegislatifs": null
+             }
+            }
+           }
+          }
+         },
+         {
+          "uid": "L16-ANLDEF-COM-46346",
+          "codeActe": "ANLDEF-COM",
+          "dateActe": null,
+          "@xsi:type": "Etape_Type",
+          "organeRef": "PO791932",
+          "libelleActe": {
+           "libelleCourt": "Travaux des commissions",
+           "nomCanonique": "Travaux des commissions"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": {
+            "uid": "L16-VD215816CF",
+            "codeActe": "ANLDEF-COM-FOND",
+            "dateActe": null,
+            "@xsi:type": "Etape_Type",
+            "organeRef": "PO59048",
+            "libelleActe": {
+             "libelleCourt": "Travaux de la commission saisie au fond",
+             "nomCanonique": "Travaux de la commission saisie au fond"
+            },
+            "actesLegislatifs": {
+             "acteLegislatif": [
+              {
+               "uid": "L16-VD215816CFS",
+               "codeActe": "ANLDEF-COM-FOND-SAISIE",
+               "dateActe": "2023-10-17T00:00:00.000+02:00",
+               "@xsi:type": "SaisieComFond_Type",
+               "organeRef": "PO59048",
+               "libelleActe": {
+                "libelleCourt": "Renvoi en commission au fond",
+                "nomCanonique": "Renvoi en commission au fond"
+               },
+               "actesLegislatifs": null
+              },
+              {
+               "uid": "L16-VD216239",
+               "codeActe": "ANLDEF-COM-FOND-RAPPORT",
+               "dateActe": "2023-11-13T00:00:00.000+01:00",
+               "@xsi:type": "DepotRapport_Type",
+               "organeRef": "PO59048",
+               "libelleActe": {
+                "libelleCourt": "Dépôt de rapport",
+                "nomCanonique": "Dépôt de rapport"
+               },
+               "texteAdopte": null,
+               "texteAssocie": "RAPPANR5L16B1850",
+               "actesLegislatifs": null
+              }
+             ]
+            }
+           }
+          }
+         },
+         {
+          "uid": "L16-ANLDEF-DEBATS-46346",
+          "codeActe": "ANLDEF-DEBATS",
+          "dateActe": null,
+          "@xsi:type": "Etape_Type",
+          "organeRef": "PO791932",
+          "libelleActe": {
+           "libelleCourt": "Discussion en séance publique",
+           "nomCanonique": "Discussion en séance publique"
+          },
+          "actesLegislatifs": {
+           "acteLegislatif": [
+            {
+             "uid": "L16-VD216117S46779",
+             "odjRef": "RUANR5L16S2024IDS27671PT46779",
+             "codeActe": "ANLDEF-DEBATS-SEANCE",
+             "dateActe": "2023-11-13T00:00:00.000+01:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO791932",
+             "reunionRef": "RUANR5L16S2024IDS27671",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L16-VD216117S46785",
+             "odjRef": "RUANR5L16S2024IDS27672PT46785",
+             "codeActe": "ANLDEF-DEBATS-SEANCE",
+             "dateActe": "2023-11-13T00:00:00.000+01:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO791932",
+             "reunionRef": "RUANR5L16S2024IDS27672",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L16-VD216284S46888",
+             "odjRef": "RUANR5L16S2024IDS27677PT46888",
+             "codeActe": "ANLDEF-DEBATS-SEANCE",
+             "dateActe": "2023-11-15T00:00:00.000+01:00",
+             "@xsi:type": "DiscussionSeancePublique_Type",
+             "organeRef": "PO791932",
+             "reunionRef": "RUANR5L16S2024IDS27677",
+             "libelleActe": {
+              "libelleCourt": "Discussion en séance publique",
+              "nomCanonique": "Discussion en séance publique"
+             },
+             "actesLegislatifs": null
+            },
+            {
+             "uid": "L16-VD216391DEC",
+             "codeActe": "ANLDEF-DEBATS-DEC",
+             "dateActe": "2023-11-15T00:00:00.000+01:00",
+             "voteRefs": null,
+             "@xsi:type": "Decision_Type",
+             "organeRef": "PO791932",
+             "reunionRef": "RUANR5L16S2024IDS27672",
+             "libelleActe": {
+              "libelleCourt": "Décision",
+              "nomCanonique": "Décision"
+             },
+             "textesAssocies": {
+              "texteAssocie": [
+               {
+                "typeTexte": "BTA",
+                "refTexteAssocie": "PRJLANR5L16BTA0186"
+               },
+               {
+                "typeTexte": "TAP",
+                "refTexteAssocie": "PRJLANR5L16TAP0186"
+               }
+              ]
+             },
+             "actesLegislatifs": null,
+             "statutConclusion": {
+              "libelle": "considéré comme adopté par l'Assemblée nationale en application de l'article 49, alinéa 3 de la Constitution",
+              "fam_code": "TSORTF06"
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      },
+      {
+       "uid": "L16-CC-46346",
+       "codeActe": "CC",
+       "dateActe": null,
+       "@xsi:type": "Etape_Type",
+       "organeRef": "PO76034",
+       "libelleActe": {
+        "libelleCourt": "Conseil constitutionnel",
+        "nomCanonique": "Conseil constitutionnel"
+       },
+       "actesLegislatifs": {
+        "acteLegislatif": [
+         {
+          "uid": "L16-VD216406CCS3328",
+          "motif": "En application de l'article 61§2 de la Constitution",
+          "codeActe": "CC-SAISIE-AN",
+          "dateActe": "2023-11-16T00:00:00.000+01:00",
+          "@xsi:type": "SaisineConseilConstit_Type",
+          "organeRef": "PO791932",
+          "casSaisine": {
+           "libelle": "Soixante députés au moins",
+           "fam_code": "TSCCONT05"
+          },
+          "initiateurs": null,
+          "libelleActe": {
+           "libelleCourt": "Saisine du conseil constitutionnel",
+           "nomCanonique": "Saisine du conseil constitutionnel"
+          },
+          "actesLegislatifs": null
+         },
+         {
+          "uid": "L16-VD216406CCC",
+          "codeActe": "CC-CONCLUSION",
+          "dateActe": "2023-12-14T00:00:00.000+01:00",
+          "@xsi:type": "ConclusionEtapeCC_Type",
+          "organeRef": "PO76034",
+          "libelleActe": {
+           "libelleCourt": "Conclusion du conseil constitutionnel",
+           "nomCanonique": "Conclusion du conseil constitutionnel"
+          },
+          "numDecision": "857",
+          "anneeDecision": "2023",
+          "urlConclusion": "http://www.conseil-constitutionnel.fr/decision/2023/2023857DC.htm",
+          "actesLegislatifs": null,
+          "statutConclusion": {
+           "libelle": "Conforme",
+           "fam_code": "TCD01"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "uid": "L16-PROM-46346",
+       "codeActe": "PROM",
+       "dateActe": null,
+       "@xsi:type": "Etape_Type",
+       "organeRef": "PO717136",
+       "libelleActe": {
+        "libelleCourt": "Promulgation de la loi",
+        "nomCanonique": "Promulgation de la loi"
+       },
+       "actesLegislatifs": {
+        "acteLegislatif": {
+         "uid": "L16-VD217091PL",
+         "infoJO": {
+          "numJO": "293",
+          "dateJO": "2023-12-19+01:00",
+          "pageJO": null,
+          "typeJO": "JO_LOI_DECRET",
+          "referenceNOR": "ECOX2225712L",
+          "urlLegifrance": "http://www.legifrance.gouv.fr/WAspad/UnTexteDeJorf?numjo=ECOX2225712L"
+         },
+         "codeLoi": "2023-1195",
+         "codeActe": "PROM-PUB",
+         "dateActe": "2023-12-18T00:00:00.000+01:00",
+         "titreLoi": "de programmation des finances publiques pour les années 2023 à 2027",
+         "@xsi:type": "Promulgation_Type",
+         "organeRef": "PO717136",
+         "libelleActe": {
+          "libelleCourt": "Promulgation d'une loi",
+          "nomCanonique": "Promulgation d'une loi"
+         },
+         "texteLoiRef": "PRJLANR5L16BTA0186",
+         "actesLegislatifs": null,
+         "urlEcheancierLoi": null
+        }
+       }
+      }
+     ]
+    },
+    "procedureParlementaire": {
+     "code": "1",
+     "libelle": "Projet de loi ordinaire"
+    }
+   }
+  }
+ },
+ {
+  "source": "AN_DOSSIERS",
+  "identifiant_source": "L17/DLR5L17N50557",
+  "contenu": {
+   "dossierParlementaire": {
+    "uid": "DLR5L17N50557",
+    "@xmlns": "http://schemas.assemblee-nationale.fr/referentiel",
+    "@xsi:type": "DossierIniativeExecutif_Type",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "initiateur": null,
+    "legislature": "17",
+    "titreDossier": {
+     "titre": "Motion de censure déposée en application de l'article 49, alinéa 2, de la Constitution par M. Boris Vallaud, Mmes Mathilde Panot et Cyrielle Chatelain, M. André Chassaigne et 188 de leurs collègues",
+     "senatChemin": null,
+     "titreChemin": "motion_censure_soc_1024_1"
+    },
+    "fusionDossier": null,
+    "actesLegislatifs": {
+     "acteLegislatif": {
+      "uid": "L17-AN21-50557",
+      "codeActe": "AN21",
+      "dateActe": null,
+      "@xsi:type": "Etape_Type",
+      "organeRef": "PO838901",
+      "libelleActe": {
+       "libelleCourt": "Débat",
+       "nomCanonique": "Débat"
+      },
+      "actesLegislatifs": {
+       "acteLegislatif": [
+        {
+         "uid": "L17-VD221154",
+         "codeActe": "AN21-MOTION",
+         "dateActe": "2024-10-04T00:00:00.000+02:00",
+         "@xsi:type": "DepotMotionCensure_Type",
+         "organeRef": "PO838901",
+         "dateRetrait": null,
+         "libelleActe": {
+          "libelleCourt": "Motion de censure",
+          "nomCanonique": "Motion de censure"
+         },
+         "texteAssocie": "MIONANR5L17-N1",
+         "actesLegislatifs": {
+          "acteLegislatif": {
+           "uid": "L17-VD221204",
+           "codeActe": "AN21-MOTION-VOTE",
+           "dateActe": "2024-10-08T00:00:00.000+02:00",
+           "decision": {
+            "libelle": "Motion rejetée",
+            "fam_code": "TSORTMOT02"
+           },
+           "voteRefs": {
+            "voteRef": "VTANR5L17V1"
+           },
+           "@xsi:type": "DecisionMotionCensure_Type",
+           "organeRef": "PO838901",
+           "libelleActe": {
+            "libelleCourt": "Décision sur une motion de censure",
+            "nomCanonique": "Décision sur une motion de censure"
+           },
+           "odSeancejRef": null,
+           "actesLegislatifs": null
+          }
+         }
+        },
+        {
+         "uid": "L17-AN21-DEBATS-50557",
+         "codeActe": "AN21-DEBATS",
+         "dateActe": null,
+         "@xsi:type": "Etape_Type",
+         "organeRef": "PO838901",
+         "libelleActe": {
+          "libelleCourt": "Discussion en séance publique",
+          "nomCanonique": "Discussion en séance publique"
+         },
+         "actesLegislatifs": {
+          "acteLegislatif": {
+           "uid": "L17-VD221182S48139",
+           "odjRef": "RUANR5L17S2025IDS28596PT48139",
+           "codeActe": "AN21-DEBATS-SEANCE",
+           "dateActe": "2024-10-08T00:00:00.000+02:00",
+           "@xsi:type": "DiscussionSeancePublique_Type",
+           "organeRef": "PO838901",
+           "reunionRef": "RUANR5L17S2025IDS28596",
+           "libelleActe": {
+            "libelleCourt": "Discussion en séance publique",
+            "nomCanonique": "Discussion en séance publique"
+           },
+           "actesLegislatifs": null
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "procedureParlementaire": {
+     "code": "13",
+     "libelle": "Engagement de la responsabilité gouvernementale"
+    }
+   }
+  }
+ },
+ {
+  "source": "AN_SCRUTINS",
+  "identifiant_source": "L17/VTANR5L17V519",
+  "contenu": {
+   "scrutin": {
+    "uid": "VTANR5L17V519",
+    "sort": {
+     "code": "adopté",
+     "libelle": "l'Assemblée nationale a adopté"
+    },
+    "objet": {
+     "libelle": "la motion de censure déposée en application de l'article 49, alinéa 3, de la Constitution par Mme Mathilde Panot, M. Boris Vallaud, Mme Cyrielle Chatelain, M. André Chassaigne et 181 membres de l'Assemblée.",
+     "dossierLegislatif": null,
+     "referenceLegislative": null
+    },
+    "titre": "la motion de censure déposée en application de l'article 49, alinéa 3, de la Constitution par Mme Mathilde Panot, M. Boris Vallaud, Mme Cyrielle Chatelain, M. André Chassaigne et 181 membres de l'Assemblée.",
+    "@xmlns": "http://schemas.assemblee-nationale.fr/referentiel",
+    "numero": "519",
+    "lieuVote": "Salons",
+    "typeVote": {
+     "codeTypeVote": "MOC",
+     "typeMajorite": "Majorité requise pour une motion de censure",
+     "libelleTypeVote": "motion de censure"
+    },
+    "demandeur": {
+     "texte": "Conférence des Présidents",
+     "referenceLegislative": null
+    },
+    "organeRef": "PO838901",
+    "seanceRef": "RUANR5L17S2025IDS28742",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "sessionRef": "SCR5A2025O1",
+    "dateScrutin": "2024-12-04",
+    "legislature": "17",
+    "miseAuPoint": {
+     "pours": null,
+     "contres": null,
+     "nonVotants": [
+      null,
+      null
+     ],
+     "abstentions": [
+      null,
+      null
+     ],
+     "dysfonctionnement": {
+      "pour": null,
+      "contre": null,
+      "nonVotants": null,
+      "abstentions": null,
+      "nonVotantsVolontaires": null
+     },
+     "nonVotantsVolontaires": [
+      null,
+      null
+     ]
+    },
+    "syntheseVote": {
+     "annonce": "l'Assemblée nationale a adopté",
+     "decompte": {
+      "pour": "331",
+      "contre": "0",
+      "nonVotants": "1",
+      "abstentions": "0",
+      "nonVotantsVolontaires": "0"
+     },
+     "nombreVotants": "331",
+     "suffragesExprimes": "331",
+     "nbrSuffragesRequis": "288"
+    },
+    "ventilationVotes": {
+     "organe": {
+      "groupes": {
+       "groupe": [
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "123",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO845401",
+         "nombreMembresGroupe": "124"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "0",
+           "contre": "0",
+           "nonVotants": "1",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO845407",
+         "nombreMembresGroupe": "93"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "71",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO845413",
+         "nombreMembresGroupe": "71"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "65",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO845419",
+         "nombreMembresGroupe": "66"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "0",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO845425",
+         "nombreMembresGroupe": "47"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "38",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO845439",
+         "nombreMembresGroupe": "38"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "0",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO845454",
+         "nombreMembresGroupe": "36"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "0",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO845470",
+         "nombreMembresGroupe": "34"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "1",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO845485",
+         "nombreMembresGroupe": "23"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "16",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO845514",
+         "nombreMembresGroupe": "17"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "16",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO847173",
+         "nombreMembresGroupe": "16"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "1",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO840056",
+         "nombreMembresGroupe": "9"
+        }
+       ]
+      },
+      "organeRef": "PO838901"
+     }
+    },
+    "quantiemeJourSeance": "1",
+    "modePublicationDesVotes": "DecompteNominatif"
+   }
+  }
+ },
+ {
+  "source": "AN_SCRUTINS",
+  "identifiant_source": "L16/VTANR5L16V2610",
+  "contenu": {
+   "scrutin": {
+    "uid": "VTANR5L16V2610",
+    "sort": {
+     "code": "rejeté",
+     "libelle": "L'Assemblée nationale n'a pas adopté"
+    },
+    "objet": {
+     "libelle": "la motion de censure déposée en application de l'article 49, alinéa 3, de la Constitution par M. Boris Vallaud, Mme Mathilde Panot, Mme Cyrielle Chatelain, M. André Chassaigne et 142 membres de l'Assemblée.",
+     "referenceLegislative": null
+    },
+    "titre": "la motion de censure déposée en application de l'article 49, alinéa 3, de la Constitution par M. Boris Vallaud, Mme Mathilde Panot, Mme Cyrielle Chatelain, M. André Chassaigne et 142 membres de l'Assemblée.",
+    "@xmlns": "http://schemas.assemblee-nationale.fr/referentiel",
+    "numero": "2610",
+    "typeVote": {
+     "codeTypeVote": "MOC",
+     "typeMajorite": "majorité des membres composant l'Assemblée nationale",
+     "libelleTypeVote": "scrutin public solennel"
+    },
+    "demandeur": {
+     "texte": null,
+     "referenceLegislative": null
+    },
+    "organeRef": "PO791932",
+    "seanceRef": "RUANR5L16S2023IDS27608",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "sessionRef": "SCR5A2023E2",
+    "dateScrutin": "2023-09-29",
+    "legislature": "16",
+    "miseAuPoint": null,
+    "syntheseVote": {
+     "annonce": "L'Assemblée nationale n'a pas adopté",
+     "decompte": {
+      "pour": "193",
+      "contre": "0",
+      "nonVotants": "1",
+      "abstentions": "0",
+      "nonVotantsVolontaires": "0"
+     },
+     "nombreVotants": "193",
+     "suffragesExprimes": "193",
+     "nbrSuffragesRequis": "289"
+    },
+    "ventilationVotes": {
+     "organe": {
+      "groupes": {
+       "groupe": [
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "0",
+           "contre": "0",
+           "nonVotants": "1",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO800538",
+         "nombreMembresGroupe": "170"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "67",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO800520",
+         "nombreMembresGroupe": "88"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "75",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO800490",
+         "nombreMembresGroupe": "75"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "0",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO800508",
+         "nombreMembresGroupe": "62"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "0",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO800484",
+         "nombreMembresGroupe": "51"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "21",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO800496",
+         "nombreMembresGroupe": "31"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "0",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO800514",
+         "nombreMembresGroupe": "30"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "10",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO800526",
+         "nombreMembresGroupe": "23"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "19",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO800502",
+         "nombreMembresGroupe": "22"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "0",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO800532",
+         "nombreMembresGroupe": "21"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "1",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO793087",
+         "nombreMembresGroupe": "4"
+        }
+       ]
+      },
+      "organeRef": "PO791932"
+     }
+    },
+    "quantiemeJourSeance": "3",
+    "modePublicationDesVotes": "DecompteNominatif"
+   }
+  }
+ },
+ {
+  "source": "AN_SCRUTINS",
+  "identifiant_source": "L17/VTANR5L17V1",
+  "contenu": {
+   "scrutin": {
+    "uid": "VTANR5L17V1",
+    "sort": {
+     "code": "rejeté",
+     "libelle": "L'Assemblée nationale n'a pas adopté"
+    },
+    "objet": {
+     "libelle": "la motion de censure déposée en application de l'article 49, alinéa 2, de la Constitution par M. Boris Vallaud, Mme Mathilde Panot, Mme Cyrielle Chatelain, M. André Chassaigne et 188 de leurs collègues.",
+     "dossierLegislatif": null,
+     "referenceLegislative": null
+    },
+    "titre": "la motion de censure déposée en application de l'article 49, alinéa 2, de la Constitution par M. Boris Vallaud, Mme Mathilde Panot, Mme Cyrielle Chatelain, M. André Chassaigne et 188 de leurs collègues.",
+    "@xmlns": "http://schemas.assemblee-nationale.fr/referentiel",
+    "numero": "1",
+    "lieuVote": "Salons",
+    "typeVote": {
+     "codeTypeVote": "MOC",
+     "typeMajorite": "Majorité requise pour une motion de censure",
+     "libelleTypeVote": "motion de censure"
+    },
+    "demandeur": {
+     "texte": null,
+     "referenceLegislative": null
+    },
+    "organeRef": "PO838901",
+    "seanceRef": "RUANR5L17S2025IDS28596",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "sessionRef": "SCR5A2025O1",
+    "dateScrutin": "2024-10-08",
+    "legislature": "17",
+    "miseAuPoint": {
+     "pours": null,
+     "contres": null,
+     "nonVotants": [
+      null,
+      null
+     ],
+     "abstentions": [
+      null,
+      null
+     ],
+     "dysfonctionnement": {
+      "pour": null,
+      "contre": null,
+      "nonVotants": null,
+      "abstentions": null,
+      "nonVotantsVolontaires": null
+     },
+     "nonVotantsVolontaires": [
+      null,
+      null
+     ]
+    },
+    "syntheseVote": {
+     "annonce": "L'Assemblée nationale n'a pas adopté",
+     "decompte": {
+      "pour": "197",
+      "contre": "0",
+      "nonVotants": "10",
+      "abstentions": "0",
+      "nonVotantsVolontaires": "0"
+     },
+     "nombreVotants": "197",
+     "suffragesExprimes": "197",
+     "nbrSuffragesRequis": "289"
+    },
+    "ventilationVotes": {
+     "organe": {
+      "groupes": {
+       "groupe": [
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "0",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO845401",
+         "nombreMembresGroupe": "125"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "0",
+           "contre": "0",
+           "nonVotants": "10",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO845407",
+         "nombreMembresGroupe": "95"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "72",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO845413",
+         "nombreMembresGroupe": "72"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "66",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO845419",
+         "nombreMembresGroupe": "66"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "0",
+           "contre": "0",
+           "nonVotants": "4",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO845425",
+         "nombreMembresGroupe": "47"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "38",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO845439",
+         "nombreMembresGroupe": "38"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "0",
+           "contre": "0",
+           "nonVotants": "3",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO845454",
+         "nombreMembresGroupe": "36"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "0",
+           "contre": "0",
+           "nonVotants": "3",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO845470",
+         "nombreMembresGroupe": "33"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "4",
+           "contre": "0",
+           "nonVotants": "1",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO845485",
+         "nombreMembresGroupe": "22"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "16",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO845514",
+         "nombreMembresGroupe": "17"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "0",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO847173",
+         "nombreMembresGroupe": "16"
+        },
+        {
+         "vote": {
+          "decompteVoix": {
+           "pour": "1",
+           "contre": "0",
+           "nonVotants": "0",
+           "abstentions": "0",
+           "nonVotantsVolontaires": "0"
+          },
+          "positionMajoritaire": "pour"
+         },
+         "organeRef": "PO840056",
+         "nombreMembresGroupe": "9"
+        }
+       ]
+      },
+      "organeRef": "PO838901"
+     }
+    },
+    "quantiemeJourSeance": "1",
+    "modePublicationDesVotes": "DecompteNominatif"
+   }
+  }
+ }
+]

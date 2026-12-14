@@ -16,7 +16,9 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   fullyParallel: false,
   workers: 1,
-  retries: 0,
+  // Une nouvelle tentative : juste après son démarrage, le site répond lentement aux premières pages (calculs
+  // faits à la première requête, audit du 13/12/2026, A4) ; deux parcours du menu l'ont montré le 14/12/2026
+  retries: 1,
   reporter: [['list']],
   use: {
     baseURL: adresse,

@@ -1,9 +1,13 @@
 # Tests de parcours (phase E6)
 
-Ils rejouent des parcours de visiteur dans un vrai navigateur (Chromium, Playwright 1.64.1) et vérifient le résultat
+Ils rejouent des parcours de visiteur dans un vrai navigateur (Chromium, Playwright 1.66.0) et vérifient le résultat
 à chaque étape. Ils complètent les tests unitaires (`npm test`), qui ne voient pas les bugs de navigation.
 
 ## Lancer
+
+**En une commande** (14/12/2026, lancé chaque nuit par la revue de nuit, sur le poste) : `bash frontend/e2e/lancer-parcours.sh`. Il compile le site, démarre l'API locale si elle ne répond pas, démarre le site sur le port 3001, joue `parcours.spec.ts` et `jalon4.spec.ts`, puis arrête ce qu'il a démarré.
+
+À la main :
 
 1. API locale (`backend`, port 8000) avec des données calculées.
 2. Site compilé :
@@ -45,4 +49,4 @@ Bugs trouvés par ces tests le 15/11/2026 :
 ## Reste à faire
 
 - Captures de référence (clair et sombre, 375 et 1 280 px).
-- Exécution en CI. Elle demande un jeu de données de test et un fichier de workflow, que seul le porteur peut ajouter (le jeton de l'agent n'a pas le droit `workflow`).
+- Exécution en CI : reportée par le porteur le 14/12/2026 (elle ralentirait chaque fusion). Elle demanderait un jeu de données (export des faits, des listes et du dernier lot, environ 20 Mo compressés, en release privée) et un travail dans `ci.yml`, que seul le porteur peut ajouter (le jeton de l'agent n'a pas le droit `workflow`).
