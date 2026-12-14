@@ -599,7 +599,9 @@ def production(code: str) -> dict:
     fichiers = [c for c in calcul.dernieres_collectes() if c.source in sources]
     dernier = ResultatIndicateur.dernier(code)
     resultats = (
-        ResultatIndicateur.objects.filter(lot=dernier.lot, definition=dernier.definition) if dernier else None
+        ResultatIndicateur.objects.filter(lot_id=dernier.lot_id, definition=dernier.definition)
+        if dernier
+        else None
     )
     return {
         "code": code,
@@ -629,7 +631,7 @@ def production(code: str) -> dict:
         "corrections": Correction.objects.filter(entite__in=ENTITES[cle]).count(),
         "resultats": {
             "nombre": resultats.count() if resultats is not None else 0,
-            "lot": str(dernier.lot) if dernier else None,
+            "lot": str(dernier.lot_id) if dernier else None,
             "date_calcul": dernier.date_calcul if dernier else None,
             "definition_version": dernier.definition.version if dernier else None,
         },

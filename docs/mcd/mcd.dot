@@ -65,7 +65,8 @@ digraph MCD {
   subgraph cluster_indicateurs {
     label="INDICATEURS : définitions et résultats figés"; style="rounded,filled"; fillcolor="#eef7f1"; color="#1b6e3c"; fontsize=12;
     DefinitionIndicateur [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#1b6e3c"><FONT COLOR="white"><B>DefinitionIndicateur</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">code</TD></TR><TR><TD ALIGN="LEFT">version</TD></TR><TR><TD ALIGN="LEFT">date</TD></TR><TR><TD ALIGN="LEFT">intitule</TD></TR><TR><TD ALIGN="LEFT">texte_methode</TD></TR><TR><TD ALIGN="LEFT">reference_journal</TD></TR><TR><TD ALIGN="LEFT">U (code, version)</TD></TR></TABLE>>];
-    ResultatIndicateur [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#1b6e3c"><FONT COLOR="white"><B>ResultatIndicateur</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">FK definition → DefinitionIndicateur</TD></TR><TR><TD ALIGN="LEFT">periode_type</TD></TR><TR><TD ALIGN="LEFT">periode</TD></TR><TR><TD ALIGN="LEFT">ventilation</TD></TR><TR><TD ALIGN="LEFT">valeur</TD></TR><TR><TD ALIGN="LEFT">numerateur ?</TD></TR><TR><TD ALIGN="LEFT">denominateur ?</TD></TR><TR><TD ALIGN="LEFT">borne_basse ?</TD></TR><TR><TD ALIGN="LEFT">borne_haute ?</TD></TR><TR><TD ALIGN="LEFT">serie</TD></TR><TR><TD ALIGN="LEFT">incomplet</TD></TR><TR><TD ALIGN="LEFT">date_calcul</TD></TR><TR><TD ALIGN="LEFT">lot</TD></TR></TABLE>>];
+    LotCalcul [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#1b6e3c"><FONT COLOR="white"><B>LotCalcul</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">date_calcul</TD></TR></TABLE>>];
+    ResultatIndicateur [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#1b6e3c"><FONT COLOR="white"><B>ResultatIndicateur</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">FK definition → DefinitionIndicateur</TD></TR><TR><TD ALIGN="LEFT">periode_type</TD></TR><TR><TD ALIGN="LEFT">periode</TD></TR><TR><TD ALIGN="LEFT">ventilation</TD></TR><TR><TD ALIGN="LEFT">valeur</TD></TR><TR><TD ALIGN="LEFT">numerateur ?</TD></TR><TR><TD ALIGN="LEFT">denominateur ?</TD></TR><TR><TD ALIGN="LEFT">borne_basse ?</TD></TR><TR><TD ALIGN="LEFT">borne_haute ?</TD></TR><TR><TD ALIGN="LEFT">serie</TD></TR><TR><TD ALIGN="LEFT">incomplet</TD></TR><TR><TD ALIGN="LEFT">date_calcul</TD></TR><TR><TD ALIGN="LEFT">FK lot → LotCalcul</TD></TR></TABLE>>];
   }
   subgraph cluster_listes {
     label="LISTES DE MOTS : débats en séance"; style="rounded,filled"; fillcolor="#fdf6e8"; color="#8a5a00"; fontsize=12;
@@ -122,6 +123,7 @@ digraph MCD {
   Loi -> LoiCiteeQPC [label="loi", arrowhead=crow];
   Loi -> LoiTheme [label="loi", arrowhead=crow];
   Loi -> SaisineDC [label="loi", arrowhead=crow];
+  LotCalcul -> ResultatIndicateur [label="lot", arrowhead=crow];
   MembreConseil -> PresenceDecision [label="membre", arrowhead=crow];
   NominationConseil -> VoteCommissionNomination [label="nomination", arrowhead=crow, style=dashed];
   Occurrence -> Classement [label="occurrence", arrowhead=tee];

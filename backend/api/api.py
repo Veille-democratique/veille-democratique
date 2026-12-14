@@ -495,16 +495,16 @@ def indicateur(request, code: str, periode_type: str | None = None, periode: str
     dernier = ResultatIndicateur.dernier(_code(code)) if _code(code) in PUBLIES else None
     if dernier is None:
         raise Http404("Indicateur inconnu ou non calculé")
-    valeurs = ResultatIndicateur.objects.filter(lot=dernier.lot, definition=dernier.definition)
+    valeurs = ResultatIndicateur.objects.filter(lot_id=dernier.lot_id, definition=dernier.definition)
     if periode_type:
         valeurs = valeurs.filter(periode_type=periode_type)
     if periode:
         valeurs = valeurs.filter(periode=periode)
     return {
         "definition": dernier.definition,
-        "lot": str(dernier.lot),
+        "lot": str(dernier.lot_id),
         "date_calcul": dernier.date_calcul,
-        "collectes": list(dernier.collectes.all()),
+        "collectes": list(dernier.lot.collectes.all()),
         "valeurs": list(valeurs.order_by("periode_type", "periode", "ventilation")),
     }
 
@@ -706,7 +706,7 @@ def _lois_censurees():
     from indicateurs.calcul import _Legislatures
 
     dernier = ResultatIndicateur.dernier("C1")
-    cle_cache = str(dernier.lot) if dernier else ""
+    cle_cache = str(dernier.lot_id) if dernier else ""
     if cle_cache not in _LOIS_CENSUREES:
         censures, lois, _ = c1.charger()
         legs = _Legislatures()
@@ -796,7 +796,7 @@ def _detail_lois(code, charger, avec_lois=True, nom=""):
     """Liste des lois d'un indicateur avec titre et adresse, gardée jusqu'au calcul suivant (`nom` : seconde
     liste du même indicateur, comme les habilitations de OR)."""
     dernier = ResultatIndicateur.dernier(code)
-    cle = (nom or code, str(dernier.lot) if dernier else "")
+    cle = (nom or code, str(dernier.lot_id) if dernier else "")
     if cle not in _DETAILS:
         detail = charger()
         objets = Loi.objects.in_bulk([x["cle"] for x in detail]) if avec_lois else {}
@@ -2266,11 +2266,11 @@ def export_resultats(request, code: str):
     ecrivain = csv.writer(reponse, delimiter=";")
     ecrivain.writerow(COLONNES_RESULTATS)
     d = dernier.definition
-    for r in ResultatIndicateur.objects.filter(lot=dernier.lot, definition=d).order_by(
+    for r in ResultatIndicateur.objects.filter(lot_id=dernier.lot_id, definition=d).order_by(
         "periode_type", "periode", "serie", "ventilation"
     ):
         ecrivain.writerow([
-            d.code, d.version, r.lot, r.date_calcul.isoformat(), r.periode_type, r.periode, r.serie,
+            d.code, d.version, r.lot_id, r.date_calcul.isoformat(), r.periode_type, r.periode, r.serie,
             r.ventilation, r.valeur, r.numerateur, r.denominateur, r.borne_basse, r.borne_haute, r.incomplet,
         ])  # fmt: skip
     return reponse

@@ -3,7 +3,7 @@
 from django.core.management.base import BaseCommand
 
 from indicateurs.calcul import calculer
-from indicateurs.models import ResultatIndicateur
+from indicateurs.models import LotCalcul, ResultatIndicateur
 
 
 class Command(BaseCommand):
@@ -17,3 +17,6 @@ class Command(BaseCommand):
         self.stdout.write(f"Lot {lot} : {ResultatIndicateur.objects.filter(lot=lot).count()} résultats")
         for r in resultats.order_by("definition__code", "periode", "ventilation"):
             self.stdout.write(f"{r.definition} {r.periode:>3}e {r.ventilation:28} {r.valeur}")
+        # Après un calcul réussi seulement : 30 jours de lots avant le dernier (décision du 14/12/2026)
+        if purges := LotCalcul.purger(30):
+            self.stdout.write(f"{purges} lot(s) de plus de 30 jours avant le dernier supprimé(s)")

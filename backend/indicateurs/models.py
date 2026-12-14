@@ -1,8 +1,10 @@
 """Couche INDICATEURS : définitions versionnées et résultats figés (docs/modele_donnees.md, § 3.4)."""
 
+import datetime as dt
 import uuid
 
 from django.db import models
+from django.utils import timezone
 
 from collecte.models import Collecte
 
@@ -23,6 +25,34 @@ class DefinitionIndicateur(models.Model):
 
     def __str__(self):
         return f"{self.code} v{self.version}"
+
+
+class LotCalcul(models.Model):
+    """Une exécution du calcul : ses résultats sont figés ensemble, avec les collectes utilisées (audit du
+    13/12/2026, A2 : elles étaient reliées à chacun des 7 700 résultats du lot, 164 000 liens par nuit).
+    Seuls les lots des 30 jours qui précèdent le dernier sont gardés (décision du porteur du 14/12/2026,
+    `LotCalcul.purger`)."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    date_calcul = models.DateTimeField(default=timezone.now, db_index=True)
+    collectes = models.ManyToManyField(Collecte, related_name="+", help_text="Collectes utilisées")
+
+    def __str__(self):
+        return str(self.id)
+
+    @classmethod
+    def purger(cls, jours: int = 30) -> int:
+        """Supprime les lots (et leurs résultats) de plus de `jours` jours avant le DERNIER lot, et non avant
+        aujourd'hui : si le calcul échoue pendant plus d'un mois, rien n'est supprimé (décision du porteur du
+        14/12/2026). Renvoie le nombre de lots supprimés."""
+        dernier = cls.objects.order_by("-date_calcul").values_list("date_calcul", flat=True).first()
+        if dernier is None:
+            return 0
+        anciens = cls.objects.filter(date_calcul__lt=dernier - dt.timedelta(days=jours))
+        nombre = anciens.count()
+        ResultatIndicateur.objects.filter(lot__in=anciens).delete()
+        anciens.delete()
+        return nombre
 
 
 class ResultatIndicateur(models.Model):
@@ -65,12 +95,15 @@ class ResultatIndicateur(models.Model):
     serie = models.CharField(max_length=30, choices=Serie.choices, blank=True, default="")
     incomplet = models.BooleanField(default=False, help_text="Partie QPC tronquée (lois de moins de 5 ans)")
     date_calcul = models.DateTimeField(auto_now_add=True)
-    lot = models.UUIDField(
-        db_index=True,
-        default=uuid.uuid4,
-        help_text="Identifie une exécution du calcul (résultats figés ensemble)",
+    # Colonne « lot » gardée (identifiant du lot, publié par l'API et les exports) ; clé étrangère depuis le
+    # 14/12/2026 (audit, A2)
+    lot = models.ForeignKey(
+        LotCalcul,
+        on_delete=models.CASCADE,
+        related_name="resultats",
+        db_column="lot",
+        help_text="Exécution du calcul (résultats figés ensemble, collectes utilisées)",
     )
-    collectes = models.ManyToManyField(Collecte, related_name="+", help_text="Collectes utilisées")
 
     @classmethod
     def dernier(cls, code):

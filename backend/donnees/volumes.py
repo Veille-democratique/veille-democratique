@@ -29,7 +29,7 @@ def fichier_par_defaut() -> Path:
 
 def comptes() -> dict[str, int]:
     """Nombre de lignes par table des faits, et deux comptes dérivés."""
-    from indicateurs.models import ResultatIndicateur
+    from indicateurs.models import LotCalcul, ResultatIndicateur
     from listes.models import Occurrence
 
     res = {
@@ -39,9 +39,9 @@ def comptes() -> dict[str, int]:
         if m.__name__ not in HORS_FAITS
     }
     res["listes.Occurrence avec groupe"] = Occurrence.objects.exclude(groupe=None).count()
-    dernier = ResultatIndicateur.objects.order_by("-date_calcul").values_list("lot", flat=True).first()
+    dernier = LotCalcul.objects.order_by("-date_calcul").values_list("id", flat=True).first()
     res["indicateurs.ResultatIndicateur du dernier lot"] = (
-        ResultatIndicateur.objects.filter(lot=dernier).count() if dernier else 0
+        ResultatIndicateur.objects.filter(lot_id=dernier).count() if dernier else 0
     )
     return res
 

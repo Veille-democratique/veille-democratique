@@ -140,44 +140,44 @@
 <!-- EnregistrementBrut&#45;&gt;ClassementTable -->
 <g id="edge21" class="edge">
 <title>EnregistrementBrut&#45;&gt;ClassementTable</title>
-<path fill="none" stroke="#666666" d="M1334.43,-5471.47C1337.43,-5466.08 1340.14,-5460.58 1342.5,-5455 1387.53,-5348.64 1356.33,-5050.31 1374.5,-4936.25 1410.75,-4708.69 1487.31,-4448.67 1530.55,-4311.5"/>
-<polygon fill="#666666" stroke="#666666" points="1530.49,-4311.69 1537.8,-4303.51 1532.1,-4306.6 1533.4,-4302.47 1533.4,-4302.47 1533.4,-4302.47 1532.1,-4306.6 1529.21,-4300.8 1530.49,-4311.69"/>
-<text xml:space="preserve" text-anchor="middle" x="1403.38" y="-4938.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">brut</text>
+<path fill="none" stroke="#666666" d="M1334.43,-5471.47C1337.42,-5466.08 1340.13,-5460.58 1342.5,-5455 1386.96,-5350.09 1356.66,-5055.79 1374.5,-4943.25 1410.98,-4713.13 1487.72,-4449.93 1530.86,-4311.61"/>
+<polygon fill="#666666" stroke="#666666" points="1530.82,-4311.73 1538.1,-4303.53 1532.41,-4306.64 1533.71,-4302.51 1533.71,-4302.51 1533.71,-4302.51 1532.41,-4306.64 1529.51,-4300.85 1530.82,-4311.73"/>
+<text xml:space="preserve" text-anchor="middle" x="1403.38" y="-4945.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">brut</text>
 </g>
 <!-- DispositionCensuree -->
 <g id="node19" class="node">
 <title>DispositionCensuree</title>
-<polygon fill="white" stroke="none" points="1774,-3277.88 1774,-3506.12 1989,-3506.12 1989,-3277.88 1774,-3277.88"/>
-<polygon fill="#1f3a93" stroke="none" points="1774,-3485.38 1774,-3506.12 1989,-3506.12 1989,-3485.38 1774,-3485.38"/>
-<polygon fill="none" stroke="black" points="1774,-3485.38 1774,-3506.12 1989,-3506.12 1989,-3485.38 1774,-3485.38"/>
-<text xml:space="preserve" text-anchor="start" x="1823.38" y="-3493.62" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">DispositionCensuree</text>
-<polygon fill="none" stroke="black" points="1774,-3464.62 1774,-3485.38 1989,-3485.38 1989,-3464.62 1774,-3464.62"/>
-<text xml:space="preserve" text-anchor="start" x="1778" y="-3471.88" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
-<polygon fill="none" stroke="black" points="1774,-3443.88 1774,-3464.62 1989,-3464.62 1989,-3443.88 1774,-3443.88"/>
-<text xml:space="preserve" text-anchor="start" x="1778" y="-3451.12" font-family="Helvetica,sans-Serif" font-size="10.00">FK censure → Censure</text>
-<polygon fill="none" stroke="black" points="1774,-3423.12 1774,-3443.88 1989,-3443.88 1989,-3423.12 1774,-3423.12"/>
-<text xml:space="preserve" text-anchor="start" x="1778" y="-3430.38" font-family="Helvetica,sans-Serif" font-size="10.00">article</text>
-<polygon fill="none" stroke="black" points="1774,-3402.38 1774,-3423.12 1989,-3423.12 1989,-3402.38 1774,-3402.38"/>
-<text xml:space="preserve" text-anchor="start" x="1778" y="-3409.62" font-family="Helvetica,sans-Serif" font-size="10.00">mots</text>
-<polygon fill="none" stroke="black" points="1774,-3381.62 1774,-3402.38 1989,-3402.38 1989,-3381.62 1774,-3381.62"/>
-<text xml:space="preserve" text-anchor="start" x="1778" y="-3388.88" font-family="Helvetica,sans-Serif" font-size="10.00">au_dispositif</text>
-<polygon fill="none" stroke="black" points="1774,-3360.88 1774,-3381.62 1989,-3381.62 1989,-3360.88 1774,-3360.88"/>
-<text xml:space="preserve" text-anchor="start" x="1778" y="-3368.12" font-family="Helvetica,sans-Serif" font-size="10.00">FK loi_origine → Loi ?</text>
-<polygon fill="none" stroke="black" points="1774,-3340.12 1774,-3360.88 1989,-3360.88 1989,-3340.12 1774,-3340.12"/>
-<text xml:space="preserve" text-anchor="start" x="1778" y="-3347.38" font-family="Helvetica,sans-Serif" font-size="10.00">mode_rattachement</text>
-<polygon fill="none" stroke="black" points="1774,-3319.38 1774,-3340.12 1989,-3340.12 1989,-3319.38 1774,-3319.38"/>
-<text xml:space="preserve" text-anchor="start" x="1778" y="-3326.62" font-family="Helvetica,sans-Serif" font-size="10.00">ordonnance</text>
-<polygon fill="none" stroke="black" points="1774,-3298.62 1774,-3319.38 1989,-3319.38 1989,-3298.62 1774,-3298.62"/>
-<text xml:space="preserve" text-anchor="start" x="1778" y="-3305.88" font-family="Helvetica,sans-Serif" font-size="10.00">FK loi_ratification → Loi ?</text>
-<polygon fill="none" stroke="black" points="1774,-3277.88 1774,-3298.62 1989,-3298.62 1989,-3277.88 1774,-3277.88"/>
-<text xml:space="preserve" text-anchor="start" x="1778" y="-3285.12" font-family="Helvetica,sans-Serif" font-size="10.00">FK brut_legifrance → EnregistrementBrut ?</text>
+<polygon fill="white" stroke="none" points="1774,-3273.88 1774,-3502.12 1989,-3502.12 1989,-3273.88 1774,-3273.88"/>
+<polygon fill="#1f3a93" stroke="none" points="1774,-3481.38 1774,-3502.12 1989,-3502.12 1989,-3481.38 1774,-3481.38"/>
+<polygon fill="none" stroke="black" points="1774,-3481.38 1774,-3502.12 1989,-3502.12 1989,-3481.38 1774,-3481.38"/>
+<text xml:space="preserve" text-anchor="start" x="1823.38" y="-3489.62" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">DispositionCensuree</text>
+<polygon fill="none" stroke="black" points="1774,-3460.62 1774,-3481.38 1989,-3481.38 1989,-3460.62 1774,-3460.62"/>
+<text xml:space="preserve" text-anchor="start" x="1778" y="-3467.88" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
+<polygon fill="none" stroke="black" points="1774,-3439.88 1774,-3460.62 1989,-3460.62 1989,-3439.88 1774,-3439.88"/>
+<text xml:space="preserve" text-anchor="start" x="1778" y="-3447.12" font-family="Helvetica,sans-Serif" font-size="10.00">FK censure → Censure</text>
+<polygon fill="none" stroke="black" points="1774,-3419.12 1774,-3439.88 1989,-3439.88 1989,-3419.12 1774,-3419.12"/>
+<text xml:space="preserve" text-anchor="start" x="1778" y="-3426.38" font-family="Helvetica,sans-Serif" font-size="10.00">article</text>
+<polygon fill="none" stroke="black" points="1774,-3398.38 1774,-3419.12 1989,-3419.12 1989,-3398.38 1774,-3398.38"/>
+<text xml:space="preserve" text-anchor="start" x="1778" y="-3405.62" font-family="Helvetica,sans-Serif" font-size="10.00">mots</text>
+<polygon fill="none" stroke="black" points="1774,-3377.62 1774,-3398.38 1989,-3398.38 1989,-3377.62 1774,-3377.62"/>
+<text xml:space="preserve" text-anchor="start" x="1778" y="-3384.88" font-family="Helvetica,sans-Serif" font-size="10.00">au_dispositif</text>
+<polygon fill="none" stroke="black" points="1774,-3356.88 1774,-3377.62 1989,-3377.62 1989,-3356.88 1774,-3356.88"/>
+<text xml:space="preserve" text-anchor="start" x="1778" y="-3364.12" font-family="Helvetica,sans-Serif" font-size="10.00">FK loi_origine → Loi ?</text>
+<polygon fill="none" stroke="black" points="1774,-3336.12 1774,-3356.88 1989,-3356.88 1989,-3336.12 1774,-3336.12"/>
+<text xml:space="preserve" text-anchor="start" x="1778" y="-3343.38" font-family="Helvetica,sans-Serif" font-size="10.00">mode_rattachement</text>
+<polygon fill="none" stroke="black" points="1774,-3315.38 1774,-3336.12 1989,-3336.12 1989,-3315.38 1774,-3315.38"/>
+<text xml:space="preserve" text-anchor="start" x="1778" y="-3322.62" font-family="Helvetica,sans-Serif" font-size="10.00">ordonnance</text>
+<polygon fill="none" stroke="black" points="1774,-3294.62 1774,-3315.38 1989,-3315.38 1989,-3294.62 1774,-3294.62"/>
+<text xml:space="preserve" text-anchor="start" x="1778" y="-3301.88" font-family="Helvetica,sans-Serif" font-size="10.00">FK loi_ratification → Loi ?</text>
+<polygon fill="none" stroke="black" points="1774,-3273.88 1774,-3294.62 1989,-3294.62 1989,-3273.88 1774,-3273.88"/>
+<text xml:space="preserve" text-anchor="start" x="1778" y="-3281.12" font-family="Helvetica,sans-Serif" font-size="10.00">FK brut_legifrance → EnregistrementBrut ?</text>
 </g>
 <!-- EnregistrementBrut&#45;&gt;DispositionCensuree -->
 <g id="edge22" class="edge">
 <title>EnregistrementBrut&#45;&gt;DispositionCensuree</title>
-<path fill="none" stroke="#666666" stroke-dasharray="5,2" d="M1334.27,-5468.83C1337.19,-5464.26 1339.94,-5459.65 1342.5,-5455 1595.96,-4994.01 1531.37,-4824.64 1653.75,-4313 1682.47,-4192.95 1735.56,-3888.62 1766,-3769 1787.31,-3685.26 1815.47,-3592.36 1838.53,-3519.73"/>
-<polygon fill="#666666" stroke="#666666" points="1838.47,-3519.92 1845.79,-3511.76 1840.09,-3514.84 1841.4,-3510.71 1841.4,-3510.71 1841.4,-3510.71 1840.09,-3514.84 1837.22,-3509.03 1838.47,-3519.92"/>
-<text xml:space="preserve" text-anchor="middle" x="1563" y="-5174.04" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">brut_legifrance</text>
+<path fill="none" stroke="#666666" stroke-dasharray="5,2" d="M1334.27,-5468.83C1337.19,-5464.26 1339.94,-5459.65 1342.5,-5455 1595.96,-4994.01 1532.37,-4824.88 1653.75,-4313 1668.27,-4251.78 1750.44,-3818.96 1766,-3758 1786.76,-3676.64 1814.51,-3586.61 1837.49,-3515.73"/>
+<polygon fill="#666666" stroke="#666666" points="1837.51,-3515.69 1844.88,-3507.57 1839.16,-3510.62 1840.5,-3506.5 1840.5,-3506.5 1840.5,-3506.5 1839.16,-3510.62 1836.32,-3504.79 1837.51,-3515.69"/>
+<text xml:space="preserve" text-anchor="middle" x="1563" y="-5174.07" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">brut_legifrance</text>
 </g>
 <!-- ActeRegimeException -->
 <g id="node3" class="node">
@@ -277,50 +277,50 @@
 <!-- AppartenanceGroupe -->
 <g id="node5" class="node">
 <title>AppartenanceGroupe</title>
-<polygon fill="white" stroke="none" points="768.25,-3923.25 768.25,-4130.75 918,-4130.75 918,-3923.25 768.25,-3923.25"/>
-<polygon fill="#1f3a93" stroke="none" points="768.25,-4110 768.25,-4130.75 918,-4130.75 918,-4110 768.25,-4110"/>
-<polygon fill="none" stroke="black" points="768.25,-4110 768.25,-4130.75 918,-4130.75 918,-4110 768.25,-4110"/>
-<text xml:space="preserve" text-anchor="start" x="783.12" y="-4118.25" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">AppartenanceGroupe</text>
-<polygon fill="none" stroke="black" points="768.25,-4089.25 768.25,-4110 918,-4110 918,-4089.25 768.25,-4089.25"/>
-<text xml:space="preserve" text-anchor="start" x="772.25" y="-4096.5" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
-<polygon fill="none" stroke="black" points="768.25,-4068.5 768.25,-4089.25 918,-4089.25 918,-4068.5 768.25,-4068.5"/>
-<text xml:space="preserve" text-anchor="start" x="772.25" y="-4075.75" font-family="Helvetica,sans-Serif" font-size="10.00">acteur</text>
-<polygon fill="none" stroke="black" points="768.25,-4047.75 768.25,-4068.5 918,-4068.5 918,-4047.75 768.25,-4047.75"/>
-<text xml:space="preserve" text-anchor="start" x="772.25" y="-4055" font-family="Helvetica,sans-Serif" font-size="10.00">FK groupe → GroupePolitique</text>
-<polygon fill="none" stroke="black" points="768.25,-4027 768.25,-4047.75 918,-4047.75 918,-4027 768.25,-4027"/>
-<text xml:space="preserve" text-anchor="start" x="772.25" y="-4034.25" font-family="Helvetica,sans-Serif" font-size="10.00">qualite</text>
-<polygon fill="none" stroke="black" points="768.25,-4006.25 768.25,-4027 918,-4027 918,-4006.25 768.25,-4006.25"/>
-<text xml:space="preserve" text-anchor="start" x="772.25" y="-4013.5" font-family="Helvetica,sans-Serif" font-size="10.00">place_hemicycle ?</text>
-<polygon fill="none" stroke="black" points="768.25,-3985.5 768.25,-4006.25 918,-4006.25 918,-3985.5 768.25,-3985.5"/>
-<text xml:space="preserve" text-anchor="start" x="772.25" y="-3992.75" font-family="Helvetica,sans-Serif" font-size="10.00">circonscription</text>
-<polygon fill="none" stroke="black" points="768.25,-3964.75 768.25,-3985.5 918,-3985.5 918,-3964.75 768.25,-3964.75"/>
-<text xml:space="preserve" text-anchor="start" x="772.25" y="-3972" font-family="Helvetica,sans-Serif" font-size="10.00">date_debut</text>
-<polygon fill="none" stroke="black" points="768.25,-3944 768.25,-3964.75 918,-3964.75 918,-3944 768.25,-3944"/>
-<text xml:space="preserve" text-anchor="start" x="772.25" y="-3951.25" font-family="Helvetica,sans-Serif" font-size="10.00">date_fin ?</text>
-<polygon fill="none" stroke="black" points="768.25,-3923.25 768.25,-3944 918,-3944 918,-3923.25 768.25,-3923.25"/>
-<text xml:space="preserve" text-anchor="start" x="772.25" y="-3930.5" font-family="Helvetica,sans-Serif" font-size="10.00">+ traçabilité de la source</text>
+<polygon fill="white" stroke="none" points="768.25,-3901.25 768.25,-4108.75 918,-4108.75 918,-3901.25 768.25,-3901.25"/>
+<polygon fill="#1f3a93" stroke="none" points="768.25,-4088 768.25,-4108.75 918,-4108.75 918,-4088 768.25,-4088"/>
+<polygon fill="none" stroke="black" points="768.25,-4088 768.25,-4108.75 918,-4108.75 918,-4088 768.25,-4088"/>
+<text xml:space="preserve" text-anchor="start" x="783.12" y="-4096.25" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">AppartenanceGroupe</text>
+<polygon fill="none" stroke="black" points="768.25,-4067.25 768.25,-4088 918,-4088 918,-4067.25 768.25,-4067.25"/>
+<text xml:space="preserve" text-anchor="start" x="772.25" y="-4074.5" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
+<polygon fill="none" stroke="black" points="768.25,-4046.5 768.25,-4067.25 918,-4067.25 918,-4046.5 768.25,-4046.5"/>
+<text xml:space="preserve" text-anchor="start" x="772.25" y="-4053.75" font-family="Helvetica,sans-Serif" font-size="10.00">acteur</text>
+<polygon fill="none" stroke="black" points="768.25,-4025.75 768.25,-4046.5 918,-4046.5 918,-4025.75 768.25,-4025.75"/>
+<text xml:space="preserve" text-anchor="start" x="772.25" y="-4033" font-family="Helvetica,sans-Serif" font-size="10.00">FK groupe → GroupePolitique</text>
+<polygon fill="none" stroke="black" points="768.25,-4005 768.25,-4025.75 918,-4025.75 918,-4005 768.25,-4005"/>
+<text xml:space="preserve" text-anchor="start" x="772.25" y="-4012.25" font-family="Helvetica,sans-Serif" font-size="10.00">qualite</text>
+<polygon fill="none" stroke="black" points="768.25,-3984.25 768.25,-4005 918,-4005 918,-3984.25 768.25,-3984.25"/>
+<text xml:space="preserve" text-anchor="start" x="772.25" y="-3991.5" font-family="Helvetica,sans-Serif" font-size="10.00">place_hemicycle ?</text>
+<polygon fill="none" stroke="black" points="768.25,-3963.5 768.25,-3984.25 918,-3984.25 918,-3963.5 768.25,-3963.5"/>
+<text xml:space="preserve" text-anchor="start" x="772.25" y="-3970.75" font-family="Helvetica,sans-Serif" font-size="10.00">circonscription</text>
+<polygon fill="none" stroke="black" points="768.25,-3942.75 768.25,-3963.5 918,-3963.5 918,-3942.75 768.25,-3942.75"/>
+<text xml:space="preserve" text-anchor="start" x="772.25" y="-3950" font-family="Helvetica,sans-Serif" font-size="10.00">date_debut</text>
+<polygon fill="none" stroke="black" points="768.25,-3922 768.25,-3942.75 918,-3942.75 918,-3922 768.25,-3922"/>
+<text xml:space="preserve" text-anchor="start" x="772.25" y="-3929.25" font-family="Helvetica,sans-Serif" font-size="10.00">date_fin ?</text>
+<polygon fill="none" stroke="black" points="768.25,-3901.25 768.25,-3922 918,-3922 918,-3901.25 768.25,-3901.25"/>
+<text xml:space="preserve" text-anchor="start" x="772.25" y="-3908.5" font-family="Helvetica,sans-Serif" font-size="10.00">+ traçabilité de la source</text>
 </g>
 <!-- AppartenanceGroupeSenat -->
 <g id="node6" class="node">
 <title>AppartenanceGroupeSenat</title>
-<polygon fill="white" stroke="none" points="360.12,-2735 360.12,-2901 520.38,-2901 520.38,-2735 360.12,-2735"/>
-<polygon fill="#1f3a93" stroke="none" points="360.12,-2880.25 360.12,-2901 520.38,-2901 520.38,-2880.25 360.12,-2880.25"/>
-<polygon fill="none" stroke="black" points="360.12,-2880.25 360.12,-2901 520.38,-2901 520.38,-2880.25 360.12,-2880.25"/>
-<text xml:space="preserve" text-anchor="start" x="364.12" y="-2888.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">AppartenanceGroupeSenat</text>
-<polygon fill="none" stroke="black" points="360.12,-2859.5 360.12,-2880.25 520.38,-2880.25 520.38,-2859.5 360.12,-2859.5"/>
-<text xml:space="preserve" text-anchor="start" x="364.12" y="-2866.75" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
-<polygon fill="none" stroke="black" points="360.12,-2838.75 360.12,-2859.5 520.38,-2859.5 520.38,-2838.75 360.12,-2838.75"/>
-<text xml:space="preserve" text-anchor="start" x="364.12" y="-2846" font-family="Helvetica,sans-Serif" font-size="10.00">FK senateur → Senateur</text>
-<polygon fill="none" stroke="black" points="360.12,-2818 360.12,-2838.75 520.38,-2838.75 520.38,-2818 360.12,-2818"/>
-<text xml:space="preserve" text-anchor="start" x="364.12" y="-2825.25" font-family="Helvetica,sans-Serif" font-size="10.00">FK groupe → GroupeSenat</text>
-<polygon fill="none" stroke="black" points="360.12,-2797.25 360.12,-2818 520.38,-2818 520.38,-2797.25 360.12,-2797.25"/>
-<text xml:space="preserve" text-anchor="start" x="364.12" y="-2804.5" font-family="Helvetica,sans-Serif" font-size="10.00">qualite</text>
-<polygon fill="none" stroke="black" points="360.12,-2776.5 360.12,-2797.25 520.38,-2797.25 520.38,-2776.5 360.12,-2776.5"/>
-<text xml:space="preserve" text-anchor="start" x="364.12" y="-2783.75" font-family="Helvetica,sans-Serif" font-size="10.00">date_debut</text>
-<polygon fill="none" stroke="black" points="360.12,-2755.75 360.12,-2776.5 520.38,-2776.5 520.38,-2755.75 360.12,-2755.75"/>
-<text xml:space="preserve" text-anchor="start" x="364.12" y="-2763" font-family="Helvetica,sans-Serif" font-size="10.00">date_fin ?</text>
-<polygon fill="none" stroke="black" points="360.12,-2735 360.12,-2755.75 520.38,-2755.75 520.38,-2735 360.12,-2735"/>
-<text xml:space="preserve" text-anchor="start" x="364.12" y="-2742.25" font-family="Helvetica,sans-Serif" font-size="10.00">+ traçabilité de la source</text>
+<polygon fill="white" stroke="none" points="360.12,-2713 360.12,-2879 520.38,-2879 520.38,-2713 360.12,-2713"/>
+<polygon fill="#1f3a93" stroke="none" points="360.12,-2858.25 360.12,-2879 520.38,-2879 520.38,-2858.25 360.12,-2858.25"/>
+<polygon fill="none" stroke="black" points="360.12,-2858.25 360.12,-2879 520.38,-2879 520.38,-2858.25 360.12,-2858.25"/>
+<text xml:space="preserve" text-anchor="start" x="364.12" y="-2866.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">AppartenanceGroupeSenat</text>
+<polygon fill="none" stroke="black" points="360.12,-2837.5 360.12,-2858.25 520.38,-2858.25 520.38,-2837.5 360.12,-2837.5"/>
+<text xml:space="preserve" text-anchor="start" x="364.12" y="-2844.75" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
+<polygon fill="none" stroke="black" points="360.12,-2816.75 360.12,-2837.5 520.38,-2837.5 520.38,-2816.75 360.12,-2816.75"/>
+<text xml:space="preserve" text-anchor="start" x="364.12" y="-2824" font-family="Helvetica,sans-Serif" font-size="10.00">FK senateur → Senateur</text>
+<polygon fill="none" stroke="black" points="360.12,-2796 360.12,-2816.75 520.38,-2816.75 520.38,-2796 360.12,-2796"/>
+<text xml:space="preserve" text-anchor="start" x="364.12" y="-2803.25" font-family="Helvetica,sans-Serif" font-size="10.00">FK groupe → GroupeSenat</text>
+<polygon fill="none" stroke="black" points="360.12,-2775.25 360.12,-2796 520.38,-2796 520.38,-2775.25 360.12,-2775.25"/>
+<text xml:space="preserve" text-anchor="start" x="364.12" y="-2782.5" font-family="Helvetica,sans-Serif" font-size="10.00">qualite</text>
+<polygon fill="none" stroke="black" points="360.12,-2754.5 360.12,-2775.25 520.38,-2775.25 520.38,-2754.5 360.12,-2754.5"/>
+<text xml:space="preserve" text-anchor="start" x="364.12" y="-2761.75" font-family="Helvetica,sans-Serif" font-size="10.00">date_debut</text>
+<polygon fill="none" stroke="black" points="360.12,-2733.75 360.12,-2754.5 520.38,-2754.5 520.38,-2733.75 360.12,-2733.75"/>
+<text xml:space="preserve" text-anchor="start" x="364.12" y="-2741" font-family="Helvetica,sans-Serif" font-size="10.00">date_fin ?</text>
+<polygon fill="none" stroke="black" points="360.12,-2713 360.12,-2733.75 520.38,-2733.75 520.38,-2713 360.12,-2713"/>
+<text xml:space="preserve" text-anchor="start" x="364.12" y="-2720.25" font-family="Helvetica,sans-Serif" font-size="10.00">+ traçabilité de la source</text>
 </g>
 <!-- ArticleLoiOrdonnances -->
 <g id="node7" class="node">
@@ -416,39 +416,39 @@
 <!-- ClassementCensure -->
 <g id="node9" class="node">
 <title>ClassementCensure</title>
-<polygon fill="white" stroke="none" points="1784.12,-3784 1784.12,-3950 1978.88,-3950 1978.88,-3784 1784.12,-3784"/>
-<polygon fill="#1f3a93" stroke="none" points="1784.12,-3929.25 1784.12,-3950 1978.88,-3950 1978.88,-3929.25 1784.12,-3929.25"/>
-<polygon fill="none" stroke="black" points="1784.12,-3929.25 1784.12,-3950 1978.88,-3950 1978.88,-3929.25 1784.12,-3929.25"/>
-<text xml:space="preserve" text-anchor="start" x="1826" y="-3937.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">ClassementCensure</text>
-<polygon fill="none" stroke="black" points="1784.12,-3908.5 1784.12,-3929.25 1978.88,-3929.25 1978.88,-3908.5 1784.12,-3908.5"/>
-<text xml:space="preserve" text-anchor="start" x="1788.12" y="-3915.75" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
-<polygon fill="none" stroke="black" points="1784.12,-3887.75 1784.12,-3908.5 1978.88,-3908.5 1978.88,-3887.75 1784.12,-3887.75"/>
-<text xml:space="preserve" text-anchor="start" x="1788.12" y="-3895" font-family="Helvetica,sans-Serif" font-size="10.00">FK censure → Censure (U)</text>
-<polygon fill="none" stroke="black" points="1784.12,-3867 1784.12,-3887.75 1978.88,-3887.75 1978.88,-3867 1784.12,-3867"/>
-<text xml:space="preserve" text-anchor="start" x="1788.12" y="-3874.25" font-family="Helvetica,sans-Serif" font-size="10.00">FK famille_principale → FamilleNorme</text>
-<polygon fill="none" stroke="black" points="1784.12,-3846.25 1784.12,-3867 1978.88,-3867 1978.88,-3846.25 1784.12,-3846.25"/>
-<text xml:space="preserve" text-anchor="start" x="1788.12" y="-3853.5" font-family="Helvetica,sans-Serif" font-size="10.00">origine</text>
-<polygon fill="none" stroke="black" points="1784.12,-3825.5 1784.12,-3846.25 1978.88,-3846.25 1978.88,-3825.5 1784.12,-3825.5"/>
-<text xml:space="preserve" text-anchor="start" x="1788.12" y="-3832.75" font-family="Helvetica,sans-Serif" font-size="10.00">departage</text>
-<polygon fill="none" stroke="black" points="1784.12,-3804.75 1784.12,-3825.5 1978.88,-3825.5 1978.88,-3804.75 1784.12,-3804.75"/>
-<text xml:space="preserve" text-anchor="start" x="1788.12" y="-3812" font-family="Helvetica,sans-Serif" font-size="10.00">norme_lue</text>
-<polygon fill="none" stroke="black" points="1784.12,-3784 1784.12,-3804.75 1978.88,-3804.75 1978.88,-3784 1784.12,-3784"/>
-<text xml:space="preserve" text-anchor="start" x="1788.12" y="-3791.25" font-family="Helvetica,sans-Serif" font-size="10.00">regles_version</text>
+<polygon fill="white" stroke="none" points="1784.12,-3773 1784.12,-3939 1978.88,-3939 1978.88,-3773 1784.12,-3773"/>
+<polygon fill="#1f3a93" stroke="none" points="1784.12,-3918.25 1784.12,-3939 1978.88,-3939 1978.88,-3918.25 1784.12,-3918.25"/>
+<polygon fill="none" stroke="black" points="1784.12,-3918.25 1784.12,-3939 1978.88,-3939 1978.88,-3918.25 1784.12,-3918.25"/>
+<text xml:space="preserve" text-anchor="start" x="1826" y="-3926.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">ClassementCensure</text>
+<polygon fill="none" stroke="black" points="1784.12,-3897.5 1784.12,-3918.25 1978.88,-3918.25 1978.88,-3897.5 1784.12,-3897.5"/>
+<text xml:space="preserve" text-anchor="start" x="1788.12" y="-3904.75" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
+<polygon fill="none" stroke="black" points="1784.12,-3876.75 1784.12,-3897.5 1978.88,-3897.5 1978.88,-3876.75 1784.12,-3876.75"/>
+<text xml:space="preserve" text-anchor="start" x="1788.12" y="-3884" font-family="Helvetica,sans-Serif" font-size="10.00">FK censure → Censure (U)</text>
+<polygon fill="none" stroke="black" points="1784.12,-3856 1784.12,-3876.75 1978.88,-3876.75 1978.88,-3856 1784.12,-3856"/>
+<text xml:space="preserve" text-anchor="start" x="1788.12" y="-3863.25" font-family="Helvetica,sans-Serif" font-size="10.00">FK famille_principale → FamilleNorme</text>
+<polygon fill="none" stroke="black" points="1784.12,-3835.25 1784.12,-3856 1978.88,-3856 1978.88,-3835.25 1784.12,-3835.25"/>
+<text xml:space="preserve" text-anchor="start" x="1788.12" y="-3842.5" font-family="Helvetica,sans-Serif" font-size="10.00">origine</text>
+<polygon fill="none" stroke="black" points="1784.12,-3814.5 1784.12,-3835.25 1978.88,-3835.25 1978.88,-3814.5 1784.12,-3814.5"/>
+<text xml:space="preserve" text-anchor="start" x="1788.12" y="-3821.75" font-family="Helvetica,sans-Serif" font-size="10.00">departage</text>
+<polygon fill="none" stroke="black" points="1784.12,-3793.75 1784.12,-3814.5 1978.88,-3814.5 1978.88,-3793.75 1784.12,-3793.75"/>
+<text xml:space="preserve" text-anchor="start" x="1788.12" y="-3801" font-family="Helvetica,sans-Serif" font-size="10.00">norme_lue</text>
+<polygon fill="none" stroke="black" points="1784.12,-3773 1784.12,-3793.75 1978.88,-3793.75 1978.88,-3773 1784.12,-3773"/>
+<text xml:space="preserve" text-anchor="start" x="1788.12" y="-3780.25" font-family="Helvetica,sans-Serif" font-size="10.00">regles_version</text>
 </g>
 <!-- Censure&#45;&gt;ClassementCensure -->
 <g id="edge3" class="edge">
 <title>Censure&#45;&gt;ClassementCensure</title>
-<path fill="none" stroke="#666666" d="M1637.81,-3959.78C1677.63,-3944.56 1727.54,-3925.48 1771.73,-3908.58"/>
-<polygon fill="#666666" stroke="#666666" points="1773.54,-3902.54 1777.11,-3911.88 1775.25,-3912.59 1771.67,-3903.25 1773.54,-3902.54"/>
-<polyline fill="none" stroke="#666666" points="1776.26,-3906.85 1771.59,-3908.64"/>
-<text xml:space="preserve" text-anchor="middle" x="1709.88" y="-3940.49" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">censure</text>
+<path fill="none" stroke="#666666" d="M1637.81,-3957.22C1677.63,-3940.61 1727.54,-3919.79 1771.73,-3901.36"/>
+<polygon fill="#666666" stroke="#666666" points="1773.41,-3895.24 1777.26,-3904.47 1775.42,-3905.24 1771.57,-3896.01 1773.41,-3895.24"/>
+<polyline fill="none" stroke="#666666" points="1776.26,-3899.47 1771.65,-3901.4"/>
+<text xml:space="preserve" text-anchor="middle" x="1709.88" y="-3935.97" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">censure</text>
 </g>
 <!-- Censure&#45;&gt;DispositionCensuree -->
 <g id="edge4" class="edge">
 <title>Censure&#45;&gt;DispositionCensuree</title>
-<path fill="none" stroke="#666666" d="M1637.92,-3884.71C1643.44,-3876.12 1648.79,-3867.47 1653.75,-3859 1719,-3747.62 1782.22,-3614.68 1825.25,-3519.18"/>
-<polygon fill="#666666" stroke="#666666" points="1825.25,-3519.19 1833.45,-3511.92 1827.43,-3514.33 1829.21,-3510.38 1829.21,-3510.38 1829.21,-3510.38 1827.43,-3514.33 1825.24,-3508.23 1825.25,-3519.19"/>
-<text xml:space="preserve" text-anchor="middle" x="1709.88" y="-3787.09" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">censure</text>
+<path fill="none" stroke="#666666" d="M1637.96,-3884.73C1643.47,-3876.13 1648.8,-3867.48 1653.75,-3859 1719.49,-3746.35 1782.88,-3611.75 1825.84,-3515.34"/>
+<polygon fill="#666666" stroke="#666666" points="1825.87,-3515.28 1834.04,-3507.97 1828.03,-3510.4 1829.79,-3506.45 1829.79,-3506.45 1829.79,-3506.45 1828.03,-3510.4 1825.82,-3504.31 1825.87,-3515.28"/>
+<text xml:space="preserve" text-anchor="middle" x="1709.88" y="-3786.49" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">censure</text>
 </g>
 <!-- Correction -->
 <g id="node11" class="node">
@@ -604,7 +604,7 @@
 <!-- DecisionCC&#45;&gt;PresenceDecision -->
 <g id="edge10" class="edge">
 <title>DecisionCC&#45;&gt;PresenceDecision</title>
-<path fill="none" stroke="#666666" d="M1303.61,-4060.67C1317.12,-4034.43 1330.62,-4007.09 1342.5,-3981 1358.84,-3945.11 1359.23,-3934.61 1374.5,-3898.25 1394.84,-3849.81 1440.71,-3725.01 1472.25,-3683 1473.05,-3681.94 1473.86,-3680.88 1474.69,-3679.83"/>
+<path fill="none" stroke="#666666" d="M1303.61,-4060.67C1317.12,-4034.43 1330.62,-4007.09 1342.5,-3981 1358.84,-3945.11 1359.23,-3934.61 1374.5,-3898.25 1415.19,-3801.38 1409.17,-3767.02 1472.25,-3683 1473.05,-3681.94 1473.86,-3680.88 1474.69,-3679.83"/>
 <polygon fill="#666666" stroke="#666666" points="1474.72,-3679.8 1484.58,-3675 1478.14,-3675.7 1480.91,-3672.38 1480.91,-3672.38 1480.91,-3672.38 1478.14,-3675.7 1477.67,-3669.24 1474.72,-3679.8"/>
 <text xml:space="preserve" text-anchor="middle" x="1403.38" y="-3900.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">decision</text>
 </g>
@@ -786,158 +786,158 @@
 <!-- DossierLegislatif -->
 <g id="node20" class="node">
 <title>DossierLegislatif</title>
-<polygon fill="white" stroke="none" points="368,-2985.25 368,-3192.75 512.5,-3192.75 512.5,-2985.25 368,-2985.25"/>
-<polygon fill="#1f3a93" stroke="none" points="368,-3172 368,-3192.75 512.5,-3192.75 512.5,-3172 368,-3172"/>
-<polygon fill="none" stroke="black" points="368,-3172 368,-3192.75 512.5,-3192.75 512.5,-3172 368,-3172"/>
-<text xml:space="preserve" text-anchor="start" x="392.25" y="-3180.25" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">DossierLegislatif</text>
-<polygon fill="none" stroke="black" points="368,-3151.25 368,-3172 512.5,-3172 512.5,-3151.25 368,-3151.25"/>
-<text xml:space="preserve" text-anchor="start" x="372" y="-3158.5" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
-<polygon fill="none" stroke="black" points="368,-3130.5 368,-3151.25 512.5,-3151.25 512.5,-3130.5 368,-3130.5"/>
-<text xml:space="preserve" text-anchor="start" x="372" y="-3137.75" font-family="Helvetica,sans-Serif" font-size="10.00">uid (U)</text>
-<polygon fill="none" stroke="black" points="368,-3109.75 368,-3130.5 512.5,-3130.5 512.5,-3109.75 368,-3109.75"/>
-<text xml:space="preserve" text-anchor="start" x="372" y="-3117" font-family="Helvetica,sans-Serif" font-size="10.00">titre</text>
-<polygon fill="none" stroke="black" points="368,-3089 368,-3109.75 512.5,-3109.75 512.5,-3089 368,-3089"/>
-<text xml:space="preserve" text-anchor="start" x="372" y="-3096.25" font-family="Helvetica,sans-Serif" font-size="10.00">procedure_code</text>
-<polygon fill="none" stroke="black" points="368,-3068.25 368,-3089 512.5,-3089 512.5,-3068.25 368,-3068.25"/>
-<text xml:space="preserve" text-anchor="start" x="372" y="-3075.5" font-family="Helvetica,sans-Serif" font-size="10.00">procedure_libelle</text>
-<polygon fill="none" stroke="black" points="368,-3047.5 368,-3068.25 512.5,-3068.25 512.5,-3047.5 368,-3047.5"/>
-<text xml:space="preserve" text-anchor="start" x="372" y="-3054.75" font-family="Helvetica,sans-Serif" font-size="10.00">FK legislature → Legislature</text>
-<polygon fill="none" stroke="black" points="368,-3026.75 368,-3047.5 512.5,-3047.5 512.5,-3026.75 368,-3026.75"/>
-<text xml:space="preserve" text-anchor="start" x="372" y="-3034" font-family="Helvetica,sans-Serif" font-size="10.00">date_procedure_acceleree ?</text>
-<polygon fill="none" stroke="black" points="368,-3006 368,-3026.75 512.5,-3026.75 512.5,-3006 368,-3006"/>
-<text xml:space="preserve" text-anchor="start" x="372" y="-3013.25" font-family="Helvetica,sans-Serif" font-size="10.00">nature_texte</text>
-<polygon fill="none" stroke="black" points="368,-2985.25 368,-3006 512.5,-3006 512.5,-2985.25 368,-2985.25"/>
-<text xml:space="preserve" text-anchor="start" x="372" y="-2992.5" font-family="Helvetica,sans-Serif" font-size="10.00">+ traçabilité de la source</text>
+<polygon fill="white" stroke="none" points="368,-2963.25 368,-3170.75 512.5,-3170.75 512.5,-2963.25 368,-2963.25"/>
+<polygon fill="#1f3a93" stroke="none" points="368,-3150 368,-3170.75 512.5,-3170.75 512.5,-3150 368,-3150"/>
+<polygon fill="none" stroke="black" points="368,-3150 368,-3170.75 512.5,-3170.75 512.5,-3150 368,-3150"/>
+<text xml:space="preserve" text-anchor="start" x="392.25" y="-3158.25" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">DossierLegislatif</text>
+<polygon fill="none" stroke="black" points="368,-3129.25 368,-3150 512.5,-3150 512.5,-3129.25 368,-3129.25"/>
+<text xml:space="preserve" text-anchor="start" x="372" y="-3136.5" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
+<polygon fill="none" stroke="black" points="368,-3108.5 368,-3129.25 512.5,-3129.25 512.5,-3108.5 368,-3108.5"/>
+<text xml:space="preserve" text-anchor="start" x="372" y="-3115.75" font-family="Helvetica,sans-Serif" font-size="10.00">uid (U)</text>
+<polygon fill="none" stroke="black" points="368,-3087.75 368,-3108.5 512.5,-3108.5 512.5,-3087.75 368,-3087.75"/>
+<text xml:space="preserve" text-anchor="start" x="372" y="-3095" font-family="Helvetica,sans-Serif" font-size="10.00">titre</text>
+<polygon fill="none" stroke="black" points="368,-3067 368,-3087.75 512.5,-3087.75 512.5,-3067 368,-3067"/>
+<text xml:space="preserve" text-anchor="start" x="372" y="-3074.25" font-family="Helvetica,sans-Serif" font-size="10.00">procedure_code</text>
+<polygon fill="none" stroke="black" points="368,-3046.25 368,-3067 512.5,-3067 512.5,-3046.25 368,-3046.25"/>
+<text xml:space="preserve" text-anchor="start" x="372" y="-3053.5" font-family="Helvetica,sans-Serif" font-size="10.00">procedure_libelle</text>
+<polygon fill="none" stroke="black" points="368,-3025.5 368,-3046.25 512.5,-3046.25 512.5,-3025.5 368,-3025.5"/>
+<text xml:space="preserve" text-anchor="start" x="372" y="-3032.75" font-family="Helvetica,sans-Serif" font-size="10.00">FK legislature → Legislature</text>
+<polygon fill="none" stroke="black" points="368,-3004.75 368,-3025.5 512.5,-3025.5 512.5,-3004.75 368,-3004.75"/>
+<text xml:space="preserve" text-anchor="start" x="372" y="-3012" font-family="Helvetica,sans-Serif" font-size="10.00">date_procedure_acceleree ?</text>
+<polygon fill="none" stroke="black" points="368,-2984 368,-3004.75 512.5,-3004.75 512.5,-2984 368,-2984"/>
+<text xml:space="preserve" text-anchor="start" x="372" y="-2991.25" font-family="Helvetica,sans-Serif" font-size="10.00">nature_texte</text>
+<polygon fill="none" stroke="black" points="368,-2963.25 368,-2984 512.5,-2984 512.5,-2963.25 368,-2963.25"/>
+<text xml:space="preserve" text-anchor="start" x="372" y="-2970.5" font-family="Helvetica,sans-Serif" font-size="10.00">+ traçabilité de la source</text>
 </g>
 <!-- Engagement493 -->
 <g id="node21" class="node">
 <title>Engagement493</title>
-<polygon fill="white" stroke="none" points="732.25,-2324.88 732.25,-2553.12 954,-2553.12 954,-2324.88 732.25,-2324.88"/>
-<polygon fill="#1f3a93" stroke="none" points="732.25,-2532.38 732.25,-2553.12 954,-2553.12 954,-2532.38 732.25,-2532.38"/>
-<polygon fill="none" stroke="black" points="732.25,-2532.38 732.25,-2553.12 954,-2553.12 954,-2532.38 732.25,-2532.38"/>
-<text xml:space="preserve" text-anchor="start" x="797.75" y="-2540.62" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">Engagement493</text>
-<polygon fill="none" stroke="black" points="732.25,-2511.62 732.25,-2532.38 954,-2532.38 954,-2511.62 732.25,-2511.62"/>
-<text xml:space="preserve" text-anchor="start" x="736.25" y="-2518.88" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
-<polygon fill="none" stroke="black" points="732.25,-2490.88 732.25,-2511.62 954,-2511.62 954,-2490.88 732.25,-2490.88"/>
-<text xml:space="preserve" text-anchor="start" x="736.25" y="-2498.12" font-family="Helvetica,sans-Serif" font-size="10.00">uid (U)</text>
-<polygon fill="none" stroke="black" points="732.25,-2470.12 732.25,-2490.88 954,-2490.88 954,-2470.12 732.25,-2470.12"/>
-<text xml:space="preserve" text-anchor="start" x="736.25" y="-2477.38" font-family="Helvetica,sans-Serif" font-size="10.00">date</text>
-<polygon fill="none" stroke="black" points="732.25,-2449.38 732.25,-2470.12 954,-2470.12 954,-2449.38 732.25,-2449.38"/>
-<text xml:space="preserve" text-anchor="start" x="736.25" y="-2456.62" font-family="Helvetica,sans-Serif" font-size="10.00">declaration</text>
-<polygon fill="none" stroke="black" points="732.25,-2428.62 732.25,-2449.38 954,-2449.38 954,-2428.62 732.25,-2428.62"/>
-<text xml:space="preserve" text-anchor="start" x="736.25" y="-2435.88" font-family="Helvetica,sans-Serif" font-size="10.00">FK dossier_engagement → DossierLegislatif</text>
-<polygon fill="none" stroke="black" points="732.25,-2407.88 732.25,-2428.62 954,-2428.62 954,-2407.88 732.25,-2407.88"/>
-<text xml:space="preserve" text-anchor="start" x="736.25" y="-2415.12" font-family="Helvetica,sans-Serif" font-size="10.00">FK dossier_texte → DossierLegislatif ?</text>
-<polygon fill="none" stroke="black" points="732.25,-2387.12 732.25,-2407.88 954,-2407.88 954,-2387.12 732.25,-2387.12"/>
-<text xml:space="preserve" text-anchor="start" x="736.25" y="-2394.38" font-family="Helvetica,sans-Serif" font-size="10.00">lecture</text>
-<polygon fill="none" stroke="black" points="732.25,-2366.38 732.25,-2387.12 954,-2387.12 954,-2366.38 732.25,-2366.38"/>
-<text xml:space="preserve" text-anchor="start" x="736.25" y="-2373.62" font-family="Helvetica,sans-Serif" font-size="10.00">budgetaire</text>
-<polygon fill="none" stroke="black" points="732.25,-2345.62 732.25,-2366.38 954,-2366.38 954,-2345.62 732.25,-2345.62"/>
-<text xml:space="preserve" text-anchor="start" x="736.25" y="-2352.88" font-family="Helvetica,sans-Serif" font-size="10.00">FK session → Session</text>
-<polygon fill="none" stroke="black" points="732.25,-2324.88 732.25,-2345.62 954,-2345.62 954,-2324.88 732.25,-2324.88"/>
-<text xml:space="preserve" text-anchor="start" x="736.25" y="-2332.12" font-family="Helvetica,sans-Serif" font-size="10.00">+ traçabilité de la source</text>
+<polygon fill="white" stroke="none" points="732.25,-2302.88 732.25,-2531.12 954,-2531.12 954,-2302.88 732.25,-2302.88"/>
+<polygon fill="#1f3a93" stroke="none" points="732.25,-2510.38 732.25,-2531.12 954,-2531.12 954,-2510.38 732.25,-2510.38"/>
+<polygon fill="none" stroke="black" points="732.25,-2510.38 732.25,-2531.12 954,-2531.12 954,-2510.38 732.25,-2510.38"/>
+<text xml:space="preserve" text-anchor="start" x="797.75" y="-2518.62" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">Engagement493</text>
+<polygon fill="none" stroke="black" points="732.25,-2489.62 732.25,-2510.38 954,-2510.38 954,-2489.62 732.25,-2489.62"/>
+<text xml:space="preserve" text-anchor="start" x="736.25" y="-2496.88" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
+<polygon fill="none" stroke="black" points="732.25,-2468.88 732.25,-2489.62 954,-2489.62 954,-2468.88 732.25,-2468.88"/>
+<text xml:space="preserve" text-anchor="start" x="736.25" y="-2476.12" font-family="Helvetica,sans-Serif" font-size="10.00">uid (U)</text>
+<polygon fill="none" stroke="black" points="732.25,-2448.12 732.25,-2468.88 954,-2468.88 954,-2448.12 732.25,-2448.12"/>
+<text xml:space="preserve" text-anchor="start" x="736.25" y="-2455.38" font-family="Helvetica,sans-Serif" font-size="10.00">date</text>
+<polygon fill="none" stroke="black" points="732.25,-2427.38 732.25,-2448.12 954,-2448.12 954,-2427.38 732.25,-2427.38"/>
+<text xml:space="preserve" text-anchor="start" x="736.25" y="-2434.62" font-family="Helvetica,sans-Serif" font-size="10.00">declaration</text>
+<polygon fill="none" stroke="black" points="732.25,-2406.62 732.25,-2427.38 954,-2427.38 954,-2406.62 732.25,-2406.62"/>
+<text xml:space="preserve" text-anchor="start" x="736.25" y="-2413.88" font-family="Helvetica,sans-Serif" font-size="10.00">FK dossier_engagement → DossierLegislatif</text>
+<polygon fill="none" stroke="black" points="732.25,-2385.88 732.25,-2406.62 954,-2406.62 954,-2385.88 732.25,-2385.88"/>
+<text xml:space="preserve" text-anchor="start" x="736.25" y="-2393.12" font-family="Helvetica,sans-Serif" font-size="10.00">FK dossier_texte → DossierLegislatif ?</text>
+<polygon fill="none" stroke="black" points="732.25,-2365.12 732.25,-2385.88 954,-2385.88 954,-2365.12 732.25,-2365.12"/>
+<text xml:space="preserve" text-anchor="start" x="736.25" y="-2372.38" font-family="Helvetica,sans-Serif" font-size="10.00">lecture</text>
+<polygon fill="none" stroke="black" points="732.25,-2344.38 732.25,-2365.12 954,-2365.12 954,-2344.38 732.25,-2344.38"/>
+<text xml:space="preserve" text-anchor="start" x="736.25" y="-2351.62" font-family="Helvetica,sans-Serif" font-size="10.00">budgetaire</text>
+<polygon fill="none" stroke="black" points="732.25,-2323.62 732.25,-2344.38 954,-2344.38 954,-2323.62 732.25,-2323.62"/>
+<text xml:space="preserve" text-anchor="start" x="736.25" y="-2330.88" font-family="Helvetica,sans-Serif" font-size="10.00">FK session → Session</text>
+<polygon fill="none" stroke="black" points="732.25,-2302.88 732.25,-2323.62 954,-2323.62 954,-2302.88 732.25,-2302.88"/>
+<text xml:space="preserve" text-anchor="start" x="736.25" y="-2310.12" font-family="Helvetica,sans-Serif" font-size="10.00">+ traçabilité de la source</text>
 </g>
 <!-- DossierLegislatif&#45;&gt;Engagement493 -->
 <g id="edge13" class="edge">
 <title>DossierLegislatif&#45;&gt;Engagement493</title>
-<path fill="none" stroke="#666666" d="M520.19,-3020.65C544.05,-3002.41 571.09,-2983.98 598,-2970.25 633.69,-2952.04 658.72,-2974.89 684.25,-2944 737.78,-2879.23 689.74,-2644.61 724.25,-2568 724.57,-2567.3 724.89,-2566.6 725.21,-2565.9"/>
-<polygon fill="#666666" stroke="#666666" points="725.09,-2566.15 733.6,-2559.23 727.48,-2561.38 729.43,-2557.51 729.43,-2557.51 729.43,-2557.51 727.48,-2561.38 725.55,-2555.19 725.09,-2566.15"/>
-<text xml:space="preserve" text-anchor="middle" x="641.12" y="-2972.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">dossier_engagement</text>
+<path fill="none" stroke="#666666" d="M520.19,-2998.65C544.05,-2980.41 571.09,-2961.98 598,-2948.25 633.69,-2930.04 658.72,-2952.89 684.25,-2922 737.78,-2857.23 689.74,-2622.61 724.25,-2546 724.57,-2545.3 724.89,-2544.6 725.21,-2543.9"/>
+<polygon fill="#666666" stroke="#666666" points="725.09,-2544.15 733.6,-2537.23 727.48,-2539.38 729.43,-2535.51 729.43,-2535.51 729.43,-2535.51 727.48,-2539.38 725.55,-2533.19 725.09,-2544.15"/>
+<text xml:space="preserve" text-anchor="middle" x="641.12" y="-2950.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">dossier_engagement</text>
 </g>
 <!-- DossierLegislatif&#45;&gt;Engagement493 -->
 <g id="edge14" class="edge">
 <title>DossierLegislatif&#45;&gt;Engagement493</title>
-<path fill="none" stroke="#666666" stroke-dasharray="5,2" d="M520.44,-3044.07C544.87,-3031.2 572.15,-3017.82 598,-3007.25 635.09,-2992.09 658.87,-3012.01 684.25,-2981 742.66,-2909.65 686.78,-2652.25 724.25,-2568 724.56,-2567.3 724.88,-2566.6 725.2,-2565.9"/>
-<polygon fill="#666666" stroke="#666666" points="725.08,-2566.14 733.56,-2559.19 727.45,-2561.37 729.38,-2557.49 729.38,-2557.49 729.38,-2557.49 727.45,-2561.37 725.5,-2555.19 725.08,-2566.14"/>
-<text xml:space="preserve" text-anchor="middle" x="641.12" y="-3009.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">dossier_texte</text>
+<path fill="none" stroke="#666666" stroke-dasharray="5,2" d="M520.44,-3022.07C544.87,-3009.2 572.15,-2995.82 598,-2985.25 635.09,-2970.09 658.87,-2990.01 684.25,-2959 742.66,-2887.65 686.78,-2630.25 724.25,-2546 724.56,-2545.3 724.88,-2544.6 725.2,-2543.9"/>
+<polygon fill="#666666" stroke="#666666" points="725.08,-2544.14 733.56,-2537.19 727.45,-2539.37 729.38,-2535.49 729.38,-2535.49 729.38,-2535.49 727.45,-2539.37 725.5,-2533.19 725.08,-2544.14"/>
+<text xml:space="preserve" text-anchor="middle" x="641.12" y="-2987.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">dossier_texte</text>
 </g>
 <!-- EtapeRevision -->
 <g id="node23" class="node">
 <title>EtapeRevision</title>
-<polygon fill="white" stroke="none" points="765.62,-2582.75 765.62,-2873.25 920.62,-2873.25 920.62,-2582.75 765.62,-2582.75"/>
-<polygon fill="#1f3a93" stroke="none" points="765.62,-2852.5 765.62,-2873.25 920.62,-2873.25 920.62,-2852.5 765.62,-2852.5"/>
-<polygon fill="none" stroke="black" points="765.62,-2852.5 765.62,-2873.25 920.62,-2873.25 920.62,-2852.5 765.62,-2852.5"/>
-<text xml:space="preserve" text-anchor="start" x="803" y="-2860.75" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">EtapeRevision</text>
-<polygon fill="none" stroke="black" points="765.62,-2831.75 765.62,-2852.5 920.62,-2852.5 920.62,-2831.75 765.62,-2831.75"/>
-<text xml:space="preserve" text-anchor="start" x="769.62" y="-2839" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
-<polygon fill="none" stroke="black" points="765.62,-2811 765.62,-2831.75 920.62,-2831.75 920.62,-2811 765.62,-2811"/>
-<text xml:space="preserve" text-anchor="start" x="769.62" y="-2818.25" font-family="Helvetica,sans-Serif" font-size="10.00">FK dossier → DossierLegislatif</text>
-<polygon fill="none" stroke="black" points="765.62,-2790.25 765.62,-2811 920.62,-2811 920.62,-2790.25 765.62,-2790.25"/>
-<text xml:space="preserve" text-anchor="start" x="769.62" y="-2797.5" font-family="Helvetica,sans-Serif" font-size="10.00">ordre</text>
-<polygon fill="none" stroke="black" points="765.62,-2769.5 765.62,-2790.25 920.62,-2790.25 920.62,-2769.5 765.62,-2769.5"/>
-<text xml:space="preserve" text-anchor="start" x="769.62" y="-2776.75" font-family="Helvetica,sans-Serif" font-size="10.00">code</text>
-<polygon fill="none" stroke="black" points="765.62,-2748.75 765.62,-2769.5 920.62,-2769.5 920.62,-2748.75 765.62,-2748.75"/>
-<text xml:space="preserve" text-anchor="start" x="769.62" y="-2756" font-family="Helvetica,sans-Serif" font-size="10.00">chambre</text>
-<polygon fill="none" stroke="black" points="765.62,-2728 765.62,-2748.75 920.62,-2748.75 920.62,-2728 765.62,-2728"/>
-<text xml:space="preserve" text-anchor="start" x="769.62" y="-2735.25" font-family="Helvetica,sans-Serif" font-size="10.00">date</text>
-<polygon fill="none" stroke="black" points="765.62,-2707.25 765.62,-2728 920.62,-2728 920.62,-2707.25 765.62,-2707.25"/>
-<text xml:space="preserve" text-anchor="start" x="769.62" y="-2714.5" font-family="Helvetica,sans-Serif" font-size="10.00">type</text>
-<polygon fill="none" stroke="black" points="765.62,-2686.5 765.62,-2707.25 920.62,-2707.25 920.62,-2686.5 765.62,-2686.5"/>
-<text xml:space="preserve" text-anchor="start" x="769.62" y="-2693.75" font-family="Helvetica,sans-Serif" font-size="10.00">issue</text>
-<polygon fill="none" stroke="black" points="765.62,-2665.75 765.62,-2686.5 920.62,-2686.5 920.62,-2665.75 765.62,-2665.75"/>
-<text xml:space="preserve" text-anchor="start" x="769.62" y="-2673" font-family="Helvetica,sans-Serif" font-size="10.00">scrutin</text>
-<polygon fill="none" stroke="black" points="765.62,-2645 765.62,-2665.75 920.62,-2665.75 920.62,-2645 765.62,-2645"/>
-<text xml:space="preserve" text-anchor="start" x="769.62" y="-2652.25" font-family="Helvetica,sans-Serif" font-size="10.00">texte</text>
-<polygon fill="none" stroke="black" points="765.62,-2624.25 765.62,-2645 920.62,-2645 920.62,-2624.25 765.62,-2624.25"/>
-<text xml:space="preserve" text-anchor="start" x="769.62" y="-2631.5" font-family="Helvetica,sans-Serif" font-size="10.00">url_legifrance</text>
-<polygon fill="none" stroke="black" points="765.62,-2603.5 765.62,-2624.25 920.62,-2624.25 920.62,-2603.5 765.62,-2603.5"/>
-<text xml:space="preserve" text-anchor="start" x="769.62" y="-2610.75" font-family="Helvetica,sans-Serif" font-size="10.00">U (dossier, ordre)</text>
-<polygon fill="none" stroke="black" points="765.62,-2582.75 765.62,-2603.5 920.62,-2603.5 920.62,-2582.75 765.62,-2582.75"/>
-<text xml:space="preserve" text-anchor="start" x="769.62" y="-2590" font-family="Helvetica,sans-Serif" font-size="10.00">+ traçabilité de la source</text>
+<polygon fill="white" stroke="none" points="765.62,-2560.75 765.62,-2851.25 920.62,-2851.25 920.62,-2560.75 765.62,-2560.75"/>
+<polygon fill="#1f3a93" stroke="none" points="765.62,-2830.5 765.62,-2851.25 920.62,-2851.25 920.62,-2830.5 765.62,-2830.5"/>
+<polygon fill="none" stroke="black" points="765.62,-2830.5 765.62,-2851.25 920.62,-2851.25 920.62,-2830.5 765.62,-2830.5"/>
+<text xml:space="preserve" text-anchor="start" x="803" y="-2838.75" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">EtapeRevision</text>
+<polygon fill="none" stroke="black" points="765.62,-2809.75 765.62,-2830.5 920.62,-2830.5 920.62,-2809.75 765.62,-2809.75"/>
+<text xml:space="preserve" text-anchor="start" x="769.62" y="-2817" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
+<polygon fill="none" stroke="black" points="765.62,-2789 765.62,-2809.75 920.62,-2809.75 920.62,-2789 765.62,-2789"/>
+<text xml:space="preserve" text-anchor="start" x="769.62" y="-2796.25" font-family="Helvetica,sans-Serif" font-size="10.00">FK dossier → DossierLegislatif</text>
+<polygon fill="none" stroke="black" points="765.62,-2768.25 765.62,-2789 920.62,-2789 920.62,-2768.25 765.62,-2768.25"/>
+<text xml:space="preserve" text-anchor="start" x="769.62" y="-2775.5" font-family="Helvetica,sans-Serif" font-size="10.00">ordre</text>
+<polygon fill="none" stroke="black" points="765.62,-2747.5 765.62,-2768.25 920.62,-2768.25 920.62,-2747.5 765.62,-2747.5"/>
+<text xml:space="preserve" text-anchor="start" x="769.62" y="-2754.75" font-family="Helvetica,sans-Serif" font-size="10.00">code</text>
+<polygon fill="none" stroke="black" points="765.62,-2726.75 765.62,-2747.5 920.62,-2747.5 920.62,-2726.75 765.62,-2726.75"/>
+<text xml:space="preserve" text-anchor="start" x="769.62" y="-2734" font-family="Helvetica,sans-Serif" font-size="10.00">chambre</text>
+<polygon fill="none" stroke="black" points="765.62,-2706 765.62,-2726.75 920.62,-2726.75 920.62,-2706 765.62,-2706"/>
+<text xml:space="preserve" text-anchor="start" x="769.62" y="-2713.25" font-family="Helvetica,sans-Serif" font-size="10.00">date</text>
+<polygon fill="none" stroke="black" points="765.62,-2685.25 765.62,-2706 920.62,-2706 920.62,-2685.25 765.62,-2685.25"/>
+<text xml:space="preserve" text-anchor="start" x="769.62" y="-2692.5" font-family="Helvetica,sans-Serif" font-size="10.00">type</text>
+<polygon fill="none" stroke="black" points="765.62,-2664.5 765.62,-2685.25 920.62,-2685.25 920.62,-2664.5 765.62,-2664.5"/>
+<text xml:space="preserve" text-anchor="start" x="769.62" y="-2671.75" font-family="Helvetica,sans-Serif" font-size="10.00">issue</text>
+<polygon fill="none" stroke="black" points="765.62,-2643.75 765.62,-2664.5 920.62,-2664.5 920.62,-2643.75 765.62,-2643.75"/>
+<text xml:space="preserve" text-anchor="start" x="769.62" y="-2651" font-family="Helvetica,sans-Serif" font-size="10.00">scrutin</text>
+<polygon fill="none" stroke="black" points="765.62,-2623 765.62,-2643.75 920.62,-2643.75 920.62,-2623 765.62,-2623"/>
+<text xml:space="preserve" text-anchor="start" x="769.62" y="-2630.25" font-family="Helvetica,sans-Serif" font-size="10.00">texte</text>
+<polygon fill="none" stroke="black" points="765.62,-2602.25 765.62,-2623 920.62,-2623 920.62,-2602.25 765.62,-2602.25"/>
+<text xml:space="preserve" text-anchor="start" x="769.62" y="-2609.5" font-family="Helvetica,sans-Serif" font-size="10.00">url_legifrance</text>
+<polygon fill="none" stroke="black" points="765.62,-2581.5 765.62,-2602.25 920.62,-2602.25 920.62,-2581.5 765.62,-2581.5"/>
+<text xml:space="preserve" text-anchor="start" x="769.62" y="-2588.75" font-family="Helvetica,sans-Serif" font-size="10.00">U (dossier, ordre)</text>
+<polygon fill="none" stroke="black" points="765.62,-2560.75 765.62,-2581.5 920.62,-2581.5 920.62,-2560.75 765.62,-2560.75"/>
+<text xml:space="preserve" text-anchor="start" x="769.62" y="-2568" font-family="Helvetica,sans-Serif" font-size="10.00">+ traçabilité de la source</text>
 </g>
 <!-- DossierLegislatif&#45;&gt;EtapeRevision -->
 <g id="edge15" class="edge">
 <title>DossierLegislatif&#45;&gt;EtapeRevision</title>
-<path fill="none" stroke="#666666" d="M520.47,-3066.33C590.79,-3046.13 682.71,-3019.52 684.25,-3018 727.3,-2975.56 697.05,-2941.99 724.25,-2888 732.31,-2872.01 741.94,-2855.93 752.18,-2840.45"/>
-<polygon fill="#666666" stroke="#666666" points="752.15,-2840.49 761.47,-2834.71 755.13,-2836.07 757.55,-2832.47 757.55,-2832.47 757.55,-2832.47 755.13,-2836.07 754,-2829.68 752.15,-2840.49"/>
-<text xml:space="preserve" text-anchor="middle" x="641.12" y="-3044.2" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">dossier</text>
+<path fill="none" stroke="#666666" d="M520.47,-3044.33C590.79,-3024.13 682.71,-2997.52 684.25,-2996 727.3,-2953.56 697.05,-2919.99 724.25,-2866 732.31,-2850.01 741.94,-2833.93 752.18,-2818.45"/>
+<polygon fill="#666666" stroke="#666666" points="752.15,-2818.49 761.47,-2812.71 755.13,-2814.07 757.55,-2810.47 757.55,-2810.47 757.55,-2810.47 755.13,-2814.07 754,-2807.68 752.15,-2818.49"/>
+<text xml:space="preserve" text-anchor="middle" x="641.12" y="-3022.2" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">dossier</text>
 </g>
 <!-- Loi -->
 <g id="node31" class="node">
 <title>Loi</title>
-<polygon fill="white" stroke="none" points="761.5,-3186.62 761.5,-3539.38 924.75,-3539.38 924.75,-3186.62 761.5,-3186.62"/>
-<polygon fill="#1f3a93" stroke="none" points="761.5,-3518.62 761.5,-3539.38 924.75,-3539.38 924.75,-3518.62 761.5,-3518.62"/>
-<polygon fill="none" stroke="black" points="761.5,-3518.62 761.5,-3539.38 924.75,-3539.38 924.75,-3518.62 761.5,-3518.62"/>
-<text xml:space="preserve" text-anchor="start" x="834.88" y="-3526.88" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">Loi</text>
-<polygon fill="none" stroke="black" points="761.5,-3497.88 761.5,-3518.62 924.75,-3518.62 924.75,-3497.88 761.5,-3497.88"/>
-<text xml:space="preserve" text-anchor="start" x="765.5" y="-3505.12" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
-<polygon fill="none" stroke="black" points="761.5,-3477.12 761.5,-3497.88 924.75,-3497.88 924.75,-3477.12 761.5,-3477.12"/>
-<text xml:space="preserve" text-anchor="start" x="765.5" y="-3484.38" font-family="Helvetica,sans-Serif" font-size="10.00">numero (U) ?</text>
-<polygon fill="none" stroke="black" points="761.5,-3456.38 761.5,-3477.12 924.75,-3477.12 924.75,-3456.38 761.5,-3456.38"/>
-<text xml:space="preserve" text-anchor="start" x="765.5" y="-3463.62" font-family="Helvetica,sans-Serif" font-size="10.00">cid_legifrance (U) ?</text>
-<polygon fill="none" stroke="black" points="761.5,-3435.62 761.5,-3456.38 924.75,-3456.38 924.75,-3435.62 761.5,-3435.62"/>
-<text xml:space="preserve" text-anchor="start" x="765.5" y="-3442.88" font-family="Helvetica,sans-Serif" font-size="10.00">cle_date (U) ?</text>
-<polygon fill="none" stroke="black" points="761.5,-3414.88 761.5,-3435.62 924.75,-3435.62 924.75,-3414.88 761.5,-3414.88"/>
-<text xml:space="preserve" text-anchor="start" x="765.5" y="-3422.12" font-family="Helvetica,sans-Serif" font-size="10.00">date_promulgation</text>
-<polygon fill="none" stroke="black" points="761.5,-3394.12 761.5,-3414.88 924.75,-3414.88 924.75,-3394.12 761.5,-3394.12"/>
-<text xml:space="preserve" text-anchor="start" x="765.5" y="-3401.38" font-family="Helvetica,sans-Serif" font-size="10.00">date_publication ?</text>
-<polygon fill="none" stroke="black" points="761.5,-3373.38 761.5,-3394.12 924.75,-3394.12 924.75,-3373.38 761.5,-3373.38"/>
-<text xml:space="preserve" text-anchor="start" x="765.5" y="-3380.62" font-family="Helvetica,sans-Serif" font-size="10.00">titre</text>
-<polygon fill="none" stroke="black" points="761.5,-3352.62 761.5,-3373.38 924.75,-3373.38 924.75,-3352.62 761.5,-3352.62"/>
-<text xml:space="preserve" text-anchor="start" x="765.5" y="-3359.88" font-family="Helvetica,sans-Serif" font-size="10.00">nature</text>
-<polygon fill="none" stroke="black" points="761.5,-3331.88 761.5,-3352.62 924.75,-3352.62 924.75,-3331.88 761.5,-3331.88"/>
-<text xml:space="preserve" text-anchor="start" x="765.5" y="-3339.12" font-family="Helvetica,sans-Serif" font-size="10.00">FK dossier → DossierLegislatif ?</text>
-<polygon fill="none" stroke="black" points="761.5,-3311.12 761.5,-3331.88 924.75,-3331.88 924.75,-3311.12 761.5,-3311.12"/>
-<text xml:space="preserve" text-anchor="start" x="765.5" y="-3318.38" font-family="Helvetica,sans-Serif" font-size="10.00">nor</text>
-<polygon fill="none" stroke="black" points="761.5,-3290.38 761.5,-3311.12 924.75,-3311.12 924.75,-3290.38 761.5,-3290.38"/>
-<text xml:space="preserve" text-anchor="start" x="765.5" y="-3297.62" font-family="Helvetica,sans-Serif" font-size="10.00">url_legifrance</text>
-<polygon fill="none" stroke="black" points="761.5,-3269.62 761.5,-3290.38 924.75,-3290.38 924.75,-3269.62 761.5,-3269.62"/>
-<text xml:space="preserve" text-anchor="start" x="765.5" y="-3276.88" font-family="Helvetica,sans-Serif" font-size="10.00">presente_an</text>
-<polygon fill="none" stroke="black" points="761.5,-3248.88 761.5,-3269.62 924.75,-3269.62 924.75,-3248.88 761.5,-3248.88"/>
-<text xml:space="preserve" text-anchor="start" x="765.5" y="-3256.12" font-family="Helvetica,sans-Serif" font-size="10.00">presente_dole</text>
-<polygon fill="none" stroke="black" points="761.5,-3228.12 761.5,-3248.88 924.75,-3248.88 924.75,-3228.12 761.5,-3228.12"/>
-<text xml:space="preserve" text-anchor="start" x="765.5" y="-3235.38" font-family="Helvetica,sans-Serif" font-size="10.00">presente_senat</text>
-<polygon fill="none" stroke="black" points="761.5,-3207.38 761.5,-3228.12 924.75,-3228.12 924.75,-3207.38 761.5,-3207.38"/>
-<text xml:space="preserve" text-anchor="start" x="765.5" y="-3214.62" font-family="Helvetica,sans-Serif" font-size="10.00">hors_periode</text>
-<polygon fill="none" stroke="black" points="761.5,-3186.62 761.5,-3207.38 924.75,-3207.38 924.75,-3186.62 761.5,-3186.62"/>
-<text xml:space="preserve" text-anchor="start" x="765.5" y="-3193.88" font-family="Helvetica,sans-Serif" font-size="10.00">+ traçabilité de la source</text>
+<polygon fill="white" stroke="none" points="761.5,-3164.62 761.5,-3517.38 924.75,-3517.38 924.75,-3164.62 761.5,-3164.62"/>
+<polygon fill="#1f3a93" stroke="none" points="761.5,-3496.62 761.5,-3517.38 924.75,-3517.38 924.75,-3496.62 761.5,-3496.62"/>
+<polygon fill="none" stroke="black" points="761.5,-3496.62 761.5,-3517.38 924.75,-3517.38 924.75,-3496.62 761.5,-3496.62"/>
+<text xml:space="preserve" text-anchor="start" x="834.88" y="-3504.88" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">Loi</text>
+<polygon fill="none" stroke="black" points="761.5,-3475.88 761.5,-3496.62 924.75,-3496.62 924.75,-3475.88 761.5,-3475.88"/>
+<text xml:space="preserve" text-anchor="start" x="765.5" y="-3483.12" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
+<polygon fill="none" stroke="black" points="761.5,-3455.12 761.5,-3475.88 924.75,-3475.88 924.75,-3455.12 761.5,-3455.12"/>
+<text xml:space="preserve" text-anchor="start" x="765.5" y="-3462.38" font-family="Helvetica,sans-Serif" font-size="10.00">numero (U) ?</text>
+<polygon fill="none" stroke="black" points="761.5,-3434.38 761.5,-3455.12 924.75,-3455.12 924.75,-3434.38 761.5,-3434.38"/>
+<text xml:space="preserve" text-anchor="start" x="765.5" y="-3441.62" font-family="Helvetica,sans-Serif" font-size="10.00">cid_legifrance (U) ?</text>
+<polygon fill="none" stroke="black" points="761.5,-3413.62 761.5,-3434.38 924.75,-3434.38 924.75,-3413.62 761.5,-3413.62"/>
+<text xml:space="preserve" text-anchor="start" x="765.5" y="-3420.88" font-family="Helvetica,sans-Serif" font-size="10.00">cle_date (U) ?</text>
+<polygon fill="none" stroke="black" points="761.5,-3392.88 761.5,-3413.62 924.75,-3413.62 924.75,-3392.88 761.5,-3392.88"/>
+<text xml:space="preserve" text-anchor="start" x="765.5" y="-3400.12" font-family="Helvetica,sans-Serif" font-size="10.00">date_promulgation</text>
+<polygon fill="none" stroke="black" points="761.5,-3372.12 761.5,-3392.88 924.75,-3392.88 924.75,-3372.12 761.5,-3372.12"/>
+<text xml:space="preserve" text-anchor="start" x="765.5" y="-3379.38" font-family="Helvetica,sans-Serif" font-size="10.00">date_publication ?</text>
+<polygon fill="none" stroke="black" points="761.5,-3351.38 761.5,-3372.12 924.75,-3372.12 924.75,-3351.38 761.5,-3351.38"/>
+<text xml:space="preserve" text-anchor="start" x="765.5" y="-3358.62" font-family="Helvetica,sans-Serif" font-size="10.00">titre</text>
+<polygon fill="none" stroke="black" points="761.5,-3330.62 761.5,-3351.38 924.75,-3351.38 924.75,-3330.62 761.5,-3330.62"/>
+<text xml:space="preserve" text-anchor="start" x="765.5" y="-3337.88" font-family="Helvetica,sans-Serif" font-size="10.00">nature</text>
+<polygon fill="none" stroke="black" points="761.5,-3309.88 761.5,-3330.62 924.75,-3330.62 924.75,-3309.88 761.5,-3309.88"/>
+<text xml:space="preserve" text-anchor="start" x="765.5" y="-3317.12" font-family="Helvetica,sans-Serif" font-size="10.00">FK dossier → DossierLegislatif ?</text>
+<polygon fill="none" stroke="black" points="761.5,-3289.12 761.5,-3309.88 924.75,-3309.88 924.75,-3289.12 761.5,-3289.12"/>
+<text xml:space="preserve" text-anchor="start" x="765.5" y="-3296.38" font-family="Helvetica,sans-Serif" font-size="10.00">nor</text>
+<polygon fill="none" stroke="black" points="761.5,-3268.38 761.5,-3289.12 924.75,-3289.12 924.75,-3268.38 761.5,-3268.38"/>
+<text xml:space="preserve" text-anchor="start" x="765.5" y="-3275.62" font-family="Helvetica,sans-Serif" font-size="10.00">url_legifrance</text>
+<polygon fill="none" stroke="black" points="761.5,-3247.62 761.5,-3268.38 924.75,-3268.38 924.75,-3247.62 761.5,-3247.62"/>
+<text xml:space="preserve" text-anchor="start" x="765.5" y="-3254.88" font-family="Helvetica,sans-Serif" font-size="10.00">presente_an</text>
+<polygon fill="none" stroke="black" points="761.5,-3226.88 761.5,-3247.62 924.75,-3247.62 924.75,-3226.88 761.5,-3226.88"/>
+<text xml:space="preserve" text-anchor="start" x="765.5" y="-3234.12" font-family="Helvetica,sans-Serif" font-size="10.00">presente_dole</text>
+<polygon fill="none" stroke="black" points="761.5,-3206.12 761.5,-3226.88 924.75,-3226.88 924.75,-3206.12 761.5,-3206.12"/>
+<text xml:space="preserve" text-anchor="start" x="765.5" y="-3213.38" font-family="Helvetica,sans-Serif" font-size="10.00">presente_senat</text>
+<polygon fill="none" stroke="black" points="761.5,-3185.38 761.5,-3206.12 924.75,-3206.12 924.75,-3185.38 761.5,-3185.38"/>
+<text xml:space="preserve" text-anchor="start" x="765.5" y="-3192.62" font-family="Helvetica,sans-Serif" font-size="10.00">hors_periode</text>
+<polygon fill="none" stroke="black" points="761.5,-3164.62 761.5,-3185.38 924.75,-3185.38 924.75,-3164.62 761.5,-3164.62"/>
+<text xml:space="preserve" text-anchor="start" x="765.5" y="-3171.88" font-family="Helvetica,sans-Serif" font-size="10.00">+ traçabilité de la source</text>
 </g>
 <!-- DossierLegislatif&#45;&gt;Loi -->
 <g id="edge16" class="edge">
 <title>DossierLegislatif&#45;&gt;Loi</title>
-<path fill="none" stroke="#666666" stroke-dasharray="5,2" d="M520.45,-3143.13C585.02,-3187.27 676.49,-3249.79 745.39,-3296.88"/>
-<polygon fill="#666666" stroke="#666666" points="745.14,-3296.71 750.86,-3306.07 749.55,-3299.72 753.12,-3302.17 753.12,-3302.17 753.12,-3302.17 749.55,-3299.72 755.94,-3298.64 745.14,-3296.71"/>
-<text xml:space="preserve" text-anchor="middle" x="641.12" y="-3252.69" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">dossier</text>
+<path fill="none" stroke="#666666" stroke-dasharray="5,2" d="M520.45,-3121.13C585.02,-3165.27 676.49,-3227.79 745.39,-3274.88"/>
+<polygon fill="#666666" stroke="#666666" points="745.14,-3274.71 750.86,-3284.07 749.55,-3277.72 753.12,-3280.17 753.12,-3280.17 753.12,-3280.17 749.55,-3277.72 755.94,-3276.64 745.14,-3274.71"/>
+<text xml:space="preserve" text-anchor="middle" x="641.12" y="-3230.69" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">dossier</text>
 </g>
 <!-- MotionCensure -->
 <g id="node36" class="node">
@@ -972,44 +972,44 @@
 <!-- DossierLegislatif&#45;&gt;MotionCensure -->
 <g id="edge17" class="edge">
 <title>DossierLegislatif&#45;&gt;MotionCensure</title>
-<path fill="none" stroke="#666666" d="M520.09,-3099.71C624.74,-3110.72 813.6,-3119.37 962,-3064 1016.66,-3043.61 1070.16,-3008.54 1114.34,-2974.17"/>
-<polygon fill="#666666" stroke="#666666" points="1114.36,-2974.16 1125,-2971.51 1118.55,-2970.86 1121.96,-2968.18 1121.96,-2968.18 1121.96,-2968.18 1118.55,-2970.86 1119.44,-2964.44 1114.36,-2974.16"/>
-<text xml:space="preserve" text-anchor="middle" x="843.12" y="-3108.63" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">dossier</text>
+<path fill="none" stroke="#666666" d="M520.07,-3076.45C624.31,-3086.02 812.27,-3092.99 962,-3042 1015.59,-3023.75 1069.29,-2992.37 1113.93,-2961.77"/>
+<polygon fill="#666666" stroke="#666666" points="1113.95,-2961.75 1124.73,-2959.76 1118.33,-2958.72 1121.89,-2956.25 1121.89,-2956.25 1121.89,-2956.25 1118.33,-2958.72 1119.6,-2952.36 1113.95,-2961.75"/>
+<text xml:space="preserve" text-anchor="middle" x="843.12" y="-3083.83" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">dossier</text>
 </g>
 <!-- TexteRevision -->
 <g id="node48" class="node">
 <title>TexteRevision</title>
-<polygon fill="white" stroke="none" points="756.62,-2903.38 756.62,-3048.62 929.62,-3048.62 929.62,-2903.38 756.62,-2903.38"/>
-<polygon fill="#1f3a93" stroke="none" points="756.62,-3027.88 756.62,-3048.62 929.62,-3048.62 929.62,-3027.88 756.62,-3027.88"/>
-<polygon fill="none" stroke="black" points="756.62,-3027.88 756.62,-3048.62 929.62,-3048.62 929.62,-3027.88 756.62,-3027.88"/>
-<text xml:space="preserve" text-anchor="start" x="804.12" y="-3036.12" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">TexteRevision</text>
-<polygon fill="none" stroke="black" points="756.62,-3007.12 756.62,-3027.88 929.62,-3027.88 929.62,-3007.12 756.62,-3007.12"/>
-<text xml:space="preserve" text-anchor="start" x="760.62" y="-3014.38" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
-<polygon fill="none" stroke="black" points="756.62,-2986.38 756.62,-3007.12 929.62,-3007.12 929.62,-2986.38 756.62,-2986.38"/>
-<text xml:space="preserve" text-anchor="start" x="760.62" y="-2993.62" font-family="Helvetica,sans-Serif" font-size="10.00">FK dossier → DossierLegislatif (U)</text>
-<polygon fill="none" stroke="black" points="756.62,-2965.62 756.62,-2986.38 929.62,-2986.38 929.62,-2965.62 756.62,-2965.62"/>
-<text xml:space="preserve" text-anchor="start" x="760.62" y="-2972.88" font-family="Helvetica,sans-Serif" font-size="10.00">articles</text>
-<polygon fill="none" stroke="black" points="756.62,-2944.88 756.62,-2965.62 929.62,-2965.62 929.62,-2944.88 756.62,-2944.88"/>
-<text xml:space="preserve" text-anchor="start" x="760.62" y="-2952.12" font-family="Helvetica,sans-Serif" font-size="10.00">autres</text>
-<polygon fill="none" stroke="black" points="756.62,-2924.12 756.62,-2944.88 929.62,-2944.88 929.62,-2924.12 756.62,-2924.12"/>
-<text xml:space="preserve" text-anchor="start" x="760.62" y="-2931.38" font-family="Helvetica,sans-Serif" font-size="10.00">dispositif_lu</text>
-<polygon fill="none" stroke="black" points="756.62,-2903.38 756.62,-2924.12 929.62,-2924.12 929.62,-2903.38 756.62,-2903.38"/>
-<text xml:space="preserve" text-anchor="start" x="760.62" y="-2910.62" font-family="Helvetica,sans-Serif" font-size="10.00">+ traçabilité de la source</text>
+<polygon fill="white" stroke="none" points="756.62,-2881.38 756.62,-3026.62 929.62,-3026.62 929.62,-2881.38 756.62,-2881.38"/>
+<polygon fill="#1f3a93" stroke="none" points="756.62,-3005.88 756.62,-3026.62 929.62,-3026.62 929.62,-3005.88 756.62,-3005.88"/>
+<polygon fill="none" stroke="black" points="756.62,-3005.88 756.62,-3026.62 929.62,-3026.62 929.62,-3005.88 756.62,-3005.88"/>
+<text xml:space="preserve" text-anchor="start" x="804.12" y="-3014.12" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">TexteRevision</text>
+<polygon fill="none" stroke="black" points="756.62,-2985.12 756.62,-3005.88 929.62,-3005.88 929.62,-2985.12 756.62,-2985.12"/>
+<text xml:space="preserve" text-anchor="start" x="760.62" y="-2992.38" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
+<polygon fill="none" stroke="black" points="756.62,-2964.38 756.62,-2985.12 929.62,-2985.12 929.62,-2964.38 756.62,-2964.38"/>
+<text xml:space="preserve" text-anchor="start" x="760.62" y="-2971.62" font-family="Helvetica,sans-Serif" font-size="10.00">FK dossier → DossierLegislatif (U)</text>
+<polygon fill="none" stroke="black" points="756.62,-2943.62 756.62,-2964.38 929.62,-2964.38 929.62,-2943.62 756.62,-2943.62"/>
+<text xml:space="preserve" text-anchor="start" x="760.62" y="-2950.88" font-family="Helvetica,sans-Serif" font-size="10.00">articles</text>
+<polygon fill="none" stroke="black" points="756.62,-2922.88 756.62,-2943.62 929.62,-2943.62 929.62,-2922.88 756.62,-2922.88"/>
+<text xml:space="preserve" text-anchor="start" x="760.62" y="-2930.12" font-family="Helvetica,sans-Serif" font-size="10.00">autres</text>
+<polygon fill="none" stroke="black" points="756.62,-2902.12 756.62,-2922.88 929.62,-2922.88 929.62,-2902.12 756.62,-2902.12"/>
+<text xml:space="preserve" text-anchor="start" x="760.62" y="-2909.38" font-family="Helvetica,sans-Serif" font-size="10.00">dispositif_lu</text>
+<polygon fill="none" stroke="black" points="756.62,-2881.38 756.62,-2902.12 929.62,-2902.12 929.62,-2881.38 756.62,-2881.38"/>
+<text xml:space="preserve" text-anchor="start" x="760.62" y="-2888.62" font-family="Helvetica,sans-Serif" font-size="10.00">+ traçabilité de la source</text>
 </g>
 <!-- DossierLegislatif&#45;&gt;TexteRevision -->
 <g id="edge18" class="edge">
 <title>DossierLegislatif&#45;&gt;TexteRevision</title>
-<path fill="none" stroke="#666666" d="M520.37,-3084.45C568.58,-3080.09 630.96,-3071.57 684.25,-3055 704.38,-3048.74 725.1,-3040.14 744.63,-3030.91"/>
-<polygon fill="#666666" stroke="#666666" points="745.98,-3024.72 750.29,-3033.74 748.48,-3034.61 744.18,-3025.58 745.98,-3024.72"/>
-<polyline fill="none" stroke="#666666" points="749.04,-3028.8 744.52,-3030.96"/>
-<text xml:space="preserve" text-anchor="middle" x="641.12" y="-3076.68" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">dossier</text>
+<path fill="none" stroke="#666666" d="M520.37,-3062.45C568.58,-3058.09 630.96,-3049.57 684.25,-3033 704.38,-3026.74 725.1,-3018.14 744.63,-3008.91"/>
+<polygon fill="#666666" stroke="#666666" points="745.98,-3002.72 750.29,-3011.74 748.48,-3012.61 744.18,-3003.58 745.98,-3002.72"/>
+<polyline fill="none" stroke="#666666" points="749.04,-3006.8 744.52,-3008.96"/>
+<text xml:space="preserve" text-anchor="middle" x="641.12" y="-3054.68" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">dossier</text>
 </g>
 <!-- Engagement493&#45;&gt;MotionCensure -->
 <g id="edge19" class="edge">
 <title>Engagement493&#45;&gt;MotionCensure</title>
-<path fill="none" stroke="#666666" stroke-dasharray="5,2" d="M952.22,-2556.94C955.53,-2560.66 958.79,-2564.36 962,-2568 1013.28,-2626.29 1069.04,-2691.81 1115.79,-2747.39"/>
-<polygon fill="#666666" stroke="#666666" points="1115.67,-2747.25 1118.66,-2757.8 1119.11,-2751.34 1121.89,-2754.65 1121.89,-2754.65 1121.89,-2754.65 1119.11,-2751.34 1125.55,-2752.01 1115.67,-2747.25"/>
-<text xml:space="preserve" text-anchor="middle" x="1037.62" y="-2696.07" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">engagement</text>
+<path fill="none" stroke="#666666" stroke-dasharray="5,2" d="M952.39,-2534.8C955.64,-2538.56 958.86,-2542.3 962,-2546 1015.08,-2608.43 1071.75,-2679.54 1118.67,-2739.71"/>
+<polygon fill="#666666" stroke="#666666" points="1118.58,-2739.6 1121.17,-2750.25 1121.85,-2743.81 1124.52,-2747.22 1124.52,-2747.22 1124.52,-2747.22 1121.85,-2743.81 1128.27,-2744.72 1118.58,-2739.6"/>
+<text xml:space="preserve" text-anchor="middle" x="1037.62" y="-2682.24" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">engagement</text>
 </g>
 <!-- EngagementHistorique -->
 <g id="node22" class="node">
@@ -1036,43 +1036,43 @@
 <!-- MotionHistorique -->
 <g id="node37" class="node">
 <title>MotionHistorique</title>
-<polygon fill="white" stroke="none" points="330.5,-2218.75 330.5,-2509.25 550,-2509.25 550,-2218.75 330.5,-2218.75"/>
-<polygon fill="#1f3a93" stroke="none" points="330.5,-2488.5 330.5,-2509.25 550,-2509.25 550,-2488.5 330.5,-2488.5"/>
-<polygon fill="none" stroke="black" points="330.5,-2488.5 330.5,-2509.25 550,-2509.25 550,-2488.5 330.5,-2488.5"/>
-<text xml:space="preserve" text-anchor="start" x="391.5" y="-2496.75" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">MotionHistorique</text>
-<polygon fill="none" stroke="black" points="330.5,-2467.75 330.5,-2488.5 550,-2488.5 550,-2467.75 330.5,-2467.75"/>
-<text xml:space="preserve" text-anchor="start" x="334.5" y="-2475" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
-<polygon fill="none" stroke="black" points="330.5,-2447 330.5,-2467.75 550,-2467.75 550,-2447 330.5,-2447"/>
-<text xml:space="preserve" text-anchor="start" x="334.5" y="-2454.25" font-family="Helvetica,sans-Serif" font-size="10.00">alinea</text>
-<polygon fill="none" stroke="black" points="330.5,-2426.25 330.5,-2447 550,-2447 550,-2426.25 330.5,-2426.25"/>
-<text xml:space="preserve" text-anchor="start" x="334.5" y="-2433.5" font-family="Helvetica,sans-Serif" font-size="10.00">legislature</text>
-<polygon fill="none" stroke="black" points="330.5,-2405.5 330.5,-2426.25 550,-2426.25 550,-2405.5 330.5,-2405.5"/>
-<text xml:space="preserve" text-anchor="start" x="334.5" y="-2412.75" font-family="Helvetica,sans-Serif" font-size="10.00">FK engagement → EngagementHistorique ?</text>
-<polygon fill="none" stroke="black" points="330.5,-2384.75 330.5,-2405.5 550,-2405.5 550,-2384.75 330.5,-2384.75"/>
-<text xml:space="preserve" text-anchor="start" x="334.5" y="-2392" font-family="Helvetica,sans-Serif" font-size="10.00">date_depot</text>
-<polygon fill="none" stroke="black" points="330.5,-2364 330.5,-2384.75 550,-2384.75 550,-2364 330.5,-2364"/>
-<text xml:space="preserve" text-anchor="start" x="334.5" y="-2371.25" font-family="Helvetica,sans-Serif" font-size="10.00">date_vote ?</text>
-<polygon fill="none" stroke="black" points="330.5,-2343.25 330.5,-2364 550,-2364 550,-2343.25 330.5,-2343.25"/>
-<text xml:space="preserve" text-anchor="start" x="334.5" y="-2350.5" font-family="Helvetica,sans-Serif" font-size="10.00">auteurs</text>
-<polygon fill="none" stroke="black" points="330.5,-2322.5 330.5,-2343.25 550,-2343.25 550,-2322.5 330.5,-2322.5"/>
-<text xml:space="preserve" text-anchor="start" x="334.5" y="-2329.75" font-family="Helvetica,sans-Serif" font-size="10.00">objet</text>
-<polygon fill="none" stroke="black" points="330.5,-2301.75 330.5,-2322.5 550,-2322.5 550,-2301.75 330.5,-2301.75"/>
-<text xml:space="preserve" text-anchor="start" x="334.5" y="-2309" font-family="Helvetica,sans-Serif" font-size="10.00">premier_ministre</text>
-<polygon fill="none" stroke="black" points="330.5,-2281 330.5,-2301.75 550,-2301.75 550,-2281 330.5,-2281"/>
-<text xml:space="preserve" text-anchor="start" x="334.5" y="-2288.25" font-family="Helvetica,sans-Serif" font-size="10.00">majorite_requise ?</text>
-<polygon fill="none" stroke="black" points="330.5,-2260.25 330.5,-2281 550,-2281 550,-2260.25 330.5,-2260.25"/>
-<text xml:space="preserve" text-anchor="start" x="334.5" y="-2267.5" font-family="Helvetica,sans-Serif" font-size="10.00">voix_pour ?</text>
-<polygon fill="none" stroke="black" points="330.5,-2239.5 330.5,-2260.25 550,-2260.25 550,-2239.5 330.5,-2239.5"/>
-<text xml:space="preserve" text-anchor="start" x="334.5" y="-2246.75" font-family="Helvetica,sans-Serif" font-size="10.00">adoptee</text>
-<polygon fill="none" stroke="black" points="330.5,-2218.75 330.5,-2239.5 550,-2239.5 550,-2218.75 330.5,-2218.75"/>
-<text xml:space="preserve" text-anchor="start" x="334.5" y="-2226" font-family="Helvetica,sans-Serif" font-size="10.00">+ traçabilité de la source</text>
+<polygon fill="white" stroke="none" points="330.5,-2196.75 330.5,-2487.25 550,-2487.25 550,-2196.75 330.5,-2196.75"/>
+<polygon fill="#1f3a93" stroke="none" points="330.5,-2466.5 330.5,-2487.25 550,-2487.25 550,-2466.5 330.5,-2466.5"/>
+<polygon fill="none" stroke="black" points="330.5,-2466.5 330.5,-2487.25 550,-2487.25 550,-2466.5 330.5,-2466.5"/>
+<text xml:space="preserve" text-anchor="start" x="391.5" y="-2474.75" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">MotionHistorique</text>
+<polygon fill="none" stroke="black" points="330.5,-2445.75 330.5,-2466.5 550,-2466.5 550,-2445.75 330.5,-2445.75"/>
+<text xml:space="preserve" text-anchor="start" x="334.5" y="-2453" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
+<polygon fill="none" stroke="black" points="330.5,-2425 330.5,-2445.75 550,-2445.75 550,-2425 330.5,-2425"/>
+<text xml:space="preserve" text-anchor="start" x="334.5" y="-2432.25" font-family="Helvetica,sans-Serif" font-size="10.00">alinea</text>
+<polygon fill="none" stroke="black" points="330.5,-2404.25 330.5,-2425 550,-2425 550,-2404.25 330.5,-2404.25"/>
+<text xml:space="preserve" text-anchor="start" x="334.5" y="-2411.5" font-family="Helvetica,sans-Serif" font-size="10.00">legislature</text>
+<polygon fill="none" stroke="black" points="330.5,-2383.5 330.5,-2404.25 550,-2404.25 550,-2383.5 330.5,-2383.5"/>
+<text xml:space="preserve" text-anchor="start" x="334.5" y="-2390.75" font-family="Helvetica,sans-Serif" font-size="10.00">FK engagement → EngagementHistorique ?</text>
+<polygon fill="none" stroke="black" points="330.5,-2362.75 330.5,-2383.5 550,-2383.5 550,-2362.75 330.5,-2362.75"/>
+<text xml:space="preserve" text-anchor="start" x="334.5" y="-2370" font-family="Helvetica,sans-Serif" font-size="10.00">date_depot</text>
+<polygon fill="none" stroke="black" points="330.5,-2342 330.5,-2362.75 550,-2362.75 550,-2342 330.5,-2342"/>
+<text xml:space="preserve" text-anchor="start" x="334.5" y="-2349.25" font-family="Helvetica,sans-Serif" font-size="10.00">date_vote ?</text>
+<polygon fill="none" stroke="black" points="330.5,-2321.25 330.5,-2342 550,-2342 550,-2321.25 330.5,-2321.25"/>
+<text xml:space="preserve" text-anchor="start" x="334.5" y="-2328.5" font-family="Helvetica,sans-Serif" font-size="10.00">auteurs</text>
+<polygon fill="none" stroke="black" points="330.5,-2300.5 330.5,-2321.25 550,-2321.25 550,-2300.5 330.5,-2300.5"/>
+<text xml:space="preserve" text-anchor="start" x="334.5" y="-2307.75" font-family="Helvetica,sans-Serif" font-size="10.00">objet</text>
+<polygon fill="none" stroke="black" points="330.5,-2279.75 330.5,-2300.5 550,-2300.5 550,-2279.75 330.5,-2279.75"/>
+<text xml:space="preserve" text-anchor="start" x="334.5" y="-2287" font-family="Helvetica,sans-Serif" font-size="10.00">premier_ministre</text>
+<polygon fill="none" stroke="black" points="330.5,-2259 330.5,-2279.75 550,-2279.75 550,-2259 330.5,-2259"/>
+<text xml:space="preserve" text-anchor="start" x="334.5" y="-2266.25" font-family="Helvetica,sans-Serif" font-size="10.00">majorite_requise ?</text>
+<polygon fill="none" stroke="black" points="330.5,-2238.25 330.5,-2259 550,-2259 550,-2238.25 330.5,-2238.25"/>
+<text xml:space="preserve" text-anchor="start" x="334.5" y="-2245.5" font-family="Helvetica,sans-Serif" font-size="10.00">voix_pour ?</text>
+<polygon fill="none" stroke="black" points="330.5,-2217.5 330.5,-2238.25 550,-2238.25 550,-2217.5 330.5,-2217.5"/>
+<text xml:space="preserve" text-anchor="start" x="334.5" y="-2224.75" font-family="Helvetica,sans-Serif" font-size="10.00">adoptee</text>
+<polygon fill="none" stroke="black" points="330.5,-2196.75 330.5,-2217.5 550,-2217.5 550,-2196.75 330.5,-2196.75"/>
+<text xml:space="preserve" text-anchor="start" x="334.5" y="-2204" font-family="Helvetica,sans-Serif" font-size="10.00">+ traçabilité de la source</text>
 </g>
 <!-- EngagementHistorique&#45;&gt;MotionHistorique -->
 <g id="edge20" class="edge">
 <title>EngagementHistorique&#45;&gt;MotionHistorique</title>
-<path fill="none" stroke="#666666" stroke-dasharray="5,2" d="M179.65,-2542.1C219.38,-2514.84 269.09,-2480.74 314.34,-2449.7"/>
-<polygon fill="#666666" stroke="#666666" points="314.21,-2449.78 325.01,-2447.84 318.61,-2446.76 322.18,-2444.31 322.18,-2444.31 322.18,-2444.31 318.61,-2446.76 319.91,-2440.41 314.21,-2449.78"/>
-<text xml:space="preserve" text-anchor="middle" x="256.25" y="-2508.51" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">engagement</text>
+<path fill="none" stroke="#666666" stroke-dasharray="5,2" d="M179.65,-2537.13C219.46,-2507.21 269.29,-2469.75 314.62,-2435.68"/>
+<polygon fill="#666666" stroke="#666666" points="314.47,-2435.79 325.17,-2433.38 318.74,-2432.59 322.2,-2429.98 322.2,-2429.98 322.2,-2429.98 318.74,-2432.59 319.76,-2426.19 314.47,-2435.79"/>
+<text xml:space="preserve" text-anchor="middle" x="256.25" y="-2500.13" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">engagement</text>
 </g>
 <!-- FamilleNorme -->
 <g id="node24" class="node">
@@ -1091,8 +1091,8 @@
 <!-- FamilleNorme&#45;&gt;ClassementCensure -->
 <g id="edge25" class="edge">
 <title>FamilleNorme&#45;&gt;ClassementCensure</title>
-<path fill="none" stroke="#666666" d="M1275.62,-3321.46C1361.53,-3298.43 1537.61,-3265.76 1653.75,-3343.25 1728.2,-3392.93 1810.5,-3633.34 1852.49,-3770.53"/>
-<polygon fill="#666666" stroke="#666666" points="1852.43,-3770.34 1851.04,-3781.22 1853.99,-3775.44 1855.25,-3779.59 1855.25,-3779.59 1855.25,-3779.59 1853.99,-3775.44 1859.65,-3778.59 1852.43,-3770.34"/>
+<path fill="none" stroke="#666666" d="M1275.55,-3321.55C1361.37,-3298.67 1537.31,-3266.21 1653.75,-3343.25 1726.66,-3391.49 1808.89,-3624.48 1851.47,-3759.21"/>
+<polygon fill="#666666" stroke="#666666" points="1851.49,-3759.27 1850.19,-3770.16 1853.09,-3764.36 1854.39,-3768.49 1854.39,-3768.49 1854.39,-3768.49 1853.09,-3764.36 1858.78,-3767.46 1851.49,-3759.27"/>
 <text xml:space="preserve" text-anchor="middle" x="1563" y="-3345.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">famille_principale</text>
 </g>
 <!-- FamilleNorme&#45;&gt;CorrespondanceRubrique -->
@@ -1153,43 +1153,43 @@
 <!-- GroupePolitique&#45;&gt;AppartenanceGroupe -->
 <g id="edge27" class="edge">
 <title>GroupePolitique&#45;&gt;AppartenanceGroupe</title>
-<path fill="none" stroke="#666666" d="M523.83,-3970.63C589.8,-3982.31 682.2,-3998.67 750.45,-4010.76"/>
-<polygon fill="#666666" stroke="#666666" points="750.17,-4010.71 759.23,-4016.89 755.42,-4011.64 759.68,-4012.4 759.68,-4012.4 759.68,-4012.4 755.42,-4011.64 760.8,-4008.03 750.17,-4010.71"/>
-<text xml:space="preserve" text-anchor="middle" x="641.12" y="-4000.01" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">groupe</text>
+<path fill="none" stroke="#666666" d="M523.83,-3966.09C589.66,-3974.14 681.82,-3985.41 750.03,-3993.74"/>
+<polygon fill="#666666" stroke="#666666" points="750.08,-3993.75 759.46,-3999.43 755.38,-3994.4 759.68,-3994.92 759.68,-3994.92 759.68,-3994.92 755.38,-3994.4 760.56,-3990.5 750.08,-3993.75"/>
+<text xml:space="preserve" text-anchor="middle" x="641.12" y="-3987.04" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">groupe</text>
 </g>
 <!-- ScrutinGroupe -->
 <g id="node45" class="node">
 <title>ScrutinGroupe</title>
-<polygon fill="white" stroke="none" points="768.25,-3682.62 768.25,-3869.38 918,-3869.38 918,-3682.62 768.25,-3682.62"/>
-<polygon fill="#1f3a93" stroke="none" points="768.25,-3848.62 768.25,-3869.38 918,-3869.38 918,-3848.62 768.25,-3848.62"/>
-<polygon fill="none" stroke="black" points="768.25,-3848.62 768.25,-3869.38 918,-3869.38 918,-3848.62 768.25,-3848.62"/>
-<text xml:space="preserve" text-anchor="start" x="802.25" y="-3856.88" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">ScrutinGroupe</text>
-<polygon fill="none" stroke="black" points="768.25,-3827.88 768.25,-3848.62 918,-3848.62 918,-3827.88 768.25,-3827.88"/>
-<text xml:space="preserve" text-anchor="start" x="772.25" y="-3835.12" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
-<polygon fill="none" stroke="black" points="768.25,-3807.12 768.25,-3827.88 918,-3827.88 918,-3807.12 768.25,-3807.12"/>
-<text xml:space="preserve" text-anchor="start" x="772.25" y="-3814.38" font-family="Helvetica,sans-Serif" font-size="10.00">FK scrutin → Scrutin</text>
-<polygon fill="none" stroke="black" points="768.25,-3786.38 768.25,-3807.12 918,-3807.12 918,-3786.38 768.25,-3786.38"/>
-<text xml:space="preserve" text-anchor="start" x="772.25" y="-3793.62" font-family="Helvetica,sans-Serif" font-size="10.00">FK groupe → GroupePolitique</text>
-<polygon fill="none" stroke="black" points="768.25,-3765.62 768.25,-3786.38 918,-3786.38 918,-3765.62 768.25,-3765.62"/>
-<text xml:space="preserve" text-anchor="start" x="772.25" y="-3772.88" font-family="Helvetica,sans-Serif" font-size="10.00">nombre_membres</text>
-<polygon fill="none" stroke="black" points="768.25,-3744.88 768.25,-3765.62 918,-3765.62 918,-3744.88 768.25,-3744.88"/>
-<text xml:space="preserve" text-anchor="start" x="772.25" y="-3752.12" font-family="Helvetica,sans-Serif" font-size="10.00">pour</text>
-<polygon fill="none" stroke="black" points="768.25,-3724.12 768.25,-3744.88 918,-3744.88 918,-3724.12 768.25,-3724.12"/>
-<text xml:space="preserve" text-anchor="start" x="772.25" y="-3731.38" font-family="Helvetica,sans-Serif" font-size="10.00">contre</text>
-<polygon fill="none" stroke="black" points="768.25,-3703.38 768.25,-3724.12 918,-3724.12 918,-3703.38 768.25,-3703.38"/>
-<text xml:space="preserve" text-anchor="start" x="772.25" y="-3710.62" font-family="Helvetica,sans-Serif" font-size="10.00">abstentions</text>
-<polygon fill="none" stroke="black" points="768.25,-3682.62 768.25,-3703.38 918,-3703.38 918,-3682.62 768.25,-3682.62"/>
-<text xml:space="preserve" text-anchor="start" x="772.25" y="-3689.88" font-family="Helvetica,sans-Serif" font-size="10.00">U (scrutin, groupe)</text>
+<polygon fill="white" stroke="none" points="768.25,-3660.62 768.25,-3847.38 918,-3847.38 918,-3660.62 768.25,-3660.62"/>
+<polygon fill="#1f3a93" stroke="none" points="768.25,-3826.62 768.25,-3847.38 918,-3847.38 918,-3826.62 768.25,-3826.62"/>
+<polygon fill="none" stroke="black" points="768.25,-3826.62 768.25,-3847.38 918,-3847.38 918,-3826.62 768.25,-3826.62"/>
+<text xml:space="preserve" text-anchor="start" x="802.25" y="-3834.88" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">ScrutinGroupe</text>
+<polygon fill="none" stroke="black" points="768.25,-3805.88 768.25,-3826.62 918,-3826.62 918,-3805.88 768.25,-3805.88"/>
+<text xml:space="preserve" text-anchor="start" x="772.25" y="-3813.12" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
+<polygon fill="none" stroke="black" points="768.25,-3785.12 768.25,-3805.88 918,-3805.88 918,-3785.12 768.25,-3785.12"/>
+<text xml:space="preserve" text-anchor="start" x="772.25" y="-3792.38" font-family="Helvetica,sans-Serif" font-size="10.00">FK scrutin → Scrutin</text>
+<polygon fill="none" stroke="black" points="768.25,-3764.38 768.25,-3785.12 918,-3785.12 918,-3764.38 768.25,-3764.38"/>
+<text xml:space="preserve" text-anchor="start" x="772.25" y="-3771.62" font-family="Helvetica,sans-Serif" font-size="10.00">FK groupe → GroupePolitique</text>
+<polygon fill="none" stroke="black" points="768.25,-3743.62 768.25,-3764.38 918,-3764.38 918,-3743.62 768.25,-3743.62"/>
+<text xml:space="preserve" text-anchor="start" x="772.25" y="-3750.88" font-family="Helvetica,sans-Serif" font-size="10.00">nombre_membres</text>
+<polygon fill="none" stroke="black" points="768.25,-3722.88 768.25,-3743.62 918,-3743.62 918,-3722.88 768.25,-3722.88"/>
+<text xml:space="preserve" text-anchor="start" x="772.25" y="-3730.12" font-family="Helvetica,sans-Serif" font-size="10.00">pour</text>
+<polygon fill="none" stroke="black" points="768.25,-3702.12 768.25,-3722.88 918,-3722.88 918,-3702.12 768.25,-3702.12"/>
+<text xml:space="preserve" text-anchor="start" x="772.25" y="-3709.38" font-family="Helvetica,sans-Serif" font-size="10.00">contre</text>
+<polygon fill="none" stroke="black" points="768.25,-3681.38 768.25,-3702.12 918,-3702.12 918,-3681.38 768.25,-3681.38"/>
+<text xml:space="preserve" text-anchor="start" x="772.25" y="-3688.62" font-family="Helvetica,sans-Serif" font-size="10.00">abstentions</text>
+<polygon fill="none" stroke="black" points="768.25,-3660.62 768.25,-3681.38 918,-3681.38 918,-3660.62 768.25,-3660.62"/>
+<text xml:space="preserve" text-anchor="start" x="772.25" y="-3667.88" font-family="Helvetica,sans-Serif" font-size="10.00">U (scrutin, groupe)</text>
 </g>
 <!-- GroupePolitique&#45;&gt;ScrutinGroupe -->
 <g id="edge29" class="edge">
 <title>GroupePolitique&#45;&gt;ScrutinGroupe</title>
-<path fill="none" stroke="#666666" d="M523.83,-3918.92C589.93,-3889.24 682.57,-3847.64 750.87,-3816.97"/>
-<polygon fill="#666666" stroke="#666666" points="750.92,-3816.95 761.88,-3816.96 755.78,-3814.77 759.73,-3813 759.73,-3813 759.73,-3813 755.78,-3814.77 758.19,-3808.75 750.92,-3816.95"/>
-<text xml:space="preserve" text-anchor="middle" x="641.12" y="-3884.27" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">groupe</text>
+<path fill="none" stroke="#666666" d="M524.04,-3940.15C572.58,-3928.78 634.03,-3910.69 684.25,-3884 707.88,-3871.44 731.28,-3855.01 752.54,-3838.07"/>
+<polygon fill="#666666" stroke="#666666" points="752.55,-3838.07 763.15,-3835.27 756.69,-3834.71 760.06,-3831.99 760.06,-3831.99 760.06,-3831.99 756.69,-3834.71 757.49,-3828.28 752.55,-3838.07"/>
+<text xml:space="preserve" text-anchor="middle" x="641.12" y="-3920.8" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">groupe</text>
 </g>
 <!-- Occurrence -->
-<g id="node58" class="node">
+<g id="node59" class="node">
 <title>Occurrence</title>
 <polygon fill="white" stroke="none" points="764.12,-4878.38 764.12,-5189.62 922.12,-5189.62 922.12,-4878.38 764.12,-4878.38"/>
 <polygon fill="#8a5a00" stroke="none" points="764.12,-5168.88 764.12,-5189.62 922.12,-5189.62 922.12,-5168.88 764.12,-5168.88"/>
@@ -1252,38 +1252,38 @@
 <!-- GroupeSenat&#45;&gt;AppartenanceGroupeSenat -->
 <g id="edge30" class="edge">
 <title>GroupeSenat&#45;&gt;AppartenanceGroupeSenat</title>
-<path fill="none" stroke="#666666" d="M176.33,-2902.65C193.57,-2893.53 212.16,-2884.47 230,-2877.25 265.83,-2862.75 306.47,-2850.37 342.33,-2840.73"/>
-<polygon fill="#666666" stroke="#666666" points="342.33,-2840.74 353.15,-2842.52 347.48,-2839.37 351.67,-2838.26 351.67,-2838.26 351.67,-2838.26 347.48,-2839.37 350.84,-2833.82 342.33,-2840.74"/>
-<text xml:space="preserve" text-anchor="middle" x="256.25" y="-2879.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">groupe</text>
+<path fill="none" stroke="#666666" d="M176.32,-2887.15C193.26,-2875.43 211.72,-2864.02 230,-2855.25 265.16,-2838.38 306.01,-2825.47 342.24,-2816.09"/>
+<polygon fill="#666666" stroke="#666666" points="342.31,-2816.07 353.11,-2817.97 347.48,-2814.76 351.68,-2813.69 351.68,-2813.69 351.68,-2813.69 347.48,-2814.76 350.89,-2809.25 342.31,-2816.07"/>
+<text xml:space="preserve" text-anchor="middle" x="256.25" y="-2857.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">groupe</text>
 </g>
 <!-- LibelleGroupeSenat -->
 <g id="node30" class="node">
 <title>LibelleGroupeSenat</title>
-<polygon fill="white" stroke="none" points="372.88,-2539 372.88,-2705 507.62,-2705 507.62,-2539 372.88,-2539"/>
-<polygon fill="#1f3a93" stroke="none" points="372.88,-2684.25 372.88,-2705 507.62,-2705 507.62,-2684.25 372.88,-2684.25"/>
-<polygon fill="none" stroke="black" points="372.88,-2684.25 372.88,-2705 507.62,-2705 507.62,-2684.25 372.88,-2684.25"/>
-<text xml:space="preserve" text-anchor="start" x="384.38" y="-2692.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">LibelleGroupeSenat</text>
-<polygon fill="none" stroke="black" points="372.88,-2663.5 372.88,-2684.25 507.62,-2684.25 507.62,-2663.5 372.88,-2663.5"/>
-<text xml:space="preserve" text-anchor="start" x="376.88" y="-2670.75" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
-<polygon fill="none" stroke="black" points="372.88,-2642.75 372.88,-2663.5 507.62,-2663.5 507.62,-2642.75 372.88,-2642.75"/>
-<text xml:space="preserve" text-anchor="start" x="376.88" y="-2650" font-family="Helvetica,sans-Serif" font-size="10.00">FK groupe → GroupeSenat</text>
-<polygon fill="none" stroke="black" points="372.88,-2622 372.88,-2642.75 507.62,-2642.75 507.62,-2622 372.88,-2622"/>
-<text xml:space="preserve" text-anchor="start" x="376.88" y="-2629.25" font-family="Helvetica,sans-Serif" font-size="10.00">date_debut</text>
-<polygon fill="none" stroke="black" points="372.88,-2601.25 372.88,-2622 507.62,-2622 507.62,-2601.25 372.88,-2601.25"/>
-<text xml:space="preserve" text-anchor="start" x="376.88" y="-2608.5" font-family="Helvetica,sans-Serif" font-size="10.00">date_fin ?</text>
-<polygon fill="none" stroke="black" points="372.88,-2580.5 372.88,-2601.25 507.62,-2601.25 507.62,-2580.5 372.88,-2580.5"/>
-<text xml:space="preserve" text-anchor="start" x="376.88" y="-2587.75" font-family="Helvetica,sans-Serif" font-size="10.00">abrege</text>
-<polygon fill="none" stroke="black" points="372.88,-2559.75 372.88,-2580.5 507.62,-2580.5 507.62,-2559.75 372.88,-2559.75"/>
-<text xml:space="preserve" text-anchor="start" x="376.88" y="-2567" font-family="Helvetica,sans-Serif" font-size="10.00">libelle</text>
-<polygon fill="none" stroke="black" points="372.88,-2539 372.88,-2559.75 507.62,-2559.75 507.62,-2539 372.88,-2539"/>
-<text xml:space="preserve" text-anchor="start" x="376.88" y="-2546.25" font-family="Helvetica,sans-Serif" font-size="10.00">+ traçabilité de la source</text>
+<polygon fill="white" stroke="none" points="372.88,-2517 372.88,-2683 507.62,-2683 507.62,-2517 372.88,-2517"/>
+<polygon fill="#1f3a93" stroke="none" points="372.88,-2662.25 372.88,-2683 507.62,-2683 507.62,-2662.25 372.88,-2662.25"/>
+<polygon fill="none" stroke="black" points="372.88,-2662.25 372.88,-2683 507.62,-2683 507.62,-2662.25 372.88,-2662.25"/>
+<text xml:space="preserve" text-anchor="start" x="384.38" y="-2670.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">LibelleGroupeSenat</text>
+<polygon fill="none" stroke="black" points="372.88,-2641.5 372.88,-2662.25 507.62,-2662.25 507.62,-2641.5 372.88,-2641.5"/>
+<text xml:space="preserve" text-anchor="start" x="376.88" y="-2648.75" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
+<polygon fill="none" stroke="black" points="372.88,-2620.75 372.88,-2641.5 507.62,-2641.5 507.62,-2620.75 372.88,-2620.75"/>
+<text xml:space="preserve" text-anchor="start" x="376.88" y="-2628" font-family="Helvetica,sans-Serif" font-size="10.00">FK groupe → GroupeSenat</text>
+<polygon fill="none" stroke="black" points="372.88,-2600 372.88,-2620.75 507.62,-2620.75 507.62,-2600 372.88,-2600"/>
+<text xml:space="preserve" text-anchor="start" x="376.88" y="-2607.25" font-family="Helvetica,sans-Serif" font-size="10.00">date_debut</text>
+<polygon fill="none" stroke="black" points="372.88,-2579.25 372.88,-2600 507.62,-2600 507.62,-2579.25 372.88,-2579.25"/>
+<text xml:space="preserve" text-anchor="start" x="376.88" y="-2586.5" font-family="Helvetica,sans-Serif" font-size="10.00">date_fin ?</text>
+<polygon fill="none" stroke="black" points="372.88,-2558.5 372.88,-2579.25 507.62,-2579.25 507.62,-2558.5 372.88,-2558.5"/>
+<text xml:space="preserve" text-anchor="start" x="376.88" y="-2565.75" font-family="Helvetica,sans-Serif" font-size="10.00">abrege</text>
+<polygon fill="none" stroke="black" points="372.88,-2537.75 372.88,-2558.5 507.62,-2558.5 507.62,-2537.75 372.88,-2537.75"/>
+<text xml:space="preserve" text-anchor="start" x="376.88" y="-2545" font-family="Helvetica,sans-Serif" font-size="10.00">libelle</text>
+<polygon fill="none" stroke="black" points="372.88,-2517 372.88,-2537.75 507.62,-2537.75 507.62,-2517 372.88,-2517"/>
+<text xml:space="preserve" text-anchor="start" x="376.88" y="-2524.25" font-family="Helvetica,sans-Serif" font-size="10.00">+ traçabilité de la source</text>
 </g>
 <!-- GroupeSenat&#45;&gt;LibelleGroupeSenat -->
 <g id="edge31" class="edge">
 <title>GroupeSenat&#45;&gt;LibelleGroupeSenat</title>
-<path fill="none" stroke="#666666" d="M176.34,-2881.29C181.02,-2876.85 185.61,-2872.39 190,-2868 252.43,-2805.57 259.08,-2781.43 322.5,-2720 333.41,-2709.43 345.31,-2698.67 357.19,-2688.34"/>
-<polygon fill="#666666" stroke="#666666" points="357.16,-2688.36 367.67,-2685.24 361.2,-2684.88 364.48,-2682.05 364.48,-2682.05 364.48,-2682.05 361.2,-2684.88 361.79,-2678.42 357.16,-2688.36"/>
-<text xml:space="preserve" text-anchor="middle" x="256.25" y="-2825.05" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">groupe</text>
+<path fill="none" stroke="#666666" d="M176.25,-2882.07C181,-2877.4 185.62,-2872.69 190,-2868 255.39,-2797.99 256,-2766.95 322.5,-2698 333.2,-2686.91 345.07,-2675.79 357.03,-2665.23"/>
+<polygon fill="#666666" stroke="#666666" points="357.1,-2665.17 367.6,-2661.99 361.12,-2661.66 364.39,-2658.82 364.39,-2658.82 364.39,-2658.82 361.12,-2661.66 361.69,-2655.21 357.1,-2665.17"/>
+<text xml:space="preserve" text-anchor="middle" x="256.25" y="-2822.1" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">groupe</text>
 </g>
 <!-- Legislature -->
 <g id="node29" class="node">
@@ -1302,16 +1302,16 @@
 <!-- Legislature&#45;&gt;DecisionCC -->
 <g id="edge32" class="edge">
 <title>Legislature&#45;&gt;DecisionCC</title>
-<path fill="none" stroke="#666666" d="M146.77,-3727.17C247.78,-3724.8 506.01,-3730.24 684.25,-3835.25 708.4,-3849.48 699.55,-3870.76 724.25,-3884 817.85,-3934.18 867.53,-3859.48 962,-3908 1032.85,-3944.39 1093.16,-4008.79 1137.89,-4068.25"/>
-<polygon fill="#666666" stroke="#666666" points="1137.93,-4068.31 1140.28,-4079.02 1141.11,-4072.59 1143.7,-4076.07 1143.7,-4076.07 1143.7,-4076.07 1141.11,-4072.59 1147.51,-4073.65 1137.93,-4068.31"/>
-<text xml:space="preserve" text-anchor="middle" x="641.12" y="-3837.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">legislature</text>
+<path fill="none" stroke="#666666" d="M146.46,-3738.17C284.07,-3767.88 709.66,-3859.71 724.25,-3862 776.71,-3870.25 915.2,-3860.91 962,-3886 1034.27,-3924.75 1094.2,-3992.73 1138.32,-4055.92"/>
+<polygon fill="#666666" stroke="#666666" points="1138.3,-4055.89 1140.27,-4066.68 1141.33,-4060.28 1143.79,-4063.85 1143.79,-4063.85 1143.79,-4063.85 1141.33,-4060.28 1147.68,-4061.57 1138.3,-4055.89"/>
+<text xml:space="preserve" text-anchor="middle" x="641.12" y="-3855.58" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">legislature</text>
 </g>
 <!-- Legislature&#45;&gt;DossierLegislatif -->
 <g id="edge33" class="edge">
 <title>Legislature&#45;&gt;DossierLegislatif</title>
-<path fill="none" stroke="#666666" d="M146.44,-3708.92C161.94,-3699.81 178.48,-3687.74 190,-3673 217.99,-3637.19 303.62,-3327.34 322.5,-3286 334.74,-3259.19 349.68,-3231.4 364.73,-3205.43"/>
-<polygon fill="#666666" stroke="#666666" points="364.62,-3205.62 373.55,-3199.26 367.31,-3201.01 369.5,-3197.27 369.5,-3197.27 369.5,-3197.27 367.31,-3201.01 365.78,-3194.71 364.62,-3205.62"/>
-<text xml:space="preserve" text-anchor="middle" x="256.25" y="-3574.37" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">legislature</text>
+<path fill="none" stroke="#666666" d="M146.44,-3708.92C161.94,-3699.81 178.48,-3687.74 190,-3673 245.99,-3601.39 286.62,-3369.52 322.5,-3286 337.07,-3252.08 354.97,-3216.32 372.34,-3183.77"/>
+<polygon fill="#666666" stroke="#666666" points="372.33,-3183.78 381.02,-3177.1 374.85,-3179.08 376.9,-3175.27 376.9,-3175.27 376.9,-3175.27 374.85,-3179.08 373.09,-3172.84 372.33,-3183.78"/>
+<text xml:space="preserve" text-anchor="middle" x="256.25" y="-3592.22" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">legislature</text>
 </g>
 <!-- Legislature&#45;&gt;GroupePolitique -->
 <g id="edge34" class="edge">
@@ -1361,12 +1361,12 @@
 <!-- Legislature&#45;&gt;Scrutin -->
 <g id="edge35" class="edge">
 <title>Legislature&#45;&gt;Scrutin</title>
-<path fill="none" stroke="#666666" d="M146.75,-3701.84C160.65,-3692.83 176.08,-3682.63 190,-3673 231.95,-3643.96 242.76,-3637 282.5,-3605 305.84,-3586.2 330.45,-3565.16 353.08,-3545.28"/>
-<polygon fill="#666666" stroke="#666666" points="352.92,-3545.42 363.4,-3542.18 356.92,-3541.89 360.17,-3539.03 360.17,-3539.03 360.17,-3539.03 356.92,-3541.89 357.44,-3535.43 352.92,-3545.42"/>
-<text xml:space="preserve" text-anchor="middle" x="256.25" y="-3646.75" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">legislature</text>
+<path fill="none" stroke="#666666" d="M146.46,-3701.42C160.35,-3692.38 175.84,-3682.28 190,-3673 231.19,-3646.01 243.74,-3642.38 282.5,-3612 306.22,-3593.41 330.69,-3572 353.03,-3551.44"/>
+<polygon fill="#666666" stroke="#666666" points="352.94,-3551.52 363.34,-3548.03 356.86,-3547.9 360.04,-3544.96 360.04,-3544.96 360.04,-3544.96 356.86,-3547.9 357.22,-3541.43 352.94,-3551.52"/>
+<text xml:space="preserve" text-anchor="middle" x="256.25" y="-3649.79" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">legislature</text>
 </g>
 <!-- Seance -->
-<g id="node61" class="node">
+<g id="node62" class="node">
 <title>Seance</title>
 <polygon fill="white" stroke="none" points="364.25,-5033.38 364.25,-5178.62 516.25,-5178.62 516.25,-5033.38 364.25,-5033.38"/>
 <polygon fill="#8a5a00" stroke="none" points="364.25,-5157.88 364.25,-5178.62 516.25,-5178.62 516.25,-5157.88 364.25,-5157.88"/>
@@ -1393,7 +1393,7 @@
 <text xml:space="preserve" text-anchor="middle" x="256.25" y="-4652.84" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">legislature</text>
 </g>
 <!-- VolumeMensuel -->
-<g id="node62" class="node">
+<g id="node63" class="node">
 <title>VolumeMensuel</title>
 <polygon fill="white" stroke="none" points="362,-5208.25 362,-5415.75 518.5,-5415.75 518.5,-5208.25 362,-5208.25"/>
 <polygon fill="#8a5a00" stroke="none" points="362,-5395 362,-5415.75 518.5,-5415.75 518.5,-5395 362,-5395"/>
@@ -1428,28 +1428,28 @@
 <!-- Loi&#45;&gt;DecisionCC -->
 <g id="edge38" class="edge">
 <title>Loi&#45;&gt;DecisionCC</title>
-<path fill="none" stroke="#666666" stroke-dasharray="5,2" d="M932.69,-3500.16C943.11,-3518.31 953.16,-3536.9 962,-3555 984.27,-3600.62 966.02,-3626.19 1002,-3662 1025.92,-3685.81 1052.11,-3661.94 1073.25,-3688.25 1155.5,-3790.62 1074.9,-3855.4 1113.25,-3981 1120.36,-4004.3 1129.67,-4028.17 1139.86,-4051.23"/>
+<path fill="none" stroke="#666666" stroke-dasharray="5,2" d="M932.64,-3475.84C943.28,-3494.64 953.4,-3514.03 962,-3533 986.79,-3587.67 960.68,-3618.46 1002,-3662 1025.23,-3686.48 1052.11,-3661.94 1073.25,-3688.25 1155.5,-3790.62 1074.9,-3855.4 1113.25,-3981 1120.36,-4004.3 1129.67,-4028.17 1139.86,-4051.23"/>
 <polygon fill="#666666" stroke="#666666" points="1139.89,-4051.28 1139.88,-4062.25 1142.07,-4056.15 1143.85,-4060.1 1143.85,-4060.1 1143.85,-4060.1 1142.07,-4056.15 1148.09,-4058.56 1139.89,-4051.28"/>
 <text xml:space="preserve" text-anchor="middle" x="1037.62" y="-3690.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">loi</text>
 </g>
 <!-- Loi&#45;&gt;DispositionCensuree -->
 <g id="edge39" class="edge">
 <title>Loi&#45;&gt;DispositionCensuree</title>
-<path fill="none" stroke="#666666" stroke-dasharray="5,2" d="M932.61,-3328.8C984.39,-3310.63 1051.53,-3290.19 1113.25,-3281 1232.07,-3263.3 1536.82,-3262.48 1653.75,-3290 1688.41,-3298.16 1724.28,-3311.65 1756.98,-3326.19"/>
-<polygon fill="#666666" stroke="#666666" points="1756.7,-3326.06 1763.96,-3334.28 1761.56,-3328.26 1765.51,-3330.04 1765.51,-3330.04 1765.51,-3330.04 1761.56,-3328.26 1767.66,-3326.08 1756.7,-3326.06"/>
-<text xml:space="preserve" text-anchor="middle" x="1403.38" y="-3271.45" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">loi_origine</text>
+<path fill="none" stroke="#666666" stroke-dasharray="5,2" d="M932.7,-3316.11C984.8,-3302.77 1052.23,-3287.72 1113.25,-3281 1352.06,-3254.7 1419.48,-3236.7 1653.75,-3290 1688.19,-3297.84 1723.95,-3310.78 1756.6,-3324.72"/>
+<polygon fill="#666666" stroke="#666666" points="1756.7,-3324.76 1764.08,-3332.87 1761.59,-3326.89 1765.56,-3328.61 1765.56,-3328.61 1765.56,-3328.61 1761.59,-3326.89 1767.66,-3324.62 1756.7,-3324.76"/>
+<text xml:space="preserve" text-anchor="middle" x="1403.38" y="-3258.38" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">loi_origine</text>
 </g>
 <!-- Loi&#45;&gt;DispositionCensuree -->
 <g id="edge40" class="edge">
 <title>Loi&#45;&gt;DispositionCensuree</title>
-<path fill="none" stroke="#666666" stroke-dasharray="5,2" d="M932.62,-3247.37C1001.21,-3159.42 1088.59,-3051.55 1113.25,-3040 1159.38,-3018.39 1293.68,-3025.45 1342.5,-3040 1500.57,-3087.12 1655.42,-3197.13 1758.09,-3281.72"/>
-<polygon fill="#666666" stroke="#666666" points="1758.05,-3281.69 1762.88,-3291.53 1762.16,-3285.09 1765.5,-3287.86 1765.5,-3287.86 1765.5,-3287.86 1762.16,-3285.09 1768.62,-3284.6 1758.05,-3281.69"/>
-<text xml:space="preserve" text-anchor="middle" x="1403.38" y="-3074.51" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">loi_ratification</text>
+<path fill="none" stroke="#666666" stroke-dasharray="5,2" d="M932.74,-3196.82C978.42,-3136.44 1039.98,-3072.77 1113.25,-3040 1159.75,-3019.2 1293.64,-3025.58 1342.5,-3040 1500.29,-3086.58 1655.32,-3195.49 1758.13,-3279.16"/>
+<polygon fill="#666666" stroke="#666666" points="1758.06,-3279.11 1762.94,-3288.92 1762.18,-3282.48 1765.54,-3285.23 1765.54,-3285.23 1765.54,-3285.23 1762.18,-3282.48 1768.64,-3281.96 1758.06,-3279.11"/>
+<text xml:space="preserve" text-anchor="middle" x="1403.38" y="-3074.13" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">loi_ratification</text>
 </g>
 <!-- Loi&#45;&gt;LoiCiteeQPC -->
 <g id="edge41" class="edge">
 <title>Loi&#45;&gt;LoiCiteeQPC</title>
-<path fill="none" stroke="#666666" d="M932.53,-3457.76C981.42,-3504.58 1045.83,-3557.79 1113.25,-3590 1206.88,-3634.73 1245.9,-3596.35 1342.5,-3634.25 1390.89,-3653.24 1440.4,-3683.01 1480.12,-3709.94"/>
+<path fill="none" stroke="#666666" d="M932.68,-3447C980.91,-3497.92 1044.67,-3555.28 1113.25,-3590 1205.83,-3636.87 1245.9,-3596.35 1342.5,-3634.25 1390.89,-3653.24 1440.4,-3683.01 1480.12,-3709.94"/>
 <polygon fill="#666666" stroke="#666666" points="1479.92,-3709.8 1485.63,-3719.17 1484.32,-3712.82 1487.89,-3715.26 1487.89,-3715.26 1487.89,-3715.26 1484.32,-3712.82 1490.71,-3711.74 1479.92,-3709.8"/>
 <text xml:space="preserve" text-anchor="middle" x="1223.88" y="-3636.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">loi</text>
 </g>
@@ -1474,7 +1474,7 @@
 <!-- Loi&#45;&gt;LoiTheme -->
 <g id="edge42" class="edge">
 <title>Loi&#45;&gt;LoiTheme</title>
-<path fill="none" stroke="#666666" d="M932.64,-3506.08C942.62,-3522.53 952.58,-3539.1 962,-3555 980.26,-3585.83 974.65,-3601.85 1002,-3625 1027.76,-3646.8 1042.1,-3638.28 1073.25,-3651.25 1095.59,-3660.55 1119.47,-3671.31 1141.45,-3681.54"/>
+<path fill="none" stroke="#666666" d="M932.71,-3480.2C942.96,-3497.76 952.96,-3515.66 962,-3533 982.6,-3572.54 969.58,-3594.39 1002,-3625 1026.53,-3648.17 1042.1,-3638.28 1073.25,-3651.25 1095.59,-3660.55 1119.47,-3671.31 1141.45,-3681.54"/>
 <polygon fill="#666666" stroke="#666666" points="1141.38,-3681.51 1148.53,-3689.83 1146.21,-3683.77 1150.13,-3685.61 1150.13,-3685.61 1150.13,-3685.61 1146.21,-3683.77 1152.34,-3681.68 1141.38,-3681.51"/>
 <text xml:space="preserve" text-anchor="middle" x="1037.62" y="-3653.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">loi</text>
 </g>
@@ -1505,8 +1505,8 @@
 <!-- Loi&#45;&gt;SaisineDC -->
 <g id="edge43" class="edge">
 <title>Loi&#45;&gt;SaisineDC</title>
-<path fill="none" stroke="#666666" d="M932.54,-3297.02C954.74,-3281.57 978.84,-3265.71 1002,-3252.25 1046.57,-3226.35 1098.61,-3201.55 1140.98,-3182.63"/>
-<polygon fill="#666666" stroke="#666666" points="1140.97,-3182.63 1151.94,-3182.69 1145.85,-3180.47 1149.81,-3178.71 1149.81,-3178.71 1149.81,-3178.71 1145.85,-3180.47 1148.29,-3174.47 1140.97,-3182.63"/>
+<path fill="none" stroke="#666666" d="M932.44,-3289.89C954.96,-3277.27 979.23,-3264.01 1002,-3252.25 1047.54,-3228.74 1099.31,-3204.19 1141.28,-3184.83"/>
+<polygon fill="#666666" stroke="#666666" points="1141.24,-3184.85 1152.2,-3184.75 1146.08,-3182.62 1150.02,-3180.81 1150.02,-3180.81 1150.02,-3180.81 1146.08,-3182.62 1148.44,-3176.58 1141.24,-3184.85"/>
 <text xml:space="preserve" text-anchor="middle" x="1037.62" y="-3254.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">loi</text>
 </g>
 <!-- MembreConseil -->
@@ -1532,7 +1532,7 @@
 <text xml:space="preserve" text-anchor="start" x="1168.38" y="-3416.25" font-family="Helvetica,sans-Serif" font-size="10.00">source_officielle</text>
 </g>
 <!-- MembreConseil&#45;&gt;PresenceDecision -->
-<g id="edge44" class="edge">
+<g id="edge45" class="edge">
 <title>MembreConseil&#45;&gt;PresenceDecision</title>
 <path fill="none" stroke="#666666" d="M1290.95,-3508.18C1332.03,-3518.82 1385.71,-3533.8 1432.25,-3550.25 1443.83,-3554.34 1455.85,-3558.97 1467.69,-3563.77"/>
 <polygon fill="#666666" stroke="#666666" points="1467.58,-3563.72 1475.12,-3571.68 1472.51,-3565.74 1476.52,-3567.39 1476.52,-3567.39 1476.52,-3567.39 1472.51,-3565.74 1478.54,-3563.35 1467.58,-3563.72"/>
@@ -1611,7 +1611,7 @@
 <text xml:space="preserve" text-anchor="start" x="346.88" y="-4107.62" font-family="Helvetica,sans-Serif" font-size="10.00">U (nom, date, chambre)</text>
 </g>
 <!-- NominationConseil&#45;&gt;VoteCommissionNomination -->
-<g id="edge45" class="edge">
+<g id="edge46" class="edge">
 <title>NominationConseil&#45;&gt;VoteCommissionNomination</title>
 <path fill="none" stroke="#666666" stroke-dasharray="5,2" d="M176.33,-4020.73C220.36,-4060.13 277.53,-4111.29 327.31,-4155.83"/>
 <polygon fill="#666666" stroke="#666666" points="327.22,-4155.75 331.67,-4165.77 331.19,-4159.3 334.42,-4162.19 334.42,-4162.19 334.42,-4162.19 331.19,-4159.3 337.67,-4159.06 327.22,-4155.75"/>
@@ -1666,41 +1666,41 @@
 <text xml:space="preserve" text-anchor="start" x="1154.5" y="-3821" font-family="Helvetica,sans-Serif" font-size="10.00">FK parent → RubriqueTable ?</text>
 </g>
 <!-- RubriqueTable&#45;&gt;ClassementTable -->
-<g id="edge48" class="edge">
+<g id="edge49" class="edge">
 <title>RubriqueTable&#45;&gt;ClassementTable</title>
 <path fill="none" stroke="#666666" d="M1304.8,-3940.94C1344.91,-3975.19 1393.15,-4018.99 1432.25,-4062.25 1452.46,-4084.61 1453.16,-4093.69 1472.25,-4117 1473.09,-4118.03 1473.94,-4119.06 1474.8,-4120.1"/>
 <polygon fill="#666666" stroke="#666666" points="1474.85,-4120.16 1477.83,-4130.71 1478.28,-4124.24 1481.06,-4127.56 1481.06,-4127.56 1481.06,-4127.56 1478.28,-4124.24 1484.72,-4124.93 1474.85,-4120.16"/>
 <text xml:space="preserve" text-anchor="middle" x="1403.38" y="-4064.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">rubrique</text>
 </g>
 <!-- RubriqueTable&#45;&gt;CorrespondanceRubrique -->
-<g id="edge49" class="edge">
+<g id="edge50" class="edge">
 <title>RubriqueTable&#45;&gt;CorrespondanceRubrique</title>
-<path fill="none" stroke="#666666" d="M1305.2,-3831.24C1318.7,-3821.44 1331.79,-3810.28 1342.5,-3798 1364.31,-3772.99 1452.91,-3555.96 1472.25,-3529 1474.17,-3526.32 1476.18,-3523.65 1478.26,-3520.99"/>
-<polygon fill="#666666" stroke="#666666" points="1476.61,-3515.05 1484.43,-3521.28 1483.18,-3522.85 1475.36,-3516.61 1476.61,-3515.05"/>
-<polyline fill="none" stroke="#666666" points="1481.14,-3517.38 1478.02,-3521.29"/>
-<text xml:space="preserve" text-anchor="middle" x="1403.38" y="-3736.11" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">rubrique</text>
+<path fill="none" stroke="#666666" d="M1305.23,-3831.26C1318.73,-3821.46 1331.8,-3810.29 1342.5,-3798 1364.1,-3773.18 1360.23,-3760.89 1374.5,-3731.25 1417.8,-3641.29 1414.02,-3610.1 1472.25,-3529 1474.18,-3526.32 1476.19,-3523.65 1478.27,-3520.99"/>
+<polygon fill="#666666" stroke="#666666" points="1476.61,-3515.05 1484.43,-3521.29 1483.18,-3522.85 1475.36,-3516.61 1476.61,-3515.05"/>
+<polyline fill="none" stroke="#666666" points="1481.14,-3517.39 1478.02,-3521.3"/>
+<text xml:space="preserve" text-anchor="middle" x="1403.38" y="-3733.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">rubrique</text>
 </g>
 <!-- RubriqueTable&#45;&gt;RubriqueTable -->
-<g id="edge50" class="edge">
+<g id="edge51" class="edge">
 <title>RubriqueTable&#45;&gt;RubriqueTable</title>
 <path fill="none" stroke="#666666" stroke-dasharray="5,2" d="M1191.72,-3942.2C1195.45,-3955.09 1206.17,-3964.25 1223.88,-3964.25 1236.88,-3964.25 1246.11,-3959.31 1251.58,-3951.58"/>
 <polygon fill="#666666" stroke="#666666" points="1251.6,-3951.53 1259.96,-3944.43 1253.89,-3946.71 1255.75,-3942.8 1255.75,-3942.8 1255.75,-3942.8 1253.89,-3946.71 1251.83,-3940.57 1251.6,-3951.53"/>
 <text xml:space="preserve" text-anchor="middle" x="1223.88" y="-3966.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">parent</text>
 </g>
 <!-- Scrutin&#45;&gt;MotionCensure -->
-<g id="edge51" class="edge">
+<g id="edge52" class="edge">
 <title>Scrutin&#45;&gt;MotionCensure</title>
-<path fill="none" stroke="#666666" stroke-dasharray="5,2" d="M520.06,-3349.97C570.61,-3284.3 642.06,-3206.84 724.25,-3162.25 818.52,-3111.11 864.22,-3165.05 962,-3121 1019.73,-3094.99 1026.51,-3074.72 1073.25,-3032 1088.44,-3018.11 1104,-3003.01 1119.06,-2987.86"/>
-<polygon fill="#666666" stroke="#666666" points="1118.21,-2981.61 1125.31,-2988.65 1123.9,-2990.07 1116.8,-2983.03 1118.21,-2981.61"/>
-<polyline fill="none" stroke="#666666" points="1122.46,-2984.42 1118.94,-2987.98"/>
-<text xml:space="preserve" text-anchor="middle" x="843.12" y="-3164.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">scrutin</text>
+<path fill="none" stroke="#666666" stroke-dasharray="5,2" d="M519.95,-3339.86C569.89,-3270.03 640.75,-3188.12 724.25,-3140.25 817.5,-3086.8 863.53,-3139.09 962,-3096 1018.51,-3071.27 1025.72,-3052.32 1073.25,-3013 1088.26,-3000.58 1103.77,-2987.13 1118.86,-2973.68"/>
+<polygon fill="#666666" stroke="#666666" points="1118.2,-2967.56 1124.87,-2975.02 1123.37,-2976.35 1116.71,-2968.9 1118.2,-2967.56"/>
+<polyline fill="none" stroke="#666666" points="1122.28,-2970.63 1118.55,-2973.96"/>
+<text xml:space="preserve" text-anchor="middle" x="843.12" y="-3142.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">scrutin</text>
 </g>
 <!-- Scrutin&#45;&gt;ScrutinGroupe -->
-<g id="edge52" class="edge">
+<g id="edge53" class="edge">
 <title>Scrutin&#45;&gt;ScrutinGroupe</title>
-<path fill="none" stroke="#666666" d="M519.97,-3527.68C586.83,-3579.21 682.76,-3653.16 752.54,-3706.95"/>
-<polygon fill="#666666" stroke="#666666" points="752.3,-3706.76 757.47,-3716.43 756.53,-3710.02 759.96,-3712.66 759.96,-3712.66 759.96,-3712.66 756.53,-3710.02 762.97,-3709.3 752.3,-3706.76"/>
-<text xml:space="preserve" text-anchor="middle" x="641.12" y="-3651.33" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">scrutin</text>
+<path fill="none" stroke="#666666" d="M519.97,-3523.36C586.69,-3571.13 682.37,-3639.62 752.11,-3689.56"/>
+<polygon fill="#666666" stroke="#666666" points="752.08,-3689.54 757.6,-3699.02 756.42,-3692.64 759.94,-3695.16 759.94,-3695.16 759.94,-3695.16 756.42,-3692.64 762.83,-3691.7 752.08,-3689.54"/>
+<text xml:space="preserve" text-anchor="middle" x="641.12" y="-3638.36" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">scrutin</text>
 </g>
 <!-- Senateur -->
 <g id="node46" class="node">
@@ -1725,11 +1725,11 @@
 <text xml:space="preserve" text-anchor="start" x="41.5" y="-3044.25" font-family="Helvetica,sans-Serif" font-size="10.00">+ traçabilité de la source</text>
 </g>
 <!-- Senateur&#45;&gt;AppartenanceGroupeSenat -->
-<g id="edge54" class="edge">
+<g id="edge55" class="edge">
 <title>Senateur&#45;&gt;AppartenanceGroupeSenat</title>
-<path fill="none" stroke="#666666" d="M176.46,-3041.33C181.26,-3034.95 185.83,-3028.47 190,-3022 213.42,-2985.62 200.65,-2965.04 230,-2933.25 260.99,-2899.68 304.06,-2873.65 343.07,-2854.9"/>
-<polygon fill="#666666" stroke="#666666" points="343.02,-2854.93 353.98,-2854.75 347.84,-2852.66 351.76,-2850.82 351.76,-2850.82 351.76,-2850.82 347.84,-2852.66 350.15,-2846.6 343.02,-2854.93"/>
-<text xml:space="preserve" text-anchor="middle" x="256.25" y="-2935.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">senateur</text>
+<path fill="none" stroke="#666666" d="M176.4,-3042.53C181.31,-3035.8 185.91,-3028.92 190,-3022 216.61,-2976.94 196.01,-2951.04 230,-2911.25 246.7,-2891.7 296.31,-2864.06 343.03,-2840.74"/>
+<polygon fill="#666666" stroke="#666666" points="343.06,-2840.72 354.02,-2840.32 347.84,-2838.36 351.72,-2836.44 351.72,-2836.44 351.72,-2836.44 347.84,-2838.36 350.03,-2832.25 343.06,-2840.72"/>
+<text xml:space="preserve" text-anchor="middle" x="256.25" y="-2913.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">senateur</text>
 </g>
 <!-- Session -->
 <g id="node47" class="node">
@@ -1752,14 +1752,14 @@
 <text xml:space="preserve" text-anchor="start" x="28" y="-3240.62" font-family="Helvetica,sans-Serif" font-size="10.00">U (annee_parlementaire, type)</text>
 </g>
 <!-- Session&#45;&gt;Engagement493 -->
-<g id="edge55" class="edge">
+<g id="edge56" class="edge">
 <title>Session&#45;&gt;Engagement493</title>
-<path fill="none" stroke="#666666" d="M181.32,-3229.4C184.34,-3225.62 187.25,-3221.81 190,-3218 265.3,-3113.5 219.25,-3037.26 322.5,-2960.25 407.87,-2896.58 473.57,-2980.91 558,-2916 693.89,-2811.53 628.45,-2710.14 724.25,-2568 724.86,-2567.09 725.49,-2566.18 726.11,-2565.26"/>
-<polygon fill="#666666" stroke="#666666" points="725.94,-2565.51 735.39,-2559.94 729.02,-2561.15 731.52,-2557.61 731.52,-2557.61 731.52,-2557.61 729.02,-2561.15 728.04,-2554.74 725.94,-2565.51"/>
-<text xml:space="preserve" text-anchor="middle" x="440.25" y="-2962.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">session</text>
+<path fill="none" stroke="#666666" d="M181.47,-3229.51C184.46,-3225.7 187.31,-3221.86 190,-3218 268.6,-3105.09 213.57,-3022.28 322.5,-2938.25 406.82,-2873.2 473.57,-2958.91 558,-2894 693.89,-2789.53 628.45,-2688.14 724.25,-2546 724.86,-2545.09 725.49,-2544.18 726.11,-2543.26"/>
+<polygon fill="#666666" stroke="#666666" points="725.94,-2543.51 735.39,-2537.94 729.02,-2539.15 731.52,-2535.61 731.52,-2535.61 731.52,-2535.61 729.02,-2539.15 728.04,-2532.74 725.94,-2543.51"/>
+<text xml:space="preserve" text-anchor="middle" x="440.25" y="-2940.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">session</text>
 </g>
 <!-- Session&#45;&gt;Scrutin -->
-<g id="edge56" class="edge">
+<g id="edge57" class="edge">
 <title>Session&#45;&gt;Scrutin</title>
 <path fill="none" stroke="#666666" d="M189.9,-3347.25C239.39,-3371.02 301.47,-3400.83 351.31,-3424.77"/>
 <polygon fill="#666666" stroke="#666666" points="351.15,-3424.69 358.22,-3433.08 355.96,-3427 359.86,-3428.88 359.86,-3428.88 359.86,-3428.88 355.96,-3427 362.11,-3424.96 351.15,-3424.69"/>
@@ -1768,23 +1768,23 @@
 <!-- Theme -->
 <g id="node49" class="node">
 <title>Theme</title>
-<polygon fill="white" stroke="none" points="815.12,-3569.5 815.12,-3652.5 871.12,-3652.5 871.12,-3569.5 815.12,-3569.5"/>
-<polygon fill="#1f3a93" stroke="none" points="815.12,-3631.75 815.12,-3652.5 871.12,-3652.5 871.12,-3631.75 815.12,-3631.75"/>
-<polygon fill="none" stroke="black" points="815.12,-3631.75 815.12,-3652.5 871.12,-3652.5 871.12,-3631.75 815.12,-3631.75"/>
-<text xml:space="preserve" text-anchor="start" x="824.38" y="-3640" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">Theme</text>
-<polygon fill="none" stroke="black" points="815.12,-3611 815.12,-3631.75 871.12,-3631.75 871.12,-3611 815.12,-3611"/>
-<text xml:space="preserve" text-anchor="start" x="819.12" y="-3618.25" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
-<polygon fill="none" stroke="black" points="815.12,-3590.25 815.12,-3611 871.12,-3611 871.12,-3590.25 815.12,-3590.25"/>
-<text xml:space="preserve" text-anchor="start" x="819.12" y="-3597.5" font-family="Helvetica,sans-Serif" font-size="10.00">libelle (U)</text>
-<polygon fill="none" stroke="black" points="815.12,-3569.5 815.12,-3590.25 871.12,-3590.25 871.12,-3569.5 815.12,-3569.5"/>
-<text xml:space="preserve" text-anchor="start" x="819.12" y="-3576.75" font-family="Helvetica,sans-Serif" font-size="10.00">slug (U)</text>
+<polygon fill="white" stroke="none" points="815.12,-3547.5 815.12,-3630.5 871.12,-3630.5 871.12,-3547.5 815.12,-3547.5"/>
+<polygon fill="#1f3a93" stroke="none" points="815.12,-3609.75 815.12,-3630.5 871.12,-3630.5 871.12,-3609.75 815.12,-3609.75"/>
+<polygon fill="none" stroke="black" points="815.12,-3609.75 815.12,-3630.5 871.12,-3630.5 871.12,-3609.75 815.12,-3609.75"/>
+<text xml:space="preserve" text-anchor="start" x="824.38" y="-3618" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">Theme</text>
+<polygon fill="none" stroke="black" points="815.12,-3589 815.12,-3609.75 871.12,-3609.75 871.12,-3589 815.12,-3589"/>
+<text xml:space="preserve" text-anchor="start" x="819.12" y="-3596.25" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
+<polygon fill="none" stroke="black" points="815.12,-3568.25 815.12,-3589 871.12,-3589 871.12,-3568.25 815.12,-3568.25"/>
+<text xml:space="preserve" text-anchor="start" x="819.12" y="-3575.5" font-family="Helvetica,sans-Serif" font-size="10.00">libelle (U)</text>
+<polygon fill="none" stroke="black" points="815.12,-3547.5 815.12,-3568.25 871.12,-3568.25 871.12,-3547.5 815.12,-3547.5"/>
+<text xml:space="preserve" text-anchor="start" x="819.12" y="-3554.75" font-family="Helvetica,sans-Serif" font-size="10.00">slug (U)</text>
 </g>
 <!-- Theme&#45;&gt;LoiTheme -->
-<g id="edge57" class="edge">
+<g id="edge58" class="edge">
 <title>Theme&#45;&gt;LoiTheme</title>
-<path fill="none" stroke="#666666" d="M878.91,-3625.52C902.93,-3636.09 935.24,-3651.41 962,-3668 981.12,-3679.85 981.11,-3690.67 1002,-3699 1045.57,-3716.37 1097.64,-3722.19 1140.28,-3723.53"/>
-<polygon fill="#666666" stroke="#666666" points="1140.29,-3723.53 1150.18,-3728.26 1145.62,-3723.65 1149.95,-3723.75 1149.95,-3723.75 1149.95,-3723.75 1145.62,-3723.65 1150.39,-3719.26 1140.29,-3723.53"/>
-<text xml:space="preserve" text-anchor="middle" x="1037.62" y="-3719.53" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">theme</text>
+<path fill="none" stroke="#666666" d="M879.12,-3600.86C903.98,-3610.44 937.23,-3625.66 962,-3646 984.81,-3664.72 976.27,-3684.55 1002,-3699 1043.6,-3722.37 1096.63,-3728.28 1140.31,-3728.15"/>
+<polygon fill="#666666" stroke="#666666" points="1140.28,-3728.15 1150.34,-3732.51 1145.62,-3728.08 1149.95,-3728.02 1149.95,-3728.02 1149.95,-3728.02 1145.62,-3728.08 1150.22,-3723.51 1140.28,-3728.15"/>
+<text xml:space="preserve" text-anchor="middle" x="1037.62" y="-3724.44" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">theme</text>
 </g>
 <!-- TitreJournalOfficiel -->
 <g id="node50" class="node">
@@ -1821,29 +1821,29 @@
 <!-- DefinitionIndicateur -->
 <g id="node52" class="node">
 <title>DefinitionIndicateur</title>
-<polygon fill="white" stroke="none" points="42.38,-5532.62 42.38,-5719.38 163.62,-5719.38 163.62,-5532.62 42.38,-5532.62"/>
-<polygon fill="#1b6e3c" stroke="none" points="42.38,-5698.62 42.38,-5719.38 163.62,-5719.38 163.62,-5698.62 42.38,-5698.62"/>
-<polygon fill="none" stroke="black" points="42.38,-5698.62 42.38,-5719.38 163.62,-5719.38 163.62,-5698.62 42.38,-5698.62"/>
-<text xml:space="preserve" text-anchor="start" x="46.38" y="-5706.88" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">DefinitionIndicateur</text>
-<polygon fill="none" stroke="black" points="42.38,-5677.88 42.38,-5698.62 163.62,-5698.62 163.62,-5677.88 42.38,-5677.88"/>
-<text xml:space="preserve" text-anchor="start" x="46.38" y="-5685.12" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
-<polygon fill="none" stroke="black" points="42.38,-5657.12 42.38,-5677.88 163.62,-5677.88 163.62,-5657.12 42.38,-5657.12"/>
-<text xml:space="preserve" text-anchor="start" x="46.38" y="-5664.38" font-family="Helvetica,sans-Serif" font-size="10.00">code</text>
-<polygon fill="none" stroke="black" points="42.38,-5636.38 42.38,-5657.12 163.62,-5657.12 163.62,-5636.38 42.38,-5636.38"/>
-<text xml:space="preserve" text-anchor="start" x="46.38" y="-5643.62" font-family="Helvetica,sans-Serif" font-size="10.00">version</text>
-<polygon fill="none" stroke="black" points="42.38,-5615.62 42.38,-5636.38 163.62,-5636.38 163.62,-5615.62 42.38,-5615.62"/>
-<text xml:space="preserve" text-anchor="start" x="46.38" y="-5622.88" font-family="Helvetica,sans-Serif" font-size="10.00">date</text>
-<polygon fill="none" stroke="black" points="42.38,-5594.88 42.38,-5615.62 163.62,-5615.62 163.62,-5594.88 42.38,-5594.88"/>
-<text xml:space="preserve" text-anchor="start" x="46.38" y="-5602.12" font-family="Helvetica,sans-Serif" font-size="10.00">intitule</text>
-<polygon fill="none" stroke="black" points="42.38,-5574.12 42.38,-5594.88 163.62,-5594.88 163.62,-5574.12 42.38,-5574.12"/>
-<text xml:space="preserve" text-anchor="start" x="46.38" y="-5581.38" font-family="Helvetica,sans-Serif" font-size="10.00">texte_methode</text>
-<polygon fill="none" stroke="black" points="42.38,-5553.38 42.38,-5574.12 163.62,-5574.12 163.62,-5553.38 42.38,-5553.38"/>
-<text xml:space="preserve" text-anchor="start" x="46.38" y="-5560.62" font-family="Helvetica,sans-Serif" font-size="10.00">reference_journal</text>
-<polygon fill="none" stroke="black" points="42.38,-5532.62 42.38,-5553.38 163.62,-5553.38 163.62,-5532.62 42.38,-5532.62"/>
-<text xml:space="preserve" text-anchor="start" x="46.38" y="-5539.88" font-family="Helvetica,sans-Serif" font-size="10.00">U (code, version)</text>
+<polygon fill="white" stroke="none" points="42.38,-5481.62 42.38,-5668.38 163.62,-5668.38 163.62,-5481.62 42.38,-5481.62"/>
+<polygon fill="#1b6e3c" stroke="none" points="42.38,-5647.62 42.38,-5668.38 163.62,-5668.38 163.62,-5647.62 42.38,-5647.62"/>
+<polygon fill="none" stroke="black" points="42.38,-5647.62 42.38,-5668.38 163.62,-5668.38 163.62,-5647.62 42.38,-5647.62"/>
+<text xml:space="preserve" text-anchor="start" x="46.38" y="-5655.88" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">DefinitionIndicateur</text>
+<polygon fill="none" stroke="black" points="42.38,-5626.88 42.38,-5647.62 163.62,-5647.62 163.62,-5626.88 42.38,-5626.88"/>
+<text xml:space="preserve" text-anchor="start" x="46.38" y="-5634.12" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
+<polygon fill="none" stroke="black" points="42.38,-5606.12 42.38,-5626.88 163.62,-5626.88 163.62,-5606.12 42.38,-5606.12"/>
+<text xml:space="preserve" text-anchor="start" x="46.38" y="-5613.38" font-family="Helvetica,sans-Serif" font-size="10.00">code</text>
+<polygon fill="none" stroke="black" points="42.38,-5585.38 42.38,-5606.12 163.62,-5606.12 163.62,-5585.38 42.38,-5585.38"/>
+<text xml:space="preserve" text-anchor="start" x="46.38" y="-5592.62" font-family="Helvetica,sans-Serif" font-size="10.00">version</text>
+<polygon fill="none" stroke="black" points="42.38,-5564.62 42.38,-5585.38 163.62,-5585.38 163.62,-5564.62 42.38,-5564.62"/>
+<text xml:space="preserve" text-anchor="start" x="46.38" y="-5571.88" font-family="Helvetica,sans-Serif" font-size="10.00">date</text>
+<polygon fill="none" stroke="black" points="42.38,-5543.88 42.38,-5564.62 163.62,-5564.62 163.62,-5543.88 42.38,-5543.88"/>
+<text xml:space="preserve" text-anchor="start" x="46.38" y="-5551.12" font-family="Helvetica,sans-Serif" font-size="10.00">intitule</text>
+<polygon fill="none" stroke="black" points="42.38,-5523.12 42.38,-5543.88 163.62,-5543.88 163.62,-5523.12 42.38,-5523.12"/>
+<text xml:space="preserve" text-anchor="start" x="46.38" y="-5530.38" font-family="Helvetica,sans-Serif" font-size="10.00">texte_methode</text>
+<polygon fill="none" stroke="black" points="42.38,-5502.38 42.38,-5523.12 163.62,-5523.12 163.62,-5502.38 42.38,-5502.38"/>
+<text xml:space="preserve" text-anchor="start" x="46.38" y="-5509.62" font-family="Helvetica,sans-Serif" font-size="10.00">reference_journal</text>
+<polygon fill="none" stroke="black" points="42.38,-5481.62 42.38,-5502.38 163.62,-5502.38 163.62,-5481.62 42.38,-5481.62"/>
+<text xml:space="preserve" text-anchor="start" x="46.38" y="-5488.88" font-family="Helvetica,sans-Serif" font-size="10.00">U (code, version)</text>
 </g>
 <!-- ResultatIndicateur -->
-<g id="node53" class="node">
+<g id="node54" class="node">
 <title>ResultatIndicateur</title>
 <polygon fill="white" stroke="none" points="349.62,-5470.38 349.62,-5781.62 530.88,-5781.62 530.88,-5470.38 349.62,-5470.38"/>
 <polygon fill="#1b6e3c" stroke="none" points="349.62,-5760.88 349.62,-5781.62 530.88,-5781.62 530.88,-5760.88 349.62,-5760.88"/>
@@ -1876,17 +1876,36 @@
 <polygon fill="none" stroke="black" points="349.62,-5491.12 349.62,-5511.88 530.88,-5511.88 530.88,-5491.12 349.62,-5491.12"/>
 <text xml:space="preserve" text-anchor="start" x="353.62" y="-5498.38" font-family="Helvetica,sans-Serif" font-size="10.00">date_calcul</text>
 <polygon fill="none" stroke="black" points="349.62,-5470.38 349.62,-5491.12 530.88,-5491.12 530.88,-5470.38 349.62,-5470.38"/>
-<text xml:space="preserve" text-anchor="start" x="353.62" y="-5477.62" font-family="Helvetica,sans-Serif" font-size="10.00">lot</text>
+<text xml:space="preserve" text-anchor="start" x="353.62" y="-5477.62" font-family="Helvetica,sans-Serif" font-size="10.00">FK lot → LotCalcul</text>
 </g>
 <!-- DefinitionIndicateur&#45;&gt;ResultatIndicateur -->
 <g id="edge12" class="edge">
 <title>DefinitionIndicateur&#45;&gt;ResultatIndicateur</title>
-<path fill="none" stroke="#666666" d="M171.44,-5626C217.24,-5626 278.8,-5626 331.35,-5626"/>
-<polygon fill="#666666" stroke="#666666" points="331.4,-5626 341.4,-5630.5 336.74,-5626 341.07,-5626 341.07,-5626 341.07,-5626 336.74,-5626 341.4,-5621.5 331.4,-5626"/>
-<text xml:space="preserve" text-anchor="middle" x="256.25" y="-5628.15" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">definition</text>
+<path fill="none" stroke="#666666" d="M171.46,-5583.62C204.9,-5588.03 245.87,-5593.64 282.5,-5599.25 298.43,-5601.69 315.25,-5604.41 331.72,-5607.15"/>
+<polygon fill="#666666" stroke="#666666" points="331.73,-5607.15 340.85,-5613.24 336.99,-5608.04 341.26,-5608.75 341.26,-5608.75 341.26,-5608.75 336.99,-5608.04 342.33,-5604.37 331.73,-5607.15"/>
+<text xml:space="preserve" text-anchor="middle" x="256.25" y="-5601.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">definition</text>
+</g>
+<!-- LotCalcul -->
+<g id="node53" class="node">
+<title>LotCalcul</title>
+<polygon fill="white" stroke="none" points="71.25,-5698.88 71.25,-5761.12 134.75,-5761.12 134.75,-5698.88 71.25,-5698.88"/>
+<polygon fill="#1b6e3c" stroke="none" points="71.25,-5740.38 71.25,-5761.12 134.75,-5761.12 134.75,-5740.38 71.25,-5740.38"/>
+<polygon fill="none" stroke="black" points="71.25,-5740.38 71.25,-5761.12 134.75,-5761.12 134.75,-5740.38 71.25,-5740.38"/>
+<text xml:space="preserve" text-anchor="start" x="77.12" y="-5748.62" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">LotCalcul</text>
+<polygon fill="none" stroke="black" points="71.25,-5719.62 71.25,-5740.38 134.75,-5740.38 134.75,-5719.62 71.25,-5719.62"/>
+<text xml:space="preserve" text-anchor="start" x="75.25" y="-5726.88" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
+<polygon fill="none" stroke="black" points="71.25,-5698.88 71.25,-5719.62 134.75,-5719.62 134.75,-5698.88 71.25,-5698.88"/>
+<text xml:space="preserve" text-anchor="start" x="75.25" y="-5706.12" font-family="Helvetica,sans-Serif" font-size="10.00">date_calcul</text>
+</g>
+<!-- LotCalcul&#45;&gt;ResultatIndicateur -->
+<g id="edge44" class="edge">
+<title>LotCalcul&#45;&gt;ResultatIndicateur</title>
+<path fill="none" stroke="#666666" d="M142.46,-5718.07C188.35,-5703.83 267,-5679.43 331.81,-5659.33"/>
+<polygon fill="#666666" stroke="#666666" points="331.81,-5659.33 342.69,-5660.66 336.9,-5657.75 341.04,-5656.47 341.04,-5656.47 341.04,-5656.47 336.9,-5657.75 340.03,-5652.07 331.81,-5659.33"/>
+<text xml:space="preserve" text-anchor="middle" x="256.25" y="-5692.52" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">lot</text>
 </g>
 <!-- Classement -->
-<g id="node54" class="node">
+<g id="node55" class="node">
 <title>Classement</title>
 <polygon fill="white" stroke="none" points="1141.88,-4919.88 1141.88,-5148.12 1305.88,-5148.12 1305.88,-4919.88 1141.88,-4919.88"/>
 <polygon fill="#8a5a00" stroke="none" points="1141.88,-5127.38 1141.88,-5148.12 1305.88,-5148.12 1305.88,-5127.38 1141.88,-5127.38"/>
@@ -1914,7 +1933,7 @@
 <text xml:space="preserve" text-anchor="start" x="1145.88" y="-4927.12" font-family="Helvetica,sans-Serif" font-size="10.00">motif_correction</text>
 </g>
 <!-- CompteurPropositions -->
-<g id="node55" class="node">
+<g id="node56" class="node">
 <title>CompteurPropositions</title>
 <polygon fill="white" stroke="none" points="372.88,-4465.75 372.88,-4590.25 507.62,-4590.25 507.62,-4465.75 372.88,-4465.75"/>
 <polygon fill="#8a5a00" stroke="none" points="372.88,-4569.5 372.88,-4590.25 507.62,-4590.25 507.62,-4569.5 372.88,-4569.5"/>
@@ -1932,7 +1951,7 @@
 <text xml:space="preserve" text-anchor="start" x="376.88" y="-4473" font-family="Helvetica,sans-Serif" font-size="10.00">U (empreinte, jour)</text>
 </g>
 <!-- Expression -->
-<g id="node56" class="node">
+<g id="node57" class="node">
 <title>Expression</title>
 <polygon fill="white" stroke="none" points="790,-4537.38 790,-4848.62 896.25,-4848.62 896.25,-4537.38 790,-4537.38"/>
 <polygon fill="#8a5a00" stroke="none" points="790,-4827.88 790,-4848.62 896.25,-4848.62 896.25,-4827.88 790,-4827.88"/>
@@ -1968,7 +1987,7 @@
 <text xml:space="preserve" text-anchor="start" x="794" y="-4544.62" font-family="Helvetica,sans-Serif" font-size="10.00">U (liste, expression)</text>
 </g>
 <!-- OccurrenceExpression -->
-<g id="node59" class="node">
+<g id="node60" class="node">
 <title>OccurrenceExpression</title>
 <polygon fill="white" stroke="none" points="1150.88,-4714.12 1150.88,-4817.88 1296.88,-4817.88 1296.88,-4714.12 1150.88,-4714.12"/>
 <polygon fill="#8a5a00" stroke="none" points="1150.88,-4797.12 1150.88,-4817.88 1296.88,-4817.88 1296.88,-4797.12 1150.88,-4797.12"/>
@@ -1991,7 +2010,7 @@
 <text xml:space="preserve" text-anchor="middle" x="1037.62" y="-4738.19" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">expression</text>
 </g>
 <!-- ImportListes -->
-<g id="node57" class="node">
+<g id="node58" class="node">
 <title>ImportListes</title>
 <polygon fill="white" stroke="none" points="400.62,-4620.62 400.62,-4807.38 479.88,-4807.38 479.88,-4620.62 400.62,-4620.62"/>
 <polygon fill="#8a5a00" stroke="none" points="400.62,-4786.62 400.62,-4807.38 479.88,-4807.38 479.88,-4786.62 400.62,-4786.62"/>
@@ -2015,7 +2034,7 @@
 <text xml:space="preserve" text-anchor="start" x="404.62" y="-4627.88" font-family="Helvetica,sans-Serif" font-size="10.00">reception</text>
 </g>
 <!-- Occurrence&#45;&gt;Classement -->
-<g id="edge46" class="edge">
+<g id="edge47" class="edge">
 <title>Occurrence&#45;&gt;Classement</title>
 <path fill="none" stroke="#666666" d="M930.07,-5034C989.42,-5034 1068.31,-5034 1129.26,-5034"/>
 <polygon fill="#666666" stroke="#666666" points="1132.98,-5029 1132.98,-5039 1130.98,-5039 1130.98,-5029 1132.98,-5029"/>
@@ -2023,14 +2042,14 @@
 <text xml:space="preserve" text-anchor="middle" x="1037.62" y="-5036.15" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">occurrence</text>
 </g>
 <!-- Occurrence&#45;&gt;OccurrenceExpression -->
-<g id="edge47" class="edge">
+<g id="edge48" class="edge">
 <title>Occurrence&#45;&gt;OccurrenceExpression</title>
 <path fill="none" stroke="#666666" d="M930.07,-4973.19C991.58,-4929.66 1074.1,-4871.27 1135.86,-4827.57"/>
 <polygon fill="#666666" stroke="#666666" points="1135.61,-4827.75 1146.37,-4825.64 1139.97,-4824.67 1143.5,-4822.16 1143.5,-4822.16 1143.5,-4822.16 1139.97,-4824.67 1141.18,-4818.3 1135.61,-4827.75"/>
 <text xml:space="preserve" text-anchor="middle" x="1037.62" y="-4918.2" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#444444">occurrence</text>
 </g>
 <!-- PropositionMot -->
-<g id="node60" class="node">
+<g id="node61" class="node">
 <title>PropositionMot</title>
 <polygon fill="white" stroke="none" points="393.12,-4837 393.12,-5003 487.38,-5003 487.38,-4837 393.12,-4837"/>
 <polygon fill="#8a5a00" stroke="none" points="393.12,-4982.25 393.12,-5003 487.38,-5003 487.38,-4982.25 393.12,-4982.25"/>
@@ -2052,7 +2071,7 @@
 <text xml:space="preserve" text-anchor="start" x="397.12" y="-4844.25" font-family="Helvetica,sans-Serif" font-size="10.00">decision</text>
 </g>
 <!-- Seance&#45;&gt;Occurrence -->
-<g id="edge53" class="edge">
+<g id="edge54" class="edge">
 <title>Seance&#45;&gt;Occurrence</title>
 <path fill="none" stroke="#666666" d="M523.83,-5091.17C588.36,-5079.58 678.17,-5063.45 745.94,-5051.28"/>
 <polygon fill="#666666" stroke="#666666" points="746.02,-5051.26 756.66,-5053.92 751.28,-5050.32 755.54,-5049.55 755.54,-5049.55 755.54,-5049.55 751.28,-5050.32 755.07,-5045.06 746.02,-5051.26"/>

@@ -28,7 +28,7 @@ from . import (
     procedure_acceleree,
     regimes,
 )
-from .models import DefinitionIndicateur, ResultatIndicateur
+from .models import DefinitionIndicateur, LotCalcul, ResultatIndicateur
 
 LEGISLATURES_JALON = (15, 16, 17)
 
@@ -341,7 +341,7 @@ def calculer() -> uuid.UUID:
                         ventilation=ventilation,
                         valeur=Decimal(n),
                         numerateur=n,
-                        lot=lot,
+                        lot_id=lot,
                     )
                 )
             for nom, num, den, comptes_den in ratios:
@@ -356,7 +356,7 @@ def calculer() -> uuid.UUID:
                             valeur=(Decimal(c[num]) / Decimal(d)).quantize(Decimal("0.0001")),
                             numerateur=c[num],
                             denominateur=d,
-                            lot=lot,
+                            lot_id=lot,
                         )
                     )
 
@@ -386,7 +386,7 @@ def calculer() -> uuid.UUID:
                 ventilation="textes_distincts",
                 valeur=len(ids),
                 numerateur=len(ids),
-                lot=lot,
+                lot_id=lot,
             )
         )
 
@@ -472,7 +472,7 @@ def calculer() -> uuid.UUID:
                     borne_basse=Decimal(bornes[0]).quantize(Decimal("0.0001")) if bornes else None,
                     borne_haute=Decimal(bornes[1]).quantize(Decimal("0.0001")) if bornes else None,
                     incomplet=ligne.get("incomplet", False),
-                    lot=lot,
+                    lot_id=lot,
                 )
             )
 
@@ -524,9 +524,6 @@ def calculer() -> uuid.UUID:
 
     collectes = dernieres_collectes()
     with transaction.atomic():
-        crees = ResultatIndicateur.objects.bulk_create(resultats)
-        lien = ResultatIndicateur.collectes.through
-        lien.objects.bulk_create(
-            [lien(resultatindicateur_id=r.pk, collecte_id=c.pk) for r in crees for c in collectes]
-        )
+        LotCalcul.objects.create(id=lot).collectes.set(collectes)
+        ResultatIndicateur.objects.bulk_create(resultats)
     return lot

@@ -10,13 +10,13 @@ from django.utils import timezone
 from collecte.models import Collecte, EnregistrementBrut, Source
 from donnees.models import DecisionCC, Legislature, MembreConseil, PresenceDecision
 from indicateurs.calcul import definitions
-from indicateurs.models import ResultatIndicateur
+from indicateurs.models import LotCalcul, ResultatIndicateur
 
 
 def _resultat(code="H"):
     d = definitions()[code]
     return ResultatIndicateur.objects.create(
-        definition=d, periode_type="legislature", periode="15", serie="decision_cite_loi",
+        lot=LotCalcul.objects.create(), definition=d, periode_type="legislature", periode="15", serie="decision_cite_loi",
         ventilation="ensemble_5ans/part_promulguees", valeur=Decimal("0.1486"), numerateur=37, denominateur=249,
         borne_basse=Decimal("0.1098"), borne_haute=Decimal("0.1981"), incomplet=True,
     )  # fmt: skip
@@ -29,7 +29,11 @@ def test_valeurs_avec_serie_marge_et_periode_incomplete(db, client):
     assert (Decimal(v["borne_basse"]), Decimal(v["borne_haute"])) == (Decimal("0.1098"), Decimal("0.1981"))
     # jalon 1 : mêmes clés, valeurs par défaut
     i1 = ResultatIndicateur.objects.create(
-        definition=definitions()["I1"], periode_type="legislature", periode="17", valeur=3
+        lot=LotCalcul.objects.create(),
+        definition=definitions()["I1"],
+        periode_type="legislature",
+        periode="17",
+        valeur=3,
     )
     w = client.get("/api/indicateurs/I1").json()["valeurs"][0]
     assert (w["serie"], w["borne_basse"], w["incomplet"]) == ("", None, False) and i1.pk
@@ -82,7 +86,12 @@ def test_code_sans_tenir_compte_de_la_casse(db, client):
     """« C3a » : la mise en majuscules donnait « C3A », inconnu (404) ; corrigé le 14/11/2026."""
     d = definitions()["C3a"]
     ResultatIndicateur.objects.create(
-        definition=d, periode_type="annee_promulgation", periode="2015", ventilation="lois", valeur=44
+        lot=LotCalcul.objects.create(),
+        definition=d,
+        periode_type="annee_promulgation",
+        periode="2015",
+        ventilation="lois",
+        valeur=44,
     )
     for code in ("C3a", "c3a", "C3A"):
         assert client.get(f"/api/indicateurs/{code}").status_code == 200
@@ -109,10 +118,35 @@ def test_dernier_resultat_toutes_versions(db):
     )
     assert ResultatIndicateur.dernier("ZZ") is None
     ancien = ResultatIndicateur.objects.create(
-        definition=v2, periode_type="legislature", periode="17", valeur=1
+        lot=LotCalcul.objects.create(), definition=v2, periode_type="legislature", periode="17", valeur=1
     )
     recent = ResultatIndicateur.objects.create(
-        definition=v1, periode_type="legislature", periode="17", valeur=2
+        lot=LotCalcul.objects.create(), definition=v1, periode_type="legislature", periode="17", valeur=2
     )
     ResultatIndicateur.objects.filter(pk=ancien.pk).update(date_calcul=timezone.now() - dt.timedelta(days=1))
     assert ResultatIndicateur.dernier("ZZ") == recent
+
+
+def test_lot_de_calcul_et_purge(db):
+    """Audit du 13/12/2026, A2 : les collectes sont reliées au lot, pas à chaque résultat. Purge (décision
+    du porteur du 14/12/2026) : 30 jours avant le DERNIER lot ; sans lot nouveau, rien n'est supprimé."""
+    from indicateurs.calcul import calculer
+
+    lot = LotCalcul.objects.get(id=calculer())
+    assert lot.resultats.count() > 100
+    d = definitions()["I1"]
+    maintenant = timezone.now()
+    for jours in (45, 31, 29):
+        ancien = LotCalcul.objects.create(date_calcul=maintenant - dt.timedelta(days=jours))
+        ResultatIndicateur.objects.create(
+            lot=ancien, definition=d, periode_type="legislature", periode="17", valeur=1
+        )
+    LotCalcul.objects.filter(id=lot.id).update(date_calcul=maintenant - dt.timedelta(days=60))
+    # le dernier lot a 29 jours : rien de plus de 30 jours avant lui, sauf le lot de 60 jours
+    assert LotCalcul.purger(30) == 1 and not LotCalcul.objects.filter(id=lot.id).exists()
+    assert not ResultatIndicateur.objects.filter(lot_id=lot.id).exists()
+    # aucun calcul réussi depuis 29 jours : les lots de 45 et 31 jours restent (moins de 30 jours avant le dernier)
+    assert LotCalcul.purger(30) == 0 and LotCalcul.objects.count() == 3
+    # un calcul réussit de nouveau : les lots de 45 et 31 jours partent, celui de 29 jours reste
+    LotCalcul.objects.create()
+    assert LotCalcul.purger(30) == 2 and LotCalcul.objects.count() == 2
