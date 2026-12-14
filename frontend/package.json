@@ -16,11 +16,11 @@
     "nuxt": "^4.7.1",
     "vue": "^3.5.47",
     "vue-echarts": "^8.3.2",
-    "vue-router": "^5.6.1"
+    "vue-router": "^5.7.1"
   },
   "devDependencies": {
-    "@nuxt/test-utils": "^4.4.0",
-    "@playwright/test": "1.65.2",
+    "@nuxt/test-utils": "^4.5.0",
+    "@playwright/test": "1.66.0",
     "@vue/test-utils": "^2.6.0",
     "happy-dom": "^21.0.4",
     "vitest": "^5.1.2"
