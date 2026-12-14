@@ -9,8 +9,10 @@ administration Django en secours).
 Aucune donnée personnelle n'est demandée ni gardée. Défenses : champ piège (réponse normale, rien
 d'enregistré), corps JSON seulement (un formulaire d'un autre site ne peut pas l'envoyer sans requête
 préalable CORS, refusée), longueurs bornées, adresses web refusées, 5 envois par visiteur et par jour
-(empreinte HMAC de l'adresse et du jour), 200 envois par jour en tout, formulaire fermé tant que 100
-propositions attendent d'être traitées.
+(empreinte HMAC de l'adresse et du jour ; en IPv6, le /64 compte comme un visiteur), 20 par réseau (/24 en
+IPv4, /48 en IPv6), 30 envois par jour en tout (200 jusqu'au 14/12/2026 : audit de qualité du 13/12, S2,
+pour que la file de 100 ne se remplisse pas en un jour), formulaire fermé tant que 100 propositions attendent
+d'être traitées.
 
 Un mot déjà au registre (expression, variante ou motif, quel que soit son statut ; demande du porteur du
 06/12/2026) est signalé au visiteur dès l'envoi, avec sa fiche ; la proposition est gardée, déjà traitée
@@ -19,6 +21,7 @@ Un mot déjà au registre (expression, variante ou motif, quel que soit son stat
 
 import hashlib
 import hmac
+import ipaddress
 import re
 import unicodedata
 
@@ -36,7 +39,8 @@ from listes.models import CompteurPropositions, Expression, PropositionMot
 router = Router(tags=["listes de mots"])
 
 PAR_VISITEUR = 5
-PAR_JOUR = 200
+PAR_RESEAU = 20  # /24 en IPv4, /48 en IPv6 : quelques adresses voisines ne remplissent plus la file (S2)
+PAR_JOUR = 30
 EN_ATTENTE = 100  # propositions non traitées au-delà desquelles le formulaire est fermé (porteur, 28/11/2026)
 LIEN = re.compile(r"https?:|www\.|\.(?:com|net|org|ru|xyz|info|top)\b", re.IGNORECASE)
 # Expression : lettres et chiffres, séparés par des espaces, apostrophes, tirets ou parenthèses (« mot(s) »).
@@ -72,6 +76,22 @@ def _adresse(request):
     REMOTE_ADDR (poste de développement)."""
     xff = request.META.get("HTTP_X_FORWARDED_FOR", "")
     return xff.split(",")[-1].strip() if xff else request.META.get("REMOTE_ADDR", "")
+
+
+def _cles(adresse):
+    """Visiteur et réseau d'une adresse : l'adresse IPv4 et son /24 ; en IPv6, le /64 (une machine dispose en
+    général de tout un /64) et le /48. Une adresse illisible compte pour elle-même, sans réseau."""
+    try:
+        ip = ipaddress.ip_address(adresse)
+    except ValueError:
+        return adresse, None
+    if ip.version == 6 and ip.ipv4_mapped:
+        ip = ip.ipv4_mapped
+    if ip.version == 4:
+        return str(ip), str(ipaddress.ip_network(f"{ip}/24", strict=False))
+    return str(ipaddress.ip_network(f"{ip}/64", strict=False)), str(
+        ipaddress.ip_network(f"{ip}/48", strict=False)
+    )
 
 
 def _empreinte(adresse, jour):
@@ -154,12 +174,23 @@ def proposer(request, corps: Proposition):
             )
         if PropositionMot.objects.filter(recue__date=jour).count() >= PAR_JOUR:
             raise HttpError(429, "Trop de propositions aujourd'hui : réessayer demain.")
+        visiteur, reseau = _cles(_adresse(request))
         compteur, _ = CompteurPropositions.objects.select_for_update().get_or_create(
-            empreinte=_empreinte(_adresse(request), jour), jour=jour
+            empreinte=_empreinte(visiteur, jour), jour=jour
         )
         if compteur.envois >= PAR_VISITEUR:
             raise HttpError(429, f"{PAR_VISITEUR} propositions par jour au plus : réessayer demain.")
-        CompteurPropositions.objects.filter(pk=compteur.pk).update(envois=F("envois") + 1)
+        compteurs = [compteur.pk]
+        if reseau:
+            du_reseau, _ = CompteurPropositions.objects.select_for_update().get_or_create(
+                empreinte=_empreinte(f"réseau {reseau}", jour), jour=jour
+            )
+            if du_reseau.envois >= PAR_RESEAU:
+                raise HttpError(
+                    429, "Trop de propositions venues de ce réseau aujourd'hui : réessayer demain."
+                )
+            compteurs.append(du_reseau.pk)
+        CompteurPropositions.objects.filter(pk__in=compteurs).update(envois=F("envois") + 1)
         if corps.site:  # robot : même réponse, rien d'enregistré
             return Status(201, {"recue": True})
         deja = deja_au_registre(expression)

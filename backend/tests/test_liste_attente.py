@@ -5,9 +5,10 @@ import datetime as dt
 import json
 
 import pytest
+from django.utils import timezone
 
 from listes.models import CompteurPropositions, Expression, PropositionMot
-from listes.propositions import PAR_JOUR, PAR_VISITEUR
+from listes.propositions import PAR_JOUR, PAR_RESEAU, PAR_VISITEUR
 from tests.test_listes import REGISTRE, _cl, _importer, _occ, fichiers  # noqa: F401  (fixture)
 
 ATTENTE = {
@@ -107,8 +108,9 @@ def test_proposition_enregistree(listes_ok, client):
     assert (p.expression, p.liste) == ("mot neuf", "I7 disqualifier les arbitres")
     assert p.motif == "entendu à la radio"
     # aucune adresse gardée : seule une empreinte du jour
-    c = CompteurPropositions.objects.get()
-    assert "203.0.113.7" not in c.empreinte and c.envois == 1
+    # deux compteurs : le visiteur et son réseau (/24, audit du 13/12/2026, S2)
+    assert [c.envois for c in CompteurPropositions.objects.all()] == [1, 1]
+    assert not any("203.0.113" in c.empreinte for c in CompteurPropositions.objects.all())
 
 
 @pytest.mark.parametrize(
@@ -165,6 +167,21 @@ def test_limite_par_visiteur(listes_ok, client):
     assert PropositionMot.objects.count() == PAR_VISITEUR + 1
 
 
+def test_limite_par_reseau(listes_ok, client):
+    """Audit du 13/12/2026, S2 : des adresses voisines (même /24) ne remplissent plus la file."""
+    for i in range(PAR_RESEAU):
+        assert _envoyer(client, adresse=f"203.0.113.{i + 1}").status_code == 201
+    assert _envoyer(client, adresse="203.0.113.200").status_code == 429
+    assert _envoyer(client, adresse="198.51.100.9").status_code == 201  # autre réseau
+
+
+def test_ipv6_un_visiteur_par_64(listes_ok, client):
+    for i in range(PAR_VISITEUR):
+        assert _envoyer(client, adresse=f"2001:db8:1:2::{i + 1}").status_code == 201
+    assert _envoyer(client, adresse="2001:db8:1:2::ffff").status_code == 429  # même /64
+    assert _envoyer(client, adresse="2001:db8:1:3::1").status_code == 201  # autre /64
+
+
 def test_limite_par_jour(listes_ok, client):
     PropositionMot.objects.bulk_create(
         [PropositionMot(expression=f"mot {i}", liste="I7 disqualifier les arbitres") for i in range(PAR_JOUR)]
@@ -204,6 +221,8 @@ def test_formulaire_ferme_a_100_non_traitees(listes_ok, client):
     PropositionMot.objects.bulk_create(
         [PropositionMot(expression=f"mot {i}", liste="famille migrations") for i in range(EN_ATTENTE)]
     )
+    # reçues les jours précédents : le plafond du jour (PAR_JOUR) ne doit pas jouer ici
+    PropositionMot.objects.update(recue=timezone.now() - dt.timedelta(days=2))
     assert client.get("/api/listes/propositions/listes").json()["ouvert"] is False
     assert _envoyer(client, adresse="203.0.113.9").status_code == 429
     PropositionMot.objects.filter(pk=PropositionMot.objects.first().pk).update(
