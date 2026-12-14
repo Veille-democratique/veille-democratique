@@ -46,3 +46,21 @@ def test_verifier_collecte_echoue_sur_une_baisse():
         call_command("verifier_collecte")
     call_command("verifier_collecte")  # nuit suivante : comptes du jour enregistrés, plus d'alerte
     call_command("verifier_collecte", sans_volumes=True)
+
+
+@pytest.mark.django_db
+def test_empreintes_du_formulaire_effacees_chaque_nuit():
+    """Audit du 13/12/2026, O2 : la page promet « jusqu'au lendemain » ; avant, il fallait un nouvel envoi."""
+    import datetime as dt
+
+    from listes.models import CompteurPropositions
+
+    Collecte.objects.create(
+        source=Source.AN_SCRUTINS, legislature=17, url="https://x/s.zip", nom_fichier="s.zip", statut="ok",
+        date_collecte=timezone.now(),
+    )  # fmt: skip
+    aujourdhui = timezone.localdate()
+    CompteurPropositions.objects.create(empreinte="a", jour=aujourdhui - dt.timedelta(days=1), envois=2)
+    CompteurPropositions.objects.create(empreinte="b", jour=aujourdhui, envois=1)
+    call_command("verifier_collecte")
+    assert list(CompteurPropositions.objects.values_list("empreinte", flat=True)) == ["b"]

@@ -52,6 +52,10 @@ export default defineNuxtConfig({
       ? {
           '/methodologie': { swr: 86400 },
           '/indicateurs/**': { swr: 3600 },
+          // Recalculés à chaque requête (8 appels à l'API pour le plan du site) : une heure de cache, vidé par le
+          // redémarrage de nuit (audit du 13/12/2026, P4)
+          '/sitemap.xml': { swr: 3600 },
+          '/llms.txt': { swr: 3600 },
           // Formulaire : menu des listes et état « ouvert / fermé » toujours à jour (revue n° 23, F1)
           '/indicateurs/listes-de-mots/proposer': { cache: false },
         }

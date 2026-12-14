@@ -27,6 +27,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', fermer))
         Site citoyen <strong>non officiel</strong> — sans lien avec l'Assemblée nationale, le Sénat ni le Conseil constitutionnel.
       </div>
     </div>
+    <!-- Lien d'évitement (RGAA 12.7, audit du 13/12/2026, O1) : visible seulement au clavier -->
+    <a href="#contenu" class="evitement">Aller au contenu</a>
     <header class="entete">
       <div class="conteneur entete-ligne">
         <NuxtLink to="/" class="titre-site">
@@ -51,7 +53,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', fermer))
         <BasculeTheme class="theme" />
       </div>
     </header>
-    <main class="conteneur">
+    <main id="contenu" class="conteneur" tabindex="-1">
       <slot />
     </main>
     <footer class="pied">

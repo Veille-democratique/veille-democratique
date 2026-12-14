@@ -38,6 +38,7 @@ from .sources import (
     LISTES_SENATEURS,
     PAGES_HISTORIQUE_49,
     SENAT_SENATEURS,
+    SOURCES_SANS_FICHIER,
     TABLES_CC_DEBUT,
     FichierAN,
 )
@@ -531,7 +532,7 @@ def collecter_textes_revision(lecteur: site_cc.Lecteur | None = None) -> Collect
     lecteur = lecteur or site_cc.Lecteur()
     collecte = Collecte.objects.create(
         source=Source.TEXTES_REVISION,
-        url=revisions.AN_DOCS.format(""),
+        url=SOURCES_SANS_FICHIER[Source.TEXTES_REVISION],
         nom_fichier="textes",
         statut=Collecte.Statut.OK,
     )

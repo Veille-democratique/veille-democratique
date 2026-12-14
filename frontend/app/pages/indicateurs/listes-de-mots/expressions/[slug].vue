@@ -19,13 +19,16 @@ interface Page { total: number; page: number; par_page: number; comptes: Record<
 
 const route = useRoute()
 const { senat, requete: parChambre, t, lien } = useChambre()
+// Slug de l'API (minuscules, chiffres, tirets) : toute autre adresse est une 404, jamais un appel détourné de l'API
+// (« ..%2F..%2Fsante » appelait /api/sante : audit du 13/12/2026, S3)
+definePageMeta({ validate: route => /^[a-z0-9-]{1,100}$/.test(String(route.params.slug)) })
 const slug = computed(() => String(route.params.slug))
 // Filtres des extraits portés par l'adresse, comme sur la page L7 (relecture du porteur du 20/11/2026) : filtrage
 // côté serveur, certaines expressions ayant plusieurs centaines d'extraits (pages de 50)
 const { filtres, versExtraits, actifs } = useFiltresExtraits()
 const page = computed(() => Math.max(1, Number.parseInt(String(route.query.page ?? '1'), 10) || 1))
 
-const { data: f, error } = await useFetch<Fiche>(() => `/api/listes/expressions/${slug.value}`, {
+const { data: f, error } = await useFetch<Fiche>(() => `/api/listes/expressions/${encodeURIComponent(slug.value)}`, {
   key: computed(() => `listes-expr-${slug.value}-${parChambre.value.chambre ?? 'an'}`), query: parChambre,
 })
 if (error.value?.statusCode === 404) throw createError({ statusCode: 404, statusMessage: 'Not Found', fatal: true })
@@ -37,13 +40,13 @@ const requete = computed(() => {
     ...(annee ? { annee } : {}), ...(categorie ? { categorie } : {}), page: page.value, ...parChambre.value,
   }
 })
-const { data: p, error: e2 } = await useFetch<Page>(() => `/api/listes/expressions/${slug.value}/occurrences`, {
+const { data: p, error: e2 } = await useFetch<Page>(() => `/api/listes/expressions/${encodeURIComponent(slug.value)}/occurrences`, {
   key: computed(() => `listes-occ-${slug.value}-${JSON.stringify(requete.value)}`),
   query: requete,
 })
 exigerDonnees(e2)
 // Frise (06/12/2026) : les deux chambres côte à côte et les repères, quelle que soit la vue choisie
-const { data: frise } = await useFetch<Frise>(() => `/api/listes/expressions/${slug.value}/frise`, {
+const { data: frise } = await useFetch<Frise>(() => `/api/listes/expressions/${encodeURIComponent(slug.value)}/frise`, {
   key: computed(() => `listes-frise-${slug.value}`),
 })
 const reperesFrise = computed(() => {

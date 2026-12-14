@@ -131,4 +131,8 @@ CE_DECISIONS = "https://opendata.justice-administrative.fr/DCE/"
 # Légifrance (PISTE) répond 400 à une simple visite ; le site cite donc Légifrance, comme l'exige la licence
 SOURCES_SANS_FICHIER = {
     Source.LEGIFRANCE: "https://www.legifrance.gouv.fr/",
+    # Textes déposés des révisions (11/12/2026) : une page par texte, sur le site de l'Assemblée ou du Sénat,
+    # sans page commune. L'adresse enregistrée jusqu'au 14/12/2026 (« …/dyn/docs/.raw ») répondait 404 et
+    # faisait échouer le contrôle des liens chaque dimanche (signalé par la session VPS le 14/12/2026).
+    Source.TEXTES_REVISION: "https://www.assemblee-nationale.fr/",
 }

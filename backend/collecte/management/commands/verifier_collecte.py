@@ -20,6 +20,7 @@ from django.utils import timezone
 
 from collecte.models import Collecte
 from donnees import signalements, volumes
+from listes.models import CompteurPropositions
 
 
 class Command(BaseCommand):
@@ -48,6 +49,9 @@ class Command(BaseCommand):
             self.stdout.write(
                 f"{c.statut:15} {c.source:12} {c.legislature or '':>3} {c.nom_fichier:55} {c.message[:120]}"
             )
+        # Empreintes du formulaire des jours passés : effacées chaque nuit, pas seulement au premier envoi
+        # (la page des données personnelles promet « jusqu'au lendemain » ; audit du 13/12/2026, O2)
+        CompteurPropositions.objects.filter(jour__lt=timezone.localdate()).delete()
         # volumes mesurés même si un fichier est en échec : la transformation et le calcul ont tourné
         chutes = [] if sans_volumes else volumes.verifier(sortie=self.stdout.write)
         if echecs:

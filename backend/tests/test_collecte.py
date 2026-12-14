@@ -542,3 +542,10 @@ def test_tables_cc_sans_pdftotext(tmp_path, settings, monkeypatch):
     monkeypatch.setattr(shutil, "which", lambda nom: None)
     (c,) = service.collecter_tables_cc([], _lecteur({}))
     assert c.statut == "echec" and "poppler-utils" in c.message
+
+
+def test_adresse_publique_des_textes_de_revision():
+    """Session VPS, 14/12/2026 : « …/dyn/docs/.raw » (404) faisait échouer le contrôle des liens le dimanche,
+    y compris pour les collectes déjà enregistrées : l'adresse publique remplace celle de la base."""
+    ancienne = Collecte(source=Source.TEXTES_REVISION, url="https://www.assemblee-nationale.fr/dyn/docs/.raw")
+    assert ancienne.url_publique == "https://www.assemblee-nationale.fr/"
