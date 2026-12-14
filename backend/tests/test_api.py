@@ -159,7 +159,7 @@ def test_indicateur_inconnu(client, db):
 
 
 def test_cellule_csv_neutralise_les_formules():
-    from api.api import _cellule_csv
+    from api.routes.exports import _cellule_csv
 
     assert _cellule_csv("=HYPERLINK(1)") == "'=HYPERLINK(1)"
     assert _cellule_csv("-1+2") == "'-1+2"
@@ -207,7 +207,7 @@ def test_deputes_a_une_date(client, faits):
 def test_lecture_des_mandats_amo30():
     import datetime as dt
 
-    from donnees.transformation import _circonscription, _mandat_a, _siege, _texte
+    from donnees.transformation.outils import _circonscription, _mandat_a, _siege, _texte
 
     assert _texte({"@xsi:nil": "true"}) == "" and _texte(" Lamblin ") == "Lamblin"
     assert _siege({"mandature": {"placeHemicycle": "245"}}) == 245
@@ -334,7 +334,7 @@ def test_themes_d_un_engagement_toutes_les_lois_du_texte(client, faits):
 
 def test_complements_jalon2_par_loi():
     """Pages Thèmes (15/11/2026) : articles cavaliers par loi (C5) et censures QPC par décision (C3b)."""
-    from api.api import complements_jalon2
+    from api.routes.themes import complements_jalon2
 
     c5 = [{"loi_id": 1, "total": 2}, {"loi_id": 1, "total": 1}, {"loi_id": None, "total": 4}]
     j = dt.date(2021, 5, 1)
@@ -355,7 +355,7 @@ def test_complements_jalon2_par_loi():
 
 def test_themes_avec_cavaliers_et_qpc(client, faits, monkeypatch):
     """La liste et la page d'un thème comptent les lois avec cavaliers et censurées en QPC (deux séries)."""
-    import api.api as module
+    import api.routes.themes as module
     from donnees.models import Loi, LoiTheme, Theme
 
     loi = Loi.objects.get()

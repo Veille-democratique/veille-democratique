@@ -32,6 +32,13 @@ def test_accueil_de_l_api_donne_des_adresses_completes(client, db):
 
 def test_chaque_indicateur_publie_a_une_periode_dans_l_accueil():
     """Revue n° 32 (08/12/2026) : /api/ répondait 500 depuis l'ajout de G7 (« PA » absent de la table)."""
-    from api.api import METHODES_PUBLIEES, PERIODE_PAR_INDICATEUR
+    from api.commun import PERIODE_PAR_INDICATEUR, PUBLIES
 
-    assert set(METHODES_PUBLIEES) <= set(PERIODE_PAR_INDICATEUR)
+    assert set(PUBLIES) <= set(PERIODE_PAR_INDICATEUR)
+
+
+def test_operation_id_inchanges_apres_decoupage(client):
+    """Découpage d'api.py en routeurs (14/12/2026) : les `operationId` de la spec OpenAPI ne changent pas."""
+    spec = client.get("/api/openapi.json").json()
+    assert spec["paths"]["/api/sante"]["get"]["operationId"] == "api_api_sante"
+    assert spec["paths"]["/api/export/{jeu}.csv"]["get"]["operationId"] == "api_api_export_csv"

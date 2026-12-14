@@ -6,7 +6,8 @@ import pytest
 
 from donnees import an
 from donnees.models import DecisionCC, Loi
-from donnees.transformation import Transformation, _normaliser_titre
+from donnees.transformation import Transformation
+from donnees.transformation.outils import _normaliser_titre
 
 T = Transformation
 
@@ -166,7 +167,7 @@ def test_liens_des_fichiers_garde_les_parentheses(tmp_path):
 
 def test_decouper_themes_du_senat():
     """Trois thèmes du Sénat contiennent une virgule (docs/sources/senat_themes.md)."""
-    from donnees.transformation import decouper_themes
+    from donnees.transformation.outils import decouper_themes
 
     assert decouper_themes("Budget, Économie et finances, fiscalité, Société") == [
         "Budget",
@@ -248,3 +249,55 @@ def test_transformation_annulee_si_une_etape_echoue(monkeypatch):
     with pytest.raises(RuntimeError, match="panne simulée"):
         transformer()
     assert Correction.objects.filter(justification="Automatique : essai").exists()
+
+
+def test_registre_des_etapes_complet():
+    """Audit A1 (13/12/2026) : chaque étape de ETAPES existe, et les faits déclarés par les étapes sont
+    exactement ceux que la transformation supprime avant de les recréer (FAITS_RECONSTRUITS)."""
+    from donnees.transformation import ETAPES, FAITS_RECONSTRUITS
+
+    assert all(callable(getattr(Transformation, nom, None)) for nom, _ in ETAPES)
+    declares = [m for _, faits in ETAPES for m in faits]
+    assert len(declares) == len(set(declares))
+    assert set(declares) == set(FAITS_RECONSTRUITS)
+
+
+def test_chaque_etape_ne_cree_que_les_faits_declares():
+    """Lecture du code des étapes (et des méthodes qu'elles appellent) : un fait créé par une étape sans
+    figurer dans sa déclaration, ni dans celle d'une étape antérieure, fait échouer le test."""
+    import ast
+    import inspect
+    import textwrap
+
+    from donnees.transformation import ETAPES, FAITS_RECONSTRUITS
+
+    noms = {m.__name__ for m in FAITS_RECONSTRUITS}
+
+    def crees(methode, vus):
+        if methode in vus:
+            return set()
+        vus.add(methode)
+        trouves = set()
+        arbre = ast.parse(textwrap.dedent(inspect.getsource(getattr(Transformation, methode))))
+        for n in ast.walk(arbre):
+            if not isinstance(n, ast.Call):
+                continue
+            f = n.func
+            if isinstance(f, ast.Name) and f.id in noms:
+                trouves.add(f.id)
+            elif isinstance(f, ast.Attribute):
+                if f.attr in ("bulk_create", "create", "get_or_create", "update_or_create"):
+                    if isinstance(f.value, ast.Attribute) and isinstance(f.value.value, ast.Name):
+                        if f.value.value.id in noms:
+                            trouves.add(f.value.value.id)
+                elif (
+                    isinstance(f.value, ast.Name) and f.value.id == "self" and hasattr(Transformation, f.attr)
+                ):
+                    if inspect.isfunction(getattr(Transformation, f.attr)):
+                        trouves |= crees(f.attr, vus)
+        return trouves
+
+    deja = set()
+    for nom, faits in ETAPES:
+        deja |= {m.__name__ for m in faits}
+        assert crees(nom, set()) <= deja, nom

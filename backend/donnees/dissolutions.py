@@ -2,9 +2,9 @@
 porteur du
 29/11/2026 : unité = le groupement, depuis 1990, recours dès la première version, supporters à part).
 
-Fonctions pures, sans base, testées dans tests/test_dissolutions.py ; la transformation (transformation.py)
-les
-applique au brut des sources JORF et CE_DECISIONS. Règles écrites dans la fiche, reprises des scripts
+Fonctions pures, sans base, testées dans tests/test_dissolutions.py ; la transformation
+(`donnees/transformation/`) les applique au brut des sources JORF et CE_DECISIONS. Règles écrites dans la
+fiche, reprises des scripts
 d'exploration `explorations/jorf_dissolutions.py` et `explorations/ce_dissolutions.py`.
 """
 

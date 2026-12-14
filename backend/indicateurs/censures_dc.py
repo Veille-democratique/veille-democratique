@@ -70,7 +70,7 @@ def legislature_de(jour: dt.date, ouvertes) -> int | None:
 
 def est_traite(titre: str, nature_assemblee: str | None) -> bool:
     """Loi de traité dans la liste du Sénat : nature lue à l'Assemblée si elle connaît la loi, sinon titre."""
-    from donnees.transformation import TITRES_TRAITE
+    from donnees.transformation.outils import TITRES_TRAITE
 
     if nature_assemblee:
         return nature_assemblee == "traite"
@@ -83,7 +83,7 @@ def charger() -> tuple[list[dict], list[dict]]:
     de la liste du Sénat (date, législature)."""
     from collecte.models import Source
     from donnees.models import DecisionCC, DecisionHistoriqueCC, Loi
-    from donnees.transformation import _bruts
+    from donnees.transformation.outils import _bruts
 
     ouvertes = _legislatures_ouvertes()
     decisions = [

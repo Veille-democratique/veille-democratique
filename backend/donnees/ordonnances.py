@@ -2,8 +2,9 @@
 docs/synthese/sources.md, fiche 2 ; réponses du porteur du 29/11/2026 : par an depuis 2000, ratification dans
 les 3 ans, habilitations dès la première version, article 74-1 en série à part).
 
-Fonctions pures, sans base, testées dans tests/test_ordonnances.py ; la transformation (transformation.py) les
-applique au brut de la source JORF_ORDONNANCES. Règles reprises de `explorations/jorf_ordonnances.py`.
+Fonctions pures, sans base, testées dans tests/test_ordonnances.py ; la transformation
+(`donnees/transformation/`) les applique au brut de la source JORF_ORDONNANCES. Règles reprises de
+`explorations/jorf_ordonnances.py`.
 """
 
 import datetime as dt

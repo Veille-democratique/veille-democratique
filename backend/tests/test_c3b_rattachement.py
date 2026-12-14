@@ -7,7 +7,8 @@ from types import SimpleNamespace
 from collecte.models import Collecte, EnregistrementBrut, Source
 from donnees import lois_anciennes, qpc
 from donnees.models import Loi
-from donnees.transformation import Rapport, Transformation
+from donnees.transformation import Transformation
+from donnees.transformation.outils import Rapport
 
 SENAT = {"2014-08-15": ["2014-896"], "2011-08-10": ["2011-939"]}
 

@@ -346,7 +346,7 @@ def export_occurrences(request):
 
 
 def _export_occurrences(ctx) -> bytes:
-    from api.api import _cellule_csv
+    from api.routes.exports import _cellule_csv
 
     lignes = (
         OccurrenceExpression.objects.filter(expression__statut=Expression.Statut.ACTIVE)

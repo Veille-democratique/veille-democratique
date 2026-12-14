@@ -96,7 +96,7 @@ def test_periode_incomplete_pour_les_qpc_seulement():
 
 def test_titre_du_senat_comparable_a_celui_de_constit():
     """2016-743 et 2016-744 DC : CONSTIT ne donne pas le numéro de la loi, retrouvée par son titre."""
-    from donnees.transformation import _normaliser_titre
+    from donnees.transformation.outils import _normaliser_titre
 
     senat = "LOI n° 2016-1917 du 29 décembre 2016 de finances pour 2017"
     assert _normaliser_titre(senat) == _normaliser_titre("Loi de finances pour 2017")
