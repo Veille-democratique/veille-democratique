@@ -31,3 +31,13 @@ def _volumes_a_part(monkeypatch, tmp_path):
     from donnees import volumes
 
     monkeypatch.setattr(volumes, "fichier_par_defaut", lambda: tmp_path / "volumes-nuit.json")
+
+
+@pytest.fixture(autouse=True)
+def _cache_api_vide():
+    """Cache des réponses de l'API (api/cache_reponses.py) : vide au début de chaque test."""
+    from api.cache_reponses import CACHE
+
+    CACHE.vider()
+    yield
+    CACHE.vider()

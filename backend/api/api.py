@@ -707,34 +707,36 @@ def _lois_censurees():
 
     dernier = ResultatIndicateur.dernier("C1")
     cle_cache = str(dernier.lot_id) if dernier else ""
-    if cle_cache not in _LOIS_CENSUREES:
-        censures, lois, _ = c1.charger()
-        legs = _Legislatures()
+    garde = _LOIS_CENSUREES.get(cle_cache)
+    if garde is not None:
+        return garde
+    censures, lois, _ = c1.charger()
+    legs = _Legislatures()
 
-        def legislature(loi):
-            leg = legs.a_la_date(loi.date)
-            return leg if leg in c1.LEGISLATURES else None
+    def legislature(loi):
+        leg = legs.a_la_date(loi.date)
+        return leg if leg in c1.LEGISLATURES else None
 
-        detail = c1.detail_lois(censures, lois, legislature)
-        objets = Loi.objects.in_bulk([int(x["cle"]) for x in detail if x["cle"].isdigit()])
-        decisions = {
-            f"dc:{d.numero}": d for d in DecisionCC.objects.filter(numero__in=[x["cle"][3:] for x in detail])
-        }
-        for x in detail:
-            loi = objets.get(int(x["cle"])) if x["cle"].isdigit() else None
-            if loi is not None:
-                x.update(
-                    numero=loi.numero,
-                    titre=loi.titre,
-                    nature=loi.nature,
-                    url=loi.url_legifrance or loi.url_source,
-                )
-            else:  # loi déférée censurée en totalité, jamais promulguée : titre lu dans la décision
-                d = decisions.get(x["cle"])
-                x.update(numero=None, titre=d.titre if d else "", url=d.url_cc if d else "")
-        _LOIS_CENSUREES.clear()
-        _LOIS_CENSUREES[cle_cache] = detail
-    return _LOIS_CENSUREES[cle_cache]
+    detail = c1.detail_lois(censures, lois, legislature)
+    objets = Loi.objects.in_bulk([int(x["cle"]) for x in detail if x["cle"].isdigit()])
+    decisions = {
+        f"dc:{d.numero}": d for d in DecisionCC.objects.filter(numero__in=[x["cle"][3:] for x in detail])
+    }
+    for x in detail:
+        loi = objets.get(int(x["cle"])) if x["cle"].isdigit() else None
+        if loi is not None:
+            x.update(
+                numero=loi.numero,
+                titre=loi.titre,
+                nature=loi.nature,
+                url=loi.url_legifrance or loi.url_source,
+            )
+        else:  # loi déférée censurée en totalité, jamais promulguée : titre lu dans la décision
+            d = decisions.get(x["cle"])
+            x.update(numero=None, titre=d.titre if d else "", url=d.url_cc if d else "")
+    _LOIS_CENSUREES.clear()
+    _LOIS_CENSUREES[cle_cache] = detail
+    return detail  # valeur locale : un autre fil peut vider le cache entre-temps (gthread)
 
 
 @api.get("/droits-et-libertes/lois", response=list[LoiCensureeSortie], tags=["détail"])
@@ -797,19 +799,21 @@ def _detail_lois(code, charger, avec_lois=True, nom=""):
     liste du même indicateur, comme les habilitations de OR)."""
     dernier = ResultatIndicateur.dernier(code)
     cle = (nom or code, str(dernier.lot_id) if dernier else "")
-    if cle not in _DETAILS:
-        detail = charger()
-        objets = Loi.objects.in_bulk([x["cle"] for x in detail]) if avec_lois else {}
-        for x in detail if avec_lois else ():
-            loi = objets[x["cle"]]
-            x.update(
-                numero=loi.numero, titre=loi.titre, nature=loi.nature, date=loi.date_promulgation,
-                url=loi.url_legifrance or loi.url_source,
-            )  # fmt: skip
-        for k in [k for k in _DETAILS if k[0] == cle[0]]:
-            del _DETAILS[k]
-        _DETAILS[cle] = detail
-    return _DETAILS[cle]
+    garde = _DETAILS.get(cle)
+    if garde is not None:
+        return garde
+    detail = charger()
+    objets = Loi.objects.in_bulk([x["cle"] for x in detail]) if avec_lois else {}
+    for x in detail if avec_lois else ():
+        loi = objets[x["cle"]]
+        x.update(
+            numero=loi.numero, titre=loi.titre, nature=loi.nature, date=loi.date_promulgation,
+            url=loi.url_legifrance or loi.url_source,
+        )  # fmt: skip
+    for k in [k for k in list(_DETAILS) if k[0] == cle[0]]:
+        _DETAILS.pop(k, None)
+    _DETAILS[cle] = detail
+    return detail
 
 
 @api.get("/droits-et-libertes/lois-jamais-examinees", response=list[LoiC3aSortie], tags=["détail"])

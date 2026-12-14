@@ -95,12 +95,16 @@ _CACHE: dict = {}
 
 def _memo(cle, calcul):
     dernier = ImportListes.objects.order_by("-date").values_list("pk", flat=True).first()
+    # Lecture et écriture sans « clear » suivi d'une relecture : sûr avec plusieurs fils d'exécution (gunicorn
+    # gthread, 14/12/2026) ; au pire, deux fils font le même calcul
     if _CACHE.get("import") != dernier:
         _CACHE.clear()
         _CACHE["import"] = dernier
-    if cle not in _CACHE:
-        _CACHE[cle] = calcul()
-    return _CACHE[cle]
+    valeur = _CACHE.get(cle)
+    if valeur is None:
+        valeur = calcul()
+        _CACHE[cle] = valeur
+    return valeur
 
 
 def dernier_import():

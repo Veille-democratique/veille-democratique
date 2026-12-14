@@ -59,6 +59,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # Cache des GET de l'API, 10 minutes par processus (audit du 13/12/2026, S4 et P3)
+    "api.cache_reponses.CacheReponsesApi",
 ]
 
 ROOT_URLCONF = "config.urls"
