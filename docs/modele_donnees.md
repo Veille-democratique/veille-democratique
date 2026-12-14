@@ -104,7 +104,7 @@ Chaque fait porte : `identifiant_source`, `url_source`, `enregistrement_brut` (v
 
 **DefinitionIndicateur** : `code` (I1, I2, I3), `version`, `date`, `texte_methode` (publié), `reference_journal` (cadrage 9). Une définition modifiée = une nouvelle version, jamais une réécriture.
 
-**ResultatIndicateur** : `definition` (version), `periode_type` (législature, année parlementaire, session, année parlementaire dans une législature — `17/2023-2024`, pour qu'une année à cheval sur deux législatures ne mélange pas leurs chiffres dans le drill-down, ajouté le 05/11/2026), `periode`, `ventilation` (ex. budgétaire / autres, alinéa 2 / 3, DC03 / DC04), `valeur`, `numerateur`, `denominateur`, `date_calcul`, `collectes` utilisées. Les résultats publiés sont figés : on peut toujours retrouver d'où vient un chiffre affiché à une date donnée.
+**ResultatIndicateur** : `definition` (version), `periode_type` (législature, année parlementaire, session, année parlementaire dans une législature — `17/2023-2024`, pour qu'une année à cheval sur deux législatures ne mélange pas leurs chiffres dans le drill-down, ajouté le 05/11/2026), `periode`, `ventilation` (ex. budgétaire / autres, alinéa 2 / 3, DC03 / DC04), `valeur`, `numerateur`, `denominateur`, `date_calcul`, `collectes` utilisées. Les résultats publiés sont figés : on peut toujours retrouver d'où vient un chiffre affiché à une date donnée. Index `resultat_dernier` (`definition`, `date_calcul` décroissante, migration `indicateurs` 0008, 14/12/2026) : il sert la recherche du dernier lot d'un indicateur (`ResultatIndicateur.dernier(code)`, une requête par version de la définition).
 
 ## 4. Hors du premier jalon (prévu, non modélisé)
 

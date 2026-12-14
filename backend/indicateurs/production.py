@@ -597,7 +597,7 @@ def production(code: str) -> dict:
     sources = SOURCES[cle]
     code = CODES.get(cle, cle)
     fichiers = [c for c in calcul.dernieres_collectes() if c.source in sources]
-    dernier = ResultatIndicateur.objects.filter(definition__code=code).order_by("-date_calcul").first()
+    dernier = ResultatIndicateur.dernier(code)
     resultats = (
         ResultatIndicateur.objects.filter(lot=dernier.lot, definition=dernier.definition) if dernier else None
     )

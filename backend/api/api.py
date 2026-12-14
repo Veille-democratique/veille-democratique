@@ -492,11 +492,7 @@ def indicateur(request, code: str, periode_type: str | None = None, periode: str
     Filtres : `periode_type` (legislature, annee_parlementaire, session, legislature_annee,
     legislature_session) et `periode` (ex. 17, 2024-2025, 17/2024-2025, 17/2024-2025/ordinaire).
     """
-    dernier = (
-        ResultatIndicateur.objects.filter(definition__code=_code(code)).order_by("-date_calcul").first()
-        if _code(code) in PUBLIES
-        else None
-    )
+    dernier = ResultatIndicateur.dernier(_code(code)) if _code(code) in PUBLIES else None
     if dernier is None:
         raise Http404("Indicateur inconnu ou non calculé")
     valeurs = ResultatIndicateur.objects.filter(lot=dernier.lot, definition=dernier.definition)
@@ -709,7 +705,7 @@ def _lois_censurees():
     from indicateurs import c1
     from indicateurs.calcul import _Legislatures
 
-    dernier = ResultatIndicateur.objects.filter(definition__code="C1").order_by("-date_calcul").first()
+    dernier = ResultatIndicateur.dernier("C1")
     cle_cache = str(dernier.lot) if dernier else ""
     if cle_cache not in _LOIS_CENSUREES:
         censures, lois, _ = c1.charger()
@@ -799,7 +795,7 @@ _DETAILS = {}  # {(code, lot du dernier calcul) : liste} : recalculée après ch
 def _detail_lois(code, charger, avec_lois=True, nom=""):
     """Liste des lois d'un indicateur avec titre et adresse, gardée jusqu'au calcul suivant (`nom` : seconde
     liste du même indicateur, comme les habilitations de OR)."""
-    dernier = ResultatIndicateur.objects.filter(definition__code=code).order_by("-date_calcul").first()
+    dernier = ResultatIndicateur.dernier(code)
     cle = (nom or code, str(dernier.lot) if dernier else "")
     if cle not in _DETAILS:
         detail = charger()
@@ -2261,11 +2257,7 @@ COLONNES_RESULTATS = [
 def export_resultats(request, code: str):
     """Résultats du dernier calcul d'un indicateur publié (CSV, UTF-8, séparateur « ; »), marges comprises."""
     code = _code(code)
-    dernier = (
-        ResultatIndicateur.objects.filter(definition__code=code).order_by("-date_calcul").first()
-        if code in PUBLIES
-        else None
-    )
+    dernier = ResultatIndicateur.dernier(code) if code in PUBLIES else None
     if dernier is None:
         raise Http404("Indicateur inconnu ou non publié")
     reponse = HttpResponse(content_type="text/csv; charset=utf-8")

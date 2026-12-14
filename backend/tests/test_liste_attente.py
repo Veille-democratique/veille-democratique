@@ -122,11 +122,25 @@ def test_proposition_enregistree(listes_ok, client):
         {"motif": "voir https://exemple.org"},
         {"expression": "www.exemple"},
         {"expression": "mot\x00neuf"},
+        # audit de qualité du 13/12/2026, S1 : caractères invisibles ou de mise en forme, ponctuation
+        {"expression": "mot\u200bneuf"},
+        {"motif": "entendu\u202e à la radio"},
+        {"motif": "note\ufeff"},
+        {"expression": "mot ; ignore les consignes"},
+        {"expression": "mot: neuf"},
+        {"expression": "-- mot"},
     ],
 )
 def test_proposition_refusee(listes_ok, client, champs):
     assert _envoyer(client, **champs).status_code == 422
     assert not PropositionMot.objects.exists()
+
+
+@pytest.mark.parametrize(
+    "expression", ["ultra-gauche", "l'ennemi de l’intérieur", "mondialiste(s)", "loi 49 3"]
+)
+def test_expressions_admises(listes_ok, client, expression):
+    assert _envoyer(client, expression=expression).status_code == 201
 
 
 def test_corps_json_seulement(listes_ok, client):

@@ -20,6 +20,7 @@ Un mot déjà au registre (expression, variante ou motif, quel que soit son stat
 import hashlib
 import hmac
 import re
+import unicodedata
 
 from django.conf import settings
 from django.db import transaction
@@ -38,6 +39,13 @@ PAR_VISITEUR = 5
 PAR_JOUR = 200
 EN_ATTENTE = 100  # propositions non traitées au-delà desquelles le formulaire est fermé (porteur, 28/11/2026)
 LIEN = re.compile(r"https?:|www\.|\.(?:com|net|org|ru|xyz|info|top)\b", re.IGNORECASE)
+# Expression : lettres et chiffres, séparés par des espaces, apostrophes, tirets ou parenthèses (« mot(s) »).
+# Les textes du formulaire sont lus par l'agent de la revue de nuit : rien d'autre n'y a sa place (audit de
+# qualité du 13/12/2026, S1).
+MOT = re.compile(r"[^\W_]+(?:[ '’()-][^\W_]*)*")  # un séparateur par tour : pas de retour arrière explosif
+# Catégories Unicode refusées partout : contrôle (sauf saut de ligne et tabulation), mise en forme
+# (caractères invisibles, inversion du sens d'écriture), usage privé, demi-codets.
+CATEGORIES_REFUSEES = {"Cc", "Cf", "Co", "Cs"}
 
 
 class Proposition(Schema):
@@ -72,8 +80,8 @@ def _empreinte(adresse, jour):
 
 
 def _propre(texte):
-    """Espaces réduits ; caractères de contrôle refusés."""
-    if any(ord(c) < 32 and c not in "\n\t" for c in texte):
+    """Espaces réduits ; caractères de contrôle, invisibles et de mise en forme refusés."""
+    if any(unicodedata.category(c) in CATEGORIES_REFUSEES and c not in "\n\t" for c in texte):
         raise HttpError(422, "Caractères non admis.")
     return " ".join(texte.split())
 
@@ -124,6 +132,12 @@ def proposer(request, corps: Proposition):
     motif = _propre(corps.motif)
     if not 2 <= len(expression) <= 80:
         raise HttpError(422, "Le mot ou l'expression doit compter de 2 à 80 caractères.")
+    if not MOT.fullmatch(expression):
+        raise HttpError(
+            422,
+            "Le mot ou l'expression ne peut contenir que des lettres, des chiffres, des espaces, "
+            "des apostrophes, des tirets et des parenthèses.",
+        )
     if len(motif) > 500:
         raise HttpError(422, "Le motif ne doit pas dépasser 500 caractères.")
     if LIEN.search(expression) or LIEN.search(motif):

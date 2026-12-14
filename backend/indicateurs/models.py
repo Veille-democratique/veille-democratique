@@ -72,8 +72,23 @@ class ResultatIndicateur(models.Model):
     )
     collectes = models.ManyToManyField(Collecte, related_name="+", help_text="Collectes utilisées")
 
+    @classmethod
+    def dernier(cls, code):
+        """Résultat le plus récent d'un indicateur, toutes versions de sa définition (None s'il n'y en a pas).
+        Une requête par version, filtrée sur la définition elle-même : l'index « resultat_dernier » sert
+        alors le tri (avec une jointure sur le code, PostgreSQL trie tous les résultats ; audit du 13/12/2026,
+        P1)."""
+        ids = DefinitionIndicateur.objects.filter(code=code).values_list("id", flat=True)
+        derniers = [cls.objects.filter(definition_id=i).order_by("-date_calcul").first() for i in ids]
+        return max(filter(None, derniers), key=lambda r: r.date_calcul, default=None)
+
     class Meta:
-        indexes = [models.Index(fields=["definition", "periode_type", "periode"])]
+        indexes = [
+            models.Index(fields=["definition", "periode_type", "periode"]),
+            # dernier lot d'un indicateur (filtre sur la définition, tri par date décroissant) : sans lui,
+            # la recherche trie tous les résultats de l'indicateur et ralentit chaque nuit (audit, P1)
+            models.Index(fields=["definition", "-date_calcul"], name="resultat_dernier"),
+        ]
 
     def __str__(self):
         return f"{self.definition} {self.periode} {self.ventilation} = {self.valeur}"

@@ -94,3 +94,25 @@ def test_table_de_correspondance_publiee(db, client):
     assert len(r) > 80 and all(x["famille"] for x in r)
     assert {x["famille"] for x in r} >= {"1", "2", "3", "4", "5", "6", "ignorée"}
     assert r[0]["titre"].startswith("Titre")
+
+
+def test_dernier_resultat_toutes_versions(db):
+    """Audit du 13/12/2026, P1 : le dernier résultat est cherché version par version (index
+    « resultat_dernier ») ; il reste le plus récent, quelle que soit la version de la définition."""
+    from indicateurs.models import DefinitionIndicateur
+
+    v1 = DefinitionIndicateur.objects.create(
+        code="ZZ", version=1, date="2026-12-01", intitule="x", texte_methode="x"
+    )
+    v2 = DefinitionIndicateur.objects.create(
+        code="ZZ", version=2, date="2026-12-10", intitule="x", texte_methode="x"
+    )
+    assert ResultatIndicateur.dernier("ZZ") is None
+    ancien = ResultatIndicateur.objects.create(
+        definition=v2, periode_type="legislature", periode="17", valeur=1
+    )
+    recent = ResultatIndicateur.objects.create(
+        definition=v1, periode_type="legislature", periode="17", valeur=2
+    )
+    ResultatIndicateur.objects.filter(pk=ancien.pk).update(date_calcul=timezone.now() - dt.timedelta(days=1))
+    assert ResultatIndicateur.dernier("ZZ") == recent
