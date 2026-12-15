@@ -299,7 +299,9 @@ def test_export_occurrences_csv(fichiers, client):
     _importer(fichiers)
     r = client.get("/api/listes/export/occurrences.csv")
     assert r["Content-Disposition"].startswith("attachment")
-    lignes = list(csv.DictReader(io.StringIO(r.content.decode("utf-8-sig")), delimiter=";"))
+    contenu = b"".join(r.streaming_content)
+    assert r.streaming and int(r["Content-Length"]) == len(contenu)
+    lignes = list(csv.DictReader(io.StringIO(contenu.decode("utf-8-sig")), delimiter=";"))
     assert lignes and all(x["orateur"] == "" for x in lignes if x["categorie_orateur"] == "autre")
     resume = client.get("/api/listes/resume").json()["listes"]
     for liste in resume:
@@ -313,12 +315,19 @@ def test_export_occurrences_csv_en_memoire(fichiers, client, django_assert_max_n
     l'import courant ; un nouvel import le recalcule."""
     _importer(fichiers)
     calculs._CACHE.clear()
-    premier = client.get("/api/listes/export/occurrences.csv").content
-    with django_assert_max_num_queries(3):  # import courant seulement, aucune occurrence relue
-        assert client.get("/api/listes/export/occurrences.csv").content == premier
+
+    def telecharger():
+        return b"".join(client.get("/api/listes/export/occurrences.csv").streaming_content)
+
+    premier = telecharger()
+    # flux, hors du cache des réponses : versions et import courant seulement, aucune occurrence relue
+    with django_assert_max_num_queries(5):
+        assert telecharger() == premier
+    # gardé compressé (audit du 14/12/2026, P1)
+    assert len(calculs._CACHE["export_occurrences_csv"][0]) < len(premier)
     import_avant = calculs._CACHE["import"]
     _importer(fichiers)
-    assert client.get("/api/listes/export/occurrences.csv").content == premier
+    assert telecharger() == premier
     assert calculs._CACHE["import"] != import_avant and "export_occurrences_csv" in calculs._CACHE
 
 

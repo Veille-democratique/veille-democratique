@@ -18,7 +18,7 @@ from collections import OrderedDict
 from django.http import HttpResponse
 
 DUREE = 600
-PLAFOND = 48 * 1024 * 1024
+PLAFOND = 16 * 1024 * 1024  # par processus Gunicorn (audit du 14/12/2026, P1)
 EXCLUS = ("/api/sante", "/api/listes/propositions", "/api/docs", "/api/openapi.json")
 ENTETE = "public, max-age=600"
 

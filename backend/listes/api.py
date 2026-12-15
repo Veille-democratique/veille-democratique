@@ -5,13 +5,15 @@ donne la version des consignes et la date du dernier import.
 """
 
 import csv
+import gzip
 import io
 import json
+import zlib
 from pathlib import Path
 
 from django.conf import settings
 from django.db.models import Count
-from django.http import Http404, HttpResponse
+from django.http import Http404, HttpResponse, StreamingHttpResponse
 from ninja import Query, Router
 
 from listes import calculs
@@ -337,15 +339,24 @@ def export_occurrences(request):
     21/11/2026). Sans le texte de l'extrait, lisible au compte rendu de la séance ; orateur nommé pour les
     seuls députés et membres du Gouvernement, les autres désignés par leur qualité."""
     ctx = _contexte()
-    # Fichier gardé en mémoire jusqu'à l'import suivant (revue n° 18, M1) : ~8 Mo et ~2 s de calcul, à ne pas
-    # refaire à chaque téléchargement avec deux processus Gunicorn
-    contenu = calculs._memo("export_occurrences_csv", lambda: _export_occurrences(ctx))
-    reponse = HttpResponse(contenu, content_type="text/csv; charset=utf-8")
+    # Fichier calculé une fois par import (revue n° 18, M1), gardé compressé par chaque processus Gunicorn et
+    # servi en flux (audit du 14/12/2026, P1 : 26 Mo en clair, processus tué par manque de mémoire le 15/12)
+    compresse, longueur = calculs._memo("export_occurrences_csv", lambda: _export_occurrences(ctx))
+    reponse = StreamingHttpResponse(_decompresser(compresse), content_type="text/csv; charset=utf-8")
+    reponse["Content-Length"] = str(longueur)
     reponse["Content-Disposition"] = 'attachment; filename="observatoire-listes-de-mots-occurrences.csv"'
     return reponse
 
 
-def _export_occurrences(ctx) -> bytes:
+def _decompresser(compresse: bytes, morceau: int = 256 * 1024):
+    d = zlib.decompressobj(wbits=31)  # en-tête gzip
+    for i in range(0, len(compresse), morceau):
+        yield d.decompress(compresse[i : i + morceau])
+    yield d.flush()
+
+
+def _export_occurrences(ctx) -> tuple[bytes, int]:
+    """Le fichier compressé (gzip) et sa taille en clair ; écrit par lots, jamais entier en clair."""
     from api.routes.exports import _cellule_csv
 
     lignes = (
@@ -355,11 +366,25 @@ def _export_occurrences(ctx) -> bytes:
             "occurrence__seance__jour", "occurrence__uid", "expression__liste", "expression__expression"
         )
     )
+    sortie = io.BytesIO()
+    gz = gzip.GzipFile(fileobj=sortie, mode="wb", compresslevel=6, mtime=0)
+    longueur = 0
     tampon = io.StringIO()
     tampon.write("\ufeff")  # BOM : ouverture correcte dans les tableurs
     ecrivain = csv.writer(tampon, delimiter=";")
     ecrivain.writerow(COLONNES_OCCURRENCES)
-    for oe in lignes.iterator(chunk_size=2000):
+
+    def vider():
+        nonlocal longueur
+        octets = tampon.getvalue().encode("utf-8")
+        longueur += len(octets)
+        gz.write(octets)
+        tampon.seek(0)
+        tampon.truncate()
+
+    for n, oe in enumerate(lignes.iterator(chunk_size=2000)):
+        if n % 2000 == 1999:
+            vider()
         o, e = oe.occurrence, oe.expression
         code, _adresse, intitule = calculs.LISTES.get(e.liste, ("L6", "", calculs.nom_famille(e.liste)))
         c = o.classement
@@ -374,4 +399,6 @@ def _export_occurrences(ctx) -> bytes:
             o.seance.chambre,
         ]  # fmt: skip
         ecrivain.writerow([_cellule_csv(x) for x in ligne])
-    return tampon.getvalue().encode("utf-8")
+    vider()
+    gz.close()
+    return sortie.getvalue(), longueur
