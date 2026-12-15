@@ -50,6 +50,7 @@ useSeoMeta({ title: 'Accueil', description: "Données sourcées et vérifiables 
         <p>Les lois classées par thème par le Sénat&nbsp;: recours au 49.3, passages devant le Conseil constitutionnel et censures, thème par thème.</p>
       </NuxtLink>
     </div>
+    <DernieresDonnees />
     <p class="comprendre"><NuxtLink :to="entree('X').chemin">{{ entree('X').libelle }}</NuxtLink>&nbsp;:
       <NuxtLink to="/a-propos">qui fait ce site</NuxtLink>, <NuxtLink to="/methodologie">comment les chiffres sont
       calculés</NuxtLink>, <NuxtLink to="/glossaire">glossaire</NuxtLink>, <NuxtLink to="/donnees">données</NuxtLink>.</p>

@@ -11,6 +11,7 @@ from ninja import NinjaAPI
 
 from api.commun import VERSION
 from api.routes import (
+    accueil,
     conseil,
     contexte,
     droits_libertes,
@@ -42,5 +43,16 @@ api = _Api(
 
 api.add_router("/listes", "listes.api.router")
 api.add_router("/listes/propositions", "listes.propositions.router")
-for module in (general, conseil, droits_libertes, procedures, faits, themes, contexte, transparence, exports):
+for module in (
+    general,
+    accueil,
+    conseil,
+    droits_libertes,
+    procedures,
+    faits,
+    themes,
+    contexte,
+    transparence,
+    exports,
+):
     api.add_router("", module.router)

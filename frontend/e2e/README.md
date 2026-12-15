@@ -14,7 +14,7 @@ Ils rejouent des parcours de visiteur dans un vrai navigateur (Chromium, Playwri
    ```bash
    npm run build && PORT=3001 HOST=127.0.0.1 node .output/server/index.mjs
    ```
-3. Une fois : `npx playwright install chromium`. Puis :
+3. Une fois, et après chaque mise à jour de `@playwright/test` (sinon tous les parcours échouent, navigateur introuvable : revue de nuit n° 39) : `npx playwright install chromium`. Puis :
    ```bash
    npm run test:parcours          # ou E2E_URL=http://127.0.0.1:3000 npm run test:parcours
    ```
@@ -22,6 +22,8 @@ Ils rejouent des parcours de visiteur dans un vrai navigateur (Chromium, Playwri
 **Jamais contre le site en ligne** : la suite dépasse 600 requêtes par minute, et fail2ban bannit alors l'adresse du poste pour 10 minutes, sur tous les sites du VPS. C'est arrivé le 15/11/2026, et la configuration refuse désormais toute adresse qui n'est pas locale.
 
 Chaque test tourne deux fois : sur ordinateur (1 280 px) et sur téléphone (375 px).
+
+**Parcours en échec, même réussi au second essai** : sa trace est gardée dans `test-results/<parcours>/trace.zip` (captures, réseau, contenu de la page à chaque étape). La lire avec `npx playwright show-trace <fichier>`.
 
 ## Ce qui est vérifié
 

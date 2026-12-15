@@ -25,6 +25,9 @@ export default defineConfig({
     locale: 'fr-FR',
     // aucune ressource externe : le site sert tout lui-même (charte, § 2)
     serviceWorkers: 'block',
+    // Trace complète (captures, réseau, DOM) de chaque essai en échec, même réussi au second essai : diagnostic des
+    // parcours instables (menu « Débats », revue de nuit n° 39) ; fichiers dans test-results/, hors Git
+    trace: 'retain-on-failure',
   },
   projects: [
     { name: 'ordinateur', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 } } },
