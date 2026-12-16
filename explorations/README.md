@@ -51,3 +51,4 @@ Les huit premiers sont appelés par la chaîne hebdomadaire `deploiement/poste/j
 | `cr_mots.py` | première exploration des comptes rendus (jalon 3) |
 | `jorf_profondeur.py` | profondeur du fonds JORF (`docs/synthese/sources.md`, fiche 6) |
 | `jorf_actes_structurants.py` | volume des actes structurants (`docs/synthese/refonte-analyse.md`, § 8) |
+| `cedh_violations_par_etat.py` | ligne d'un État dans les tableaux annuels de la Cour européenne des droits de l'homme (`docs/synthese/etude-sources-europeennes.md`, § 6 ter) |

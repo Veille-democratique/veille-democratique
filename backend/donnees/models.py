@@ -1241,3 +1241,124 @@ class DecisionHistoriqueCC(FaitSource):
 
     def __str__(self):
         return f"{self.numero} DC ({self.date})"
+
+
+# ---------- Cour européenne des droits de l'homme (jalon CEDH, étape e, 16/12/2026) ----------
+# Définitions : docs/synthese/cedh-definitions.md ; libellés des articles : donnees/convention_edh.py.
+
+
+class ArretCedh(FaitSource):
+    """Arrêt de la Cour européenne des droits de l'homme contre la France, lu dans sa fiche HUDOC (règles D1
+    à D10). `identifiant_source` = identifiant HUDOC de la version retenue (« 001-… ») ; `url_source` = lien
+    direct HUDOC, exigé par la Cour à côté de toute reprise. Un arrêt publié en français et en anglais n'a
+    qu'une ligne (même requête, même date : la collecte garde une seule version)."""
+
+    class Formation(models.TextChoices):
+        GRANDE_CHAMBRE = "grande chambre", "Grande Chambre"
+        CHAMBRE = "chambre", "Chambre"
+        COMITE = "comité", "Comité"
+
+    class Categorie(models.TextChoices):
+        VIOLATION = "violation", "Au moins une violation"
+        NON_VIOLATION = "non-violation", "Aucune violation"
+        REGLEMENT = "règlement ou radiation", "Règlement amiable ou radiation"
+        AUTRE = "autre", "Autre arrêt (satisfaction équitable, révision, interprétation…)"
+
+    class Statut(models.TextChoices):
+        NON_DEFINITIF = "non définitif", "Non définitif"
+        DEFINITIF = "définitif", "Définitif"
+        RENVOYE = "renvoyé", "Renvoyé en Grande Chambre"
+
+    numeros_requete = models.JSONField(default=list, help_text="Numéros de requête (« 12345/20 »)")
+    titre = models.TextField(help_text="Titre de la fiche (« AFFAIRE … c. FRANCE »)")
+    date = models.DateField(help_text="Date de l'arrêt : l'année de la série (D4)")
+    date_introduction = models.DateField(
+        null=True, blank=True, help_text="Date d'introduction de la requête, si la fiche la donne (D10)"
+    )
+    formation = models.CharField(max_length=15, choices=Formation.choices)
+    categorie = models.CharField(
+        max_length=25, choices=Categorie.choices, help_text="Classes de la Cour (D2, D5)"
+    )
+    articles_violes = models.JSONField(
+        default=list, help_text="Articles violés, ramenés à l'article (« 8 », « P1-1 ») ; un par article (D3)"
+    )
+    articles_non_violes = models.JSONField(
+        default=list, help_text="Articles sans violation (arrêt mixte : D2)"
+    )
+    violation_conditionnelle = models.BooleanField(
+        default=False, help_text="Violation en cas de renvoi du requérant (D8)"
+    )
+    conclusion = models.TextField(blank=True, help_text="Conclusion de la fiche, telle qu'écrite")
+    ecli = models.CharField(max_length=60, blank=True)
+    langue = models.CharField(max_length=3, help_text="Langue de la version retenue (FRE, ENG)")
+    statut = models.CharField(max_length=15, choices=Statut.choices, help_text="D7")
+    arret_grande_chambre = models.ForeignKey(
+        "self",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="arrets_renvoyes",
+        help_text="Arrêt de Grande Chambre qui remplace un arrêt renvoyé (D7)",
+    )
+
+    class Meta:
+        ordering = ["date", "identifiant_source"]
+        constraints = [models.UniqueConstraint(fields=["identifiant_source"], name="arret_cedh_unique")]
+
+    def __str__(self):
+        return f"{self.titre} ({self.date})"
+
+
+class ExecutionCedh(FaitSource):
+    """État de l'exécution d'un arrêt contre la France, lu dans sa fiche HUDOC-EXEC (étude, § 6 quater),
+    affiché tel que le Conseil de l'Europe le publie. `identifiant_source` = identifiant HUDOC-EXEC
+    (« 004-… ») ; lien avec l'arrêt par le numéro de requête."""
+
+    class Surveillance(models.TextChoices):
+        STANDARD = "standard", "Surveillance standard"
+        SOUTENUE = "soutenue", "Surveillance soutenue"
+
+    arret = models.OneToOneField(ArretCedh, on_delete=models.CASCADE, related_name="execution")
+    close = models.BooleanField(help_text="Vrai si une résolution finale a clos la surveillance")
+    surveillance = models.CharField(max_length=10, choices=Surveillance.choices, blank=True)
+    type_affaire = models.CharField(
+        max_length=2, blank=True, help_text="Code publié (L = affaire de référence, R = répétitive…)"
+    )
+    groupe = models.CharField(
+        max_length=255, blank=True, help_text="Groupe d'affaires (« J.M.B. et autres »)"
+    )
+    date_definitive = models.DateField(
+        null=True, blank=True, help_text="Date où l'arrêt est devenu définitif"
+    )
+    resolution_finale = models.CharField(
+        max_length=40, blank=True, help_text="Numéro de la résolution finale"
+    )
+    date_resolution_finale = models.DateField(null=True, blank=True)
+    examens_comite = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        help_text="Nombre de réunions du Comité des Ministres qui ont examiné l'affaire",
+    )
+
+    def __str__(self):
+        return f"Exécution {self.identifiant_source} ({'close' if self.close else 'pendante'})"
+
+
+class StatCedhAnnuelle(FaitSource):
+    """Une case du tableau annuel de la Cour « Violations par article et par État », ligne France (étude,
+    § 6 ter ; lecture : explorations/cedh_violations_par_etat.py) : historique de la série, avant nos fiches.
+    `identifiant_source` = « stats-violation-AAAA#colonne » ; `url_source` = le PDF."""
+
+    annee = models.PositiveSmallIntegerField()
+    colonne = models.CharField(
+        max_length=25,
+        help_text="Colonne du tableau (« total », « violation », « 8 », « 6_duree », « P1-1 »…)",
+    )
+    nombre = models.PositiveSmallIntegerField()
+
+    class Meta:
+        ordering = ["annee", "colonne"]
+        constraints = [models.UniqueConstraint(fields=["annee", "colonne"], name="stat_cedh_unique")]
+
+    def __str__(self):
+        return f"{self.annee} {self.colonne} : {self.nombre}"

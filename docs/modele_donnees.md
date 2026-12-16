@@ -628,3 +628,21 @@ Les décisions **REF** et **RIP** du Conseil constitutionnel sont déjà dans le
 - Stock JORF du 08/11/2026 : 25 décrets gardés (27 avec les rectificatifs), de 1960 à 2024 : 18 Congrès, 5 référendums sur un projet de loi, 1 référendum sur une révision (2000), 1 abrogation (19 janvier 2000). Les visas donnent l'article (11 ou 89) pour 16 d'entre eux ; ceux des versions anciennes sont vides.
 - CONSTIT : 47 décisions (38 REF, 9 RIP), dont 9 proclamations de résultats (1961 à 2005).
 - Textes déposés (pages lues le 11/12/2026, 2 s entre deux requêtes) : 291 à lire (dont un dossier de la 11e législature, gardé au brut mais pas dans les faits), 286 lus, 5 absents (404 : 4 à l'Assemblée, 1 au Sénat). 1,5 Mo dans la base. Dispositif trouvé pour 279 textes ; 7 pages publiées sans le texte (15e et 16e législatures). Contrôle : tous les articles nommés dans les titres des dossiers sont retrouvés ; contextes des articles 1 à 6 relus un par un ; corrections faites pour la Charte, les lois organiques et les renvois internes. Articles les plus cités : 1er (47 textes), 34 (29), 11 (27), 61 (18), 72-4 (14).
+
+## 17. Cour européenne des droits de l'homme (jalon CEDH, étape e, 16/12/2026)
+
+*Définitions écrites d'avance : `docs/synthese/cedh-definitions.md` (règles D1 à D11) ; sources et conditions de la Cour : `docs/synthese/etude-sources-europeennes.md`, § 6 à 6 quater. Le porteur a validé les trois tables le 16/12/2026. Tables vides tant que la collecte (étape f) n'existe pas.*
+
+### 17.1 Sources (provenance, étape f)
+
+Pas encore collectées. Prévu : flux RSS de HUDOC (arrêts contre la France), puis la fiche de chaque nouvel arrêt, une à la fois, au moins 2 s entre deux requêtes ; fiche HUDOC-EXEC de chaque arrêt de violation ; tableaux annuels « Violations par article et par État » (PDF de echr.coe.int). Chaque fiche ou tableau sera gardé au brut (`EnregistrementBrut`), avec son lien direct.
+
+### 17.2 Faits (application `donnees`)
+
+**ArretCedh** (`FaitSource` : identifiant HUDOC « 001-… » de la version retenue, lien direct HUDOC obligatoire) : un arrêt contre la France, toutes formations ; les décisions ne sont pas gardées (D1). Champs : `numeros_requete` (liste), `titre`, `date` (année de la série, D4), `date_introduction` (si la fiche la donne, D10), `formation` (grande chambre, chambre, comité), `categorie` (violation, non-violation, règlement ou radiation, autre : classes de la Cour, D2 et D5), `articles_violes` et `articles_non_violes` (codes ramenés à l'article : « 8 », « P1-1 », un par article, D3), `violation_conditionnelle` (D8), `conclusion` (texte de la fiche), `ecli`, `langue` (version retenue), `statut` (non définitif, définitif, renvoyé ; D7), `arret_grande_chambre` (pour un arrêt renvoyé : l'arrêt qui le remplace). Un arrêt publié en deux langues n'a qu'une ligne.
+
+**ExecutionCedh** (`FaitSource` : identifiant HUDOC-EXEC « 004-… ») : au plus une par arrêt. Champs : `arret` (un à un), `close` (résolution finale adoptée), `surveillance` (standard, soutenue), `type_affaire` (code publié : L = affaire de référence, R = répétitive), `groupe`, `date_definitive`, `resolution_finale`, `date_resolution_finale`, `examens_comite` (réunions du Comité des Ministres). Affiché tel que publié, sans appréciation.
+
+**StatCedhAnnuelle** (`FaitSource` : « stats-violation-AAAA#colonne », lien vers le PDF) : une case de la ligne France du tableau annuel de la Cour (historique 2013-2025 lu le 16/12/2026). Champs : `annee`, `colonne` (« total », « violation », « non_violation », « reglement_radiation », « autres_arrets », un article ou une sous-colonne : « 8 », « 6_duree », « P1-1 »…), `nombre`. Unique par année et colonne.
+
+**Libellés des articles** (`donnees/convention_edh.py`, pas une table) : intitulé officiel et libellé court de chaque article de la Convention et des protocoles, relevés dans le texte publié par la Cour ; `libelle("8-1")` donne « article 8 (vie privée et familiale) ». Tout numéro d'article affiché passe par là (D11).
