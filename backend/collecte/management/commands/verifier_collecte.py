@@ -8,6 +8,9 @@ Les autres fichiers, la transformation et le calcul ont été traités normaleme
 Signale aussi par courriel les rubriques nouvelles des tables du Conseil (donnees/signalements.py, jalon 2) :
 un courriel « A LIRE », sans échec de la tâche ; un envoi impossible fait échouer la tâche (courriel d'échec).
 
+Signale aussi, de la même façon, un fichier de l'Assemblée republié d'habitude chaque nuit et figé depuis
+plus de 3 jours (collecte/fraicheur.py, 16/12/2026).
+
 Compare enfin les volumes des faits à ceux de la nuit précédente (donnees/volumes.py, audit de qualité du
 13/12/2026, X5) : une baisse nette fait aussi échouer la tâche. --sans-volumes : collecte seule (relance à la
 main au milieu de la journée).
@@ -18,6 +21,7 @@ import datetime as dt
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
+from collecte import fraicheur
 from collecte.models import Collecte
 from donnees import signalements, volumes
 from listes.models import CompteurPropositions
@@ -46,6 +50,7 @@ class Command(BaseCommand):
         recentes = sorted(dernieres.values(), key=lambda c: (c.source, c.legislature or 0, c.nom_fichier))
         echecs = [c for c in recentes if c.statut != Collecte.Statut.OK]
         signalements.signaler(timezone.now() - dt.timedelta(hours=heures), sortie=self.stdout.write)
+        fraicheur.signaler(sortie=self.stdout.write)
         for c in recentes:
             self.stdout.write(
                 f"{c.statut:15} {c.source:12} {c.legislature or '':>3} {c.nom_fichier:55} {c.message[:120]}"
