@@ -135,4 +135,8 @@ SOURCES_SANS_FICHIER = {
     # sans page commune. L'adresse enregistrée jusqu'au 14/12/2026 (« …/dyn/docs/.raw ») répondait 404 et
     # faisait échouer le contrôle des liens chaque dimanche (signalé par la session VPS le 14/12/2026).
     Source.TEXTES_REVISION: "https://www.assemblee-nationale.fr/",
+    # CEDH (17/12/2026) : requêtes de recherche et flux RSS, sans adresse à montrer ; le site renvoie à
+    # l'accueil de chaque base, et chaque arrêt porte son lien direct
+    Source.CEDH_ARRETS: "https://hudoc.echr.coe.int/",
+    Source.CEDH_EXECUTION: "https://hudoc.exec.coe.int/",
 }

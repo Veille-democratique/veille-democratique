@@ -52,6 +52,10 @@ class Source(models.TextChoices):
         "TEXTES_REVISION",
         "Assemblée nationale et Sénat — textes déposés des révisions de la Constitution",
     )
+    # Cour européenne des droits de l'homme (jalon CEDH, étape f, 17/12/2026) : arrêts contre la France,
+    # listés par les flux RSS de HUDOC et lus un par un ; exécution de chaque arrêt de violation (HUDOC-EXEC)
+    CEDH_ARRETS = "CEDH_ARRETS", "Cour européenne des droits de l'homme — arrêts contre la France (HUDOC)"
+    CEDH_EXECUTION = "CEDH_EXECUTION", "Conseil de l'Europe — exécution des arrêts (HUDOC-EXEC)"
 
 
 class Collecte(models.Model):

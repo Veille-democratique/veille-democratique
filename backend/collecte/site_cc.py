@@ -57,8 +57,9 @@ TABLES_CONNUES = {
 class Lecteur:
     """Requêtes GET espacées d'au moins `INTERVALLE` secondes ; compte les requêtes."""
 
-    def __init__(self, obtenir: Callable[[str], str] | None = None, dormir=time.sleep):
+    def __init__(self, obtenir: Callable[[str], str] | None = None, dormir=time.sleep, entetes=None):
         self._obtenir, self._dormir, self.dernier, self.requetes = obtenir, dormir, 0.0, 0
+        self.entetes = ENTETES if entetes is None else entetes
 
     def get(self, url: str) -> str:
         ecart = time.monotonic() - self.dernier
@@ -68,7 +69,7 @@ class Lecteur:
         self.requetes += 1
         if self._obtenir is not None:
             return self._obtenir(url)
-        r = requests.get(url, headers=ENTETES, timeout=DELAI)
+        r = requests.get(url, headers=self.entetes, timeout=DELAI)
         r.raise_for_status()
         return r.text
 

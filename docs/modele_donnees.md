@@ -631,11 +631,16 @@ Les décisions **REF** et **RIP** du Conseil constitutionnel sont déjà dans le
 
 ## 17. Cour européenne des droits de l'homme (jalon CEDH, étape e, 16/12/2026)
 
-*Définitions écrites d'avance : `docs/synthese/cedh-definitions.md` (règles D1 à D11) ; sources et conditions de la Cour : `docs/synthese/etude-sources-europeennes.md`, § 6 à 6 quater. Le porteur a validé les trois tables le 16/12/2026. Tables vides tant que la collecte (étape f) n'existe pas.*
+*Définitions écrites d'avance : `docs/synthese/cedh-definitions.md` (règles D1 à D11) ; sources et conditions de la Cour : `docs/synthese/etude-sources-europeennes.md`, § 6 à 6 quater. Le porteur a validé les trois tables le 16/12/2026. Tables vides tant que la transformation (suite de l'étape f) n'existe pas.*
 
 ### 17.1 Sources (provenance, étape f)
 
-Pas encore collectées. Prévu : flux RSS de HUDOC (arrêts contre la France), puis la fiche de chaque nouvel arrêt, une à la fois, au moins 2 s entre deux requêtes ; fiche HUDOC-EXEC de chaque arrêt de violation ; tableaux annuels « Violations par article et par État » (PDF de echr.coe.int). Chaque fiche ou tableau sera gardé au brut (`EnregistrementBrut`), avec son lien direct.
+Collecte écrite le 17/12/2026 (étape f, `backend/collecte/hudoc.py` et `service.collecter_cedh`), décisions du porteur du 17/12 : historique depuis 2010, **50 requêtes par nuit au plus**, une requête toutes les 2 s, flux lu chaque nuit. Deux sources (valeurs de `Source`) :
+
+- **CEDH_ARRETS** : brut `flux` (flux RSS des 30 derniers jours, relu chaque nuit : entrées `{itemid, titre, lien, description, date, requetes}`), bruts `liste-AAAA` (flux RSS d'une année, de l'année en cours à 2010, lu une fois), bruts `001-…` (fiche d'un arrêt, lue une fois : `{url, lien, flux, colonnes}`, `colonnes` = champs de la fiche tels que HUDOC les publie ; `absente: true` si la fiche est introuvable, pour ne pas la redemander). Un arrêt publié en français et en anglais n'est lu qu'une fois (version française, D1).
+- **CEDH_EXECUTION** : bruts `requete:<numéro>` (recherche HUDOC-EXEC par le premier numéro de requête d'un arrêt de violation : `{url, requete, arret, resultats, trouves}` ; seules les fiches de l'affaire, `execgroup` « MS », sont gardées, les documents des réunions du Comité, « NG », sont écartés) ; sans résultat, redemandée après 30 jours.
+
+Ordre d'une nuit : flux des 30 jours ; fiches pas encore lues, de la plus récente à la plus ancienne ; quand il n'en reste plus, liste de l'année suivante ; enfin l'exécution. Une erreur arrête les requêtes de la nuit (reprise le lendemain) ; échec (courriel) si la source refuse (403, 429), si le format a changé ou si rien n'a pu être lu. Tableaux annuels de la Cour (`StatCedhAnnuelle`) : chargés à l'étape suivante, depuis les PDF déjà lus, sans requête. Reste à faire : transformation des bruts en faits, relecture des arrêts récents (passage au définitif, D7).
 
 ### 17.2 Faits (application `donnees`)
 

@@ -1,5 +1,6 @@
 """Orchestration de la collecte : téléchargement → contrôle → extraction → brut versionné."""
 
+import datetime as dt
 import email.utils
 import json
 import logging
@@ -710,6 +711,8 @@ def collecter(source: str | None = None) -> list[Collecte]:
         resultats += collecter_site_cc(source)
     if source in (None, Source.LEGIFRANCE):
         resultats += collecter_legifrance()
+    if source in (None, Source.CEDH_ARRETS, Source.CEDH_EXECUTION):
+        resultats += collecter_cedh()
     return resultats
 
 
@@ -792,3 +795,173 @@ def _interruption_precedente(collecte: Collecte) -> bool:
         .first()
     )
     return precedente is not None and precedente.message.startswith("interrompu (indisponible)")
+
+
+class _BudgetAtteint(Exception):
+    """Plus de requête permise cette nuit (`hudoc.DOCUMENTS_NUIT`) : suite la nuit suivante."""
+
+
+def _cedh_entrees_connues() -> list[dict]:
+    """Entrées des flux RSS déjà gardés (flux des 30 jours et listes annuelles)."""
+    entrees = []
+    for contenu in EnregistrementBrut.objects.filter(
+        source=Source.CEDH_ARRETS, est_courant=True, identifiant_source__regex=r"^(flux|liste-\d{4})$"
+    ).values_list("contenu", flat=True):
+        entrees += contenu.get("entrees", [])
+    return entrees
+
+
+def _cedh_execs_a_lire(maintenant) -> list[tuple[str, str, str]]:
+    """(numéro de requête, identifiant de l'arrêt, date) des arrêts de violation gardés dont l'exécution n'a
+    pas encore été cherchée, ou cherchée sans résultat il y a plus de `RELECTURE_EXEC_JOURS` jours ; du plus
+    récent au plus ancien."""
+    from . import hudoc
+
+    cherches = {}
+    for ident, contenu, quand in EnregistrementBrut.objects.filter(
+        source=Source.CEDH_EXECUTION, est_courant=True
+    ).values_list("identifiant_source", "contenu", "derniere_collecte__date_collecte"):
+        cherches[ident] = (
+            bool(contenu.get("resultats")) or (maintenant - quand).days < hudoc.RELECTURE_EXEC_JOURS
+        )
+    res = []
+    for ident, contenu in EnregistrementBrut.objects.filter(
+        source=Source.CEDH_ARRETS, est_courant=True, identifiant_source__startswith="001-"
+    ).values_list("identifiant_source", "contenu"):
+        colonnes = contenu.get("colonnes") or {}
+        requetes = [r.strip() for r in (colonnes.get("appno") or "").split(";") if r.strip()]
+        if not requetes or not hudoc.violations(colonnes) or cherches.get(f"requete:{requetes[0]}"):
+            continue
+        res.append((requetes[0], ident, (contenu.get("flux") or {}).get("date", "")))
+    return sorted(res, key=lambda r: (r[2], r[1]), reverse=True)
+
+
+def _cedh_statut(collecte: Collecte, erreur: Exception | None, lus: int, note: str) -> Collecte:
+    """Échec si le format a changé, si la source nous refuse (403, 429) ou si rien n'a pu être lu ; sinon une
+    interruption est seulement notée (reprise la nuit suivante)."""
+    if erreur is not None:
+        code = getattr(getattr(erreur, "response", None), "status_code", None)
+        note += f" ; interrompu : {type(erreur).__name__} {code or ''} {erreur}"[:1500]
+        if not isinstance(erreur, requests.RequestException) or code in (403, 429) or not lus:
+            collecte.statut = Collecte.Statut.ECHEC
+            collecte.save(update_fields=["statut"])
+    return _finaliser(collecte, None, note)
+
+
+def collecter_cedh(lecteur: site_cc.Lecteur | None = None, budget: int | None = None, maintenant=None):
+    """Arrêts de la Cour contre la France et leur exécution, dans la limite de `budget` requêtes par nuit
+    (règles en tête de `collecte/hudoc.py`). Ordre : flux des 30 derniers jours ; fiches des arrêts listés et
+    pas encore lus, du plus récent au plus ancien ; quand il n'en reste plus, flux de l'année suivante (vers
+    2010) ; enfin, exécution des arrêts de violation."""
+    from django.utils import timezone
+
+    from . import hudoc
+
+    lecteur = lecteur or site_cc.Lecteur(entetes=hudoc.ENTETES)
+    budget = hudoc.DOCUMENTS_NUIT if budget is None else budget
+    maintenant = maintenant or timezone.now()
+    aujourdhui = timezone.localdate(maintenant)
+
+    def lire(url: str) -> str:
+        if lecteur.requetes >= budget:
+            raise _BudgetAtteint
+        return lecteur.get(url)
+
+    arrets = Collecte.objects.create(
+        source=Source.CEDH_ARRETS,
+        url=SOURCES_SANS_FICHIER[Source.CEDH_ARRETS],
+        nom_fichier="hudoc",
+        statut=Collecte.Statut.OK,
+    )
+    objets, erreur, absentes, listes = [], None, [], []
+    gardes = set(
+        EnregistrementBrut.objects.filter(source=Source.CEDH_ARRETS, identifiant_source__startswith="001-")
+        .values_list("identifiant_source", flat=True)
+        .distinct()
+    )
+    annees_lues = {
+        int(i.removeprefix("liste-"))
+        for i in EnregistrementBrut.objects.filter(
+            source=Source.CEDH_ARRETS, identifiant_source__startswith="liste-"
+        ).values_list("identifiant_source", flat=True)
+    }
+    entrees = _cedh_entrees_connues()
+    annees = [a for a in range(aujourdhui.year, hudoc.DEBUT - 1, -1) if a not in annees_lues]
+    try:
+        debut = aujourdhui - dt.timedelta(days=hudoc.FLUX_JOURS)
+        url = hudoc.adresse_flux(debut, aujourdhui)
+        flux = hudoc.lire_flux(lire(url))
+        objets.append(("flux", {"url": url, "debut": str(debut), "fin": str(aujourdhui), "entrees": flux}))
+        entrees += flux
+        while True:
+            a_lire = [e for e in hudoc.arrets_distincts(entrees) if e["itemid"] not in gardes]
+            if a_lire:
+                e = a_lire[0]
+                url = hudoc.adresse_fiche(e["itemid"])
+                lignes = hudoc.lire_reponse(lire(url))
+                contenu = {"url": url, "lien": hudoc.lien_public(e["itemid"]), "flux": e}
+                if len(lignes) == 1 and lignes[0].get("itemid") == e["itemid"]:
+                    contenu["colonnes"] = lignes[0]
+                else:  # gardée comme absente : pas redemandée chaque nuit
+                    contenu["absente"] = True
+                    absentes.append(e["itemid"])
+                objets.append((e["itemid"], contenu))
+                gardes.add(e["itemid"])
+            elif annees:
+                annee = annees.pop(0)
+                url = hudoc.adresse_flux(dt.date(annee, 1, 1), dt.date(annee, 12, 31))
+                liste = hudoc.lire_flux(lire(url))
+                objets.append((f"liste-{annee}", {"url": url, "annee": annee, "entrees": liste}))
+                listes.append(f"{annee} : {len(hudoc.arrets_distincts(liste))} arrêts ({len(liste)} entrées)")
+                entrees += liste
+            else:
+                break
+    except _BudgetAtteint:
+        pass
+    except Exception as exc:  # noqa: BLE001 — une erreur arrête les requêtes de la nuit, sans nouvelle tentative
+        erreur = exc
+    bilan = enregistrer(arrets, objets)
+    reste = len([e for e in hudoc.arrets_distincts(entrees) if e["itemid"] not in gardes])
+    note = (
+        f"{bilan} ; {lecteur.requetes} requêtes ; fiches restant à lire : {reste} ; "
+        f"années restant à lister : {len(annees)}"
+    )
+    if listes:
+        note += " ; listes lues : " + ", ".join(listes)
+    if absentes:
+        note += " ; fiches introuvables : " + " ".join(absentes)
+    resultats = [_cedh_statut(arrets, erreur, len(objets), note)]
+    if erreur is not None or lecteur.requetes >= budget:
+        return resultats
+
+    a_lire = _cedh_execs_a_lire(maintenant)
+    if not a_lire:
+        return resultats
+    execution = Collecte.objects.create(
+        source=Source.CEDH_EXECUTION,
+        url=SOURCES_SANS_FICHIER[Source.CEDH_EXECUTION],
+        nom_fichier="hudoc-exec",
+        statut=Collecte.Statut.OK,
+    )
+    objets, erreur, avant = [], None, lecteur.requetes
+    try:
+        for requete, arret, _date in a_lire:
+            url = hudoc.adresse_exec(requete)
+            lignes = hudoc.lire_reponse(lire(url))
+            fiches = hudoc.fiches_affaire(lignes)  # documents du Comité écartés
+            contenu = {
+                "url": url,
+                "requete": requete,
+                "arret": arret,
+                "resultats": fiches,
+                "trouves": len(lignes),
+            }
+            objets.append((f"requete:{requete}", contenu))
+    except _BudgetAtteint:
+        pass
+    except Exception as exc:  # noqa: BLE001
+        erreur = exc
+    bilan = enregistrer(execution, objets)
+    note = f"{bilan} ; {lecteur.requetes - avant} requêtes ; arrêts à chercher : {len(a_lire) - len(objets)}"
+    resultats.append(_cedh_statut(execution, erreur, len(objets), note))
+    return resultats
