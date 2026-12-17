@@ -23,6 +23,7 @@ from donnees.models import (
     ActeStructurant,
     AppartenanceGroupe,
     AppartenanceGroupeSenat,
+    ArretCedh,
     ArticleLoiOrdonnances,
     Censure,
     ClassementCensure,
@@ -40,6 +41,7 @@ from donnees.models import (
     Engagement493,
     EngagementHistorique,
     EtapeRevision,
+    ExecutionCedh,
     Gouvernement,
     GroupementDissous,
     GroupePolitique,
@@ -67,6 +69,7 @@ from donnees.models import (
     VoteCommissionNomination,
 )
 from donnees.transformation.assemblee import EtapesAssemblee
+from donnees.transformation.cedh import EtapesCedh
 from donnees.transformation.censures_cc import EtapesCensuresCC
 from donnees.transformation.decisions_cc import EtapesDecisionsCC
 from donnees.transformation.executif import EtapesExecutif
@@ -86,6 +89,9 @@ FAITS_RECONSTRUITS = (
     Gouvernement,  # contexte des 49.3 et des motions (phase C, 29/11/2026)
     VoteCommissionNomination,  # votes des commissions sur ces nominations (05/12/2026)
     NominationConseil,  # nominations au Conseil constitutionnel (étude du 05/12/2026)
+    # Cour européenne des droits de l'homme (jalon CEDH, étape f, 17/12/2026)
+    ExecutionCedh,
+    ArretCedh,
     # ordonnances de l'article 38 (phase D, fiche 2, 29/11/2026)
     Ordonnance,
     # régimes d'exception (phase D, fiche 3, 30/11/2026)
@@ -99,6 +105,7 @@ FAITS_RECONSTRUITS = (
     TexteRevision,
     DecretRevision,
     DecisionReferendumCC,
+    ArretCedh,
     ArticleLoiOrdonnances,
     # dissolutions administratives (phase D, 29/11/2026)
     RecoursDissolution,
@@ -170,11 +177,18 @@ ETAPES = (
     ("decrets_revision", (DecretRevision,)),
     ("historique_49", (EngagementHistorique, MotionHistorique)),
     ("nominations_conseil", (NominationConseil, VoteCommissionNomination)),
+    ("arrets_cedh", (ArretCedh, ExecutionCedh)),
 )
 
 
 class Transformation(
-    EtapesReferentiel, EtapesLois, EtapesAssemblee, EtapesDecisionsCC, EtapesCensuresCC, EtapesExecutif
+    EtapesReferentiel,
+    EtapesLois,
+    EtapesAssemblee,
+    EtapesDecisionsCC,
+    EtapesCensuresCC,
+    EtapesExecutif,
+    EtapesCedh,
 ):
     def __init__(self):
         self.rapport = Rapport()
