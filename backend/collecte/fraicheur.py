@@ -27,6 +27,39 @@ SURVEILLES = [
     (Source.AN_DOSSIERS, 17, "Dossiers_Legislatifs.json.zip"),
     (Source.AN_SCRUTINS, 17, "Scrutins.json.zip"),
 ]
+# Ce qui manque au site quand un fichier est figé, en tout et par page d'indicateur (affichage sur le site,
+# demande du porteur du 17/12/2026 : le lecteur doit savoir que les faits récents ne sont pas encore arrivés)
+PAGES = {
+    "Dossiers_Legislatifs.json.zip": (
+        "les engagements de responsabilité, les motions de censure et les procédures accélérées récents",
+        {
+            "49-3": "les engagements de responsabilité les plus récents",
+            "motions-de-censure": "les motions de censure les plus récentes",
+            "procedure-acceleree": "les procédures accélérées les plus récentes",
+        },
+    ),
+    "Scrutins.json.zip": ("les votes récents", {"motions-de-censure": "les votes les plus récents"}),
+}
+
+
+def etat_public(maintenant=None):
+    """Fichiers figés, pour le site : source, fichier, législature, date de publication, âge, ce qui manque au
+    site, et pour chaque page touchée ce qui y manque."""
+    res = []
+    for nom, publie, age in figees(maintenant):
+        manque, pages = PAGES.get(nom, ("", {}))
+        res.append(
+            {
+                "source": "Assemblée nationale",
+                "fichier": nom,
+                "legislature": next(leg for _, leg, n in SURVEILLES if n == nom),
+                "publie_le": publie,
+                "jours": age,
+                "pages": pages,
+                "manque": manque,
+            }
+        )
+    return res
 
 
 def figees(maintenant=None):

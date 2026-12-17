@@ -74,6 +74,7 @@ const libelleRattachement: Record<string, string> = { structurel: 'lu dans la so
       <template v-if="annee"> › {{ annee }}</template>
     </FilAriane>
     <h1>{{ titre }}</h1>
+    <AvisSourceFigee page="motions-de-censure" :legislature="legislature" />
     <ReponseIndicateur :date="i2?.date_calcul">
       {{ periodeAffichee(legislature, annee) }}, <strong>{{ deposees }}</strong> {{ pl(deposees, 'motion') }} de censure
       {{ pl(deposees, 'a', 'ont') }} été {{ pl(deposees, 'déposée') }} à l'Assemblée nationale, et <strong>{{ adoptees }}</strong>

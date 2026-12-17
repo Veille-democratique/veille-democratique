@@ -78,3 +78,18 @@ def test_verification_informe_sans_echouer(alerte):
     call_command("verifier_collecte", "--sans-volumes")  # pas de SystemExit
     (m,) = mail.outbox
     assert "Dossiers_Legislatifs.json.zip" in m.body
+
+
+def test_api_sources_figees(client):
+    """Affichage sur le site (17/12/2026) : fichier figé, date de publication, pages touchées."""
+    _collecte(timezone.now() - dt.timedelta(days=4, hours=2))
+    _collecte(timezone.now() - dt.timedelta(hours=20), source=Source.AN_SCRUTINS, nom="Scrutins.json.zip")
+    (f,) = client.get("/api/sources-figees").json()
+    assert f["fichier"] == "Dossiers_Legislatifs.json.zip" and f["jours"] == 4 and f["legislature"] == 17
+    assert f["pages"]["49-3"].startswith("les engagements") and "motions-de-censure" in f["pages"]
+    assert f["manque"]
+
+
+def test_api_sources_figees_vide(client):
+    _collecte(timezone.now() - dt.timedelta(hours=20))
+    assert client.get("/api/sources-figees").json() == []

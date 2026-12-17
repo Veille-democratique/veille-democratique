@@ -87,6 +87,25 @@ def collectes(request):
     return res
 
 
+class SourceFigeeSortie(Schema):
+    source: str
+    fichier: str
+    legislature: int
+    publie_le: dt.datetime
+    jours: int
+    pages: dict[str, str]
+    manque: str
+
+
+@router.get("/sources-figees", response=list[SourceFigeeSortie], tags=["transparence"])
+def sources_figees(request):
+    """Fichiers d'habitude republiés chaque nuit par la source, dont la date de publication n'a pas changé
+    depuis au moins 3 jours : les faits plus récents manquent aux pages indiquées (17/12/2026)."""
+    from collecte import fraicheur
+
+    return fraicheur.etat_public()
+
+
 @router.get("/corrections", response=list[CorrectionSortie], tags=["transparence"])
 def corrections(request):
     """Écarts entre valeurs publiées par les sources et valeurs retenues, avec justification."""

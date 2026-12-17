@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { STATUTS_COLLECTE, type Collecte, type Correction } from '~/composables/useObservatoire'
+import { STATUTS_COLLECTE, type Collecte, type Correction, type SourceFigee } from '~/composables/useObservatoire'
 const { data: collectes, error: erreurCollectes } = await useFetch<Collecte[]>('/api/collectes', { key: 'collectes' })
 const { data: corrections, error: erreurCorrections } = await useFetch<Correction[]>('/api/corrections', { key: 'corrections' })
 exigerDonnees(erreurCollectes, erreurCorrections)
+// Fichiers que la source n'a pas republiés depuis au moins 3 jours (17/12/2026) ; sans réponse, aucune mention
+const { data: figees } = await useFetch<SourceFigee[]>('/api/sources-figees', { key: 'sources-figees' })
+const figee = (c: Collecte) => (figees.value ?? []).find(f => f.fichier === c.nom_fichier && f.legislature === c.legislature)
 // Collectes regroupées par source (13/12/2026 : 6 filtres du JO × 69 archives quotidiennes = plus de 500 lignes) :
 // une ligne rétractable par source, ordre de l'API (plus récente d'abord)
 const parSource = computed(() => {
@@ -29,6 +32,11 @@ useSeoMeta({ title: 'Sources et corrections', description: "Fichiers sources col
     <p class="chapo">{{ parSource.length }} sources collectées, dernière collecte le {{ derniere ? dateFr(derniere) : '—' }}&nbsp;;
       {{ anomalies ? `${anomalies} fichier${anomalies > 1 ? 's' : ''} en anomalie` : 'aucun fichier en anomalie' }}&nbsp;;
       {{ corrections?.length ?? 0 }} corrections appliquées aux données des sources.</p>
+    <p v-for="f in figees ?? []" :key="f.fichier" class="avertissement" role="note">
+      <strong>Source non mise à jour.</strong> L'{{ f.source }} n'a pas republié le fichier {{ f.fichier }}
+      ({{ f.legislature }}e législature) depuis le {{ dateFr(f.publie_le) }}, il y a {{ f.jours }}&nbsp;jours, alors qu'elle le
+      republie d'habitude chaque nuit. La collecte le retrouve inchangé&nbsp;: {{ f.manque }} manquent donc au site.
+    </p>
     <nav aria-label="Parties de la page" class="sommaire">
       <a href="#sources">Sources</a> · <a href="#corrections">Corrections appliquées</a> · <a href="#collectes">Dernières collectes</a>
     </nav>
@@ -64,23 +72,25 @@ useSeoMeta({ title: 'Sources et corrections', description: "Fichiers sources col
     </TableauDefilant>
     <h2 id="collectes">Dernières collectes</h2>
     <p>Fichiers téléchargés lors des collectes de nuit, regroupés par source. Ouvrir une source pour voir ses fichiers, leurs
-      empreintes MD5 et leur statut. Heures de Paris.</p>
+      empreintes MD5 et leur statut. « Publié le »&nbsp;: date de publication du fichier par la source (en-tête
+      <code>Last-Modified</code>), quand elle la donne&nbsp;; « Collecté le »&nbsp;: date de notre téléchargement. Heures de Paris.</p>
     <details v-for="g in parSource" :key="g.source" class="collecte">
       <summary><strong>{{ g.libelle }}</strong> · dernière collecte le {{ dateFr(g.derniere) }} ·
         {{ g.fichiers.length }} {{ g.fichiers.length > 1 ? 'fichiers' : 'fichier' }} ·
         <span :class="{ anomalie: g.anomalies }">{{ g.anomalies ? `${g.anomalies} en anomalie${g.successives > 1 ? ` (jusqu’à ${g.successives} successives)` : ''}` : (g.fichiers.length > 1 ? 'tous vérifiés' : 'vérifié') }}</span></summary>
       <TableauDefilant :libelle="`Collectes : ${g.libelle}`">
-        <thead><tr><th>Fichier</th><th>Collecté le</th><th>MD5 publié</th><th>MD5 calculé</th><th>Statut</th></tr></thead>
+        <thead><tr><th>Fichier</th><th>Publié le</th><th>Collecté le</th><th>MD5 publié</th><th>MD5 calculé</th><th>Statut</th></tr></thead>
         <tbody>
           <template v-for="c in g.fichiers" :key="c.url + c.date_collecte">
           <tr>
             <td><a :href="c.url" rel="external">{{ c.nom_fichier }}</a>{{ c.legislature ? ` (${c.legislature}e)` : '' }}</td>
+            <td class="date">{{ c.last_modified ? dateHeureFr(c.last_modified) : '—' }}<template v-if="figee(c)"><br><span class="anomalie">non republié depuis {{ figee(c)!.jours }}&nbsp;jours</span></template></td>
             <td class="date">{{ dateHeureFr(c.date_collecte) }}</td>
             <td class="empreinte">{{ c.md5_publie || '—' }}</td><td class="empreinte">{{ c.md5_calcule || '—' }}</td>
             <td>{{ STATUTS_COLLECTE[c.statut] ?? c.statut }}</td>
           </tr>
           <tr v-if="c.statut !== 'ok'" class="reussie">
-            <td colspan="5">
+            <td colspan="6">
               <template v-if="c.derniere_reussie">↳ Le site utilise encore le téléchargement vérifié précédent, du
                 {{ dateHeureFr(c.derniere_reussie.date_collecte) }}<template v-if="c.derniere_reussie.md5_calcule || c.derniere_reussie.md5_publie"> (MD5 <span class="empreinte">{{ c.derniere_reussie.md5_calcule || c.derniere_reussie.md5_publie }}</span>)</template>.
                 {{ c.echecs_successifs > 1 ? `${c.echecs_successifs} téléchargements en anomalie depuis.` : 'Un seul téléchargement en anomalie depuis.' }}</template>
