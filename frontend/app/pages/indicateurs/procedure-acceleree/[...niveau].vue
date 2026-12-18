@@ -106,12 +106,12 @@ useSeoMeta({ title: titre, description: "Part des lois promulguées depuis 2017 
       <template v-if="annee"> › {{ annee }}</template>
     </FilAriane>
     <h1>{{ titre }}</h1>
-    <AvisSourceFigee page="procedure-acceleree" :legislature="legislature ? Number(legislature) : undefined" />
     <ReponseIndicateur :date="pa?.date_calcul">
       Depuis 2017, le Gouvernement a engagé la procédure accélérée sur <strong>{{ somme('acceleree') }}</strong> des
       <strong>{{ somme('lois') }}</strong> lois ordinaires et organiques promulguées dont le dossier est connu&nbsp;:
       {{ parts }}.
     </ReponseIndicateur>
+    <AvisSourceFigee page="procedure-acceleree" :legislature="legislature ? Number(legislature) : undefined" />
     <p v-if="periodeCourante" class="periode">{{ annee ? `Année parlementaire ${annee}` : `${legislature}e législature` }}&nbsp;:
       <strong>{{ n(periodeCourante, 'acceleree') }}</strong> lois sur <strong>{{ n(periodeCourante, 'lois') }}</strong>
       en procédure accélérée, soit <strong>{{ part(periodeCourante) }}</strong><template v-if="incomplete(periodeCourante)"> (période en cours)</template>.</p>

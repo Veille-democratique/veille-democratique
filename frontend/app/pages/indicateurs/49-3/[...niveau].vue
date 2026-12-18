@@ -110,13 +110,13 @@ useSeoMeta({
       <template v-if="annee"> › {{ annee }}</template>
     </FilAriane>
     <h1>{{ titre }}</h1>
-    <AvisSourceFigee page="49-3" :legislature="legislature" />
     <ReponseIndicateur :date="i1?.date_calcul">
       {{ periodeAffichee(legislature, annee) }}, le Gouvernement a engagé sa responsabilité sur un texte
       (<Terme slug="article-49-alinea-3">article 49, alinéa 3</Terme>, de la Constitution) <strong>{{ total }}</strong>&nbsp;fois,
       dont <strong>{{ graphique.budget.reduce((a, b) => a + b, 0) }}</strong> sur des textes budgétaires. Ces engagements
       portent sur <strong>{{ nbTextes }}</strong>&nbsp;texte{{ nbTextes > 1 ? 's' : '' }} différent{{ nbTextes > 1 ? 's' : '' }}.
     </ReponseIndicateur>
+    <AvisSourceFigee page="49-3" :legislature="legislature" />
     <MesureIndicateur v-if="!legislature" code="G1" />
 
     <div class="grille">
