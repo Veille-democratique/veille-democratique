@@ -138,3 +138,31 @@ def test_etape_cree_les_arrets_et_l_execution():
     assert e.arret == kaufman and e.identifiant_source == "004-55364" and e.examens_comite == 6
     assert e.url_source == "https://hudoc.exec.coe.int/fre?i=004-55364"
     assert t.rapport.comptes["arrets_cedh"] == 2 and t.rapport.comptes["executions_cedh"] == 1
+
+
+def test_tableaux_de_la_cour_versionnes():
+    lignes = cedh.stats()
+    annees = {x["annee"] for x in lignes}
+    assert annees == set(range(2010, 2026))
+    par = {(x["annee"], x["colonne"]): x["nombre"] for x in lignes}
+    assert (par[(2025, "total")], par[(2025, "violation")], par[(2025, "non_violation")]) == (20, 10, 10)
+    assert (par[(2010, "total")], par[(2010, "violation")]) == (42, 28)
+    assert (2010, "2_3_conditionnelle") not in par and (2013, "2_3_conditionnelle") in par
+
+
+def test_tableau_incoherent_refuse(tmp_path):
+    f = tmp_path / "t.csv"
+    f.write_text("annee;colonne;nombre;url_source\n2020;total;5;u\n2020;violation;3;u\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        cedh.stats(f)
+
+
+@pytest.mark.django_db
+def test_etape_charge_les_tableaux():
+    from donnees.models import StatCedhAnnuelle
+
+    t = Transformation()
+    t.arrets_cedh(aujourdhui=dt.date(2026, 12, 18))
+    assert t.rapport.comptes["stats_cedh_annees"] == 16
+    s = StatCedhAnnuelle.objects.get(annee=2024, colonne="total")
+    assert s.nombre == 32 and s.url_source.endswith("stats-violation-2024-eng")

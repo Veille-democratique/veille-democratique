@@ -126,15 +126,7 @@ def test_arret_unique_par_identifiant(brut):
 
 
 def test_stat_annuelle_unique(brut):
-    commun = {
-        "url_source": "https://www.echr.coe.int/documents/d/echr/stats-violation-2025-eng",
-        "enregistrement_brut": brut,
-        "date_verification": datetime(2026, 12, 16, tzinfo=UTC),
-    }
-    StatCedhAnnuelle.objects.create(
-        identifiant_source="stats-violation-2025#8", annee=2025, colonne="8", nombre=5, **commun
-    )
+    url = "https://www.echr.coe.int/documents/d/echr/stats-violation-2025-eng"
+    StatCedhAnnuelle.objects.create(annee=2025, colonne="8", nombre=5, url_source=url)
     with pytest.raises(IntegrityError):
-        StatCedhAnnuelle.objects.create(
-            identifiant_source="stats-violation-2025#8", annee=2025, colonne="8", nombre=6, **commun
-        )
+        StatCedhAnnuelle.objects.create(annee=2025, colonne="8", nombre=6, url_source=url)

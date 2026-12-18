@@ -26,6 +26,7 @@ COLONNES = [
     "6_equitable", "6_duree", "6_inexecution", "7", "8", "9", "10", "11", "12", "13", "14",
     "P1-1", "P1-2", "P1-3", "P7-4", "autres_articles",
 ]  # fmt: skip
+ANCIENNES = [c for c in COLONNES if c != "2_3_conditionnelle"]
 MOT = re.compile(
     r'xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)<'
 )
@@ -78,7 +79,9 @@ def ligne(fichier_pdf: Path, etat: str):
         if not e or not any(w[4] in ("Albania", "Albanie") for w in w_page):
             continue
         centres, etiquettes = colonnes(w_page)
-        assert len(etiquettes) == len(COLONNES), (fichier_pdf, etiquettes)
+        # avant 2013 (tableaux de 2010 à 2012) : pas encore de colonne des violations conditionnelles
+        noms = COLONNES if len(etiquettes) == len(COLONNES) else ANCIENNES
+        assert len(etiquettes) == len(noms), (fichier_pdf, etiquettes)
         nombres = sorted(
             w
             for w in w_page
@@ -95,7 +98,7 @@ def ligne(fichier_pdf: Path, etat: str):
             c = (w[0] + w[2]) / 2
             i = min(range(len(centres)), key=lambda i: abs(centres[i] - c))
             assert abs(centres[i] - c) < 9 and i not in valeurs, (fichier_pdf, w)
-            valeurs[COLONNES[i]] = int(w[4])
+            valeurs[noms[i]] = int(w[4])
         somme = sum(valeurs.get(k, 0) for k in COLONNES[1:5])
         assert valeurs["total"] == somme, (fichier_pdf, valeurs)
         return valeurs

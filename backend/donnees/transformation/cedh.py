@@ -6,7 +6,7 @@ from django.utils import timezone
 from collecte import hudoc
 from collecte.models import Source
 from donnees import cedh
-from donnees.models import ArretCedh, ExecutionCedh
+from donnees.models import ArretCedh, ExecutionCedh, StatCedhAnnuelle
 from donnees.transformation.outils import _bruts, _trace
 
 
@@ -57,3 +57,6 @@ class EtapesCedh:
         c["arrets_cedh_non_definitifs"] = sum(1 for a in arrets.values() if a.statut == "non définitif")
         c["arrets_cedh_renvoyes"] = len(renvoyes)
         c["executions_cedh"] = len(objets)
+        tableaux = [StatCedhAnnuelle(**x) for x in cedh.stats()]
+        StatCedhAnnuelle.objects.bulk_create(tableaux)
+        c["stats_cedh_annees"] = len({s.annee for s in tableaux})

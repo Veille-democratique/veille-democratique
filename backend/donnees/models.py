@@ -1344,10 +1344,11 @@ class ExecutionCedh(FaitSource):
         return f"Exécution {self.identifiant_source} ({'close' if self.close else 'pendante'})"
 
 
-class StatCedhAnnuelle(FaitSource):
+class StatCedhAnnuelle(models.Model):
     """Une case du tableau annuel de la Cour « Violations par article et par État », ligne France (étude,
-    § 6 ter ; lecture : explorations/cedh_violations_par_etat.py) : historique de la série, avant nos fiches.
-    `identifiant_source` = « stats-violation-AAAA#colonne » ; `url_source` = le PDF."""
+    § 6 ter ; lecture : explorations/cedh_violations_par_etat.py) : historique de la série et contrôle des
+    fiches. Référentiel versionné (`donnees/referentiels/cedh_violations_france.csv`, lu le 18/12/2026) : pas
+    d'enregistrement brut, la source est le PDF de la Cour (`url_source`), comme VoteCommissionNomination."""
 
     annee = models.PositiveSmallIntegerField()
     colonne = models.CharField(
@@ -1355,6 +1356,7 @@ class StatCedhAnnuelle(FaitSource):
         help_text="Colonne du tableau (« total », « violation », « 8 », « 6_duree », « P1-1 »…)",
     )
     nombre = models.PositiveSmallIntegerField()
+    url_source = models.URLField(max_length=500, help_text="Tableau de la Cour (PDF)")
 
     class Meta:
         ordering = ["annee", "colonne"]

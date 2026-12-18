@@ -63,6 +63,7 @@ from donnees.models import (
     ScrutinGroupe,
     Senateur,
     Session,
+    StatCedhAnnuelle,
     TexteRevision,
     Theme,
     TitreJournalOfficiel,
@@ -92,6 +93,7 @@ FAITS_RECONSTRUITS = (
     # Cour européenne des droits de l'homme (jalon CEDH, étape f, 17/12/2026)
     ExecutionCedh,
     ArretCedh,
+    StatCedhAnnuelle,
     # ordonnances de l'article 38 (phase D, fiche 2, 29/11/2026)
     Ordonnance,
     # régimes d'exception (phase D, fiche 3, 30/11/2026)
@@ -177,7 +179,7 @@ ETAPES = (
     ("decrets_revision", (DecretRevision,)),
     ("historique_49", (EngagementHistorique, MotionHistorique)),
     ("nominations_conseil", (NominationConseil, VoteCommissionNomination)),
-    ("arrets_cedh", (ArretCedh, ExecutionCedh)),
+    ("arrets_cedh", (ArretCedh, ExecutionCedh, StatCedhAnnuelle)),
 )
 
 

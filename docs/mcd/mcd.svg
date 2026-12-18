@@ -1855,22 +1855,22 @@
 <!-- StatCedhAnnuelle -->
 <g id="node50" class="node">
 <title>StatCedhAnnuelle</title>
-<polygon fill="white" stroke="none" points="61.12,-4572.38 61.12,-4717.62 192.12,-4717.62 192.12,-4572.38 61.12,-4572.38"/>
-<polygon fill="#1f3a93" stroke="none" points="61.12,-4696.88 61.12,-4717.62 192.12,-4717.62 192.12,-4696.88 61.12,-4696.88"/>
-<polygon fill="none" stroke="black" points="61.12,-4696.88 61.12,-4717.62 192.12,-4717.62 192.12,-4696.88 61.12,-4696.88"/>
+<polygon fill="white" stroke="none" points="72.38,-4572.38 72.38,-4717.62 180.88,-4717.62 180.88,-4572.38 72.38,-4572.38"/>
+<polygon fill="#1f3a93" stroke="none" points="72.38,-4696.88 72.38,-4717.62 180.88,-4717.62 180.88,-4696.88 72.38,-4696.88"/>
+<polygon fill="none" stroke="black" points="72.38,-4696.88 72.38,-4717.62 180.88,-4717.62 180.88,-4696.88 72.38,-4696.88"/>
 <text xml:space="preserve" text-anchor="start" x="76.38" y="-4705.12" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">StatCedhAnnuelle</text>
-<polygon fill="none" stroke="black" points="61.12,-4676.12 61.12,-4696.88 192.12,-4696.88 192.12,-4676.12 61.12,-4676.12"/>
-<text xml:space="preserve" text-anchor="start" x="65.12" y="-4683.38" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
-<polygon fill="none" stroke="black" points="61.12,-4655.38 61.12,-4676.12 192.12,-4676.12 192.12,-4655.38 61.12,-4655.38"/>
-<text xml:space="preserve" text-anchor="start" x="65.12" y="-4662.62" font-family="Helvetica,sans-Serif" font-size="10.00">annee</text>
-<polygon fill="none" stroke="black" points="61.12,-4634.62 61.12,-4655.38 192.12,-4655.38 192.12,-4634.62 61.12,-4634.62"/>
-<text xml:space="preserve" text-anchor="start" x="65.12" y="-4641.88" font-family="Helvetica,sans-Serif" font-size="10.00">colonne</text>
-<polygon fill="none" stroke="black" points="61.12,-4613.88 61.12,-4634.62 192.12,-4634.62 192.12,-4613.88 61.12,-4613.88"/>
-<text xml:space="preserve" text-anchor="start" x="65.12" y="-4621.12" font-family="Helvetica,sans-Serif" font-size="10.00">nombre</text>
-<polygon fill="none" stroke="black" points="61.12,-4593.12 61.12,-4613.88 192.12,-4613.88 192.12,-4593.12 61.12,-4593.12"/>
-<text xml:space="preserve" text-anchor="start" x="65.12" y="-4600.38" font-family="Helvetica,sans-Serif" font-size="10.00">U (annee, colonne)</text>
-<polygon fill="none" stroke="black" points="61.12,-4572.38 61.12,-4593.12 192.12,-4593.12 192.12,-4572.38 61.12,-4572.38"/>
-<text xml:space="preserve" text-anchor="start" x="65.12" y="-4579.62" font-family="Helvetica,sans-Serif" font-size="10.00">+ traçabilité de la source</text>
+<polygon fill="none" stroke="black" points="72.38,-4676.12 72.38,-4696.88 180.88,-4696.88 180.88,-4676.12 72.38,-4676.12"/>
+<text xml:space="preserve" text-anchor="start" x="76.38" y="-4683.38" font-family="Helvetica,sans-Serif" font-size="10.00">PK id</text>
+<polygon fill="none" stroke="black" points="72.38,-4655.38 72.38,-4676.12 180.88,-4676.12 180.88,-4655.38 72.38,-4655.38"/>
+<text xml:space="preserve" text-anchor="start" x="76.38" y="-4662.62" font-family="Helvetica,sans-Serif" font-size="10.00">annee</text>
+<polygon fill="none" stroke="black" points="72.38,-4634.62 72.38,-4655.38 180.88,-4655.38 180.88,-4634.62 72.38,-4634.62"/>
+<text xml:space="preserve" text-anchor="start" x="76.38" y="-4641.88" font-family="Helvetica,sans-Serif" font-size="10.00">colonne</text>
+<polygon fill="none" stroke="black" points="72.38,-4613.88 72.38,-4634.62 180.88,-4634.62 180.88,-4613.88 72.38,-4613.88"/>
+<text xml:space="preserve" text-anchor="start" x="76.38" y="-4621.12" font-family="Helvetica,sans-Serif" font-size="10.00">nombre</text>
+<polygon fill="none" stroke="black" points="72.38,-4593.12 72.38,-4613.88 180.88,-4613.88 180.88,-4593.12 72.38,-4593.12"/>
+<text xml:space="preserve" text-anchor="start" x="76.38" y="-4600.38" font-family="Helvetica,sans-Serif" font-size="10.00">url_source</text>
+<polygon fill="none" stroke="black" points="72.38,-4572.38 72.38,-4593.12 180.88,-4593.12 180.88,-4572.38 72.38,-4572.38"/>
+<text xml:space="preserve" text-anchor="start" x="76.38" y="-4579.62" font-family="Helvetica,sans-Serif" font-size="10.00">U (annee, colonne)</text>
 </g>
 <!-- Theme -->
 <g id="node52" class="node">

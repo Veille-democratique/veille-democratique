@@ -3,10 +3,15 @@ collecte/service.collecter_cedh : règles D1 à D10 de docs/synthese/cedh-defini
 
 Fonctions pures, sans base : la transformation (donnees/transformation/cedh.py) crée les faits."""
 
+import csv
 import datetime as dt
 import re
+from pathlib import Path
 
 from donnees.convention_edh import article
+
+STATS = Path(__file__).resolve().parent / "referentiels" / "cedh_violations_france.csv"
+RESUME = ("violation", "non_violation", "reglement_radiation", "autres_arrets")
 
 # Formation, d'après le champ `documentcollectionid2` (« CASELAW;JUDGMENTS;CHAMBER;FRA;FRE »)
 FORMATIONS = (("GRANDCHAMBER", "grande chambre"), ("COMMITTEE", "comité"), ("CHAMBER", "chambre"))
@@ -133,3 +138,18 @@ def lire_execution(resultats: list[dict]) -> dict | None:
         "date_resolution_finale": _date_iso(fiche.get("execfinalresolutiondate")),
         "examens_comite": len(reunions) or None,
     }
+
+
+def stats(fichier: Path = STATS) -> list[dict]:
+    """Cases des tableaux annuels de la Cour (référentiel versionné), contrôlées : pour chaque année, le
+    total est la somme des quatre classes d'arrêts."""
+    with open(fichier, encoding="utf-8") as f:
+        lignes = list(csv.DictReader((ligne for ligne in f if not ligne.startswith("#")), delimiter=";"))
+    par_annee: dict[int, dict[str, int]] = {}
+    for x in lignes:
+        x["annee"], x["nombre"] = int(x["annee"]), int(x["nombre"])
+        par_annee.setdefault(x["annee"], {})[x["colonne"]] = x["nombre"]
+    for annee, c in par_annee.items():
+        if c.get("total") != sum(c.get(k, 0) for k in RESUME):
+            raise ValueError(f"Tableau de la Cour {annee} : total différent de la somme des classes")
+    return lignes
