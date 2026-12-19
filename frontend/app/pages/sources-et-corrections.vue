@@ -18,6 +18,10 @@ const parSource = computed(() => {
     derniere: fichiers.reduce((a, c) => (c.date_collecte > a ? c.date_collecte : a), fichiers[0]!.date_collecte),
     anomalies: fichiers.filter(c => c.statut !== 'ok').length,
     successives: Math.max(0, ...fichiers.map(c => c.echecs_successifs ?? 0)),
+    // Fichiers que la source n'a pas republiés (avis « source figée ») : signalés sur la ligne repliée, comme les
+    // anomalies (demande du porteur du 19/12/2026 : l'information n'était visible qu'en ouvrant la source)
+    figes: fichiers.filter(c => figee(c)).length,
+    joursFige: Math.max(0, ...fichiers.map(c => figee(c)?.jours ?? 0)),
   }))
 })
 const anomalies = computed(() => parSource.value.reduce((n, g) => n + g.anomalies, 0))
@@ -77,7 +81,8 @@ useSeoMeta({ title: 'Sources et corrections', description: "Fichiers sources col
     <details v-for="g in parSource" :key="g.source" class="collecte">
       <summary><strong>{{ g.libelle }}</strong> · dernière collecte le {{ dateFr(g.derniere) }} ·
         {{ g.fichiers.length }} {{ g.fichiers.length > 1 ? 'fichiers' : 'fichier' }} ·
-        <span :class="{ anomalie: g.anomalies }">{{ g.anomalies ? `${g.anomalies} en anomalie${g.successives > 1 ? ` (jusqu’à ${g.successives} successives)` : ''}` : (g.fichiers.length > 1 ? 'tous vérifiés' : 'vérifié') }}</span></summary>
+        <span :class="{ anomalie: g.anomalies }">{{ g.anomalies ? `${g.anomalies} en anomalie${g.successives > 1 ? ` (jusqu’à ${g.successives} successives)` : ''}` : (g.fichiers.length > 1 ? 'tous vérifiés' : 'vérifié') }}</span><template v-if="g.figes"> ·
+          <span class="anomalie">{{ g.figes }} {{ g.figes > 1 ? 'fichiers non republiés' : 'fichier non republié' }} depuis {{ g.joursFige }}&nbsp;jours</span></template></summary>
       <TableauDefilant :libelle="`Collectes : ${g.libelle}`">
         <thead><tr><th>Fichier</th><th>Publié le</th><th>Collecté le</th><th>MD5 publié</th><th>MD5 calculé</th><th>Statut</th></tr></thead>
         <tbody>
