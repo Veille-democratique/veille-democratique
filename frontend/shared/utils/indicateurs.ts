@@ -1,10 +1,11 @@
 // Codes publics des indicateurs (jalon 4, décision du porteur du 22/11/2026 ; docs/jalon4/etude-et-plan.md, § 3.4).
-// Lettre = rubrique du menu : G (Gouvernement et Parlement), C (Conseil constitutionnel), D (Débats).
+// Lettre = rubrique du menu : G (Gouvernement et Parlement), C (Conseil constitutionnel), D (Débats), R (Regards
+// extérieurs, décision du porteur du 18/12/2026).
 // Majuscule : l'indicateur a sa propre page ; minuscule : il n'a pas de page et sert dans d'autres pages.
 // `ancien` = code de travail, gardé dans le dépôt, l'API, les exports et les définitions datées ; il n'apparaît
 // sur le site que dans la page « Historique des méthodes » (table de correspondance), jamais ailleurs.
 
-export type Rubrique = 'G' | 'C' | 'D'
+export type Rubrique = 'G' | 'C' | 'D' | 'R'
 
 export interface Indicateur {
   code: string
@@ -32,28 +33,30 @@ export const RUBRIQUES: Record<Rubrique, string> = {
   G: 'Gouvernement et Parlement',
   C: 'Conseil constitutionnel',
   D: 'Débats',
+  R: 'Regards extérieurs',
 }
 
-/** Entrées du menu principal (§ 3.1) : la synthèse (première entrée, décision du porteur du 29/11/2026), trois
- * rubriques d'indicateurs, les thèmes, et « Comprendre ». */
-export interface EntreeMenu { cle: Rubrique | 'S' | 'T' | 'X'; libelle: string; chemin: string; question: string }
+/** Entrées du menu principal (§ 3.1) : la synthèse (première entrée, décision du porteur du 29/11/2026), quatre
+ * rubriques d'indicateurs et « Comprendre ». Les thèmes passent sous la synthèse et « Regards extérieurs » prend leur
+ * place (décision du porteur du 18/12/2026) ; l'adresse /themes ne change pas. */
+export interface EntreeMenu { cle: Rubrique | 'S' | 'X'; libelle: string; chemin: string; question: string }
 export const MENU: readonly EntreeMenu[] = [
   { cle: 'S', libelle: 'Synthèse', chemin: '/synthese', question: 'Que mesure chaque indicateur, et que ne mesure-t-il pas\u00a0?' },
   { cle: 'G', libelle: RUBRIQUES.G, chemin: '/gouvernement-et-parlement',
     question: "Comment le Gouvernement fait-il adopter ses textes, et comment l'Assemblée le contrôle-t-elle ?" },
   { cle: 'C', libelle: RUBRIQUES.C, chemin: '/conseil-constitutionnel', question: 'Les lois respectent-elles la Constitution ?' },
   { cle: 'D', libelle: RUBRIQUES.D, chemin: '/debats', question: "Quels mots entrent dans l'hémicycle, et qui les emploie ?" },
-  { cle: 'T', libelle: 'Thèmes', chemin: '/themes', question: 'Que sait-on des lois sur un sujet donné ?' },
+  { cle: 'R', libelle: RUBRIQUES.R, chemin: '/regards-exterieurs', question: 'Que disent de la France les institutions qui la contrôlent de l’extérieur\u00a0?' },
   { cle: 'X', libelle: 'Comprendre', chemin: '/comprendre', question: 'Qui fait ce site, comment, et comment vérifier ?' },
 ]
 
 // Préfixes d'adresse rattachés à chaque entrée du menu (entrée active) ; le plus long préfixe l'emporte.
 const PREFIXES: readonly [string, EntreeMenu['cle']][] = [
-  ['/synthese', 'S'], ['/registre-des-actes', 'S'],
+  ['/synthese', 'S'], ['/registre-des-actes', 'S'], ['/themes', 'S'],
   ['/gouvernement-et-parlement', 'G'], ['/indicateurs/49-3', 'G'], ['/indicateurs/dissolutions', 'G'], ['/indicateurs/ordonnances', 'G'], ['/indicateurs/procedure-acceleree', 'G'], ['/indicateurs/article-44', 'G'], ['/indicateurs/regimes-exception', 'G'], ['/indicateurs/motions-de-censure', 'G'], ['/composition', 'G'],
   ['/conseil-constitutionnel', 'C'], ['/indicateurs/conseil-constitutionnel', 'C'], ['/indicateurs/droits-et-libertes', 'C'],
+  ['/regards-exterieurs', 'R'], ['/indicateurs/cedh', 'R'],
   ['/debats', 'D'], ['/indicateurs/listes-de-mots', 'D'],
-  ['/themes', 'T'],
   ['/comprendre', 'X'], ['/a-propos', 'X'], ['/methodologie', 'X'], ['/methode', 'X'], ['/glossaire', 'X'], ['/donnees', 'X'],
   ['/sources-et-corrections', 'X'], ['/credits', 'X'], ['/mentions-legales', 'X'], ['/donnees-personnelles', 'X'],
   ['/questions-frequentes', 'X'], ['/ligne-editoriale', 'X'], ['/citer', 'X'], ['/contribuer', 'X'], ['/presse', 'X'],
@@ -86,6 +89,7 @@ export const INDICATEURS: readonly Indicateur[] = [
   { code: 'C5', rubrique: 'C', nom: 'Lois censurées sans contrôle préalable', page: '/indicateurs/droits-et-libertes/censures-qpc-sans-controle-prealable', ancien: 'C3b', resume: "Lois censurées après leur entrée en vigueur, sur une question prioritaire de constitutionnalité, sans avoir été examinées avant." },
   { code: 'C6', rubrique: 'C', nom: 'Cavaliers législatifs', page: '/indicateurs/conseil-constitutionnel/cavaliers', ancien: 'C5', resume: "Articles censurés parce qu'ils n'avaient pas leur place dans la loi (« cavaliers législatifs »)." },
   { code: 'C7', rubrique: 'C', nom: 'Nominations au Conseil constitutionnel', page: '/indicateurs/conseil-constitutionnel/nominations', ancien: null, resume: "Membres nommés depuis 1959, autorité et personne qui l'exerçait, parcours publié par le Conseil, et votes des commissions des lois depuis 2010." },
+  { code: 'R1', rubrique: 'R', nom: 'Cour européenne des droits de l’homme : arrêts contre la France', page: '/indicateurs/cedh', ancien: null, resume: "Arrêts de la Cour européenne des droits de l'homme contre la France depuis 2010, par année et par article violé, chacun lié à HUDOC avec l'état de son exécution." },
   { code: 'D1', rubrique: 'D', nom: 'Familles de termes', page: '/indicateurs/listes-de-mots/familles', ancien: 'L6', resume: "Termes concurrents pour nommer un même sujet (par exemple « clandestins » ou « étrangers sans titre de séjour ») : la part de chacun, année après année." },
   { code: 'D2', rubrique: 'D', nom: 'Disqualifier les arbitres', page: '/indicateurs/listes-de-mots/disqualifier-les-arbitres', ancien: 'L7', resume: "Expressions qui mettent en cause la légitimité des juges et des autres arbitres de la vie publique." },
   { code: 'D3', rubrique: 'D', nom: 'Hors de la communauté politique', page: '/indicateurs/listes-de-mots/hors-de-la-communaute-politique', ancien: 'L8 a', resume: "Expressions qui placent un adversaire hors de la communauté politique." },

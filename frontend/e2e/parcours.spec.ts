@@ -6,7 +6,7 @@ const MENU: [string, string][] = [
   ['Gouvernement et Parlement', '/gouvernement-et-parlement'],
   ['Conseil constitutionnel', '/conseil-constitutionnel'],
   ['Débats', '/debats'],
-  ['Thèmes', '/themes'],
+  ['Regards extérieurs', '/regards-exterieurs'],
   ['Comprendre', '/comprendre'],
 ]
 
@@ -123,6 +123,7 @@ const PAGES = [
   '/methodologie/droits-et-libertes', '/indicateurs/droits-et-libertes/familles',
   '/indicateurs/droits-et-libertes/lois-jamais-examinees', '/indicateurs/droits-et-libertes/censures-qpc-sans-controle-prealable',
   '/indicateurs/droits-et-libertes/17', '/methode/h', '/methode/c5', '/glossaire/cavalier-legislatif',
+  '/indicateurs/cedh', '/indicateurs/cedh?annee=2024',
 ]
 for (const chemin of PAGES) {
   test(`page ${chemin} : sans erreur ni débordement`, async ({ page }) => {

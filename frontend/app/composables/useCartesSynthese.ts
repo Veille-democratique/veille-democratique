@@ -7,7 +7,9 @@ import { incomplet, valeur, type Carte } from '~/utils/synthese'
 
 // par_annee des listes D3 et D5 : avec le volume de mots prononcés de l'année (listes/calculs.py)
 type Liste = { par_legislature: ParLegislature[]; par_annee?: (ParAnnee & { mots?: number })[]; import: string }
-type Donnee = ResultatsIndicateur | Liste | null | undefined
+// R1 : années seulement (la liste des arrêts reste sur la page de l'indicateur)
+type Cedh = { annees: { annee: number; en_cours: boolean; total: number; violation: number }[] }
+type Donnee = ResultatsIndicateur | Liste | Cedh | null | undefined
 
 const CITE = 'decision_cite_loi'
 const LEGS = ['13', '14', '15', '16', '17']
@@ -35,6 +37,7 @@ const SOURCES = {
   pa: () => useIndicateur('PA', 'legislature', garder(['part_acceleree']), 'synthese'),
   or: () => useIndicateur('OR', 'annee', garder(['ordonnances', 'ratifiees_3_ans']), 'synthese'),
   re: () => useIndicateur('RE', 'annee', garder(['jours_urgence', 'jours_sanitaire']), 'synthese'),
+  cedh: () => useFetch<Cedh>('/api/cedh', { key: 'cedh-synthese', transform: (x: Cedh) => ({ annees: x.annees }) }),
 }
 type Cle = keyof typeof SOURCES
 type Lu = Partial<Record<Cle, Donnee>>
@@ -154,6 +157,20 @@ const CARTES: Record<string, { besoins: Cle[]; carte: (d: Lu) => Carte }> = {
         { nom: "État d'urgence sanitaire", valeurs: periodes.map(p => p < '2020' ? null : valeur(r, p, 'jours_sanitaire')) },
       ],
       note: "Depuis 1990. Deux régimes distincts, jamais additionnés ; l'état d'urgence sanitaire existe depuis 2020.",
+    }
+    return c
+  } },
+  // R1 : arrêts de la Cour européenne des droits de l'homme contre la France, par année de l'arrêt
+  R1: { besoins: ['cedh'], carte: (d) => {
+    const a = (d.cedh as Cedh | null | undefined)?.annees ?? []
+    const c = {
+      code: 'R1', mesure: "Arrêts de la Cour européenne des droits de l'homme contre la France", unite: 'nombre' as const,
+      periodes: a.map(x => String(x.annee)), incompletes: a.map(x => x.en_cours),
+      series: [
+        { nom: 'Arrêts', valeurs: a.map(x => x.total) },
+        { nom: 'dont au moins une violation', valeurs: a.map(x => x.violation) },
+      ],
+      note: "Depuis 2010 : tableaux annuels de la Cour, puis nos fiches HUDOC pour l'année que la Cour n'a pas encore publiée.",
     }
     return c
   } },

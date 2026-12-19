@@ -49,6 +49,8 @@ useSeoMeta({
     <nav aria-label="Parties" class="sommaire">
       <ol><li v-for="e in etages" :key="e.code"><a :href="`#${e.code}`">{{ e.titre }}</a></li></ol>
     </nav>
+    <p class="texte-etage">Lecture par sujet&nbsp;: <NuxtLink to="/themes">Thèmes</NuxtLink>, les lois classées par thème
+      par le Sénat, avec les recours au 49.3, les passages devant le Conseil constitutionnel et les censures.</p>
 
     <section v-for="e in etages" :id="e.code" :key="e.code" class="etage" :aria-labelledby="`titre-${e.code}`">
       <h2 :id="`titre-${e.code}`">{{ e.titre }}</h2>

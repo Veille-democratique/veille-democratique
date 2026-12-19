@@ -12,6 +12,7 @@ from ninja import NinjaAPI
 from api.commun import VERSION
 from api.routes import (
     accueil,
+    cedh,
     conseil,
     contexte,
     droits_libertes,
@@ -47,6 +48,7 @@ for module in (
     general,
     accueil,
     conseil,
+    cedh,
     droits_libertes,
     procedures,
     faits,

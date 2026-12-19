@@ -71,7 +71,7 @@ describe('entrée du menu active selon l\'adresse', async () => {
     expect(entreeDuChemin('/conseil-constitutionnel')).toBe('C')
     expect(entreeDuChemin('/indicateurs/droits-et-libertes/familles')).toBe('C')
     expect(entreeDuChemin('/indicateurs/listes-de-mots/expressions/anti-france')).toBe('D')
-    expect(entreeDuChemin('/themes/agriculture-et-peche')).toBe('T')
+    expect(entreeDuChemin('/themes/agriculture-et-peche')).toBe('S')
     expect(entreeDuChemin('/methodologie/listes-de-mots')).toBe('X')
     expect(entreeDuChemin('/glossaire/cavalier-legislatif')).toBe('X')
     expect(entreeDuChemin('/debatsx')).toBeNull()

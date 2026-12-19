@@ -8,6 +8,7 @@ export const PAGES_FIXES = [
   // Rubriques du menu (jalon 4)
   { chemin: '/gouvernement-et-parlement', titre: 'Gouvernement et Parlement' },
   { chemin: '/conseil-constitutionnel', titre: 'Conseil constitutionnel' },
+  { chemin: '/regards-exterieurs', titre: 'Regards extérieurs : Cour européenne des droits de l’homme' },
   { chemin: '/debats', titre: "Débats : expressions comptées dans les débats de l'Assemblée nationale et du Sénat" },
   { chemin: '/comprendre', titre: 'Comprendre : à propos, méthode, glossaire, sources, données' },
   { chemin: '/a-propos', titre: 'À propos' },
@@ -22,6 +23,7 @@ export const PAGES_FIXES = [
   { chemin: '/indicateurs/motions-de-censure', titre: 'Motions de censure' },
   { chemin: '/indicateurs/ordonnances', titre: "Ordonnances de l'article 38 de la Constitution, ratification et lois d'habilitation" },
   { chemin: '/indicateurs/article-44', titre: "Article 44 de la Constitution : amendements écartés et vote bloqué à l'Assemblée nationale, liste des recours" },
+  { chemin: '/indicateurs/cedh', titre: "Cour européenne des droits de l'homme : arrêts contre la France depuis 2010, par année et par article, avec le lien HUDOC de chaque arrêt" },
   { chemin: '/indicateurs/procedure-acceleree', titre: 'Lois adoptées en procédure accélérée, par législature, et liste des lois' },
   { chemin: '/indicateurs/regimes-exception', titre: "Régimes d'exception : état d'urgence et état d'urgence sanitaire depuis 1990" },
   { chemin: '/indicateurs/dissolutions', titre: "Dissolutions d'associations et de groupements de fait par décret, et recours devant le Conseil d'État" },

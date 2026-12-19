@@ -5,13 +5,40 @@ import { MENU } from '#shared/utils/indicateurs'
 
 const c = await useChiffresCles()
 const entree = (cle: string) => MENU.find(m => m.cle === cle)!
-useSeoMeta({ title: 'Accueil', description: "Données sourcées et vérifiables sur l'usage du 49.3, les motions de censure, le contrôle des lois par le Conseil constitutionnel et les mots des débats de l'Assemblée nationale et du Sénat." })
+// Carte « Regards extérieurs » : dernière année du tableau de la Cour (seules les années sont gardées dans la page).
+// Sans réponse de l'API, la carte garde une phrase sans chiffre.
+type AnneeCedh = { annee: number; source: string; total: number; violation: number }
+const { data: cedh } = await useFetch('/api/cedh', { key: 'cedh-accueil',
+  transform: (x: { annees: AnneeCedh[] }) => x.annees.filter(a => a.source === 'cour').at(-1) ?? null })
+// Référencement (19/12/2026, décision du porteur) : un titre qui dit ce que contient le site, sans le gabarit
+// « Accueil · … » ; « observatoire citoyen » (nom d'origine du projet) dans le titre, la description et le chapô ;
+// données structurées schema.org WebSite.
+const DESCRIPTION = "Observatoire citoyen non officiel : données sourcées et vérifiables sur l'usage du 49.3, les motions de censure, le contrôle des lois par le Conseil constitutionnel et les mots des débats de l'Assemblée nationale et du Sénat."
+useSeoMeta({
+  title: `${NOM_SITE}, observatoire citoyen : 49.3, motions de censure, Conseil constitutionnel (non officiel)`,
+  titleTemplate: '%s',
+  description: DESCRIPTION,
+})
+useHead({
+  script: [{
+    type: 'application/ld+json',
+    innerHTML: JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: NOM_SITE,
+      alternateName: ['Observatoire citoyen des décisions politiques', NOM_COMPLET],
+      url: `https://${DOMAINE}/`,
+      description: DESCRIPTION,
+      inLanguage: 'fr',
+    }),
+  }],
+})
 </script>
 
 <template>
   <div>
     <h1>{{ NOM_SITE }}</h1>
-    <p class="chapo">Des données publiques, sourcées et vérifiables sur les décisions de l'Assemblée nationale et du
+    <p class="chapo">Un observatoire citoyen, non officiel&nbsp;: des données publiques, sourcées et vérifiables sur les décisions de l'Assemblée nationale et du
       Conseil constitutionnel, et sur les mots des débats de l'Assemblée et du Sénat. Chaque indicateur donne sa période&nbsp;: depuis 1958 pour le 49.3, depuis 2010 pour les débats. Chiffres à jour au {{ c.dateDonnees.value }}.</p>
     <p class="vers-synthese">
       <NuxtLink :to="entree('S').chemin"><strong>{{ entree('S').libelle }}&nbsp;:</strong> {{ entree('S').question }}</NuxtLink>
@@ -43,11 +70,14 @@ useSeoMeta({ title: 'Accueil', description: "Données sourcées et vérifiables 
         <p>Des expressions comptées dans les débats depuis 2010. Partie moins factuelle&nbsp;: passages classés par
           une intelligence artificielle, à vérifier.</p>
       </NuxtLink>
-      <NuxtLink :to="entree('T').chemin" class="carte">
+      <NuxtLink :to="entree('R').chemin" class="carte">
         <Pictogramme nom="droits" />
-        <h2>{{ entree('T').libelle }}</h2>
-        <p class="question">{{ entree('T').question }}</p>
-        <p>Les lois classées par thème par le Sénat&nbsp;: recours au 49.3, passages devant le Conseil constitutionnel et censures, thème par thème.</p>
+        <h2>{{ entree('R').libelle }}</h2>
+        <p class="question">{{ entree('R').question }}</p>
+        <p v-if="cedh">En {{ cedh.annee }}, la Cour européenne des droits de l'homme a rendu
+          <strong>{{ cedh.total }}</strong> {{ pl(cedh.total, 'arrêt') }} contre la France, dont
+          <strong>{{ cedh.violation }}</strong> constatant au moins une violation de la Convention.</p>
+        <p v-else>Les arrêts de la Cour européenne des droits de l'homme contre la France, chacun lié à sa source.</p>
       </NuxtLink>
     </div>
     <DernieresDonnees />

@@ -27,7 +27,7 @@ MOIS = {
 }
 # espaces insécables dans les titres récents (« du 22\u00a0octobre\u00a02026 », 12/11/2026)
 TITRE = re.compile(
-    r'<h1 class="title">\s*Décision n°\s*(.+?)\s+(QPC|DC)\s+du\s+(1er|\d{1,2})\s+(\w+)\s+(\d{4})\s*</h1>'
+    r'<h1 class="title">\s*Décision\s+n°\s*(.+?)\s+(QPC|DC)\s+du\s+(1er|\d{1,2})\s+(\w+)\s+(\d{4})\s*</h1>'
 )
 CHAMP = r'<div class="[^"]*field--name-field-{nom}\b[^"]*">(.*?)</div>'
 ECLI = re.compile(r"ECLI(?:&nbsp;|\s)*:((?:(?:&nbsp;|\s)*[^<:\s&]+(?:&nbsp;|\s)*:){3}(?:&nbsp;|\s)*[\w.]+)")

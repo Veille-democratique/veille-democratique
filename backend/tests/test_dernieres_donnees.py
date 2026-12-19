@@ -47,3 +47,19 @@ def test_nom_affiche_sans_domaine():
     assert _nom_affiche("réarmement + domaine") == "réarmement"
     assert _nom_affiche("état d'urgence + domaine") == "état d'urgence"
     assert _nom_affiche("gouvernement des juges") == "gouvernement des juges"
+
+
+def test_dernier_arret_cedh(client, db):
+    import datetime as dt
+
+    from donnees.transformation import Transformation
+    from tests.test_cedh_transformation import KAUFMAN, REGARDS, _brut
+
+    _brut("CEDH_ARRETS", "001-253823", {"colonnes": KAUFMAN})
+    _brut("CEDH_ARRETS", "001-254048", {"colonnes": REGARDS})
+    Transformation().arrets_cedh(aujourdhui=dt.date(2026, 12, 18))
+    r = {x["serie"]: x for x in client.get("/api/dernieres-donnees").json()}["cedh"]
+    assert r["date"] == "2026-12-17" and r["lien"] == "/indicateurs/cedh"
+    assert r["texte"] == "AFFAIRE REGARDS CITOYENS c. FRANCE (aucune violation, non définitif)"
+    assert r["tableau"] == "/indicateurs/cedh?annee=2026#arrets"
+    assert r["source"] == "https://hudoc.echr.coe.int/fre?i=001-254048"

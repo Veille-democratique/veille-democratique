@@ -81,6 +81,12 @@ def test_lire_une_page():
     assert lecture.nature_qualifiee("Loi de finances pour 2023") == "DC04"
 
 
+def test_lire_titre_avec_espaces_insecables():
+    """Titre de la page de la décision 2026-916 DC (relevé le 19/12/2026) : « Décision\u00a0n°\u00a0… »."""
+    p = lecture.lire(QPC.replace("Décision n° ", "Décision\u00a0n°\u00a0"))
+    assert p is not None and (p.numero, p.nature, p.date) == ("2017-663", "QPC", "2017-10-19")
+
+
 def test_numeros_connus_decisions_jointes():
     assert site_cc.numeros_connus([("2017-627/628", "QPC")]) == {("QPC", "2017-627"), ("QPC", "2017-628")}
 

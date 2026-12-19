@@ -15,7 +15,14 @@ from ninja import Router, Schema
 
 from api.commun import _decision, _decisions, _engagement, _engagements, _motion, _motions
 from donnees.contexte import Contexte
-from donnees.models import DecisionCC, DecretDissolution, MotionCensure, Ordonnance, TitreJournalOfficiel
+from donnees.models import (
+    ArretCedh,
+    DecisionCC,
+    DecretDissolution,
+    MotionCensure,
+    Ordonnance,
+    TitreJournalOfficiel,
+)
 
 router = Router()
 
@@ -201,6 +208,28 @@ def _derniere_dissolution():
     }
 
 
+def _dernier_arret_cedh():
+    """Dernier arrêt de la Cour européenne des droits de l'homme contre la France (R1, porteur, 18/12/2026) :
+    nom de l'affaire, issue et statut tels que lus dans la fiche HUDOC."""
+    a = ArretCedh.objects.order_by("date", "identifiant_source").last()
+    if a is None:
+        return None
+    issue = {
+        ArretCedh.Categorie.VIOLATION: "au moins une violation",
+        ArretCedh.Categorie.NON_VIOLATION: "aucune violation",
+    }.get(a.categorie, "règlement, radiation ou autre arrêt")
+    statut = "" if a.statut == ArretCedh.Statut.DEFINITIF else f", {a.get_statut_display().lower()}"
+    return {
+        "serie": "cedh",
+        "libelle": "Dernier arrêt de la Cour européenne des droits de l'homme",
+        "date": a.date,
+        "texte": f"{a.titre} ({issue}{statut})",
+        "lien": "/indicateurs/cedh",
+        "tableau": f"/indicateurs/cedh?annee={a.date.year}#arrets",
+        "source": a.url_source or None,
+    }
+
+
 def _dernier_titre_jo():
     titres = TitreJournalOfficiel.objects.filter(publie=True)
     t = titres.order_by("date_publication", "identifiant_source").last()
@@ -222,13 +251,15 @@ def _dernier_titre_jo():
 def dernieres_donnees(request):
     """Dernière donnée de chaque série (encadré de l'accueil) : recours au 49.3, motion de censure, décision
     du Conseil constitutionnel sur une loi, mot repéré dans les débats (trois listes, puis familles de
-    termes : mot, chambre, date), ordonnance, dissolution, texte du Journal officiel dont le titre emploie un
+    termes : mot, chambre, date), arrêt de la Cour européenne des droits de l'homme, ordonnance,
+    dissolution, texte du Journal officiel dont le titre emploie un
     mot suivi. Date de l'événement ; une série encore vide est omise."""
     ctx = Contexte()
     series = (
         _dernier_engagement(ctx),
         _derniere_motion(ctx),
         _derniere_decision(),
+        _dernier_arret_cedh(),
         _dernier_mot(familles=False),
         _dernier_mot(familles=True),
         _derniere_ordonnance(),

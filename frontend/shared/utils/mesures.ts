@@ -183,6 +183,17 @@ export const MESURES: readonly MesureIndicateur[] = [
     regle: 'article 56 de la Constitution (neuf membres nommés pour neuf ans) et article 13, dernier alinéa : depuis la loi organique du 23 juillet 2010, une nomination ne peut avoir lieu si les votes contre atteignent les trois cinquièmes des suffrages exprimés dans les commissions des lois',
   },
   {
+    code: 'R1', sens: 'contre-pouvoir',
+    mesure: 'les arrêts de la Cour européenne des droits de l’homme contre la France, par année de l’arrêt, et parmi eux ceux qui constatent au moins une violation de la Convention, article par article ; pour chaque arrêt, l’état de son exécution tel que le Conseil de l’Europe le publie',
+    neMesurePas: 'le nombre de violations ni de personnes concernées ; ni les requêtes déclarées irrecevables, ni les atteintes qui n’ont pas été portées devant la Cour',
+    variations: [
+      'le nombre de requêtes déposées et le filtre de recevabilité de la Cour',
+      'le délai de jugement : un arrêt juge souvent des faits survenus cinq à dix ans plus tôt',
+      'les affaires répétitives, jugées en série quand un même problème touche de nombreux requérants',
+    ],
+    regle: 'la requête n’est recevable qu’après épuisement des voies de recours internes (article 35 de la Convention) ; l’État doit exécuter l’arrêt, sous la surveillance du Comité des Ministres du Conseil de l’Europe (article 46)',
+  },
+  {
     code: 'D2', sens: 'paroles',
     mesure: 'les emplois, dans les débats, d’expressions qui mettent en cause la légitimité des juges et des autres arbitres de la vie publique, par orateur et par groupe politique (à l’Assemblée, taux pour 100 sièges)',
     neMesurePas: 'le poids de chaque emploi ; ni l’intention de l’orateur au-delà du classement du passage',
@@ -250,8 +261,8 @@ export const ETAGES: readonly Etage[] = [
     texte: 'Ce que le Gouvernement fait des procédures que lui donnent la Constitution et la loi.',
   },
   {
-    code: 'contre-pouvoirs', titre: 'Les contre-pouvoirs', codes: ['G2', 'C1', 'C4', 'C2', 'C3', 'C6', 'C7'],
-    texte: 'Ce que font l’Assemblée nationale et le Conseil constitutionnel pour contrôler le Gouvernement et la loi.',
+    code: 'contre-pouvoirs', titre: 'Les contre-pouvoirs', codes: ['G2', 'C1', 'C4', 'C2', 'C3', 'C6', 'C7', 'R1'],
+    texte: 'Ce que font l’Assemblée nationale et le Conseil constitutionnel pour contrôler le Gouvernement et la loi, et ce que juge la Cour européenne des droits de l’homme.',
   },
   {
     code: 'paroles', titre: 'Les paroles des débats', codes: ['D2', 'D3', 'D5', 'D1'],
