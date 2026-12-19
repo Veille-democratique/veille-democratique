@@ -14,6 +14,11 @@ const annee = computed(() => niveau.value[1])
 const vueAnnees = computed(() => !legislature.value && enVueAnnees(route))
 
 const { data: i1, error: erreurI1 } = await useIndicateur('I1', 'legislature')
+// Total depuis 1958 (indicateur HI, même série que la section « Depuis 1958 ») : réponse et titre de la page principale
+// (plan de communication, C1, lot 2, 19/12/2026 : « combien de 49.3 », « combien de motions de censure »). Sans
+// réponse de l'API, la phrase est omise (la section « Depuis 1958 » plus bas signale l'erreur).
+const { data: hi } = await useIndicateur('HI', 'legislature')
+const depuis1958 = (v: string) => (hi.value?.valeurs ?? []).filter(x => x.ventilation === v).reduce((t, x) => t + (x.numerateur ?? 0), 0)
 const { data: legislatures } = await useLegislatures()
 const { data: gouvernements } = await useGouvernements()
 const { data: engagements, error: erreurEngagements } = await useEngagements(legislature)
@@ -96,9 +101,10 @@ const somme = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
 const total = computed(() => graphique.value.budget.reduce((a, b) => a + b, 0) + graphique.value.autres.reduce((a, b) => a + b, 0))
 
 useDataset({ nom: () => titre.value, description: () => `Engagements de responsabilité du Gouvernement (article 49, alinéa 3) : ${total.value} sur la période, données sourcées de l'Assemblée nationale.`, csv: '/api/export/engagements.csv', methode: () => i1.value?.definition.texte_methode })
+const principale = computed(() => !legislature.value && !annee.value)
 useSeoMeta({
-  title: titre,
-  description: () => `${total.value} ${pl(total.value, 'engagement')} de la responsabilité du Gouvernement (article 49, alinéa 3) — données sourcées de l'Assemblée nationale.`,
+  title: () => principale.value ? '49.3 : combien de fois depuis 1958 ? Liste des engagements' : titre.value,
+  description: () => `${total.value} ${pl(total.value, 'engagement')} de la responsabilité du Gouvernement (article 49, alinéa 3)${principale.value ? ' depuis juin 2017' : ''}${principale.value && depuis1958('engagements') ? `, ${depuis1958('engagements')} depuis 1958` : ''} — données sourcées de l'Assemblée nationale.`,
 })
 </script>
 
@@ -115,6 +121,9 @@ useSeoMeta({
       (<Terme slug="article-49-alinea-3">article 49, alinéa 3</Terme>, de la Constitution) <strong>{{ total }}</strong>&nbsp;fois,
       dont <strong>{{ graphique.budget.reduce((a, b) => a + b, 0) }}</strong> sur des textes budgétaires. Ces engagements
       portent sur <strong>{{ nbTextes }}</strong>&nbsp;texte{{ nbTextes > 1 ? 's' : '' }} différent{{ nbTextes > 1 ? 's' : '' }}.
+      <template v-if="principale && depuis1958('engagements')">Depuis 1958, sous la Ve République&nbsp;:
+        <strong>{{ depuis1958('engagements') }}</strong>&nbsp;engagements, dont <strong>{{ depuis1958('engagements_budgetaires') }}</strong>
+        sur des textes budgétaires.</template>
     </ReponseIndicateur>
     <AvisSourceFigee page="49-3" :legislature="legislature" />
     <MesureIndicateur v-if="!legislature" code="G1" />

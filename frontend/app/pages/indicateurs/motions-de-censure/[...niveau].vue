@@ -15,6 +15,11 @@ const legislature = computed(() => (niveau.value[0] ? Number(niveau.value[0]) : 
 const annee = computed(() => niveau.value[1])
 const vueAnnees = computed(() => !legislature.value && enVueAnnees(route))
 const { data: i2, error: erreurI2 } = await useIndicateur('I2', 'legislature')
+// Total depuis 1958 (indicateur HI, même série que la section « Depuis 1958 ») : réponse et titre de la page principale
+// (plan de communication, C1, lot 2, 19/12/2026 : « combien de 49.3 », « combien de motions de censure »). Sans
+// réponse de l'API, la phrase est omise (la section « Depuis 1958 » plus bas signale l'erreur).
+const { data: hi } = await useIndicateur('HI', 'legislature')
+const depuis1958 = (v: string) => (hi.value?.valeurs ?? []).filter(x => x.ventilation === v).reduce((t, x) => t + (x.numerateur ?? 0), 0)
 const { data: i2Annees, error: erreurI2Annees } = await useIndicateur('I2', 'legislature_annee')
 const { data: legislatures } = await useLegislatures()
 const { data: gouvernements } = await useGouvernements()
@@ -62,7 +67,12 @@ const adoptees = computed(() => annee.value || legislature.value
   ? selection.value.filter(m => m.scrutin?.sort === 'adopté').length : LEGISLATURES.reduce((s, l) => s + v(l, 'adoptees'), 0))
 
 useDataset({ nom: () => titre.value, description: () => `Motions de censure : ${deposees.value} ${pl(deposees.value, 'déposée')}, ${adoptees.value} ${pl(adoptees.value, 'adoptée')} ; voix et seuils lus dans les scrutins de l'Assemblée nationale.`, csv: '/api/export/motions.csv', methode: () => i2.value?.definition.texte_methode })
-useSeoMeta({ title: titre, description: () => `${deposees.value} ${pl(deposees.value, 'motion')} de censure ${pl(deposees.value, 'déposée')}, ${adoptees.value} ${pl(adoptees.value, 'adoptée')} — voix et seuils lus dans les scrutins de l'Assemblée nationale.` })
+const principale = computed(() => !legislature.value && !annee.value)
+const motions1958 = computed(() => depuis1958('motions_alinea_2') + depuis1958('motions_alinea_3'))
+useSeoMeta({
+  title: () => principale.value ? 'Motions de censure : combien depuis 1958 ? Liste et résultats des votes' : titre.value,
+  description: () => `${deposees.value} ${pl(deposees.value, 'motion')} de censure ${pl(deposees.value, 'déposée')}, ${adoptees.value} ${pl(adoptees.value, 'adoptée')}${principale.value ? ' depuis juin 2017' : ''}${principale.value && motions1958.value ? ` ; ${motions1958.value} depuis 1958, dont ${depuis1958('motions_adoptees')} ${pl(depuis1958('motions_adoptees'), 'adoptée')}` : ''} — voix et seuils lus dans les scrutins de l'Assemblée nationale.`,
+})
 const libelleRattachement: Record<string, string> = { structurel: 'lu dans la source', vote_ref: 'référence de scrutin', sequentiel: 'ordre chronologique', dossier_date: 'dossier et date', sans_objet: '—' }
 </script>
 
@@ -78,6 +88,8 @@ const libelleRattachement: Record<string, string> = { structurel: 'lu dans la so
       {{ periodeAffichee(legislature, annee) }}, <strong>{{ deposees }}</strong> {{ pl(deposees, 'motion') }} de censure
       {{ pl(deposees, 'a', 'ont') }} été {{ pl(deposees, 'déposée') }} à l'Assemblée nationale, et <strong>{{ adoptees }}</strong>
       {{ pl(adoptees, 'adoptée') }}.
+      <template v-if="principale && motions1958">Depuis 1958&nbsp;: <strong>{{ motions1958 }}</strong>&nbsp;motions de censure,
+        dont <strong>{{ depuis1958('motions_adoptees') }}</strong>&nbsp;{{ pl(depuis1958('motions_adoptees'), 'adoptée') }}.</template>
     </ReponseIndicateur>
     <AvisSourceFigee page="motions-de-censure" :legislature="legislature" />
     <MesureIndicateur v-if="!legislature" code="G2" />
