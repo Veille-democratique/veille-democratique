@@ -44,7 +44,15 @@ const deDroit = computed(() => (membres.value ?? [])
 // Dernière séance connue à la date choisie : seulement si elle la précède (sinon le membre siège encore ensuite)
 const derniereAvant = (m: MembreConseil) => m.derniere_seance && m.derniere_seance < date.value ? dateCourte(m.derniere_seance) : null
 
-useSeoMeta({ title: () => `Composition de l'Assemblée, du Sénat et du Conseil constitutionnel au ${dateFr(date.value)}`, description: "Effectifs des groupes politiques de l'Assemblée nationale et du Sénat, et membres du Conseil constitutionnel à une date donnée, d'après les données publiées par ces trois institutions." })
+// Titre et description (plan de communication, C1, 19/12/2026) : la page est trouvée sur « composition assemblée
+// nationale 2026 », « combien de députés », « répartition », « composition conseil constitutionnel » ; l'Assemblée et
+// l'année en tête, les nombres du jour dans la description
+useSeoMeta({
+  title: () => `Composition de l'Assemblée nationale ${date.value.slice(0, 4)} : sièges par groupe, Sénat et Conseil constitutionnel`,
+  description: () => groupes.value?.length
+    ? `Au ${dateFr(date.value)} : ${total.value} députés en ${nbGroupes.value} groupes politiques et non-inscrits, sièges par groupe et liste des députés${totalSenat.value ? ` ; ${totalSenat.value} sénateurs en ${nbGroupesSenat.value} groupes` : ''} ; membres du Conseil constitutionnel. D'après les données publiées par ces institutions.`
+    : "Effectifs des groupes politiques de l'Assemblée nationale et du Sénat, et membres du Conseil constitutionnel à une date donnée, d'après les données publiées par ces trois institutions.",
+})
 </script>
 
 <template>

@@ -12,6 +12,9 @@ export interface Terme {
   observatoire?: string // usage dans l'observatoire (règle de calcul)
   references: Reference[]
   voirAussi: string[]
+  // Page de chiffres liée, sous la définition (plan de communication, C1, 19/12/2026) : la question que se pose le
+  // lecteur qui cherche la définition, et la page qui y répond
+  indicateur?: { chemin: string; question: string }
 }
 
 const CONSTITUTION_CC = 'https://www.conseil-constitutionnel.fr/le-bloc-de-constitutionnalite/texte-integral-de-la-constitution-du-4-octobre-1958-en-vigueur'
@@ -34,6 +37,7 @@ export const GLOSSAIRE: Terme[] = [
     observatoire: "L'unité de compte est l'engagement : un même texte peut faire l'objet de plusieurs engagements (une lecture, une partie du texte…). Le nombre de textes distincts est donné en complément.",
     references: [...constitution('article 49, alinéa 3', '49')],
     voirAussi: ['motion-de-censure', 'loi-de-finances', 'loi-de-financement-de-la-securite-sociale', 'lecture'],
+    indicateur: { chemin: '/indicateurs/49-3', question: 'Combien de fois le 49.3 a-t-il été utilisé\u00a0?' },
   },
   {
     slug: 'motion-de-censure', terme: 'Motion de censure',
@@ -46,6 +50,7 @@ export const GLOSSAIRE: Terme[] = [
     observatoire: "Le seuil d'adoption n'est jamais codé en dur : il est lu dans chaque scrutin (nombre de voix requis publié par l'Assemblée), car il dépend du nombre de sièges pourvus.",
     references: [...constitution('articles 49 et 50', '49')],
     voirAussi: ['article-49-alinea-3', 'legislature'],
+    indicateur: { chemin: '/indicateurs/motions-de-censure', question: 'Combien de motions de censure ont été déposées et adoptées\u00a0?' },
   },
   {
     slug: 'legislature', terme: 'Législature',
@@ -88,6 +93,7 @@ export const GLOSSAIRE: Terme[] = [
     ],
     references: [...constitution('titre VII, articles 56 à 63', '56'), { libelle: 'Site du Conseil constitutionnel', url: 'https://www.conseil-constitutionnel.fr' }],
     voirAussi: ['decision-dc', 'saisine', 'conformite'],
+    indicateur: { chemin: '/composition#conseil', question: 'Qui siège aujourd\'hui au Conseil constitutionnel\u00a0?' },
   },
   {
     slug: 'decision-dc', terme: 'Décision DC',
@@ -99,6 +105,7 @@ export const GLOSSAIRE: Terme[] = [
     observatoire: "Le site retient les décisions DC sur les lois ordinaires et organiques ; les décisions sur les traités (article 54) sont présentées à part, et les décisions annexes sont exclues. L'issue est lue dans les métadonnées publiées (fonds CONSTIT de la DILA).",
     references: [...constitution('articles 54 et 61', '54')],
     voirAussi: ['saisine', 'conformite', 'non-conformite', 'reserve-d-interpretation'],
+    indicateur: { chemin: '/indicateurs/conseil-constitutionnel', question: 'Combien de lois le Conseil constitutionnel a-t-il censurées\u00a0?' },
   },
   {
     slug: 'qpc', terme: 'Question prioritaire de constitutionnalité (QPC)',
@@ -110,6 +117,7 @@ export const GLOSSAIRE: Terme[] = [
     observatoire: "Les censures en QPC sont rattachées à la loi qui a écrit la disposition censurée\u00a0; pour comparer les législatures, seules comptent celles intervenues dans les 5 ans suivant la promulgation.",
     references: [...constitution('articles 61-1 et 62', '61-1')],
     voirAussi: ['decision-dc', 'non-conformite', 'conseil-constitutionnel'],
+    indicateur: { chemin: '/indicateurs/droits-et-libertes', question: 'Combien de lois ont été censurées pour atteinte aux droits et libertés\u00a0?' },
   },
   {
     slug: 'marge-d-incertitude', terme: "Marge d'incertitude (méthode de Wilson)",
@@ -216,6 +224,7 @@ export const GLOSSAIRE: Terme[] = [
     observatoire: "L'indicateur C5 compte les articles censurés comme cavaliers législatifs, comme cavaliers financiers ou sociaux, ou pour la règle de l'entonnoir, dans les décisions DC depuis 2010.",
     references: [...constitution('article 45', '45')],
     voirAussi: ['regle-de-l-entonnoir', 'lecture', 'decision-dc'],
+    indicateur: { chemin: '/indicateurs/conseil-constitutionnel/cavaliers', question: 'Combien de cavaliers législatifs le Conseil constitutionnel a-t-il censurés\u00a0?' },
   },
   {
     slug: 'regle-de-l-entonnoir', terme: "Règle de l'entonnoir",
