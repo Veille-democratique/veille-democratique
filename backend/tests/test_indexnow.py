@@ -49,10 +49,16 @@ def test_signaler_garde_la_liste_seulement_apres_un_envoi_accepte(monkeypatch, s
     envois = []
     monkeypatch.setattr(indexnow.requests, "get", lambda *a, **k: Reponse(200, PLAN))
     monkeypatch.setattr(
-        indexnow.requests, "post", lambda url, data, **k: envois.append(json.loads(data)) or Reponse(statut)
+        indexnow.requests,
+        "post",
+        lambda url, data, **k: envois.append(json.loads(data)) or Reponse(statut, texte),
     )
-    statut = 429
-    assert "refusé" in indexnow.signaler() and not indexnow.fichier_etat().exists()
+    statut, texte = 400, '{"code": "InvalidRequestParameters",\n "message": "Invalid format"}'
+    message = indexnow.signaler()
+    assert "refusé" in message and not indexnow.fichier_etat().exists()
+    assert message.endswith('réponse : {"code": "InvalidRequestParameters", "message": "Invalid format"}')
+    statut, texte = 429, ""
+    assert indexnow.signaler().endswith("réponse : (vide)")
     statut = 202
     assert indexnow.signaler().startswith("4 adresses signalées")
     assert envois[-1]["keyLocation"] == f"{S}/{indexnow.CLE}.txt" and envois[-1]["host"] == indexnow.HOTE

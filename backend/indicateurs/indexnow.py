@@ -82,7 +82,7 @@ def a_signaler(actuelles: list[str], precedentes: set[str] | None, changes: bool
     return nouvelles + chiffres
 
 
-def envoyer(adresses: list[str]) -> int:
+def envoyer(adresses: list[str]) -> requests.Response:
     corps = {"host": HOTE, "key": CLE, "keyLocation": f"{SITE}/{CLE}.txt", "urlList": adresses[:MAXIMUM]}
     reponse = requests.post(
         POINT_ENTREE,
@@ -90,7 +90,13 @@ def envoyer(adresses: list[str]) -> int:
         headers={**ENTETES, "Content-Type": "application/json; charset=utf-8"},
         timeout=DELAI,
     )
-    return reponse.status_code
+    return reponse
+
+
+def motif(reponse) -> str:
+    """Début du corps d'une réponse refusée, sur une ligne : IndexNow y donne la raison d'un 400 (« Invalid format »
+    ne suffit pas à trouver la cause ; premier envoi refusé le 20/12/2026 sans que le corps soit gardé)."""
+    return " ".join((reponse.text or "").split())[:300]
 
 
 def lire_plan(essais: int = 6, attente: float = 10) -> str:
@@ -118,10 +124,12 @@ def signaler() -> str:
     if not liste:
         etat.write_text("\n".join(actuelles) + "\n")
         return f"rien à signaler ({len(actuelles)} adresses au plan du site)"
-    statut = envoyer(liste)
+    reponse = envoyer(liste)
+    statut = reponse.status_code
     if statut not in (200, 202):
         return (
-            f"envoi refusé par IndexNow (HTTP {statut}) : {len(liste)} adresses, à refaire la nuit suivante"
+            f"envoi refusé par IndexNow (HTTP {statut}) : {len(liste)} adresses, à refaire la nuit suivante ; "
+            f"réponse : {motif(reponse) or '(vide)'}"
         )
     etat.write_text("\n".join(actuelles) + "\n")
     return f"{len(liste)} adresses signalées (HTTP {statut}) sur {len(actuelles)} au plan du site"
