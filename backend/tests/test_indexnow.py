@@ -48,11 +48,14 @@ def test_signaler_garde_la_liste_seulement_apres_un_envoi_accepte(monkeypatch, s
     settings.DONNEES_BRUTES_DIR = str(tmp_path)
     envois = []
     monkeypatch.setattr(indexnow.requests, "get", lambda *a, **k: Reponse(200, PLAN))
-    monkeypatch.setattr(
-        indexnow.requests,
-        "post",
-        lambda url, data, **k: envois.append(json.loads(data)) or Reponse(statut, texte),
-    )
+    entetes = []
+
+    def post(url, data, headers, **k):
+        envois.append(json.loads(data))
+        entetes.append(headers)
+        return Reponse(statut, texte)
+
+    monkeypatch.setattr(indexnow.requests, "post", post)
     statut, texte = 400, '{"code": "InvalidRequestParameters",\n "message": "Invalid format"}'
     message = indexnow.signaler()
     assert "refusé" in message and not indexnow.fichier_etat().exists()
@@ -63,6 +66,8 @@ def test_signaler_garde_la_liste_seulement_apres_un_envoi_accepte(monkeypatch, s
     assert indexnow.signaler().startswith("4 adresses signalées")
     assert envois[-1]["keyLocation"] == f"{S}/{indexnow.CLE}.txt" and envois[-1]["host"] == indexnow.HOTE
     assert indexnow.fichier_etat().read_text().split() == indexnow.adresses_du_plan(PLAN)
+    # En-têtes en ASCII (refus 400 du 20/12/2026 : « é » du User-Agent envoyé en Latin-1)
+    assert all(v.isascii() for v in entetes[-1].values()) and "donnees publiques" in entetes[-1]["User-Agent"]
     # Nuit suivante, plan inchangé, aucun lot : les pages de chiffres sont signalées (pas de lot précédent)
     assert indexnow.signaler().startswith("2 adresses signalées")
 

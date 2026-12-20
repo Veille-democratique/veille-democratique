@@ -17,6 +17,7 @@ n'est pas mise à jour, et les mêmes adresses sont signalées la nuit suivante.
 import json
 import re
 import time
+import unicodedata
 from pathlib import Path
 
 import requests
@@ -31,6 +32,15 @@ POINT_ENTREE = "https://api.indexnow.org/IndexNow"
 PLAN_DU_SITE = f"{SITE}/sitemap.xml"
 MAXIMUM = 10_000  # adresses par envoi (protocole IndexNow)
 DELAI = 60
+
+# En-têtes en ASCII : `requests` envoie les en-têtes en Latin-1, et le « é » de « données » du User-Agent de la
+# collecte devient un octet invalide en UTF-8, qu'IndexNow refuse (HTTP 400, corps vide). Constaté le 20/12/2026 :
+# même requête acceptée (202) depuis curl, qui envoie de l'UTF-8, et refusée (400) depuis Python, avec une adresse
+# comme avec 403.
+ENTETES_ASCII = {
+    nom: unicodedata.normalize("NFKD", valeur).encode("ascii", "ignore").decode()
+    for nom, valeur in ENTETES.items()
+}
 
 PAGES_DE_CHIFFRES = (
     "/",
@@ -87,7 +97,7 @@ def envoyer(adresses: list[str]) -> requests.Response:
     reponse = requests.post(
         POINT_ENTREE,
         data=json.dumps(corps),
-        headers={**ENTETES, "Content-Type": "application/json; charset=utf-8"},
+        headers={**ENTETES_ASCII, "Content-Type": "application/json; charset=utf-8"},
         timeout=DELAI,
     )
     return reponse
@@ -103,7 +113,7 @@ def lire_plan(essais: int = 6, attente: float = 10) -> str:
     """Plan du site, lu juste après le redémarrage de Nuxt : quelques essais le temps qu'il réponde."""
     for essai in range(essais):
         try:
-            reponse = requests.get(PLAN_DU_SITE, headers=ENTETES, timeout=DELAI)
+            reponse = requests.get(PLAN_DU_SITE, headers=ENTETES_ASCII, timeout=DELAI)
             if reponse.status_code == 200:
                 return reponse.text
         except requests.RequestException:
