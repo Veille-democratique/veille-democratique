@@ -72,3 +72,25 @@ def test_api_gouvernements(client, trace):
     assert client.get("/api/gouvernements").json() == [
         {"uid": "PO2", "nom": "Lecornu II", "date_debut": "2025-10-11", "date_fin": None}
     ]
+
+
+def test_api_composition(client, trace):
+    """B3 (audit du 14/12/2026) : groupes présents à la date, de gauche à droite d'après la place moyenne de
+    leurs membres (l'AN numérote les sièges depuis la droite) ; un groupe sans place publiée vient en dernier."""
+    gauche = _groupe(trace, "1", "G", "Opposition", 2)
+    droite = _groupe(trace, "2", "D", "Opposition", 3)
+    _groupe(trace, "3", "SP", "", 1)  # aucune place publiée
+    _groupe(trace, "4", "ANC", "", 4, debut=dt.date(2017, 6, 21), fin=dt.date(2022, 6, 21))
+    for groupe, places in ((gauche, (500, 520)), (droite, (10, 20, 30))):
+        membres = AppartenanceGroupe.objects.filter(groupe=groupe).order_by("acteur")
+        for appartenance, place in zip(membres, places, strict=True):
+            appartenance.place_hemicycle = place
+            appartenance.save()
+    r = client.get("/api/composition?date=2023-01-10").json()
+    assert [(g["abrege"], g["effectif"], g["place_moyenne"]) for g in r] == [
+        ("G", 2, 510.0),
+        ("D", 3, 20.0),
+        ("SP", 1, None),
+    ]
+    assert [g["abrege"] for g in client.get("/api/composition?date=2020-01-01").json()] == ["ANC"]
+    assert client.get("/api/composition").status_code == 422  # date obligatoire

@@ -181,3 +181,31 @@ async def test_seulement_post():
         envoye.clear()
         await SeulementPost(app)({"type": "http", "method": methode}, None, send)
         assert envoye[0]["status"] == attendu
+
+
+async def test_appels_lents_en_parallele():
+    """S3 (audit du 14/12/2026) : un appel lent à l'API ne bloque pas les autres sessions. Les outils sont
+    synchrones et le SDK les fait tourner dans un fil ; si une version du SDK les appelait dans la boucle
+    d'événements, deux appels d'une seconde dureraient deux secondes."""
+    import time
+
+    import anyio
+
+    def lente(chemin, params):
+        time.sleep(1)
+        return {"ok": True}
+
+    serveur = s.creer_serveur(lente)
+    resultats = []
+
+    async def un_appel():
+        async with Client(serveur) as client:
+            r = await client.call_tool("catalogue", {})
+        resultats.append(r.is_error)
+
+    debut = time.monotonic()
+    async with anyio.create_task_group() as groupe:
+        for _ in range(3):
+            groupe.start_soon(un_appel)
+    assert resultats == [False, False, False]
+    assert time.monotonic() - debut < 2

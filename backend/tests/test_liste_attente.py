@@ -333,3 +333,20 @@ def test_propositions_traitees_supprimees_apres_12_mois(db):
     assert purger_propositions() == 2
     restes = sorted((p.statut, p.recue < recent) for p in PropositionMot.objects.all())
     assert restes == [(S.PROPOSE, True), (S.REFUSE, False)]
+
+
+@pytest.mark.parametrize(
+    "adresse, visiteur, reseau",
+    [
+        ("203.0.113.7", "203.0.113.7", "203.0.113.0/24"),
+        # IPv4 vue à travers IPv6 : comptée comme l'adresse IPv4, sinon chaque visiteur aurait son propre /64
+        ("::ffff:203.0.113.7", "203.0.113.7", "203.0.113.0/24"),
+        ("2001:db8:1:2:3:4:5:6", "2001:db8:1:2::/64", "2001:db8:1::/48"),
+        ("pas une adresse", "pas une adresse", None),
+    ],
+)
+def test_cles_du_visiteur(adresse, visiteur, reseau):
+    """B3 (audit du 14/12/2026) : visiteur et réseau qui limitent les envois du formulaire."""
+    from listes.propositions import _cles
+
+    assert _cles(adresse) == (visiteur, reseau)

@@ -17,6 +17,7 @@ from donnees.models import (
     Scrutin,
     Session,
 )
+from indicateurs import production
 from indicateurs.calcul import calculer
 
 
@@ -234,6 +235,25 @@ def test_production_d_un_indicateur(client, faits):
     )
     assert sources["periodes"].startswith("def periodes(")
     assert client.get("/api/indicateurs/I9/production").status_code == 404
+
+
+@pytest.mark.parametrize("code", sorted(production.SOURCES))
+def test_production_de_chaque_indicateur(client, faits, code):
+    """B2 (audit du 14/12/2026) : la page « Comment ce chiffre est produit » découpe calculer() d'après ses
+    commentaires. Un commentaire renommé ou déplacé ferait répondre 500 à un seul code : on les essaie tous,
+    et chaque bloc doit s'arrêter avant celui d'un autre indicateur."""
+    r = client.get(f"/api/indicateurs/{code}/production")
+    assert r.status_code == 200
+    r = r.json()
+    nom = production.CODES.get(code, code)
+    marque = production.BLOCS.get(nom, nom)
+    bloc = r["code_source"][-1]
+    assert bloc["nom"] == f"calculer() — bloc {marque}" and bloc["source"].startswith(f"# {marque} ")
+    autres = {production.BLOCS.get(n, n) for n in (production.CODES.get(c, c) for c in production.SOURCES)}
+    autres.discard(marque)
+    entetes = [ligne for ligne in bloc["source"].splitlines()[1:] if ligne.startswith("# ")]
+    assert not [e for e in entetes if any(e.startswith(f"# {m} ") for m in autres)]
+    assert r["faits"] and all(isinstance(f["nombre"], int) for f in r["faits"])
 
 
 @pytest.mark.parametrize(

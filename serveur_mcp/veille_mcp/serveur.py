@@ -31,9 +31,14 @@ SITE = "https://veille-democratique.fr"
 # Taille maximale d'une réponse, en caractères JSON (contexte du modèle ; au-delà, les plus longues listes sont
 # raccourcies et la réponse le dit)
 LIMITE_CARACTERES = 60_000
-# Taille maximale lue depuis l'API locale (garde-fou mémoire, MemoryMax de l'unité systemd)
-LIMITE_OCTETS = 8_000_000
-DELAI_API = 20
+# Taille maximale lue depuis l'API locale (garde-fou mémoire, MemoryMax=150M de l'unité systemd) : une réponse
+# décodée puis resérialisée par borner() pèse plusieurs fois sa taille en objets Python. La plus grosse réponse
+# faisait 707 Ko le 21/12/2026 (/ordonnances) ; S3, audit du 14/12/2026.
+LIMITE_OCTETS = 2_000_000
+# Délai de l'API locale, qui répond en moins d'une seconde quand elle va bien. Chaque outil tourne dans un fil
+# (le SDK confie les fonctions synchrones à anyio.to_thread) : un appel lent n'en bloque pas d'autres, mais
+# occupe un fil ; 10 s laissent passer un premier calcul à froid après un import (S3).
+DELAI_API = 10
 
 AVERTISSEMENT = (
     "Source : Veille démocratique (veille-democratique.fr), site citoyen non officiel, sans lien avec l'Assemblée "
