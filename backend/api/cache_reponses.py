@@ -9,11 +9,19 @@ adresse qui répète des requêtes coûteuses ne mobilise plus les processus de 
 
 Hors cache : tout ce qui n'est pas un GET réussi de /api/, la santé du service et l'état du formulaire
 « Proposer un mot » (il change à chaque proposition).
+
+La clé ne garde que les paramètres que la route déclare (schéma OpenAPI de Django Ninja, lu une fois par
+processus), triés : `/api/decisions?z=1` et `/api/decisions` partagent la même entrée, et l'ordre des
+paramètres ne compte plus (audit de qualité du 14/12/2026, P2 : un paramètre inventé à chaque requête
+contournait le cache et chassait les bonnes entrées). Ninja ignore déjà les paramètres inconnus : la réponse
+est la même. Une adresse qu'aucune route ne décrit garde sa clé complète, comme avant.
 """
 
+import re
 import threading
 import time
 from collections import OrderedDict
+from urllib.parse import urlencode
 
 from django.http import HttpResponse
 
@@ -71,6 +79,45 @@ def _version():
     return f"{lot}|{imp}"
 
 
+_ROUTES: list[tuple[re.Pattern, frozenset[str]]] | None = None
+
+
+def _routes():
+    """(motif du chemin, paramètres de requête déclarés) de chaque route GET, les plus précises d'abord
+    (`/api/listes/familles` avant `/api/listes/{adresse}`)."""
+    global _ROUTES
+    if _ROUTES is None:
+        from api.api import api
+
+        routes = []
+        for chemin, methodes in api.get_openapi_schema()["paths"].items():
+            if "get" not in methodes:
+                continue
+            noms = frozenset(p["name"] for p in methodes["get"].get("parameters", []) if p["in"] == "query")
+            morceaux = re.split(r"\{[^}]+\}", chemin)
+            motif = re.compile("[^/]+".join(re.escape(m) for m in morceaux) + "$")
+            routes.append((len(morceaux), motif, noms))
+        _ROUTES = [(motif, noms) for _, motif, noms in sorted(routes, key=lambda r: r[0])]
+    return _ROUTES
+
+
+def _nom(parametre):
+    return parametre[0]
+
+
+def _cle(request):
+    """Chemin et paramètres déclarés par la route, triés ; adresse complète si aucune route ne la décrit."""
+    for motif, noms in _routes():
+        if motif.match(request.path):
+            # triés par nom seulement : l'ordre des valeurs d'un paramètre répété compte
+            # (Ninja lit la dernière)
+            gardes = sorted(
+                ((k, v) for k in request.GET if k in noms for v in request.GET.getlist(k)), key=_nom
+            )
+            return f"{request.path}?{urlencode(gardes)}" if gardes else request.path
+    return request.get_full_path()
+
+
 def _cachable(request):
     return (
         request.method == "GET" and request.path.startswith("/api/") and not request.path.startswith(EXCLUS)
@@ -84,7 +131,7 @@ class CacheReponsesApi:
     def __call__(self, request):
         if not _cachable(request):
             return self.get_response(request)
-        cle = f"{_version()}|{request.get_full_path()}"
+        cle = f"{_version()}|{_cle(request)}"
         garde = CACHE.lire(cle)
         if garde is not None:  # réponse neuve à chaque fois : jamais d'objet partagé entre deux requêtes
             contenu, entetes = garde

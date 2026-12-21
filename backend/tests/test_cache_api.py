@@ -16,8 +16,9 @@ def test_get_garde_puis_servi_du_cache(client, monkeypatch):
     assert r2["X-Cache-Api"] == "garde"
     assert r2.content == r1.content
     assert r2["Content-Type"] == r1["Content-Type"]
-    # une autre requête (paramètres) est une autre entrée
-    assert "X-Cache-Api" not in client.get("/api/indicateurs?x=1")
+    # un paramètre que la route ne déclare pas ne contourne pas le cache (audit du 14/12/2026, P2)
+    r3 = client.get("/api/indicateurs?x=1")
+    assert r3["X-Cache-Api"] == "garde" and r3.content == r1.content
 
 
 @pytest.mark.django_db
@@ -47,3 +48,29 @@ def test_plafond_en_octets(monkeypatch):
     assert CACHE.lire("/api/x9") is not None
     CACHE.ecrire("/api/gros", (b"", {}), 500)  # plus d'un huitième du plafond : jamais gardé
     assert CACHE.lire("/api/gros") is None
+
+
+def test_cle_parametres_declares(rf):
+    """Audit de qualité du 14/12/2026, P2 : la clé ne garde que les paramètres déclarés par la route,
+    triés par nom ; l'ordre des valeurs d'un paramètre répété est gardé (Ninja lit la dernière)."""
+    cle = cache_reponses._cle
+    assert cle(rf.get("/api/decisions?z=1")) == cle(rf.get("/api/decisions")) == "/api/decisions"
+    a = cle(rf.get("/api/listes/extraits?page=2&liste=l&z=9&expr=e"))
+    assert (
+        a
+        == cle(rf.get("/api/listes/extraits?expr=e&liste=l&page=2"))
+        == "/api/listes/extraits?expr=e&liste=l&page=2"
+    )
+    assert cle(rf.get("/api/listes/extraits?liste=l&page=3")) != cle(
+        rf.get("/api/listes/extraits?liste=l&page=2")
+    )
+    assert cle(rf.get("/api/listes/extraits?classe=a&classe=b")) != cle(
+        rf.get("/api/listes/extraits?classe=b&classe=a")
+    )
+    # route à paramètre de chemin, et route littérale qui la précède
+    assert cle(rf.get("/api/listes/expressions/gouvernement-des-juges?chambre=senat&b=2")) == (
+        "/api/listes/expressions/gouvernement-des-juges?chambre=senat"
+    )
+    assert cle(rf.get("/api/listes/familles?chambre=senat&x=1")) == "/api/listes/familles?chambre=senat"
+    # adresse qu'aucune route ne décrit : clé complète, comme avant
+    assert cle(rf.get("/api/inconnue?a=1")) == "/api/inconnue?a=1"
