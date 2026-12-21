@@ -88,6 +88,9 @@ DATABASES = {
     "default": dj_database_url.parse(
         os.environ.get("DATABASE_URL", "postgres://observatoire:observatoire@127.0.0.1:5432/observatoire"),
         conn_max_age=60,
+        # connexion morte après un redémarrage de PostgreSQL (mises à jour automatiques) : vérifiée et
+        # rouverte au début de la requête, au lieu d'une erreur 500 par fil (B4, audit du 14/12/2026)
+        conn_health_checks=True,
     )
 }
 

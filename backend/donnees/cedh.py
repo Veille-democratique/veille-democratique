@@ -45,7 +45,7 @@ def _date_fr(texte: str) -> dt.date | None:
     """« 03/12/2026 00:00:00 » → date."""
     try:
         return dt.datetime.strptime((texte or "").split()[0], "%d/%m/%Y").date()
-    except (ValueError, IndexError):
+    except ValueError, IndexError:
         return None
 
 

@@ -103,7 +103,7 @@ def archive_inchangee(fichier: FichierAN, md5_publie: str) -> Collecte | None:
         entetes = requests.head(fichier.url, headers=ENTETES, timeout=60, allow_redirects=True).headers
         last_modified = email.utils.parsedate_to_datetime(entetes["Last-Modified"])
         taille = int(entetes["Content-Length"])
-    except (requests.RequestException, KeyError, ValueError, TypeError):
+    except requests.RequestException, KeyError, ValueError, TypeError:
         return None
     if last_modified != precedente.last_modified or taille != precedente.taille:
         return None

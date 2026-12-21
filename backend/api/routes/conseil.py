@@ -4,6 +4,7 @@
 import datetime as dt
 
 from django.db.models import Count, Max, Min, Q
+from django.db.models.fields.json import KT
 from django.http import Http404
 from ninja import Router, Schema
 
@@ -197,9 +198,13 @@ def _charger_reprises():
     from collecte.models import EnregistrementBrut, Source
     from donnees import reprises
 
-    bruts = EnregistrementBrut.objects.filter(source=Source.CONSTIT, est_courant=True).extra(
-        where=["contenu->>'xml' LIKE %s", "contenu->>'xml' ~* %s"],
-        params=["%<NATURE>DC</NATURE>%", "autorit[ée] (qui s.attache|de (la )?chose jug)"],
+    bruts = (
+        EnregistrementBrut.objects.filter(source=Source.CONSTIT, est_courant=True)
+        .annotate(xml=KT("contenu__xml"))
+        .filter(
+            xml__contains="<NATURE>DC</NATURE>",
+            xml__iregex="autorit[ée] (qui s.attache|de (la )?chose jug)",
+        )
     )
     urls = {
         d.numero: d.url_source

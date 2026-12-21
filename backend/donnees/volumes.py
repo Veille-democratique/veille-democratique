@@ -65,7 +65,7 @@ def verifier(fichier: Path | None = None, sortie=print) -> list[str]:
     actuels = comptes()
     try:
         precedents = json.loads(fichier.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except OSError, ValueError:
         precedents = None
     fichier.write_text(json.dumps(actuels, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
     if precedents is None:

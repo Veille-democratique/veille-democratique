@@ -11,6 +11,7 @@ from collections import Counter, defaultdict
 from decimal import Decimal
 
 from django.db import transaction
+from django.utils import timezone
 
 from collecte.models import Collecte
 from donnees.models import DecisionCC, Engagement493, Legislature, Loi, MotionCensure
@@ -271,7 +272,7 @@ def definitions() -> dict[str, DefinitionIndicateur]:
             courante = DefinitionIndicateur.objects.create(
                 code=code,
                 version=(courante.version + 1) if courante else 1,
-                date=dt.date.today(),
+                date=timezone.localdate(),
                 intitule=intitule,
                 texte_methode=texte,
                 reference_journal=reference,
@@ -477,9 +478,9 @@ def calculer() -> uuid.UUID:
             )
 
     censurees_c1 = c1.lois_censurees(censures_c1, lois_c1)
-    ajouter_lignes("C1", c1.resultats(censurees_c1, lois_c1, deferees_c1, periodes_c1, dt.date.today()))
+    ajouter_lignes("C1", c1.resultats(censurees_c1, lois_c1, deferees_c1, periodes_c1, timezone.localdate()))
     # H — droits et libertés (familles 1, 2, 3, 5), mêmes lois et mêmes contrôles que C1
-    ajouter_lignes("H", c1.resultats_h(censurees_c1, lois_c1, deferees_c1, periodes_c1, dt.date.today()))
+    ajouter_lignes("H", c1.resultats_h(censurees_c1, lois_c1, deferees_c1, periodes_c1, timezone.localdate()))
 
     # C5 — articles censurés comme cavaliers ou pour l'entonnoir (jalon 2), période de la décision
     def periodes_c5(jour):
@@ -497,27 +498,27 @@ def calculer() -> uuid.UUID:
     ajouter_lignes("C5", c5.resultats(*c5.charger(), periodes_c5))
 
     # C3a, C3b — lois jamais examinées ; lois censurées en QPC sans contrôle préalable (jalon 2)
-    ajouter_lignes("C3a", c3.resultats_c3a(*c3.charger_c3a(), dt.date.today()))
+    ajouter_lignes("C3a", c3.resultats_c3a(*c3.charger_c3a(), timezone.localdate()))
     ajouter_lignes("C3b", c3.resultats_c3b(*c3.charger_c3b()))
 
     # DS (G4) — dissolutions administratives par année du décret, et issue des recours (phase D, 29/11/2026)
-    ajouter_lignes("DS", dissolutions.resultats(*dissolutions.charger(), dt.date.today()))
+    ajouter_lignes("DS", dissolutions.resultats(*dissolutions.charger(), timezone.localdate()))
 
     # OR (G5) — ordonnances de l'article 38, ratification dans les 3 ans, habilitations (phase D, 29/11/2026)
-    ajouter_lignes("OR", ordonnances.resultats(*ordonnances.charger(), dt.date.today()))
+    ajouter_lignes("OR", ordonnances.resultats(*ordonnances.charger(), timezone.localdate()))
 
     # RE (G6) — régimes d'exception : jours par an sous l'état d'urgence, et sous l'état d'urgence sanitaire
     # (phase D, 30/11/2026)
-    ajouter_lignes("RE", regimes.resultats(regimes.charger(), dt.date.today()))
+    ajouter_lignes("RE", regimes.resultats(regimes.charger(), timezone.localdate()))
 
     # PA (G7) — lois adoptées en procédure accélérée (étude des autres procédures, 04/12/2026)
     ajouter_lignes("PA", procedure_acceleree.resultats(*procedure_acceleree.charger()))
 
     # HI (G1, G2) — 49.3 et motions de censure depuis 1958 (phase E, 30/11/2026)
-    ajouter_lignes("HI", historique49.resultats(*historique49.charger(), dt.date.today()))
+    ajouter_lignes("HI", historique49.resultats(*historique49.charger(), timezone.localdate()))
 
     # HC (C1) — censures en DC depuis 1959 (phase E, fiche 7, 01/12/2026)
-    ajouter_lignes("HC", censures_dc.resultats(*censures_dc.charger(), dt.date.today()))
+    ajouter_lignes("HC", censures_dc.resultats(*censures_dc.charger(), timezone.localdate()))
 
     # Facteurs confondants de H : taux de saisine, volume législatif, activité QPC (jalon 2)
     ajouter_lignes("FC", facteurs.resultats(*facteurs.charger(), periodes_c5))

@@ -22,7 +22,7 @@ useSeoMeta({
 useHead({
   script: [{
     type: 'application/ld+json',
-    innerHTML: JSON.stringify({
+    innerHTML: jsonLd({
       '@context': 'https://schema.org',
       '@type': 'WebSite',
       name: NOM_SITE,

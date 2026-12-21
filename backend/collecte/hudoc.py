@@ -112,7 +112,7 @@ def lire_flux(xml: str) -> list[dict]:
         if texte["pubDate"]:
             try:
                 date = email.utils.parsedate_to_datetime(texte["pubDate"]).date().isoformat()
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 date = ""
         entrees.append(
             {

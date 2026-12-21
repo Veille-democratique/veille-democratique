@@ -16,6 +16,9 @@ leur propre licence.
 - Frontend (frontend/package.json et package-lock.json) : Nuxt (MIT), Vue (MIT), vue-router (MIT),
   Apache ECharts (Apache-2.0), vue-echarts (MIT) ; outils de test : Vitest (MIT), Playwright (Apache-2.0),
   happy-dom (MIT), @vue/test-utils (MIT), @nuxt/test-utils (MIT).
+- Serveur MCP (serveur_mcp/requirements.txt) : MCP Python SDK (MIT), Uvicorn (BSD-3-Clause), Starlette
+  (BSD-3-Clause), Pydantic (MIT), AnyIO (MIT), httpx2 (BSD-3-Clause), sse-starlette (BSD-3-Clause),
+  jsonschema (MIT), PyJWT (MIT), cryptography (Apache-2.0 ou BSD-3-Clause), python-multipart (Apache-2.0).
 
 Logo et icônes
 --------------
