@@ -333,12 +333,17 @@ def test_export_occurrences_csv_en_memoire(fichiers, client, django_assert_max_n
     # flux, hors du cache des réponses : versions et import courant seulement, aucune occurrence relue
     with django_assert_max_num_queries(5):
         assert telecharger() == premier
+
     # gardé compressé (audit du 14/12/2026, P1)
-    assert len(calculs._CACHE["export_occurrences_csv"][0]) < len(premier)
-    import_avant = calculs._CACHE["import"]
+    def imports_de_l_export():  # numéros d'import sous lesquels l'export est rangé (audit du 14/12/2026, B1)
+        return [numero for numero, cle in calculs._CACHE if cle == "export_occurrences_csv"]
+
+    (import_avant,) = imports_de_l_export()
+    assert len(calculs._CACHE[import_avant, "export_occurrences_csv"][0]) < len(premier)
     _importer(fichiers)
     assert telecharger() == premier
-    assert calculs._CACHE["import"] != import_avant and "export_occurrences_csv" in calculs._CACHE
+    (import_apres,) = imports_de_l_export()  # la valeur de l'import précédent est retirée
+    assert import_apres != import_avant
 
 
 def test_relecture_continue(fichiers, client, monkeypatch, tmp_path):
@@ -432,3 +437,30 @@ def test_emplois_par_groupe_pour_100_sieges(fichiers, client):
         client.get("/api/listes/hors-de-la-communaute-politique?chambre=senat").json().get("par_groupe")
         is None
     )
+
+
+@pytest.mark.django_db
+def test_memo_valeur_commencee_avant_un_import():
+    """Audit de qualité du 14/12/2026, B1 : un calcul commencé avant un import, et fini après qu'un autre fil a vu le
+    nouvel import, ne doit pas être servi comme valeur à jour."""
+    from listes.models import ImportListes
+
+    def nouvel_import():
+        return ImportListes.objects.create(consignes="v7", occurrences=0, fichiers={})
+
+    nouvel_import()
+    calculs._CACHE.clear()
+
+    def calcul_lent():
+        # pendant le calcul : l'import se termine, et un autre fil lit le mémo avec le nouvel import
+        nouvel_import()
+        assert calculs._memo("essai", lambda: "nouvelles données") == "nouvelles données"
+        return "anciennes données"
+
+    assert calculs._memo("essai", calcul_lent) == "anciennes données"  # la requête en cours reçoit son calcul
+    assert (
+        calculs._memo("essai", lambda: "recalcul") == "nouvelles données"
+    )  # puis la valeur du dernier import
+    # la valeur de l'ancien import reste rangée sous son numéro (jamais servie) jusqu'au calcul suivant
+    calculs._memo("autre", lambda: "x")
+    assert {numero for numero, _ in calculs._CACHE} == {ImportListes.objects.order_by("-date").first().pk}

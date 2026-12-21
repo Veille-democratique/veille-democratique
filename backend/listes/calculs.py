@@ -23,6 +23,7 @@ import datetime as dt
 import hashlib
 import json
 import re
+import threading
 import unicodedata
 
 from django.db.models import Count, Q
@@ -90,20 +91,27 @@ def nom_famille(liste: str) -> str:
     return liste.removeprefix(PREFIXE_FAMILLE)
 
 
-_CACHE: dict = {}
+_CACHE: dict = {}  # (numéro d'import, clé) -> valeur
+_VERROU = threading.Lock()
 
 
 def _memo(cle, calcul):
+    """Mémo par processus des calculs lents des listes, rangé avec le numéro de l'import sur lequel chaque
+    valeur a été calculée (audit de qualité du 14/12/2026, B1). Le numéro est lu avant le calcul : une valeur
+    commencée avant un import est rangée sous l'ancien numéro et n'est jamais servie pour le nouveau, même si
+    un autre fil a vu le nouvel import entre-temps. Le calcul se fait hors du verrou (gunicorn gthread) : au
+    pire, deux fils font le même calcul."""
     dernier = ImportListes.objects.order_by("-date").values_list("pk", flat=True).first()
-    # Lecture et écriture sans « clear » suivi d'une relecture : sûr avec plusieurs fils d'exécution (gunicorn
-    # gthread, 14/12/2026) ; au pire, deux fils font le même calcul
-    if _CACHE.get("import") != dernier:
-        _CACHE.clear()
-        _CACHE["import"] = dernier
-    valeur = _CACHE.get(cle)
+    with _VERROU:
+        valeur = _CACHE.get((dernier, cle))
     if valeur is None:
         valeur = calcul()
-        _CACHE[cle] = valeur
+        with _VERROU:
+            # valeurs des imports précédents (numéros croissants) ; jamais celles d'un import plus récent,
+            # rangées par un autre fil pendant ce calcul
+            for ancienne in [k for k in _CACHE if (k[0] or 0) < (dernier or 0)]:
+                del _CACHE[ancienne]
+            _CACHE[(dernier, cle)] = valeur
     return valeur
 
 
