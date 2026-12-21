@@ -132,7 +132,8 @@ def extraits(
     compte: bool = False,
 ):
     """Extraits d'une liste (`liste` : adresse de sa page, par exemple « disqualifier-les-arbitres »), du
-    plus ancien au plus récent, par pages de 50. Filtres : `expr` (adresse d'une expression de la liste), et
+    plus ancien au plus récent, par pages de 50. Filtres : `expr` (adresse d'une expression de la liste, ou
+    l'expression en toutes lettres), et
     ceux des extraits d'une expression. `comptes` : extraits par classe avec les autres filtres. `compte` : le
     nombre seul, sans les extraits (encart « Lire les N extraits » des pages des listes)."""
     nom = calculs.liste_par_adresse(liste)
@@ -150,6 +151,9 @@ def extraits(
             "expression", flat=True
         )
     }
+    # Adresse (gouvernement-des-juges) ou expression en toutes lettres (« gouvernement des juges », outil MCP
+    # extraits) : slug() ne change pas une adresse déjà formée (audit de qualité du 14/12/2026, S2).
+    expr = calculs.slug(expr) if expr else expr
     if expr and expr not in exprs:
         raise Http404("Expression inconnue")
     filtres = {

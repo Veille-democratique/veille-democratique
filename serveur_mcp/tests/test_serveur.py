@@ -98,6 +98,7 @@ async def test_composition_et_listes():
         "extraits",
         {
             "liste": "disqualifier-les-arbitres",
+            "expression": "gouvernement des juges",
             "classe": "emploi",
             "legislature": "17",
             "chambre": "senat",
@@ -112,6 +113,7 @@ async def test_composition_et_listes():
             {
                 "liste": "disqualifier-les-arbitres",
                 "page": "2",
+                "expr": "gouvernement des juges",
                 "classe": "emploi",
                 "leg": "17",
                 "chambre": "senat",

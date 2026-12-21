@@ -344,7 +344,11 @@ def creer_serveur(lire: Lire = lire_api) -> MCPServer:
         liste: Annotated[str, Field(description="Adresse de la liste (outil listes_de_mots)")],
         chambre: Literal["assemblee", "senat"] = "assemblee",
         expression: Annotated[
-            str | None, Field(description="Expression de la liste, en toutes lettres")
+            str | None,
+            Field(
+                description="Expression de la liste, en toutes lettres (gouvernement des juges) "
+                "ou par son adresse (gouvernement-des-juges)"
+            ),
         ] = None,
         classe: Annotated[
             str | None, Field(description="Classe : emploi, mise_a_distance, hors_sujet, indecis")

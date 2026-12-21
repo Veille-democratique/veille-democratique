@@ -62,6 +62,16 @@ def test_l7_extraits_et_correction(fichiers, client):
     assert f["total"] >= 1 and all(
         e in o["expressions"] and o["classe"] == "emploi" for o in f["occurrences"]
     )
+    # expression en toutes lettres (outil MCP extraits, audit du 14/12/2026, S2) : même résultat que l'adresse
+    assert any(" " in x["expression"] for x in f["expressions"])
+    for x in f["expressions"]:
+        par_adresse = client.get(
+            "/api/listes/extraits", {"liste": "disqualifier-les-arbitres", "expr": x["slug"]}
+        )
+        en_lettres = client.get(
+            "/api/listes/extraits", {"liste": "disqualifier-les-arbitres", "expr": x["expression"].upper()}
+        )
+        assert en_lettres.status_code == 200 and en_lettres.json()["total"] == par_adresse.json()["total"]
     for q in (
         "liste=x",
         "liste=disqualifier-les-arbitres&expr=x",
