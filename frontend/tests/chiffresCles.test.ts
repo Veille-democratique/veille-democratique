@@ -34,6 +34,8 @@ describe('chiffres clés', () => {
     expect(phrase('ordonnances')).toContain('26 (28,9 %)')
   })
   it('lois jamais examinées : la fourchette des deux séries', () => {
+    // Phrases citées seules : le périmètre y figure (22/12/2026, 90 et 98 lois pour la même législature)
+    for (const cle of ['procedure-acceleree', 'controle-des-lois', 'lois-jamais-examinees']) expect(phrase(cle)).toContain('hors traités')
     expect(phrase('lois-jamais-examinees')).toContain('entre 461 et 484 (57,3 % à 60,2 %)')
     expect(chiffresCles(LUS, ['lois-jamais-examinees'])[0]?.grand).toBe('57 à 60\u00a0%')
   })

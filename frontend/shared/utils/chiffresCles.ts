@@ -75,8 +75,8 @@ export const FABRIQUES: { cle: string; code: CodeLu; page: string; apercu?: bool
   } },
   { cle: 'procedure-acceleree', code: 'PA', page: '/indicateurs/procedure-acceleree', apercu: true, faire: (r) => {
     const k = lire(r, CLOSE, 'acceleree'), n = lire(r, CLOSE, 'lois')
-    return { grand: pct(k, n), legende: 'des lois de la 16e\u00a0législature adoptées en procédure accélérée',
-      phrase: `Pendant la ${CLOSE_TEXTE}, ${k}\u00a0des ${n}\u00a0lois promulguées (${pct(k, n)}) avaient fait l'objet de la procédure accélérée, engagée par le Gouvernement.`,
+    return { grand: pct(k, n), legende: 'des lois de la 16e\u00a0législature adoptées en procédure accélérée, hors traités et lois budgétaires',
+      phrase: `Pendant la ${CLOSE_TEXTE}, ${k}\u00a0des ${n}\u00a0lois promulguées, hors traités et lois budgétaires (${pct(k, n)}), avaient fait l'objet de la procédure accélérée, engagée par le Gouvernement.`,
       champ: 'Lois ordinaires et organiques ; lois de traités, de finances, de financement de la sécurité sociale et constitutionnelles exclues.', source: AN }
   } },
   { cle: 'ordonnances', code: 'OR', page: '/indicateurs/ordonnances', apercu: true, faire: (r) => {
@@ -103,13 +103,13 @@ export const FABRIQUES: { cle: string; code: CodeLu; page: string; apercu?: bool
   { cle: 'controle-des-lois', code: 'I3', page: '/indicateurs/conseil-constitutionnel', apercu: true, faire: (r) => {
     const n = lire(r, CLOSE, 'deferees'), k = lire(r, CLOSE, 'censures'), p = lire(r, CLOSE, 'lois_promulguees')
     return { grand: `${k} sur ${n}`, legende: 'lois soumises au Conseil constitutionnel et censurées au moins en partie, 16e\u00a0législature',
-      phrase: `Pendant la ${CLOSE_TEXTE}, ${n}\u00a0lois ont été soumises au Conseil constitutionnel avant leur promulgation ; ${k}\u00a0ont été censurées au moins en partie. Sur la même période, ${p}\u00a0lois ont été promulguées.`,
+      phrase: `Pendant la ${CLOSE_TEXTE}, ${n}\u00a0lois ont été soumises au Conseil constitutionnel avant leur promulgation ; ${k}\u00a0ont été censurées au moins en partie. Sur la même période, ${p}\u00a0lois ont été promulguées, hors traités.`,
       champ: 'Lois ordinaires et organiques ; lois de traités et constitutionnelles exclues. Les lois organiques sont toujours soumises au Conseil.', source: CC }
   } },
   { cle: 'lois-jamais-examinees', code: 'C3a', page: '/indicateurs/droits-et-libertes/lois-jamais-examinees', apercu: true, faire: (r) => {
     const n = lire(r, 'ensemble', 'lois'), k = lire(r, 'ensemble', 'jamais', SERIE_CITE), bas = lire(r, 'ensemble', 'jamais', 'avec_lois_visees')
-    return { grand: `${Math.round(100 * bas / n)} à ${Math.round(100 * k / n)}\u00a0%`, legende: 'des lois promulguées depuis 2010 jamais examinées par le Conseil constitutionnel',
-      phrase: `Sur les ${nb(n)}\u00a0lois promulguées depuis le 1er\u00a0janvier\u00a02010, entre ${nb(bas)} et ${nb(k)} (${pct(bas, n)} à ${pct(k, n)}) n'ont jamais été examinées par le Conseil constitutionnel, ni avant leur promulgation, ni ensuite sur une question prioritaire de constitutionnalité (QPC).`,
+    return { grand: `${Math.round(100 * bas / n)} à ${Math.round(100 * k / n)}\u00a0%`, legende: 'des lois promulguées depuis 2010 jamais examinées par le Conseil constitutionnel, hors traités et lois organiques',
+      phrase: `Sur les ${nb(n)}\u00a0lois promulguées depuis le 1er\u00a0janvier\u00a02010, hors traités, lois organiques et constitutionnelles, entre ${nb(bas)} et ${nb(k)} (${pct(bas, n)} à ${pct(k, n)}) n'ont jamais été examinées par le Conseil constitutionnel, ni avant leur promulgation, ni ensuite sur une question prioritaire de constitutionnalité (QPC).`,
       champ: "Lois ordinaires, de finances et de financement de la sécurité sociale ; lois organiques, de traités et constitutionnelles exclues. Fourchette : certaines décisions QPC visent un article de code sans nommer la loi. Les lois récentes ont eu moins de temps pour être contestées.", source: `${CC}, Sénat` }
   } },
   { cle: 'cavaliers', code: 'C5', page: '/indicateurs/conseil-constitutionnel/cavaliers', apercu: true, faire: (r) => {
