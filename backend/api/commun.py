@@ -14,6 +14,7 @@ from donnees.models import (
 )
 from donnees.sessions import annee_parlementaire
 from indicateurs.models import ResultatIndicateur
+from indicateurs.registre import REGISTRE
 
 # Version de l'API, affichée par /api/sante et dans la documentation OpenAPI
 VERSION = "0.2.0"
@@ -167,31 +168,9 @@ def _decisions(legislature, nature, issue, annexes):
     return qs
 
 
-# Point d'entrée de l'API (02/12/2026) : `/api/` répondait 404, et c'est là que ChatGPT s'est arrêté le 28/11
-# (journal d'accès). Les assistants d'IA n'ouvrent que des adresses écrites en entier : on les écrit ici, avec
-# un filtre de période qui garde les réponses légères.
-PERIODE_PAR_INDICATEUR = {
-    "I1": "legislature",
-    "I2": "legislature",
-    "I3": "legislature",
-    "H": "legislature",
-    "C1": "legislature",
-    "C3a": "annee_promulgation",
-    "C3b": "legislature",
-    "C5": "legislature",
-    "FC": "legislature",
-    "DS": "annee",
-    "OR": "annee",
-    "PA": "legislature",
-    "RE": "annee",
-    "HI": "legislature",
-    "HC": "legislature",
-}
-
-
 # Indicateurs publiés dans l'API, dans l'ordre du catalogue. Un code absent de cette liste répond 404, même
 # s'il est calculé.
-PUBLIES = ("I1", "I2", "I3", "H", "C1", "C3a", "C3b", "C5", "FC", "DS", "OR", "PA", "RE", "HI", "HC")
+PUBLIES = tuple(i.code for i in REGISTRE if i.publie)
 
 
 def _code(code: str) -> str:

@@ -4,7 +4,6 @@ from django.http import Http404
 from ninja import Router
 
 from api.commun import (
-    PERIODE_PAR_INDICATEUR,
     PUBLIES,
     VERSION,
     _code,
@@ -19,6 +18,7 @@ from donnees.models import (
     Legislature,
 )
 from indicateurs.models import DefinitionIndicateur, ResultatIndicateur
+from indicateurs.registre import trouver
 
 router = Router()
 
@@ -26,6 +26,9 @@ router = Router()
 @router.get("/", include_in_schema=False)
 def accueil(request):
     """Adresses complètes des points d'entrée, prêtes à ouvrir."""
+    # 02/12/2026 : `/api/` répondait 404, et c'est là que ChatGPT s'est arrêté le 28/11 (journal d'accès). Les
+    # assistants d'IA n'ouvrent que des adresses écrites en entier : on les écrit ici, avec un filtre de
+    # période qui garde les réponses légères (`Indicateur.periode`, dans le registre).
     u = request.build_absolute_uri
     publiees = DefinitionIndicateur.objects.filter(code__in=PUBLIES).order_by("version")
     definitions = {d.code: d.intitule for d in publiees}  # dernière version de chaque indicateur
@@ -39,7 +42,7 @@ def accueil(request):
             {
                 "code": c,
                 "intitule": definitions[c],
-                "resultats": u(f"/api/indicateurs/{c}?periode_type={PERIODE_PAR_INDICATEUR[c]}"),
+                "resultats": u(f"/api/indicateurs/{c}?periode_type={trouver(c).periode}"),
                 "csv": u(f"/api/export/indicateurs/{c}.csv"),
             }
             for c in PUBLIES
@@ -108,9 +111,8 @@ def production(request, code: str):
     """Comment le chiffre est produit : fichiers sources (adresse, MD5, date), volumes bruts, faits retenus
     et écartés, corrections, résultats figés, code Python du calcul tel qu'il est exécuté (version déployée).
     """
-    from indicateurs.production import SOURCES
     from indicateurs.production import production as parcours
 
-    if code.upper() not in SOURCES:
+    if trouver(code) is None:
         raise Http404("Indicateur inconnu")
     return parcours(code)

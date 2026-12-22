@@ -69,7 +69,7 @@ def _complements_jalon2():
 def themes(request):
     """Thèmes attribués par le Sénat, avec le nombre de lois promulguées de la période étudiée (15e-17e)."""
     from donnees.legislatures import Legislatures
-    from indicateurs.calcul import LEGISLATURES_JALON
+    from indicateurs.lignes import LEGISLATURES_JALON
 
     legs = Legislatures()
     # Mêmes règles que la page d'un thème : au moins un 49.3 sur le texte de la loi ; décision DC hors annexes
@@ -109,7 +109,7 @@ def theme(request, slug: str):
     """Lois d'un thème (période étudiée) et ce que l'observatoire en sait : 49.3, motions, décision DC,
     articles censurés comme cavaliers (C5), censures au fond en QPC (C3b)."""
     from donnees.legislatures import Legislatures
-    from indicateurs.calcul import LEGISLATURES_JALON
+    from indicateurs.lignes import LEGISLATURES_JALON
 
     t = Theme.objects.filter(slug=slug).first() if re.fullmatch(r"[a-z0-9-]{1,100}", slug) else None
     if t is None:

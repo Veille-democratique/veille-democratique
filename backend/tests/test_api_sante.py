@@ -30,13 +30,6 @@ def test_accueil_de_l_api_donne_des_adresses_completes(client, db):
     assert all(v.startswith("http://testserver/api/") for v in d["faits"].values())
 
 
-def test_chaque_indicateur_publie_a_une_periode_dans_l_accueil():
-    """Revue n° 32 (08/12/2026) : /api/ répondait 500 depuis l'ajout de G7 (« PA » absent de la table)."""
-    from api.commun import PERIODE_PAR_INDICATEUR, PUBLIES
-
-    assert set(PUBLIES) <= set(PERIODE_PAR_INDICATEUR)
-
-
 def test_operation_id_inchanges_apres_decoupage(client):
     """Découpage d'api.py en routeurs (14/12/2026) : les `operationId` de la spec OpenAPI ne changent pas."""
     spec = client.get("/api/openapi.json").json()

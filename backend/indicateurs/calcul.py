@@ -1,38 +1,21 @@
-"""Calcul des trois indicateurs du premier jalon (cadrage 3.1) et enregistrement figé.
+"""Calcul des indicateurs et enregistrement figé.
 
-Périodes : législature (15e à 17e), année parlementaire, session (année + type) ;
-année et session dans une législature.
-Chaque exécution produit un lot de résultats (`lot`) rattaché aux dernières collectes réussies.
+Chaque exécution produit un lot de résultats (`lot`) rattaché aux dernières collectes réussies. Les
+indicateurs sont déclarés dans `registre.py`, leur calcul est dans `lignes.py` ; leurs définitions
+datées sont ici.
 """
 
-import datetime as dt
 import uuid
-from collections import Counter, defaultdict
 from decimal import Decimal
 
 from django.db import transaction
 from django.utils import timezone
 
 from collecte.models import Collecte
-from donnees.legislatures import Legislatures
-from donnees.models import DecisionCC, Engagement493, Loi, MotionCensure
-from donnees.sessions import annee_parlementaire, type_session
 
-from . import (
-    c1,
-    c3,
-    c5,
-    censures_dc,
-    dissolutions,
-    facteurs,
-    historique49,
-    ordonnances,
-    procedure_acceleree,
-    regimes,
-)
+from .lignes import Contexte
 from .models import DefinitionIndicateur, LotCalcul, ResultatIndicateur
-
-LEGISLATURES_JALON = (15, 16, 17)
+from .registre import REGISTRE
 
 DEFINITIONS = {
     "I1": (
@@ -282,30 +265,6 @@ def definitions() -> dict[str, DefinitionIndicateur]:
     return res
 
 
-def periodes(jour: dt.date, legislature: int) -> list[tuple[str, str]]:
-    annee = annee_parlementaire(jour)
-    return [
-        (ResultatIndicateur.PeriodeType.LEGISLATURE, str(legislature)),
-        (ResultatIndicateur.PeriodeType.ANNEE_PARLEMENTAIRE, annee),
-        (ResultatIndicateur.PeriodeType.SESSION, f"{annee}/{type_session(jour)}"),
-        (ResultatIndicateur.PeriodeType.LEGISLATURE_ANNEE, f"{legislature}/{annee}"),
-        (ResultatIndicateur.PeriodeType.LEGISLATURE_SESSION, f"{legislature}/{annee}/{type_session(jour)}"),
-    ]
-
-
-def _compter(elements, cle_legislature, cle_date, ventilations) -> dict:
-    """{(periode_type, periode): Counter(ventilation)}"""
-    comptes: defaultdict = defaultdict(Counter)
-    for e in elements:
-        leg = cle_legislature(e)
-        if leg not in LEGISLATURES_JALON:
-            continue
-        for periode in periodes(cle_date(e), leg):
-            for v in ventilations(e):
-                comptes[periode][v] += 1
-    return comptes
-
-
 def dernieres_collectes() -> list[Collecte]:
     """Dernière collecte intégrée de chaque fichier source (AN : par fichier ; DILA : dernier incrément)."""
     vues, res = set(), []
@@ -318,205 +277,37 @@ def dernieres_collectes() -> list[Collecte]:
 
 
 def calculer() -> uuid.UUID:
+    """Calcule tous les indicateurs du registre et enregistre leurs résultats dans un nouveau lot."""
     defs = definitions()
-    legs = Legislatures()
+    contexte = Contexte()
     lot = uuid.uuid4()
-    resultats = []
-
-    def ajouter(code, comptes, ratios=()):
-        for (ptype, periode), c in comptes.items():
-            for ventilation, n in c.items():
-                resultats.append(
-                    ResultatIndicateur(
-                        definition=defs[code],
-                        periode_type=ptype,
-                        periode=periode,
-                        ventilation=ventilation,
-                        valeur=Decimal(n),
-                        numerateur=n,
-                        lot_id=lot,
-                    )
-                )
-            for nom, num, den, comptes_den in ratios:
-                d = (comptes_den or comptes).get((ptype, periode), Counter())[den]
-                if d:
-                    resultats.append(
-                        ResultatIndicateur(
-                            definition=defs[code],
-                            periode_type=ptype,
-                            periode=periode,
-                            ventilation=nom,
-                            valeur=(Decimal(c[num]) / Decimal(d)).quantize(Decimal("0.0001")),
-                            numerateur=c[num],
-                            denominateur=d,
-                            lot_id=lot,
-                        )
-                    )
-
-    # I1 — engagements 49.3
-    engagements = list(Engagement493.objects.select_related("dossier_engagement"))
-    ajouter(
-        "I1",
-        _compter(
-            engagements,
-            lambda e: legs.a_la_date(e.date),
-            lambda e: e.date,
-            lambda e: ["total", "budgetaire" if e.budgetaire else "autres"],
-        ),
-    )
-    textes = defaultdict(set)
-    for e in engagements:
-        leg = legs.a_la_date(e.date)
-        if leg in LEGISLATURES_JALON and e.dossier_texte_id:
-            for cle in periodes(e.date, leg):
-                textes[cle].add(e.dossier_texte_id)
-    for (ptype, periode), ids in textes.items():
-        resultats.append(
-            ResultatIndicateur(
-                definition=defs["I1"],
-                periode_type=ptype,
-                periode=periode,
-                ventilation="textes_distincts",
-                valeur=len(ids),
-                numerateur=len(ids),
-                lot_id=lot,
-            )
-        )
-
-    # I2 — motions de censure (rattachées à la période de leur dépôt)
-    motions = list(MotionCensure.objects.select_related("scrutin"))
-
-    def vent_motion(m):
-        v = ["deposees", f"deposees_alinea_{m.alinea}"]
-        if m.statut == MotionCensure.Statut.VOTEE:
-            v += ["votees", f"votees_alinea_{m.alinea}"]
-            if m.scrutin and m.scrutin.sort == "adopté":
-                v.append("adoptees")
-        return v
-
-    ajouter(
-        "I2", _compter(motions, lambda m: legs.a_la_date(m.date_depot), lambda m: m.date_depot, vent_motion)
-    )
-
-    # I3 — décisions DC sur les lois ; dénominateur : lois promulguées hors traités et constitutionnelles
-    decisions = DecisionCC.objects.filter(nature_qualifiee__in=["DC03", "DC04"], annexe="")
-
-    def vent_decision(d):
-        v = ["deferees", d.issue_principale, f"deferees_{d.nature_qualifiee}"]
-        if d.issue_principale in (DecisionCC.Issue.NC_PARTIELLE, DecisionCC.Issue.NC_TOTALE):
-            v.append("censures")
-        if d.reserves:
-            v.append("avec_reserves")
-        return v
-
-    comptes_dc = _compter(decisions, lambda d: d.legislature_id, lambda d: d.date, vent_decision)
-    lois = Loi.objects.exclude(nature__in=[Loi.Nature.TRAITE, Loi.Nature.CONSTITUTIONNELLE])
-    comptes_lois = _compter(
-        lois,
-        lambda lo: legs.a_la_date(lo.date_promulgation),
-        lambda lo: lo.date_promulgation,
-        lambda lo: ["promulguees"],
-    )
-    for periode, c in comptes_lois.items():
-        comptes_dc[periode]["lois_promulguees"] += c["promulguees"]
-    traites = _compter(
-        Loi.objects.filter(nature=Loi.Nature.TRAITE),
-        lambda lo: legs.a_la_date(lo.date_promulgation),
-        lambda lo: lo.date_promulgation,
-        lambda lo: ["lois_traites_promulguees"],
-    )
-    for periode, c in traites.items():
-        comptes_dc[periode].update(c)
-    ajouter(
-        "I3",
-        comptes_dc,
-        ratios=[
-            ("part_censures_deferees", "censures", "deferees", None),
-            ("part_censures_promulguees", "censures", "lois_promulguees", None),
-        ],
-    )
-
-    # C1 — lois censurées au fond, par famille de normes (jalon 2)
-    censures_c1, lois_c1, deferees_c1 = c1.charger()
-
-    def periodes_c1(loi):
-        leg = legs.a_la_date(loi.date)
-        if leg not in c1.LEGISLATURES:
-            return []
-        return [
-            (ResultatIndicateur.PeriodeType.LEGISLATURE, str(leg)),
-            (ResultatIndicateur.PeriodeType.ANNEE_PARLEMENTAIRE, annee_parlementaire(loi.date)),
-        ]
-
-    def ajouter_lignes(code, lignes):
-        for ligne in lignes:
-            n, d = ligne["numerateur"], ligne.get("denominateur")
-            bornes = ligne.get("bornes")
-            resultats.append(
-                ResultatIndicateur(
-                    definition=defs[code],
-                    periode_type=ligne["periode_type"],
-                    periode=ligne["periode"],
-                    ventilation=ligne["ventilation"],
-                    serie=ligne["serie"],
-                    valeur=(Decimal(n) / Decimal(d)).quantize(Decimal("0.0001")) if d else Decimal(n),
-                    numerateur=n,
-                    denominateur=d,
-                    borne_basse=Decimal(bornes[0]).quantize(Decimal("0.0001")) if bornes else None,
-                    borne_haute=Decimal(bornes[1]).quantize(Decimal("0.0001")) if bornes else None,
-                    incomplet=ligne.get("incomplet", False),
-                    lot_id=lot,
-                )
-            )
-
-    censurees_c1 = c1.lois_censurees(censures_c1, lois_c1)
-    ajouter_lignes("C1", c1.resultats(censurees_c1, lois_c1, deferees_c1, periodes_c1, timezone.localdate()))
-    # H — droits et libertés (familles 1, 2, 3, 5), mêmes lois et mêmes contrôles que C1
-    ajouter_lignes("H", c1.resultats_h(censurees_c1, lois_c1, deferees_c1, periodes_c1, timezone.localdate()))
-
-    # C5 — articles censurés comme cavaliers ou pour l'entonnoir (jalon 2), période de la décision
-    def periodes_c5(jour):
-        leg = legs.a_la_date(jour)
-        if leg not in c1.LEGISLATURES:
-            return []
-        return [
-            (ResultatIndicateur.PeriodeType.LEGISLATURE, str(leg)),
-            (ResultatIndicateur.PeriodeType.ANNEE_PARLEMENTAIRE, annee_parlementaire(jour)),
-            # drill-down législature → année, comme l'indicateur 3 (demande du porteur du 14/11/2026) : année
-            # à cheval sur deux législatures n'y compte que sa part
-            (ResultatIndicateur.PeriodeType.LEGISLATURE_ANNEE, f"{leg}/{annee_parlementaire(jour)}"),
-        ]
-
-    ajouter_lignes("C5", c5.resultats(*c5.charger(), periodes_c5))
-
-    # C3a, C3b — lois jamais examinées ; lois censurées en QPC sans contrôle préalable (jalon 2)
-    ajouter_lignes("C3a", c3.resultats_c3a(*c3.charger_c3a(), timezone.localdate()))
-    ajouter_lignes("C3b", c3.resultats_c3b(*c3.charger_c3b()))
-
-    # DS (G4) — dissolutions administratives par année du décret, et issue des recours (phase D, 29/11/2026)
-    ajouter_lignes("DS", dissolutions.resultats(*dissolutions.charger(), timezone.localdate()))
-
-    # OR (G5) — ordonnances de l'article 38, ratification dans les 3 ans, habilitations (phase D, 29/11/2026)
-    ajouter_lignes("OR", ordonnances.resultats(*ordonnances.charger(), timezone.localdate()))
-
-    # RE (G6) — régimes d'exception : jours par an sous l'état d'urgence, et sous l'état d'urgence sanitaire
-    # (phase D, 30/11/2026)
-    ajouter_lignes("RE", regimes.resultats(regimes.charger(), timezone.localdate()))
-
-    # PA (G7) — lois adoptées en procédure accélérée (étude des autres procédures, 04/12/2026)
-    ajouter_lignes("PA", procedure_acceleree.resultats(*procedure_acceleree.charger()))
-
-    # HI (G1, G2) — 49.3 et motions de censure depuis 1958 (phase E, 30/11/2026)
-    ajouter_lignes("HI", historique49.resultats(*historique49.charger(), timezone.localdate()))
-
-    # HC (C1) — censures en DC depuis 1959 (phase E, fiche 7, 01/12/2026)
-    ajouter_lignes("HC", censures_dc.resultats(*censures_dc.charger(), timezone.localdate()))
-
-    # Facteurs confondants de H : taux de saisine, volume législatif, activité QPC (jalon 2)
-    ajouter_lignes("FC", facteurs.resultats(*facteurs.charger(), periodes_c5))
-
+    resultats = [
+        _resultat(defs[indicateur.code], lot, ligne)
+        for indicateur in REGISTRE
+        for ligne in indicateur.lignes(contexte)
+    ]
     collectes = dernieres_collectes()
     with transaction.atomic():
         LotCalcul.objects.create(id=lot).collectes.set(collectes)
         ResultatIndicateur.objects.bulk_create(resultats)
     return lot
+
+
+def _resultat(definition: DefinitionIndicateur, lot: uuid.UUID, ligne: dict) -> ResultatIndicateur:
+    """Résultat à enregistrer pour une ligne : part arrondie à 4 décimales si elle a un dénominateur."""
+    n, d = ligne["numerateur"], ligne.get("denominateur")
+    bornes = ligne.get("bornes")
+    return ResultatIndicateur(
+        definition=definition,
+        periode_type=ligne["periode_type"],
+        periode=ligne["periode"],
+        ventilation=ligne["ventilation"],
+        serie=ligne.get("serie", ""),
+        valeur=(Decimal(n) / Decimal(d)).quantize(Decimal("0.0001")) if d else Decimal(n),
+        numerateur=n,
+        denominateur=d,
+        borne_basse=Decimal(bornes[0]).quantize(Decimal("0.0001")) if bornes else None,
+        borne_haute=Decimal(bornes[1]).quantize(Decimal("0.0001")) if bornes else None,
+        incomplet=ligne.get("incomplet", False),
+        lot_id=lot,
+    )

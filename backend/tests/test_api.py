@@ -17,8 +17,8 @@ from donnees.models import (
     Scrutin,
     Session,
 )
-from indicateurs import production
 from indicateurs.calcul import calculer
+from indicateurs.registre import REGISTRE
 
 
 @pytest.fixture
@@ -229,54 +229,27 @@ def test_production_d_un_indicateur(client, faits):
     libelles = {f["libelle"].split(" (")[0]: f["nombre"] for f in r["faits"]}
     assert libelles["retenues : lois ordinaires et organiques"] == 1
     sources = {c["nom"]: c["source"] for c in r["code_source"]}
-    assert (
-        sources["calculer() — bloc I3"].startswith("# I3 —")
-        and "# I1 —" not in sources["calculer() — bloc I3"]
-    )
+    assert sources["lignes_i3"].startswith("def lignes_i3(")
     assert sources["periodes"].startswith("def periodes(")
     assert client.get("/api/indicateurs/I9/production").status_code == 404
 
 
-@pytest.mark.parametrize("code", sorted(production.SOURCES))
-def test_production_de_chaque_indicateur(client, faits, code):
-    """B2 (audit du 14/12/2026) : la page « Comment ce chiffre est produit » découpe calculer() d'après ses
-    commentaires. Un commentaire renommé ou déplacé ferait répondre 500 à un seul code : on les essaie tous,
-    et chaque bloc doit s'arrêter avant celui d'un autre indicateur."""
-    r = client.get(f"/api/indicateurs/{code}/production")
+@pytest.mark.parametrize("indicateur", REGISTRE, ids=lambda i: i.code)
+def test_production_de_chaque_indicateur(client, faits, indicateur):
+    """La page « Comment ce chiffre est produit » montre, en dernier, la fonction que le calcul exécute pour
+    cet indicateur (registre, audit du 14/12/2026, A2), avec ses numéros de ligne ; l'adresse accepte les
+    minuscules."""
+    r = client.get(f"/api/indicateurs/{indicateur.code.lower()}/production")
     assert r.status_code == 200
     r = r.json()
-    nom = production.CODES.get(code, code)
-    marque = production.BLOCS.get(nom, nom)
-    bloc = r["code_source"][-1]
-    assert bloc["nom"] == f"calculer() — bloc {marque}" and bloc["source"].startswith(f"# {marque} ")
-    autres = {production.BLOCS.get(n, n) for n in (production.CODES.get(c, c) for c in production.SOURCES)}
-    autres.discard(marque)
-    entetes = [ligne for ligne in bloc["source"].splitlines()[1:] if ligne.startswith("# ")]
-    assert not [e for e in entetes if any(e.startswith(f"# {m} ") for m in autres)]
+    assert r["code"] == indicateur.code
+    calcul = r["code_source"][-1]
+    assert calcul["nom"] == f"lignes_{indicateur.code.lower()}" == indicateur.lignes.__name__
+    assert calcul["source"].startswith(f"def {calcul['nom']}(") and calcul["lignes"]
     assert r["faits"] and all(isinstance(f["nombre"], int) for f in r["faits"])
-
-
-@pytest.mark.parametrize(
-    "code, bloc, absent",
-    [
-        ("C1", "# C1 —", "# H —"),
-        ("H", "# H —", "# C5 —"),
-        ("C3a", "# C3a, C3b —", "# Facteurs"),
-        ("c3b", "# C3a, C3b —", "# Facteurs"),
-        ("C5", "# C5 —", "# C3a"),
-        ("FC", "# Facteurs confondants", "collectes ="),
-    ],
-)
-def test_production_des_indicateurs_du_jalon_2(client, faits, code, bloc, absent):
-    """Même transparence que pour les indicateurs I (demande du porteur du 15/11/2026) : chaque bloc de calcul
-    s'arrête au bloc suivant, et le code de lecture des censures est montré."""
-    r = client.get(f"/api/indicateurs/{code}/production").json()
-    assert r["code"] == {"c3b": "C3b"}.get(code, code)
-    calcul = r["code_source"][-1]["source"]
-    assert calcul.startswith(bloc) and absent not in calcul
-    assert r["faits"] and all(isinstance(f["nombre"], int) for f in r["faits"])
-    noms = {c["nom"] for c in r["code_source"]}
-    if code in ("C1", "H", "c3b", "C5"):
+    noms = [c["nom"] for c in r["code_source"]]
+    assert len(noms) == len(set(noms))
+    if indicateur.code in ("C1", "H", "C3b", "C5"):
         assert "censures" in noms  # donnees.censures.censures : repérage des motifs
 
 

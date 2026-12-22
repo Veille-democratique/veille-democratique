@@ -10,9 +10,8 @@ const ancienCode = (x: string) => x.toUpperCase().replace(/^C3([AB])$/, (_, y: s
 definePageMeta({
   validate: (route) => {
     const x = String(route.params.code)
-    const codes = ['I1', 'I2', 'I3', 'H', 'C1', 'C3a', 'C3b', 'C5', 'FC', 'DS', 'OR', 'PA', 'RE', 'HI', 'HC']
     const ancien = x.toUpperCase().replace(/^C3([AB])$/, (_, y: string) => `C3${y.toLowerCase()}`)
-    return codes.includes(ancienDeSlug(x) ?? '') || codes.includes(ancien)
+    return AVEC_METHODE.includes(ancienDeSlug(x) ?? '') || AVEC_METHODE.includes(ancien)
   },
 })
 
@@ -59,6 +58,7 @@ const NIVEAUX: Record<string, string> = {
   OR: "par année civile de l'ordonnance (habilitations : de la loi), depuis 2000",
   RE: "par année civile, jours sous chaque régime, depuis 1990",
   PA: 'par législature de promulgation et par année parlementaire, depuis la 15e',
+  HI: 'par législature et année parlementaire, depuis 1958',
   HC: 'par législature et année parlementaire de la décision, depuis 1959',
 }
 const titre = computed(() => `Comment ce chiffre est produit : ${NOMS[code.value]}`)
