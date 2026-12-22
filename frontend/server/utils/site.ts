@@ -17,6 +17,7 @@ export const PAGES_FIXES = [
   { chemin: '/citer', titre: 'Citer le site : une page, un chiffre ou un jeu de données' },
   { chemin: '/contribuer', titre: 'Contribuer : relectures recherchées' },
   { chemin: '/presse', titre: 'Presse' },
+  { chemin: '/chiffres-cles', titre: 'Chiffres clés : dix phrases datées et sourcées, prêtes à citer' },
   { chemin: '/comprendre/comment-lire-les-chiffres', titre: 'Comment lire les chiffres' },
   { chemin: '/comprendre/historique-des-methodes', titre: 'Historique des méthodes' },
   { chemin: '/indicateurs/49-3', titre: 'Engagements de responsabilité du Gouvernement (article 49, alinéa 3)' },

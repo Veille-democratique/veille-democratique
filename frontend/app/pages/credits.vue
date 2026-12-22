@@ -18,6 +18,9 @@ useSeoMeta({ title: 'Crédits', description: "Origine du logo et des pictogramme
     <h2>Pictogrammes et icônes</h2>
     <p>Dessinés pour le site (SVG), sans emblème officiel.</p>
 
+    <h2>Images d'aperçu</h2>
+    <p>Dessinées pour le site avec la police Noto Sans (licence SIL Open Font License 1.1).</p>
+
     <h2>Données</h2>
     <p>Les données publiées viennent de sources publiques, réutilisées selon leurs licences&nbsp;:</p>
     <ul>

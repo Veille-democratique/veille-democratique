@@ -59,7 +59,7 @@ const PREFIXES: readonly [string, EntreeMenu['cle']][] = [
   ['/debats', 'D'], ['/indicateurs/listes-de-mots', 'D'],
   ['/comprendre', 'X'], ['/a-propos', 'X'], ['/methodologie', 'X'], ['/methode', 'X'], ['/glossaire', 'X'], ['/donnees', 'X'],
   ['/sources-et-corrections', 'X'], ['/credits', 'X'], ['/mentions-legales', 'X'], ['/donnees-personnelles', 'X'],
-  ['/questions-frequentes', 'X'], ['/ligne-editoriale', 'X'], ['/citer', 'X'], ['/contribuer', 'X'], ['/presse', 'X'],
+  ['/questions-frequentes', 'X'], ['/ligne-editoriale', 'X'], ['/citer', 'X'], ['/contribuer', 'X'], ['/presse', 'X'], ['/chiffres-cles', 'X'],
 ]
 
 /** Entrée du menu dont relève une adresse (null pour l'accueil). */

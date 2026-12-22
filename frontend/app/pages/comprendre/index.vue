@@ -14,6 +14,7 @@ const pages = [
   { chemin: '/glossaire', titre: 'Glossaire', texte: 'Les termes juridiques et parlementaires employés sur le site, expliqués simplement.' },
   { chemin: '/sources-et-corrections', titre: 'Sources et corrections', texte: 'Les fichiers officiels utilisés, leur date, et les corrections apportées aux données.' },
   { chemin: '/donnees', titre: 'Données et API', texte: 'Télécharger les données ou les interroger par programme.' },
+  { chemin: '/chiffres-cles', titre: 'Chiffres clés', texte: 'Dix phrases datées et sourcées, prêtes à copier.' },
   { chemin: '/citer', titre: 'Citer le site', texte: 'Citer une page, un chiffre ou un jeu de données, avec sa date.' },
   { chemin: '/contribuer', titre: 'Contribuer', texte: 'Relire une méthode, une table ou des extraits, signaler une erreur, proposer un mot.' },
   { chemin: '/presse', titre: 'Presse', texte: 'Pour les journalistes : trouver et citer un chiffre, contact.' },

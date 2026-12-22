@@ -19,6 +19,7 @@ useSeoMeta({
 
     <h2>Trouver un chiffre</h2>
     <ul>
+      <li><NuxtLink to="/chiffres-cles">Chiffres clés</NuxtLink>&nbsp;: dix phrases datées, à copier avec leur source.</li>
       <li><NuxtLink to="/synthese">Vue d'ensemble</NuxtLink>&nbsp;: chaque indicateur, ce qu'il mesure et ce qu'il ne
         mesure pas.</li>
       <li>Les chiffres sont mis à jour chaque nuit. Chaque page donne la date de ses données&nbsp;: citez-la.</li>

@@ -153,3 +153,22 @@ test('fenêtre rétrécie puis élargie : jamais de débordement', async ({ page
     }
   }
 })
+
+// Chiffres clés (22/12/2026) : dix phrases, copie avec la source, image d'aperçu propre à une page d'indicateur
+test('chiffres clés : dix phrases, copie et image d\'aperçu', async ({ page, context, request }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  const erreurs = surveillerConsole(page)
+  await page.goto('/chiffres-cles')
+  await attendrePage(page)
+  await expect(page.locator('.chiffres > li')).toHaveCount(10)
+  await page.locator('#ordonnances').getByRole('button').click()
+  await expect(page.locator('#ordonnances [role=status]')).toHaveText('Copié')
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('/indicateurs/ordonnances')
+  await pasDeDebordement(page)
+  await page.locator('#ordonnances').getByRole('link').click()
+  await expect(page).toHaveURL('/indicateurs/ordonnances')
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/apercu\/ordonnances\.png$/)
+  const image = await request.get('/apercu/ordonnances.png')
+  expect(image.headers()['content-type']).toBe('image/png')
+  expect(erreurs).toEqual([])
+})

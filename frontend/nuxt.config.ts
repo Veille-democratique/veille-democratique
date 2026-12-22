@@ -1,9 +1,20 @@
 // Configuration Nuxt de l'observatoire (cadrage 5 : rendu hybride ; docs/jalon1/maquette.md).
+import { cpSync, mkdirSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { SCRIPT_THEME } from './shared/utils/scripts'
 
 const DJANGO = process.env.NUXT_DJANGO_URL ?? 'http://127.0.0.1:8000'
 
+const RESVG = fileURLToPath(new URL('./node_modules/@resvg/resvg-wasm/index_bg.wasm', import.meta.url))
+const MOTEUR = fileURLToPath(new URL('./.moteur-apercu', import.meta.url))
+
 export default defineNuxtConfig({
+  hooks: {
+    'nitro:config': () => {
+      mkdirSync(MOTEUR, { recursive: true })
+      cpSync(RESVG, `${MOTEUR}/index_bg.wasm`)
+    },
+  },
   compatibilityDate: '2025-07-15',
   devtools: { enabled: process.env.NODE_ENV === 'development' },
   css: ['~/assets/css/main.css'],
@@ -39,6 +50,9 @@ export default defineNuxtConfig({
   // le 24/11/2026) faisait croître Node.js jusqu'à l'arrêt du service (32 arrêts du 22 au 25/11/2026). Les pages les
   // moins récemment demandées sortent du cache au-delà de 1 000 pages ou de 32 Mo (texte JSON mesuré).
   nitro: {
+    // Moteur de rendu des images d'aperçu (server/utils/imageApercu.ts), embarqué dans le serveur ; copié hors de
+    // node_modules, où Nitro ne sait pas lire un fichier brut (crochet ci-dessous)
+    serverAssets: [{ baseName: 'resvg', dir: MOTEUR }],
     storage: {
       cache: { driver: 'lru-cache', max: 1000, maxSize: 32 * 1024 * 1024 },
     },
