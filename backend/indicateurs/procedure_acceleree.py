@@ -17,6 +17,7 @@ La législature en cours, et son année parlementaire en cours, sont marquées i
 import datetime as dt
 from collections import Counter
 
+from donnees.legislatures import a_la_date
 from donnees.models import Legislature, Loi
 from donnees.sessions import annee_parlementaire
 from indicateurs.c1 import wilson
@@ -34,8 +35,7 @@ ECARTEES: dict[str, str] = {
 
 
 def legislature_a_la_date(legislatures, jour):
-    candidates = [lg for lg in legislatures if lg.date_debut <= jour]
-    return candidates[-1].numero if candidates else None
+    return a_la_date(((lg.numero, lg.date_debut) for lg in legislatures), jour)
 
 
 def charger():

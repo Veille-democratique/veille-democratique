@@ -68,9 +68,10 @@ def _complements_jalon2():
 @router.get("/themes", response=list[ThemeResume], tags=["thèmes"])
 def themes(request):
     """Thèmes attribués par le Sénat, avec le nombre de lois promulguées de la période étudiée (15e-17e)."""
-    from indicateurs.calcul import LEGISLATURES_JALON, _Legislatures
+    from donnees.legislatures import Legislatures
+    from indicateurs.calcul import LEGISLATURES_JALON
 
-    legs = _Legislatures()
+    legs = Legislatures()
     # Mêmes règles que la page d'un thème : au moins un 49.3 sur le texte de la loi ; décision DC hors annexes
     avec_493 = set(
         Loi.objects.filter(dossier__engagements_sur_texte__isnull=False).values_list("id", flat=True)
@@ -107,12 +108,13 @@ def themes(request):
 def theme(request, slug: str):
     """Lois d'un thème (période étudiée) et ce que l'observatoire en sait : 49.3, motions, décision DC,
     articles censurés comme cavaliers (C5), censures au fond en QPC (C3b)."""
-    from indicateurs.calcul import LEGISLATURES_JALON, _Legislatures
+    from donnees.legislatures import Legislatures
+    from indicateurs.calcul import LEGISLATURES_JALON
 
     t = Theme.objects.filter(slug=slug).first() if re.fullmatch(r"[a-z0-9-]{1,100}", slug) else None
     if t is None:
         raise Http404("Thème inconnu")
-    legs = _Legislatures()
+    legs = Legislatures()
     cavaliers, qpc = _complements_jalon2()
     lois = (
         Loi.objects.filter(themes_senat__theme=t)

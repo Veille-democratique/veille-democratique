@@ -203,8 +203,8 @@ _LOIS_CENSUREES: dict = {}  # {lot du dernier calcul de C1 : liste} : recalculé
 
 
 def _lois_censurees():
+    from donnees.legislatures import Legislatures
     from indicateurs import c1
-    from indicateurs.calcul import _Legislatures
 
     dernier = ResultatIndicateur.dernier("C1")
     cle_cache = str(dernier.lot_id) if dernier else ""
@@ -212,7 +212,7 @@ def _lois_censurees():
     if garde is not None:
         return garde
     censures, lois, _ = c1.charger()
-    legs = _Legislatures()
+    legs = Legislatures()
 
     def legislature(loi):
         leg = legs.a_la_date(loi.date)
@@ -266,10 +266,10 @@ def _detail_lois(code, charger, avec_lois=True, nom=""):
 
 
 def _charger_detail_c5():
+    from donnees.legislatures import Legislatures
     from indicateurs import c1, c5
-    from indicateurs.calcul import _Legislatures
 
-    legs = _Legislatures()
+    legs = Legislatures()
 
     def legislature(jour):
         leg = legs.a_la_date(jour)

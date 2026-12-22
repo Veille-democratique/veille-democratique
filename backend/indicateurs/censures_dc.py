@@ -37,6 +37,7 @@ import re
 from collections import Counter, defaultdict
 
 from donnees.decisions_historiques import legislature as legislature_ancienne
+from donnees.legislatures import a_la_date
 from donnees.sessions import annee_parlementaire
 
 from .c1 import wilson
@@ -64,8 +65,8 @@ def _legislatures_ouvertes():
 
 def legislature_de(jour: dt.date, ouvertes) -> int | None:
     """Législature à une date : table des législatures (12e et suivantes), sinon les bornes historiques."""
-    avant = [n for d, n in ouvertes if d <= jour]
-    return avant[-1] if avant else legislature_ancienne(jour)
+    leg = a_la_date(((n, d) for d, n in ouvertes), jour)
+    return leg if leg is not None else legislature_ancienne(jour)
 
 
 def est_traite(titre: str, nature_assemblee: str | None) -> bool:

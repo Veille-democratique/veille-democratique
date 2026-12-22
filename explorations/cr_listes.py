@@ -111,6 +111,34 @@ def groupe_a(mandats, acteur, jour):
     return None
 
 
+def occurrences(s):
+    """{début : occurrence} d'un paragraphe : une seule ligne par passage du texte. Deux expressions qui commencent
+    au même endroit (« dictature » et « dictature des juges ») font une seule occurrence : la plus longue en tête,
+    avec les listes des deux (l'identifiant dépend du début). Règle commune à l'Assemblée (XML et pages HTML)
+    et au Sénat."""
+    trouvees = {}
+    for liste, expr, rx in MOTIFS:
+        for x in rx.finditer(s):
+            occ = trouvees.setdefault(x.start(), {"fin": x.end(), "listes": [], "expressions": [], "par_liste": {}})
+            # expression retenue pour chaque liste : la plus longue de cette liste
+            if x.end() > occ["par_liste"].get(liste, (0, ""))[0]:
+                occ["par_liste"][liste] = (x.end(), expr)
+            if x.end() > occ["fin"]:  # la plus longue passe en tête
+                occ["fin"] = x.end()
+                # une liste ne figure qu'une fois, même si sa plus longue expression commence au même endroit
+                # qu'une autre de la même liste (« vidéoprotection » et « vidéoprotection algorithmique », 26/11/2026)
+                if liste in occ["listes"]:
+                    occ["listes"].remove(liste)
+                occ["listes"].insert(0, liste)
+                occ["expressions"].insert(0, expr)
+                continue
+            if liste not in occ["listes"]:
+                occ["listes"].append(liste)
+            if expr not in occ["expressions"]:
+                occ["expressions"].append(expr)
+    return trouvees
+
+
 def extraire(base, sortie):
     mandats = groupes(base)
     n = 0
@@ -145,34 +173,7 @@ def extraire(base, sortie):
                     # début -> occurrence ; une seule ligne par passage du texte. Deux expressions qui commencent au
                     # même endroit (« dictature » et « dictature des juges ») font une seule occurrence : la plus
                     # longue, avec les listes des deux (l'identifiant dépend du début).
-                    trouvees = {}
-                    for liste, expr, rx in MOTIFS:
-                        for x in rx.finditer(s):
-                            occ = trouvees.setdefault(
-                                x.start(),
-                                {
-                                    "fin": x.end(),
-                                    "listes": [],
-                                    "expressions": [],
-                                    "par_liste": {},
-                                },
-                            )
-                            # expression retenue pour chaque liste : la plus longue de cette liste
-                            if x.end() > occ["par_liste"].get(liste, (0, ""))[0]:
-                                occ["par_liste"][liste] = (x.end(), expr)
-                            if x.end() > occ["fin"]:  # la plus longue passe en tête
-                                occ["fin"] = x.end()
-                                # une liste ne figure qu'une fois, même si sa plus longue expression commence au même endroit
-                                # qu'une autre de la même liste (« vidéoprotection » et « vidéoprotection algorithmique », 26/11/2026)
-                                if liste in occ["listes"]:
-                                    occ["listes"].remove(liste)
-                                occ["listes"].insert(0, liste)
-                                occ["expressions"].insert(0, expr)
-                                continue
-                            if liste not in occ["listes"]:
-                                occ["listes"].append(liste)
-                            if expr not in occ["expressions"]:
-                                occ["expressions"].append(expr)
+                    trouvees = occurrences(s)
                     for a, occ in sorted(trouvees.items()):
                         b = occ["fin"]
                         debut = max(0, a - CONTEXTE)

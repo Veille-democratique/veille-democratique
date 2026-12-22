@@ -28,6 +28,9 @@ import zipfile
 from html.parser import HTMLParser
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cr_listes  # noqa: E402
+
 DEBUT = "2010-01-01"  # débats depuis 2010, décision du porteur du 06/12/2026 (docs/jalon5/etude-frise-et-2010.md)
 CONTEXTE = 400  # comme cr_listes.py
 MOT = re.compile(r"\w+")
@@ -38,23 +41,8 @@ TEMOINS = {
 }
 FICHIER = re.compile(r"cri/d(\d{4})(\d{2})(\d{2})\.xml$")
 
-# Mêmes listes que cr_listes.py (copie : script lancé avec -I).
-REGISTRE = Path(__file__).resolve().parent.parent / "docs/jalon3/registre.json"
-LISTES = {}
-for _f in json.loads(REGISTRE.read_text(encoding="utf-8"))["fiches"]:
-    # une expression retirée avant tout classement (« extraction » : false dans son retrait, liste I9, 26/11/2026)
-    # n'a rien à conserver : elle n'est plus extraite, comme le hors liste
-    if not _f["liste"].startswith("hors liste") and _f.get("retrait", {}).get("extraction", True):
-        LISTES.setdefault(_f["liste"], {})[_f["expression"]] = _f["motif"]
-MOTIFS = [
-    (liste, expr, re.compile(r"\b" + m, re.IGNORECASE))
-    for liste, exprs in LISTES.items()
-    for expr, m in exprs.items()
-]
-FILTRE = re.compile(
-    "|".join(r"\b(?:" + m + ")" for exprs in LISTES.values() for m in exprs.values()),
-    re.IGNORECASE,
-)
+# Mêmes listes et même règle des occurrences que cr_listes.py (A1, audit du 14/12/2026 : plus de copie)
+MOTIFS, FILTRE = cr_listes.MOTIFS, cr_listes.FILTRE
 
 
 def nom_usuel(nom):
@@ -235,27 +223,7 @@ def extraire(archive, histogroupes, export, sortie):
                 else:
                     categorie, groupe, acteur = "autre orateur", None, ""
                     nom = ""  # autres orateurs : qualité seulement (comme à l'Assemblée)
-                trouvees = {}
-                for liste, expr, rx in MOTIFS:
-                    for x in rx.finditer(s):
-                        occ = trouvees.setdefault(
-                            x.start(), {"fin": x.end(), "listes": [], "expressions": [], "par_liste": {}}
-                        )
-                        if x.end() > occ["par_liste"].get(liste, (0, ""))[0]:
-                            occ["par_liste"][liste] = (x.end(), expr)
-                        if x.end() > occ["fin"]:
-                            occ["fin"] = x.end()
-                            # une liste ne figure qu'une fois, même si sa plus longue expression commence au même endroit
-                            # qu'une autre de la même liste (« vidéoprotection » et « vidéoprotection algorithmique », 26/11/2026)
-                            if liste in occ["listes"]:
-                                occ["listes"].remove(liste)
-                            occ["listes"].insert(0, liste)
-                            occ["expressions"].insert(0, expr)
-                            continue
-                        if liste not in occ["listes"]:
-                            occ["listes"].append(liste)
-                        if expr not in occ["expressions"]:
-                            occ["expressions"].append(expr)
+                trouvees = cr_listes.occurrences(s)
                 for a, occ in sorted(trouvees.items()):
                     b = occ["fin"]
                     debut = max(0, a - CONTEXTE)

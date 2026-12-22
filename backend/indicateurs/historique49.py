@@ -16,10 +16,10 @@ Règle écrite le 30/11/2026, avant le premier calcul (réponses du porteur du m
 import datetime as dt
 from collections import Counter, defaultdict
 
+from donnees.legislatures import Legislatures
 from donnees.models import (
     Engagement493,
     EngagementHistorique,
-    Legislature,
     MotionCensure,
     MotionHistorique,
 )
@@ -36,14 +36,9 @@ VENTILATIONS = (
 )
 
 
-def _legislature(debuts, jour):
-    avant = [n for d, n in debuts if d <= jour]
-    return avant[-1] if avant else None
-
-
 def charger() -> tuple[list[dict], list[dict]]:
     """Engagements et motions, sous une même forme : (date, législature, ventilations)."""
-    debuts = sorted((lg.date_debut, lg.numero) for lg in Legislature.objects.all())
+    legs = Legislatures()
     engagements = [
         {"date": e.date, "legislature": e.legislature, "budgetaire": e.budgetaire}
         for e in EngagementHistorique.objects.filter(legislature__lt=PREMIERE_OUVERTE)
@@ -53,11 +48,11 @@ def charger() -> tuple[list[dict], list[dict]]:
         for m in MotionHistorique.objects.filter(legislature__lt=PREMIERE_OUVERTE)
     ]
     for e in Engagement493.objects.all():
-        leg = _legislature(debuts, e.date)
+        leg = legs.a_la_date(e.date)
         if leg and leg >= PREMIERE_OUVERTE:
             engagements.append({"date": e.date, "legislature": leg, "budgetaire": e.budgetaire})
     for m in MotionCensure.objects.select_related("scrutin"):
-        leg = _legislature(debuts, m.date_depot)
+        leg = legs.a_la_date(m.date_depot)
         if leg and leg >= PREMIERE_OUVERTE:
             adoptee = bool(m.scrutin and m.scrutin.sort == "adopté")
             motions.append({"date": m.date_depot, "legislature": leg, "alinea": m.alinea, "adoptee": adoptee})

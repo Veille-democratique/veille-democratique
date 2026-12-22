@@ -17,13 +17,15 @@ import re
 import time
 import xml.etree.ElementTree as ET
 from collections.abc import Callable
+from urllib.parse import urlparse
 
 import requests
 
 from .models import Collecte, EnregistrementBrut, Source
 from .telechargement import DELAI, ENTETES
 
-SITE_CC = "https://www.conseil-constitutionnel.fr"
+HOTE_CC = "www.conseil-constitutionnel.fr"
+SITE_CC = f"https://{HOTE_CC}"
 PLAN = f"{SITE_CC}/sitemap.xml"
 INTERVALLE = 2.0
 PAGES_DECISIONS_NUIT = 50
@@ -74,15 +76,26 @@ class Lecteur:
         return r.text
 
 
+def du_site(adresse: str) -> bool:
+    """Adresse HTTPS du site du Conseil (S4, audit du 14/12/2026) : un plan détourné ou erroné n'envoie pas
+    la collecte ailleurs."""
+    u = urlparse(adresse)
+    return u.scheme == "https" and u.hostname == HOTE_CC
+
+
+def _adresses(xml: str) -> list[str]:
+    return [a for e in ET.fromstring(xml).iter(f"{NS}loc") if e.text and du_site(a := e.text.strip())]
+
+
 def plan_du_site(lecteur: Lecteur) -> list[str]:
-    """Adresses du plan du site (index, puis chacune de ses pages)."""
-    index = ET.fromstring(lecteur.get(PLAN))
-    pages = [e.text.strip() for e in index.iter(f"{NS}loc") if e.text]
-    if index.tag == f"{NS}urlset":
+    """Adresses du plan du site (index, puis chacune de ses pages), sur le seul site du Conseil."""
+    xml = lecteur.get(PLAN)
+    pages = _adresses(xml)
+    if ET.fromstring(xml).tag == f"{NS}urlset":
         return pages
     adresses = []
     for page in pages:
-        adresses += [e.text.strip() for e in ET.fromstring(lecteur.get(page)).iter(f"{NS}loc") if e.text]
+        adresses += _adresses(lecteur.get(page))
     if not adresses:
         raise ValueError("plan du site vide (format modifié ?)")
     return adresses

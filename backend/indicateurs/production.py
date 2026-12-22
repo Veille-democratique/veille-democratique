@@ -20,6 +20,7 @@ from donnees import dissolutions as lecture_dissolutions
 from donnees import historique49 as lecture_historique49
 from donnees import ordonnances as lecture_ordonnances
 from donnees import regimes as lecture_regimes
+from donnees.legislatures import Legislatures
 from donnees.models import (
     Censure,
     ClassementCensure,
@@ -238,7 +239,7 @@ def code_calcul(code: str) -> list[dict]:
 
 def _faits(code: str) -> list[dict]:
     """Volumes à chaque étape, comptés avec la même règle que le calcul (législature à la date du fait)."""
-    legs = calcul._Legislatures()
+    legs = Legislatures()
     dans = lambda jour: legs.a_la_date(jour) in PERIODE  # noqa: E731
     periode = f"{PERIODE[0]}e à {PERIODE[-1]}e législature"
     if code == "I1":

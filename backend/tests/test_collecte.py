@@ -551,3 +551,48 @@ def test_adresse_publique_des_textes_de_revision():
     y compris pour les collectes déjà enregistrées : l'adresse publique remplace celle de la base."""
     ancienne = Collecte(source=Source.TEXTES_REVISION, url="https://www.assemblee-nationale.fr/dyn/docs/.raw")
     assert ancienne.url_publique == "https://www.assemblee-nationale.fr/"
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("annonce", [True, False])
+def test_plafond_de_taille(tmp_path, settings, monkeypatch, annonce):
+    """S4 (audit du 14/12/2026) : un fichier au-delà du plafond n'est pas gardé, qu'il soit annoncé trop gros
+    (Content-Length) ou qu'il le devienne pendant la lecture ; l'archive précédente reste en place."""
+    settings.DONNEES_BRUTES_DIR = str(tmp_path)
+    monkeypatch.setattr(telechargement, "PLAFOND_OCTETS", 10)
+    archive = tmp_path / "AN_SCRUTINS" / "L17" / "S.json.zip"
+    archive.parent.mkdir(parents=True)
+    archive.write_bytes(b"precedente")
+    reponse = _ReponseFactice(b"x" * 11)
+    if annonce:
+        reponse.headers = {"Content-Length": "11"}
+        reponse.iter_content = lambda taille: pytest.fail("lecture d'un fichier annoncé trop gros")
+    monkeypatch.setattr(telechargement.requests, "get", lambda *a, **k: reponse)
+    collecte, chemin = telechargement.telecharger(Source.AN_SCRUTINS, "https://x/S.json.zip", 17)
+    assert collecte.statut == "echec" and chemin is None and "plafond" in collecte.message
+    assert archive.read_bytes() == b"precedente" and not list(tmp_path.rglob("*.partiel"))
+
+
+@pytest.mark.django_db
+def test_message_d_echec_publie_sans_detail(client):
+    """S5 (audit du 14/12/2026) : l'API publie la nature d'un échec, jamais le texte de l'exception."""
+    for nom, message in (
+        ("a.zip", "intégration impossible : OperationalError : /srv/observatoire/x SELECT …"),
+        ("b.zip", "[Errno 28] No space left on device: '/srv/observatoire/donnees/b.zip'"),
+        ("d", "intégré : 3 nouveaux, 0 modifiés, 0 inchangés ; pages illisibles : https://x/d"),
+    ):
+        Collecte.objects.create(source=Source.AN_SCRUTINS, url=f"https://x/{nom}", nom_fichier=nom,
+                                statut="echec", message=message)  # fmt: skip
+    Collecte.objects.create(
+        source=Source.AN_DOSSIERS, url="https://x/c.zip", nom_fichier="c.zip", statut="ok",
+        message="12 nouveaux, 3 modifiés",
+    )  # fmt: skip
+    messages = {c["nom_fichier"]: c["message"] for c in client.get("/api/collectes").json()}
+    assert messages == {
+        "a.zip": "intégration impossible (archive illisible ou donnée inattendue)",
+        "b.zip": "téléchargement impossible (source indisponible ou fichier refusé)",
+        "c.zip": "12 nouveaux, 3 modifiés",
+        # échec partiel : bilan gardé
+        "d": "intégré : 3 nouveaux, 0 modifiés, 0 inchangés ; pages illisibles : https://x/d",
+    }
+    assert Collecte.objects.get(nom_fichier="b.zip").message.startswith("[Errno 28]")  # détail gardé en base

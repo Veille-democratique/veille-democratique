@@ -14,7 +14,8 @@ from django.db import transaction
 from django.utils import timezone
 
 from collecte.models import Collecte
-from donnees.models import DecisionCC, Engagement493, Legislature, Loi, MotionCensure
+from donnees.legislatures import Legislatures
+from donnees.models import DecisionCC, Engagement493, Loi, MotionCensure
 from donnees.sessions import annee_parlementaire, type_session
 
 from . import (
@@ -292,15 +293,6 @@ def periodes(jour: dt.date, legislature: int) -> list[tuple[str, str]]:
     ]
 
 
-class _Legislatures:
-    def __init__(self):
-        self.liste = sorted(Legislature.objects.all(), key=lambda lg: lg.date_debut)
-
-    def a_la_date(self, jour: dt.date) -> int | None:
-        candidates = [lg for lg in self.liste if lg.date_debut <= jour]
-        return candidates[-1].numero if candidates else None
-
-
 def _compter(elements, cle_legislature, cle_date, ventilations) -> dict:
     """{(periode_type, periode): Counter(ventilation)}"""
     comptes: defaultdict = defaultdict(Counter)
@@ -327,7 +319,7 @@ def dernieres_collectes() -> list[Collecte]:
 
 def calculer() -> uuid.UUID:
     defs = definitions()
-    legs = _Legislatures()
+    legs = Legislatures()
     lot = uuid.uuid4()
     resultats = []
 

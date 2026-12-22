@@ -8,6 +8,8 @@ ne lisent pas. Elles servent à la série longue des censures en DC (section « 
 
 import datetime as dt
 
+from .legislatures import Legislatures
+
 # Début de chaque législature de la Ve République avant la 12e (Assemblée nationale, « Les législatures de la
 # Ve République ») ; vérifié contre les 49.3 et les motions de l'historique (législature lue dans les pages
 # de l'Assemblée), tests/test_decisions_historiques.py
@@ -25,9 +27,10 @@ DEBUTS_LEGISLATURES = {
     11: dt.date(1997, 6, 12),
 }
 
+_ANCIENNES = Legislatures(DEBUTS_LEGISLATURES.items())
+
 
 def legislature(jour: dt.date) -> int | None:
     """Législature en cours à cette date (entre deux législatures : la sortante, comme
     `Transformation.legislature_a_la_date`) ; None avant la 1re."""
-    candidates = [n for n, debut in DEBUTS_LEGISLATURES.items() if debut <= jour]
-    return max(candidates) if candidates else None
+    return _ANCIENNES.a_la_date(jour)

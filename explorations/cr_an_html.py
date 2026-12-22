@@ -366,27 +366,8 @@ def sources(dossier, sortie):
 
 
 def occurrences(s):
-    """Même règle que cr_listes.py : une occurrence par début, la plus longue expression en tête."""
-    trouvees = {}
-    for liste, expr, rx in cr_listes.MOTIFS:
-        for x in rx.finditer(s):
-            occ = trouvees.setdefault(
-                x.start(), {"fin": x.end(), "listes": [], "expressions": [], "par_liste": {}}
-            )
-            if x.end() > occ["par_liste"].get(liste, (0, ""))[0]:
-                occ["par_liste"][liste] = (x.end(), expr)
-            if x.end() > occ["fin"]:
-                occ["fin"] = x.end()
-                if liste in occ["listes"]:
-                    occ["listes"].remove(liste)
-                occ["listes"].insert(0, liste)
-                occ["expressions"].insert(0, expr)
-                continue
-            if liste not in occ["listes"]:
-                occ["listes"].append(liste)
-            if expr not in occ["expressions"]:
-                occ["expressions"].append(expr)
-    return trouvees
+    """Même règle que cr_listes.py (même fonction)."""
+    return cr_listes.occurrences(s)
 
 
 def mots(dossier, sortie):

@@ -51,6 +51,19 @@ class CollecteSortie(Schema):
     md5_calcule: str
     statut: str
     message: str
+
+    @staticmethod
+    def resolve_message(c) -> str:
+        """Un échec n'est publié que par sa nature (S5, audit du 14/12/2026) : le texte d'une exception peut
+        contenir un chemin du serveur ou un fragment de requête SQL. Le détail reste en base, dans les
+        journaux du serveur et dans le courriel d'alerte de la collecte. Un échec partiel, dont le bilan
+        (« intégré : … ») est écrit par la collecte elle-même, reste publié tel quel (revue de nuit n° 46)."""
+        if c.statut != "echec" or c.message.startswith("intégré :"):
+            return c.message
+        if c.message.startswith("intégration impossible"):
+            return "intégration impossible (archive illisible ou donnée inattendue)"
+        return "téléchargement impossible (source indisponible ou fichier refusé)"
+
     # Si le dernier téléchargement est en anomalie (demande du porteur du 13/12/2026) : nombre d'anomalies
     # successives (celle-ci comprise) et dernier téléchargement vérifié, dont le site se sert encore
     echecs_successifs: int = 0

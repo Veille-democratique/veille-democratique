@@ -11,6 +11,9 @@ from django.conf import settings
 from .models import Collecte
 
 DELAI = 120  # secondes
+# Taille maximale d'un fichier téléchargé : le disque du VPS est partagé avec d'autres sites. Le plus gros
+# fichier, le stock global du JORF, faisait 1,75 Go le 21/12/2026 (audit de qualité du 14/12/2026, S4).
+PLAFOND_OCTETS = 5_000_000_000
 # Client identifié, avec l'adresse du site pour que les sources puissent nous joindre (04/11/2026)
 SITE = "https://veille-democratique.fr"
 ENTETES = {"User-Agent": f"veille-democratique/1.0 (collecte de données publiques; +{SITE})"}
@@ -59,13 +62,18 @@ def telecharger(
             reponse.raise_for_status()
             if lm := reponse.headers.get("Last-Modified"):
                 collecte.last_modified = email.utils.parsedate_to_datetime(lm)
+            annoncee = reponse.headers.get("Content-Length", "")
+            if annoncee.isdigit() and int(annoncee) > PLAFOND_OCTETS:
+                raise ValueError(f"fichier annoncé à {int(annoncee)} octets, au-delà du plafond")
             md5 = hashlib.md5()
             taille = 0
             with partiel.open("wb") as sortie:
                 for bloc in reponse.iter_content(1 << 20):
+                    taille += len(bloc)
+                    if taille > PLAFOND_OCTETS:
+                        raise ValueError("fichier au-delà du plafond de taille")
                     sortie.write(bloc)
                     md5.update(bloc)
-                    taille += len(bloc)
     except (requests.RequestException, OSError, ValueError, TypeError) as erreur:
         # Réseau, disque (plein, droits) ou en-tête Last-Modified illisible : collecte en échec, archive
         # précédente conservée.

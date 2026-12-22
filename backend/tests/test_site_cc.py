@@ -246,3 +246,24 @@ def test_decision_jointe_connue_par_un_seul_numero():
 def test_lire_titre_decision_jointe():
     p = lecture.lire(QPC.replace("2017-663 QPC", "2026-1230/1231 QPC"))
     assert (p.numero, p.nature) == ("2026-1230/1231", "QPC")
+
+
+def test_plan_du_site_limite_au_site_du_conseil():
+    """S4 (audit du 14/12/2026) : une page du plan sur un autre hôte, ou en HTTP, n'est ni lue ni suivie."""
+    autre = "https://ailleurs.example/sitemap.xml"
+    index = (
+        f"<sitemapindex {NS}><sitemap><loc>{site_cc.PLAN}?page=1</loc></sitemap>"
+        f"<sitemap><loc>{autre}</loc></sitemap></sitemapindex>"
+    )
+    page = (
+        f"<urlset {NS}><url><loc>{URL_QPC}</loc></url><url><loc>http://www.conseil-constitutionnel.fr/x</loc></url>"
+        f"<url><loc>https://www.conseil-constitutionnel.fr.ailleurs.example/y</loc></url></urlset>"
+    )
+    lues = []
+
+    def obtenir(url):
+        lues.append(url)
+        return index if url == site_cc.PLAN else page
+
+    assert site_cc.plan_du_site(site_cc.Lecteur(obtenir=obtenir, dormir=lambda s: None)) == [URL_QPC]
+    assert autre not in lues

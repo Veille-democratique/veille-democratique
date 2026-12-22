@@ -6,6 +6,7 @@ from collecte.models import Source
 from donnees import (
     an,
 )
+from donnees.legislatures import a_la_date
 from donnees.models import (
     AppartenanceGroupe,
     AppartenanceGroupeSenat,
@@ -54,8 +55,8 @@ class EtapesReferentiel:
 
     def legislature_a_la_date(self, jour: dt.date) -> Legislature | None:
         """Législature en cours à cette date ; entre deux législatures : la législature sortante."""
-        candidates = [lg for lg in self.legs.values() if lg.date_debut <= jour]
-        return max(candidates, key=lambda lg: lg.date_debut) if candidates else None
+        numero = a_la_date(((n, lg.date_debut) for n, lg in self.legs.items()), jour)
+        return self.legs[numero] if numero is not None else None
 
     def session(self, jour: dt.date) -> Session:
         cle = (annee_parlementaire(jour), type_session(jour))
