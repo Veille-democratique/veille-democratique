@@ -13,6 +13,15 @@ const bibtex = `@misc{veille_democratique_49_3,
   note         = {Données au [date des données], consulté le [date]},
   url          = {${url}/indicateurs/49-3}
 }`
+const bibtexZenodo = `@dataset{veille_democratique_zenodo,
+  title        = {${ZENODO.titre}},
+  author       = {{${NOM_SITE}}},
+  year         = {${ZENODO.date.slice(0, 4)}},
+  publisher    = {Zenodo},
+  version      = {${ZENODO.version}},
+  doi          = {${ZENODO.doiVersion}},
+  url          = {${urlDoi(ZENODO.doiVersion)}}
+}`
 </script>
 
 <template>
@@ -40,6 +49,17 @@ const bibtex = `@misc{veille_democratique_49_3,
       {{ url }}/api/export/motions.csv, {{ LICENCE.nom }}.</blockquote>
     <p>Les principaux jeux ont aussi une fiche sur <a :href="DATA_GOUV.url">data.gouv.fr</a>, que vous pouvez citer à
       la place.</p>
+
+    <h2 id="zenodo">Une copie datée, avec un DOI</h2>
+    <p>Les fichiers du site changent chaque nuit. Pour un article ou un travail de recherche, citez plutôt la copie
+      figée déposée sur <a :href="urlDoi(ZENODO.doi)">Zenodo</a>&nbsp;: elle contient les ordonnances et leur
+      ratification, et le contrôle des lois par le Conseil constitutionnel.</p>
+    <blockquote>{{ NOM_SITE }} ({{ ZENODO.date.slice(0, 4) }}). <em>{{ ZENODO.titre }}</em> (version
+      {{ ZENODO.version }}) [jeu de données]. Zenodo. {{ urlDoi(ZENODO.doiVersion) }}</blockquote>
+    <p>En BibTeX&nbsp;:</p>
+    <pre><code>{{ bibtexZenodo }}</code></pre>
+    <p>Ce DOI désigne la version {{ ZENODO.version }}, du {{ dateFr(ZENODO.date) }}. Pour désigner le jeu de données sans
+      préciser la version, utilisez {{ urlDoi(ZENODO.doi) }}, qui mène à la plus récente.</p>
 
     <h2>Les sources primaires</h2>
     <p>Merci de citer aussi la source officielle d'un chiffre&nbsp;: Assemblée nationale, Sénat, Conseil

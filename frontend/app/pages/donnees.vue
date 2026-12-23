@@ -19,6 +19,11 @@ const jeux = [
     <p>Les principaux jeux de données sont aussi référencés sur
       <a :href="DATA_GOUV.url">data.gouv.fr</a>, la plateforme ouverte des données publiques, avec leur description
       et celle de leurs colonnes. Les fichiers y sont les mêmes qu'ici&nbsp;: data.gouv.fr renvoie vers les exports du site.</p>
+    <!-- Dépôt Zenodo (publié par le porteur le 23/12/2026) : copie figée, citable par un DOI -->
+    <p>Pour un article ou un travail de recherche, une partie des données a aussi une copie datée et figée sur
+      <a :href="urlDoi(ZENODO.doi)">Zenodo</a>, avec un identifiant permanent (DOI)&nbsp;: les ordonnances et leur
+      ratification, et le contrôle des lois par le Conseil constitutionnel. Version {{ ZENODO.version }}, extraite le
+      {{ dateFr(ZENODO.date) }}. <NuxtLink to="/citer">Comment la citer</NuxtLink>.</p>
     <h2>Téléchargements (CSV, UTF-8, séparateur «&nbsp;;&nbsp;»)</h2>
     <ul><li v-for="j in jeux" :key="j.id"><a :href="`/api/export/${j.id}.csv`">{{ j.libelle }}</a></li>
       <!-- Épreuve D2 du jalon 3 (décision du porteur du 21/11/2026) : de quoi refaire les comptes des listes -->

@@ -106,5 +106,6 @@ ${glossaire}
 - [Décisions du Conseil constitutionnel (CSV)](${base}/api/export/decisions.csv)
 - [Listes de mots : toutes les occurrences classées (CSV)](${base}/api/listes/export/occurrences.csv)
 - [Registre des listes de mots (JSON)](${base}/api/listes/registre/fichier)
+- [Copie datée et citable (DOI, Zenodo) : ordonnances, contrôle des lois par le Conseil constitutionnel](${urlDoi(ZENODO.doi)})
 `
 })

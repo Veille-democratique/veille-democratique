@@ -20,3 +20,16 @@ export const CODE_SOURCE = {
 export const DATA_GOUV = {
   url: 'https://www.data.gouv.fr/organizations/veille-democratique',
 }
+
+// Copie datée d'une partie des données, déposée sur Zenodo par le porteur le 23/12/2026 pour être citable. `doi`
+// désigne toutes les versions (mène à la plus récente), `doiVersion` la version décrite ici : les mettre à jour,
+// avec `version` et `date`, à chaque nouveau dépôt. `codes` : indicateurs (codes de travail) dont le détail y figure.
+export const ZENODO = {
+  titre: 'Ordonnances et contrôle de constitutionnalité des lois en France : données de Veille démocratique',
+  doi: '10.5281/zenodo.25573755',
+  doiVersion: '10.5281/zenodo.25573756',
+  version: '1.0',
+  date: '2026-12-23',
+  codes: ['OR', 'I3', 'C3a', 'C3b', 'C5'],
+}
+export const urlDoi = (doi: string) => `https://doi.org/${doi}`

@@ -172,3 +172,23 @@ test('chiffres clés : dix phrases, copie et image d\'aperçu', async ({ page, c
   expect(image.headers()['content-type']).toBe('image/png')
   expect(erreurs).toEqual([])
 })
+
+// Copie citable sur Zenodo (23/12/2026) : le DOI d'une version pour citer, celui de toutes les versions en lien
+test('Zenodo : citation, et lien au pied des seuls indicateurs déposés', async ({ page }) => {
+  const toutes = 'a[href="https://doi.org/10.5281/zenodo.25573755"]'
+  await page.goto('/citer')
+  await attendrePage(page)
+  await expect(page.locator('pre', { hasText: '@dataset' })).toContainText('10.5281/zenodo.25573756')
+  await expect(page.locator(toutes)).toHaveCount(1)
+  await pasDeDebordement(page)
+  for (const [chemin, nombre] of [
+    ['/indicateurs/ordonnances', 1], ['/indicateurs/conseil-constitutionnel', 1],
+    ['/indicateurs/conseil-constitutionnel/cavaliers', 1],
+    ['/indicateurs/droits-et-libertes/lois-jamais-examinees', 1],
+    ['/indicateurs/droits-et-libertes/censures-qpc-sans-controle-prealable', 1],
+    ['/indicateurs/49-3', 0], ['/indicateurs/dissolutions', 0],
+  ] as const) {
+    await page.goto(chemin)
+    await expect(page.locator(`.pied-indicateur ${toutes}`), chemin).toHaveCount(nombre)
+  }
+})
