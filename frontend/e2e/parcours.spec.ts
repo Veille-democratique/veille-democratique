@@ -192,3 +192,19 @@ test('Zenodo : citation, et lien au pied des seuls indicateurs déposés', async
     await expect(page.locator(`.pied-indicateur ${toutes}`), chemin).toHaveCount(nombre)
   }
 })
+
+// Fichier de l'Assemblée figé (24/12/2026) : les pages qui reprennent un total donnent la date du fichier ; rien sinon
+test('source figée : date du fichier sur l\'accueil, la rubrique, les thèmes et la synthèse', async ({ page, request }) => {
+  const figees = await (await request.get('/api/sources-figees')).json() as { pages: Record<string, string> }[]
+  const fige = figees.some(f => '49-3' in f.pages)
+  for (const [chemin, texte] of [
+    ['/', 'sauf ceux de l\'Assemblée sur'], ['/', 'Dernier recours au 49.3 (données au'], ['/', 'les faits plus récents manquent'],
+    ['/gouvernement-et-parlement', 'sauf ceux de l\'Assemblée sur'], ['/themes', 'date des dernières données publiées par l\'Assemblée'],
+    ['/synthese', 'dernières données publiées par l\'Assemblée le'],
+  ] as const) {
+    await page.goto(chemin)
+    const contenu = (await page.locator('main').innerText()).replace(/\s+/g, ' ')
+    expect(contenu.includes(texte), `${chemin} : ${texte}`).toBe(fige)
+    await pasDeDebordement(page)
+  }
+})

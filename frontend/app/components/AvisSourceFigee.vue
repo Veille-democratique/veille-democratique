@@ -1,10 +1,9 @@
 <script setup lang="ts">
 // Avis aux lecteurs quand la source n'a pas republié un fichier depuis au moins 3 jours (demande du porteur du
 // 17/12/2026) : les faits plus récents manquent à la page. Sans réponse de l'API, rien n'est affiché.
-import type { SourceFigee } from '~/composables/useObservatoire'
 // legislature : celle de la page, s'il y en a une ; l'avis ne concerne que la législature du fichier
 const props = defineProps<{ page: string; legislature?: number }>()
-const { data } = await useFetch<SourceFigee[]>('/api/sources-figees', { key: 'sources-figees' })
+const { data } = await useSourcesFigees()
 const avis = computed(() => (data.value ?? []).filter(f => props.page in f.pages && (!props.legislature || props.legislature === f.legislature)))
 </script>
 

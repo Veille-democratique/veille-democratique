@@ -196,6 +196,9 @@ export interface Correction { entite: string; identifiant: string; champ: string
 export interface CollecteReussie { nom_fichier: string; url: string; date_collecte: string; md5_publie: string; md5_calcule: string }
 // Fichier que la source n'a pas republié depuis au moins 3 jours (/api/sources-figees, 17/12/2026)
 export interface SourceFigee { source: string; fichier: string; legislature: number; publie_le: string; jours: number; pages: Record<string, string>; manque: string }
+export function useSourcesFigees() {
+  return useFetch<SourceFigee[]>('/api/sources-figees', { key: 'sources-figees' })
+}
 export interface Collecte { source: string; source_libelle: string; legislature: number | null; nom_fichier: string; url: string; date_collecte: string; last_modified: string | null; md5_publie: string; md5_calcule: string; statut: string; message: string; echecs_successifs: number; derniere_reussie: CollecteReussie | null }
 
 

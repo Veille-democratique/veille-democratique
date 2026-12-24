@@ -4,6 +4,9 @@
 import { MENU } from '#shared/utils/indicateurs'
 
 const c = await useChiffresCles()
+// Total arrêté à la date du fichier quand l'Assemblée ne le republie plus (24/12/2026)
+const { data: figees } = await useSourcesFigees()
+const arret = computed(() => arretSource(figees.value, ['49-3', 'motions-de-censure']))
 const entree = (cle: string) => MENU.find(m => m.cle === cle)!
 // Carte « Regards extérieurs » : dernière année du tableau de la Cour (seules les années sont gardées dans la page).
 // Sans réponse de l'API, la carte garde une phrase sans chiffre.
@@ -39,7 +42,7 @@ useHead({
   <div>
     <h1>{{ NOM_SITE }}</h1>
     <p class="chapo">Un observatoire citoyen, non officiel&nbsp;: des données publiques, sourcées et vérifiables sur les décisions de l'Assemblée nationale et du
-      Conseil constitutionnel, et sur les mots des débats de l'Assemblée et du Sénat. Chaque indicateur donne sa période&nbsp;: depuis 1958 pour le 49.3, depuis 2010 pour les débats. Chiffres à jour au {{ c.dateDonnees.value }}.</p>
+      Conseil constitutionnel, et sur les mots des débats de l'Assemblée et du Sénat. Chaque indicateur donne sa période&nbsp;: depuis 1958 pour le 49.3, depuis 2010 pour les débats. Chiffres à jour au {{ c.dateDonnees.value }}<ReserveSourceFigee :pages="['49-3', 'motions-de-censure']" />.</p>
     <p class="vers-synthese">
       <NuxtLink :to="entree('S').chemin"><strong>{{ entree('S').libelle }}&nbsp;:</strong> {{ entree('S').question }}</NuxtLink>
       Ce site mesure l'usage que le pouvoir fait de certaines procédures (49.3, ordonnances, régimes d'exception,
@@ -51,9 +54,10 @@ useHead({
         <Pictogramme nom="engagement" />
         <h2>{{ entree('G').libelle }}</h2>
         <p class="question">{{ entree('G').question }}</p>
-        <p>Pendant la 17e législature&nbsp;: <strong>{{ c.engagements.value }}</strong> {{ 'recours' }} au 49.3,
+        <p>Pendant la 17e législature<template v-if="arret">, au {{ dateFr(arret.date) }}</template>&nbsp;: <strong>{{ c.engagements.value }}</strong> {{ 'recours' }} au 49.3,
           <strong>{{ c.motionsDeposees.value }}</strong> {{ pl(c.motionsDeposees.value, 'motion') }} de censure,
-          dont <strong>{{ c.motionsAdoptees.value }}</strong> {{ pl(c.motionsAdoptees.value, 'adoptée') }}.</p>
+          dont <strong>{{ c.motionsAdoptees.value }}</strong> {{ pl(c.motionsAdoptees.value, 'adoptée') }}.
+          <em v-if="arret" class="figee">L'Assemblée n'a pas mis à jour ses données depuis&nbsp;: les faits plus récents manquent.</em></p>
       </NuxtLink>
       <NuxtLink :to="entree('C').chemin" class="carte">
         <Pictogramme nom="controle" />
@@ -93,6 +97,7 @@ a.carte { text-decoration: none; color: inherit; }
 a.carte:hover { border-color: var(--accent); }
 .carte h2 { margin-top: .4rem; margin-bottom: .3rem; }
 .question { color: var(--encre-douce); font-style: italic; margin-top: 0; }
+.figee { display: block; margin-top: .3rem; font-size: .95rem; }
 .pictogramme { color: var(--accent); }
 .comprendre { margin-top: 1.5rem; }
 .vers-synthese { max-width: 50rem; border-left: 3px solid var(--accent); padding: .3rem 0 .3rem .8rem; margin: 0 0 1.4rem; }

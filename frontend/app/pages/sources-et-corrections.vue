@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { STATUTS_COLLECTE, type Collecte, type Correction, type SourceFigee } from '~/composables/useObservatoire'
+import { STATUTS_COLLECTE, type Collecte, type Correction } from '~/composables/useObservatoire'
 const { data: collectes, error: erreurCollectes } = await useFetch<Collecte[]>('/api/collectes', { key: 'collectes' })
 const { data: corrections, error: erreurCorrections } = await useFetch<Correction[]>('/api/corrections', { key: 'corrections' })
 exigerDonnees(erreurCollectes, erreurCorrections)
 // Fichiers que la source n'a pas republiés depuis au moins 3 jours (17/12/2026) ; sans réponse, aucune mention
-const { data: figees } = await useFetch<SourceFigee[]>('/api/sources-figees', { key: 'sources-figees' })
+const { data: figees } = await useSourcesFigees()
 const figee = (c: Collecte) => (figees.value ?? []).find(f => f.fichier === c.nom_fichier && f.legislature === c.legislature)
 // Collectes regroupées par source (13/12/2026 : 6 filtres du JO × 69 archives quotidiennes = plus de 500 lignes) :
 // une ligne rétractable par source, ordre de l'API (plus récente d'abord)

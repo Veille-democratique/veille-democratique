@@ -4,6 +4,7 @@
 // pour chacune, ce qu'elle mesure, ce qu'elle ne mesure pas, ce qui peut la faire varier, sa série courte et son
 // tableau. Ni prédiction, ni hypothèse, ni phrase de comparaison : le lecteur lit les séries. Même adresse que
 // l'ancienne synthèse (/synthese), pour ne pas casser les liens.
+import type { PageFigee } from '#shared/utils/sourcesFigees'
 import { indicateurParCode } from '#shared/utils/indicateurs'
 import { ETAGES, LIBELLE_SENS, mesureDe, type MesureIndicateur } from '#shared/utils/mesures'
 import { formatValeur, type Carte } from '~/utils/synthese'
@@ -31,6 +32,9 @@ const optionsGraphique = (c: Carte) => ({
 })
 const etages = ETAGES.map(e => ({ ...e, mesures: e.codes.map(c => mesureDe(c)).filter((m): m is MesureIndicateur => !!m) }))
 const carte = (code: string) => CARTES.value[code]
+// Séries tirées d'un fichier que l'Assemblée ne republie plus (24/12/2026) ; clé = fin de l'adresse de la page
+const { data: figees } = await useSourcesFigees()
+const arret = (code: string) => arretSource(figees.value, [pageDe(code).split('/').pop() as PageFigee])
 
 useSeoMeta({
   title: "Vue d'ensemble : ce que mesurent les indicateurs",
@@ -73,6 +77,7 @@ useSeoMeta({
             <GraphiqueBarres v-bind="optionsGraphique(carte(m.code)!)" />
             <p v-if="carte(m.code)!.incompletes.some(Boolean)" class="source">{{ optionsGraphique(carte(m.code)!).courbes ? 'Points creux' : 'Barres vides, à bord tireté' }}&nbsp;:
               périodes en cours ou incomplètes.</p>
+            <p v-if="arret(m.code)" class="source">Législature en cours&nbsp;: dernières données publiées par l'Assemblée le {{ dateFr(arret(m.code)!.date) }}.</p>
             <TableauDefilant class="etroit" :libelle="carte(m.code)!.mesure">
               <caption class="visuellement-cache">{{ carte(m.code)!.mesure }}</caption>
               <thead><tr><th>Période</th><th v-for="x in carte(m.code)!.series" :key="x.nom" class="nombre">{{ x.nom }}</th></tr></thead>

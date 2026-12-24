@@ -3,6 +3,8 @@
 // Jalon 2 (décision du porteur du 15/11/2026) : lois avec cavaliers (C5), lois censurées en QPC (C3b, deux séries)
 const { data: themes, error } = await useFetch<{ slug: string; libelle: string; lois: number; lois_49_3: number; lois_deferees: number
   lois_cavaliers: number; lois_qpc: number; lois_qpc_probables: number }[]>('/api/themes', { key: 'themes' })
+const { data: figees } = await useSourcesFigees()
+const arret = computed(() => arretSource(figees.value, ['49-3']))
 const { data: engagements, error: errEng } = await useEngagements(ref(undefined))
 exigerDonnees(error, errEng)
 // Engagements et textes concernés, pour ne pas confondre le nombre d'engagements et le nombre de lois (porteur, 08/11/2026)
@@ -48,7 +50,7 @@ useSeoMeta({ title: 'Thèmes des lois', description: `Lois promulguées des ${pe
         </tr>
       </tbody>
     </TableauDefilant>
-    <p>Les {{ textes493.engagements }} engagements de responsabilité (49.3) de la période portent sur
+    <p>Les {{ textes493.engagements }} engagements de responsabilité (49.3) de la période<template v-if="arret"> connus au {{ dateFr(arret.date) }}, date des dernières données publiées par l'Assemblée,</template> portent sur
       {{ textes493.textes }} {{ pl(textes493.textes, 'texte') }}, dont {{ textes493.promulgues }} {{ pl(textes493.promulgues, 'promulgué') }}&nbsp;;
       {{ textes493.budgetaires }} de ces textes {{ pl(textes493.budgetaires, 'est budgétaire', 'sont budgétaires') }}
       (projets de loi de finances ou de financement de la sécurité sociale).</p>
