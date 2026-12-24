@@ -101,30 +101,31 @@ useSeoMeta({
 </script>
 
 <template>
-  <div>
+  <div class="graphique-premier">
     <FilAriane page="Cour européenne des droits de l’homme" />
     <h1>Cour européenne des droits de l’homme&nbsp;: arrêts contre la France</h1>
     <ReponseIndicateur>
       <template v-if="cour.length">De {{ premiere }} à {{ derniere?.annee }}, la Cour européenne des droits de l’homme a rendu
       <strong>{{ somme(cour, 'total') }}</strong> arrêts contre la France, dont <strong>{{ somme(cour, 'violation') }}</strong>
-      constatant au moins une violation de la Convention<template v-if="derniere"> (en {{ derniere.annee }}&nbsp;:
-        {{ derniere.total }} arrêts, dont {{ derniere.violation }} de violation)</template>. </template>
-      <template v-for="a in fichesSeules" :key="a.annee">En {{ a.annee }}{{ a.en_cours ? ', année en cours' : '' }}, nos
-        fiches comptent {{ a.total }} {{ pl(a.total, 'arrêt') }}, dont {{ a.violation }} de violation. </template>
+      constatant au moins une violation de la Convention.</template>
     </ReponseIndicateur>
-    <p class="texte"><strong>Un arrêt juge souvent des faits survenus cinq à dix ans plus tôt</strong>&nbsp;: l’année est
-      celle de l’arrêt, pas celle des faits. La requête a d’abord dû épuiser les recours devant les juridictions
-      françaises.</p>
-    <MesureIndicateur code="R1" />
-
-    <h2 id="graphique">Arrêts par année</h2>
-    <p class="invite">Cliquez sur une barre, ou sur un nombre des tableaux, pour afficher les arrêts correspondants.</p>
+    <p class="texte"><strong>Un arrêt juge souvent des faits survenus cinq à dix ans plus tôt.</strong></p>
+    <!-- Graphique avant les explications (avis du juriste, 24/12/2026 : règle des 3, 30 et 300 secondes) -->
+    <h2 id="graphique" class="titre-graphique">Arrêts par année</h2>
+    <p class="invite">Cliquez sur une barre pour voir ses arrêts.</p>
     <GraphiqueBarres titre="Arrêts de la Cour européenne des droits de l’homme contre la France, par année de l’arrêt et par issue"
       :categories="categories" :series="SERIES" cliquable :incompletes="annees.map(a => a.en_cours)" @choisir="choisir" />
     <ActionsGraphique tableau="#donnees" methode="#methode" />
     <p class="source">Jusqu’en {{ derniere?.annee }}&nbsp;: tableaux annuels de la Cour («&nbsp;Violations par article et
       par État&nbsp;»). Ensuite&nbsp;: nos fiches HUDOC, jusqu’à la parution du tableau suivant. L’année en cours est
       incomplète.</p>
+
+    <p class="texte"><template v-if="cour.length && derniere">En {{ derniere.annee }}&nbsp;: {{ derniere.total }} arrêts, dont {{ derniere.violation }} de violation. </template>
+      <template v-for="a in fichesSeules" :key="a.annee">En {{ a.annee }}{{ a.en_cours ? ', année en cours' : '' }}, nos
+        fiches comptent {{ a.total }} {{ pl(a.total, 'arrêt') }}, dont {{ a.violation }} de violation. </template></p>
+    <p class="texte">L’année est celle de l’arrêt, pas celle des faits. La requête a d’abord dû épuiser les recours
+      devant les juridictions françaises.</p>
+    <MesureIndicateur code="R1" />
 
     <TableauDefilant id="donnees" libelle="Arrêts par année">
       <caption>Arrêts de la Cour européenne des droits de l’homme contre la France, par année et par issue</caption>

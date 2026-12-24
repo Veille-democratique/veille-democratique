@@ -75,7 +75,7 @@ useSeoMeta({ title: "Ordonnances de l'article 38", description: "Ordonnances pri
 </script>
 
 <template>
-  <div>
+  <div class="graphique-premier">
     <FilAriane page="Ordonnances de l'article 38" />
     <h1>Ordonnances de l'article 38</h1>
     <ReponseIndicateur :date="or?.date_calcul">
@@ -84,20 +84,20 @@ useSeoMeta({ title: "Ordonnances de l'article 38", description: "Ordonnances pri
       <template v-if="derniereDelai">Sur celles de {{ derniereDelai }}, <strong>{{ part(n(derniereDelai, 'ratifiees_3_ans'), n(derniereDelai, 'ordonnances')) }}</strong>
         ont été ratifiées par une loi dans les 3 ans.</template>
     </ReponseIndicateur>
-    <MesureIndicateur code="G5" />
-
-    <p>Une ordonnance est un texte du Gouvernement qui intervient dans le domaine de la loi. Le Parlement doit l'y
-      avoir autorisé par une loi d'habilitation, pour un délai limité (article 38 de la Constitution). L'ordonnance
-      s'applique dès sa publication&nbsp;; elle ne prend valeur de loi que si le Parlement la ratifie
-      expressément.</p>
-
-    <h2>Ordonnances, par année</h2>
-    <p class="invite">Cliquez sur une barre, ou sur une année des tableaux, pour afficher les ordonnances de cette année.</p>
+    <!-- Graphique avant les explications (avis du juriste, 24/12/2026 : règle des 3, 30 et 300 secondes) -->
+    <h2 class="titre-graphique">Ordonnances, par année</h2>
+    <p class="invite">Cliquez sur une barre pour voir la liste de l'année.</p>
     <GraphiqueBarres titre="Ordonnances de l'article 38, par année, ratifiées ou non par une loi dans les 3 ans, depuis 2000"
       :categories="annees" :series="SERIES" cliquable @choisir="choisirAnnee" />
     <ActionsGraphique tableau="#donnees" methode="/methodologie#indicateur-ordonnances" />
     <p class="source">L'année {{ ANNEE_EN_COURS }} est en cours. Pour les ordonnances de moins de 3 ans, le délai de
       ratification court encore&nbsp;: la part ratifiée de ces années peut augmenter.</p>
+
+    <MesureIndicateur code="G5" />
+    <p>Une ordonnance est un texte du Gouvernement qui intervient dans le domaine de la loi. Le Parlement doit l'y
+      avoir autorisé par une loi d'habilitation, pour un délai limité (article 38 de la Constitution). L'ordonnance
+      s'applique dès sa publication&nbsp;; elle ne prend valeur de loi que si le Parlement la ratifie
+      expressément.</p>
 
     <TableauDefilant id="donnees" libelle="Ordonnances par année">
       <caption>Ordonnances de l'article 38 par année, et part ratifiée par une loi</caption>

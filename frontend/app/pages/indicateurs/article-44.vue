@@ -52,7 +52,7 @@ useSeoMeta({
 </script>
 
 <template>
-  <div>
+  <div class="graphique-premier">
     <FilAriane page="Article 44 : amendements écartés et vote bloqué" />
     <h1>Article 44&nbsp;: amendements écartés et vote bloqué</h1>
     <ReponseIndicateur :date="data?.corpus_jusquau">
@@ -60,20 +60,20 @@ useSeoMeta({
       (article 44, alinéa 3, de la Constitution) <strong>{{ total(3) }}</strong>&nbsp;fois,
       et s'est opposé à l'examen des amendements non soumis à la commission (alinéa 2) <strong>{{ total(2) }}</strong>&nbsp;fois.
     </ReponseIndicateur>
-    <MesureIndicateur code="G8" />
-
-    <p>L'article 44 de la Constitution donne aux parlementaires et au Gouvernement le droit d'amendement. Son
-      alinéa 2 permet au Gouvernement, une fois le débat ouvert, de s'opposer à l'examen de tout amendement qui n'a pas
-      été soumis à la commission. Son alinéa 3 lui permet de demander un seul vote sur tout ou partie du texte, en ne
-      retenant que les amendements qu'il a proposés ou acceptés.</p>
-
-    <h2 id="graphique">Recours par législature</h2>
-    <p class="invite">Cliquez sur une barre, ou sur un nombre du tableau, pour afficher les recours correspondants.</p>
+    <!-- Graphique avant les explications (avis du juriste, 24/12/2026 : règle des 3, 30 et 300 secondes) -->
+    <h2 id="graphique" class="titre-graphique">Recours par législature</h2>
+    <p class="invite">Cliquez sur une barre pour voir ses recours.</p>
     <GraphiqueBarres titre="Recours du Gouvernement à l'article 44, alinéas 2 et 3, à l'Assemblée nationale, par législature"
       :categories="categories" cliquable @choisir="choisir"
       :series="[{ nom: 'Amendements écartés (alinéa 2)', valeurs: comptes.map(c => c.alinea_2), couleur: 'principale' },
                 { nom: 'Vote bloqué (alinéa 3)', valeurs: comptes.map(c => c.alinea_3), couleur: 'secondaire' }]" />
     <ActionsGraphique tableau="#donnees" methode="#methode" />
+
+    <MesureIndicateur code="G8" />
+    <p>L'article 44 de la Constitution donne aux parlementaires et au Gouvernement le droit d'amendement. Son
+      alinéa 2 permet au Gouvernement, une fois le débat ouvert, de s'opposer à l'examen de tout amendement qui n'a pas
+      été soumis à la commission. Son alinéa 3 lui permet de demander un seul vote sur tout ou partie du texte, en ne
+      retenant que les amendements qu'il a proposés ou acceptés.</p>
 
     <TableauDefilant id="donnees" libelle="Recours à l'article 44 par législature">
       <caption>Recours du Gouvernement à l'article 44 de la Constitution à l'Assemblée nationale, par législature</caption>

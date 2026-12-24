@@ -58,32 +58,32 @@ useSeoMeta({ title: 'Lois censurées pour atteinte aux droits et libertés', des
 </script>
 
 <template>
-  <div>
+  <div class="graphique-premier">
     <FilAriane>Atteintes aux droits et libertés</FilAriane>
     <NavDroitsLibertes />
     <h1>Lois censurées pour atteinte aux droits et libertés</h1>
     <ReponseIndicateur :date="h?.date_calcul">
-      Part des lois promulguées dont au moins une disposition a été déclarée contraire aux droits et libertés par le
-      <Terme slug="conseil-constitutionnel">Conseil constitutionnel</Terme>, avant leur promulgation
+      Part des lois promulguées dont au moins une disposition a été déclarée contraire aux droits et libertés, avant leur promulgation
       (<Terme slug="decision-dc">DC</Terme>) ou dans les 5 ans qui suivent (<Terme slug="qpc">QPC</Terme>)&nbsp;:
       <template v-for="(l, i) in completes" :key="l"><template v-if="i">{{ i === completes.length - 1 ? ' et ' : ', ' }}</template><strong>{{ part(p(l, 'ensemble_5ans/part_promulguees', CITE)) }}</strong>
         pour la {{ l }}e législature<template v-if="l === '13'"> (depuis 2010)</template></template>.
-      Les lois des législatures suivantes n'ont pas encore toutes 5 ans.
     </ReponseIndicateur>
-    <MesureIndicateur code="C2" />
+    <p v-if="incompletes.length" class="avertissement court" role="note">Points creux&nbsp;: lois de moins de 5 ans, donnée incomplète.</p>
+    <!-- Graphique avant les explications (avis du juriste, 24/12/2026 : règle des 3, 30 et 300 secondes) -->
+    <h2 class="titre-graphique">Part des lois censurées, DC et QPC réunies</h2>
+    <p class="invite">Cliquez sur un point pour voir la liste des lois.</p>
+    <GraphiqueIntervalles titre="Part des lois promulguées censurées pour atteinte aux droits et libertés, DC et QPC à 5 ans, par législature"
+      :categories="categories" :series="seriesDe('ensemble_5ans/part_promulguees')" :max="maxParts" cliquable @choisir="(i, j) => ouvrir(i, j)" />
+    <ActionsGraphique tableau="#donnees" methode="/methodologie#indicateur-droits-et-libertes" />
+    <p>Décisions du <Terme slug="conseil-constitutionnel">Conseil constitutionnel</Terme>. Deux séries, parce qu'une décision QPC sur trois ne dit pas quelle loi elle censure&nbsp;: la première ne
+      compte que les décisions qui le disent, la seconde ajoute la loi retrouvée par l'historique de l'article, juste
+      dans 72 à 80&nbsp;% des cas relus. Chaque point est prolongé de sa
+      <Terme slug="marge-d-incertitude">marge à 95&nbsp;%</Terme>.</p>
     <p v-if="incompletes.length" class="avertissement" role="note"><strong>Partie QPC incomplète</strong> pour les
       {{ enumeration(incompletes) }} législatures&nbsp;: leurs lois n'ont pas toutes atteint 5 ans, et peuvent encore
       être censurées en QPC. Les points de ces législatures sont creux. Leur partie DC est complète.</p>
 
-    <h2>Part des lois censurées, DC et QPC réunies</h2>
-    <p>Deux séries, parce qu'une décision QPC sur trois ne dit pas quelle loi elle censure&nbsp;: la première ne
-      compte que les décisions qui le disent, la seconde ajoute la loi retrouvée par l'historique de l'article, juste
-      dans 72 à 80&nbsp;% des cas relus. Chaque point est prolongé de sa
-      <Terme slug="marge-d-incertitude">marge à 95&nbsp;%</Terme>.</p>
-    <p class="invite">Cliquez sur un point ou sur une législature pour afficher la liste des lois concernées.</p>
-    <GraphiqueIntervalles titre="Part des lois promulguées censurées pour atteinte aux droits et libertés, DC et QPC à 5 ans, par législature"
-      :categories="categories" :series="seriesDe('ensemble_5ans/part_promulguees')" :max="maxParts" cliquable @choisir="(i, j) => ouvrir(i, j)" />
-    <ActionsGraphique tableau="#donnees" methode="/methodologie#indicateur-droits-et-libertes" />
+    <MesureIndicateur code="C2" />
 
     <TableauDefilant id="donnees" class="large" libelle="Lois censurées par législature">
       <caption>Lois censurées pour atteinte aux droits et libertés (DC et QPC à 5 ans), par législature de promulgation</caption>

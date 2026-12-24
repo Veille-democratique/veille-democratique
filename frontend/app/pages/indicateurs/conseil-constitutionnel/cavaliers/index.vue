@@ -53,7 +53,7 @@ useSeoMeta({ title: "Articles censurés parce qu'ils n'avaient pas leur place da
 </script>
 
 <template>
-  <div>
+  <div class="graphique-premier">
     <FilAriane>
       Cavaliers législatifs
     </FilAriane>
@@ -63,10 +63,9 @@ useSeoMeta({ title: "Articles censurés parce qu'ils n'avaient pas leur place da
       <Terme slug="conseil-constitutionnel">Conseil constitutionnel</Terme>, non pour leur contenu, mais parce qu'ils
       n'avaient pas leur place dans la loi ou y avaient été introduits trop tard.
     </ReponseIndicateur>
-    <MesureIndicateur code="C6" />
-
-    <h2 id="graphique">Articles censurés, {{ parNiveau }}</h2>
-    <p class="invite">Cliquez sur une barre pour afficher {{ vueAnnees ? 'les décisions de cette année parlementaire' : 'les années de cette législature' }}.</p>
+    <!-- Graphique avant les explications (avis du juriste, 24/12/2026 : règle des 3, 30 et 300 secondes) -->
+    <h2 id="graphique" class="titre-graphique">Articles censurés, {{ parNiveau }}</h2>
+    <p class="invite">Cliquez sur une barre pour voir {{ vueAnnees ? 'les décisions' : 'ses années' }}.</p>
     <GraphiqueBarres :titre="`Articles censurés comme cavaliers ou pour la règle de l'entonnoir (total des trois motifs), ${parNiveau}`"
       :categories="lignes.map(libelle)" :series="[{ nom: 'Articles censurés (total)', valeurs: lignes.map(l => n(l, 'articles/total')), couleur: 'principale' }]"
       cliquable @choisir="choisir" />
@@ -74,6 +73,8 @@ useSeoMeta({ title: "Articles censurés parce qu'ils n'avaient pas leur place da
     <p class="source">Les législatures n'ont pas la même durée (13e comptée à partir de 2010, 16e de deux ans, 17e en cours)&nbsp;:
       les nombres d'articles ne se comparent pas directement d'une législature à l'autre. La part des lois déférées,
       plus bas, est rapportée au nombre de lois de chaque législature.</p>
+
+    <MesureIndicateur code="C6" />
 
     <TableauDefilant id="donnees" class="large" :libelle="`Articles censurés ${parNiveau}`">
       <caption>Articles censurés parce qu'ils n'avaient pas leur place dans la loi, {{ vueAnnees ? 'par année parlementaire de la décision, toutes législatures' : 'par législature de la décision' }}</caption>

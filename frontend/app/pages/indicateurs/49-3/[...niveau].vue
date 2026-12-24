@@ -109,28 +109,23 @@ useSeoMeta({
 </script>
 
 <template>
-  <div>
+  <div class="graphique-premier">
     <FilAriane>
       <NuxtLink to="/indicateurs/49-3">Engagements de responsabilité (49.3)</NuxtLink>
       <template v-if="legislature"> › <NuxtLink :to="`/indicateurs/49-3/${legislature}`">{{ legislature }}e législature</NuxtLink></template>
       <template v-if="annee"> › {{ annee }}</template>
     </FilAriane>
     <h1>{{ titre }}</h1>
-    <ReponseIndicateur :date="i1?.date_calcul">
+    <ReponseIndicateur :date="i1?.date_calcul" page="49-3" :legislature="legislature">
       {{ periodeAffichee(legislature, annee) }}, le Gouvernement a engagé sa responsabilité sur un texte
       (<Terme slug="article-49-alinea-3">article 49, alinéa 3</Terme>, de la Constitution) <strong>{{ total }}</strong>&nbsp;fois,
-      dont <strong>{{ graphique.budget.reduce((a, b) => a + b, 0) }}</strong> sur des textes budgétaires. Ces engagements
-      portent sur <strong>{{ nbTextes }}</strong>&nbsp;texte{{ nbTextes > 1 ? 's' : '' }} différent{{ nbTextes > 1 ? 's' : '' }}.
-      <template v-if="principale && depuis1958('engagements')">Depuis 1958, sous la Ve République&nbsp;:
-        <strong>{{ depuis1958('engagements') }}</strong>&nbsp;engagements, dont <strong>{{ depuis1958('engagements_budgetaires') }}</strong>
-        sur des textes budgétaires.</template>
+      dont <strong>{{ graphique.budget.reduce((a, b) => a + b, 0) }}</strong> sur des textes budgétaires.
     </ReponseIndicateur>
-    <AvisSourceFigee page="49-3" :legislature="legislature" />
-    <MesureIndicateur v-if="!legislature" code="G1" />
-
+    <AvisSourceFigee court page="49-3" :legislature="legislature" />
+    <!-- Graphique avant les explications (avis du juriste, 24/12/2026 : règle des 3, 30 et 300 secondes) -->
     <div class="grille">
       <section id="graphique" aria-label="Graphique">
-        <p v-if="!annee" class="invite">Cliquez sur une barre pour afficher la liste des engagements {{ legislature || vueAnnees ? 'de cette année parlementaire' : 'de cette législature' }}.</p>
+        <p v-if="!annee" class="invite">Cliquez sur une barre pour voir la liste.</p>
         <GraphiqueBarres :titre="`Engagements 49.3 ${parNiveau}`" :categories="graphique.categories" :cliquable="!annee" @choisir="choisir"
           :series="[{ nom: 'Textes budgétaires', valeurs: graphique.budget, couleur: 'principale' },
                     { nom: 'Autres textes', valeurs: graphique.autres, couleur: 'secondaire' }]" />
@@ -141,6 +136,14 @@ useSeoMeta({
         <CompositionContexte :date="dateReference" />
       </aside>
     </div>
+
+    <p class="precision">Ces engagements
+      portent sur <strong>{{ nbTextes }}</strong>&nbsp;texte{{ nbTextes > 1 ? 's' : '' }} différent{{ nbTextes > 1 ? 's' : '' }}.
+      <template v-if="principale && depuis1958('engagements')">Depuis 1958, sous la Ve République&nbsp;:
+        <strong>{{ depuis1958('engagements') }}</strong>&nbsp;engagements, dont <strong>{{ depuis1958('engagements_budgetaires') }}</strong>
+        sur des textes budgétaires.</template></p>
+    <AvisSourceFigee page="49-3" :legislature="legislature" />
+    <MesureIndicateur v-if="!legislature" code="G1" />
 
     <TableauDefilant id="donnees" :libelle="`Engagements 49.3 ${parNiveau}`">
       <caption>Engagements 49.3 {{ parNiveau }}</caption>

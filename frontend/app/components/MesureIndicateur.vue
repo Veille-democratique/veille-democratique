@@ -39,7 +39,7 @@ const titre = `mesure-${props.code}`
 </template>
 
 <style scoped>
-.mesure-indicateur { max-width: 50rem; border: 1px solid var(--bordure); border-radius: .4rem; padding: .6rem 1rem; margin: 0 0 1.2rem; }
+.mesure-indicateur { max-width: 50rem; border: 1px solid var(--bordure); border-radius: .4rem; padding: .6rem 1rem; margin: 1rem 0 1.2rem; }
 .titre-mesure { font-size: 1rem; margin: 0 0 .3rem; }
 .sens { margin: 0 0 .4rem; color: var(--encre-douce); }
 dl { margin: 0; }

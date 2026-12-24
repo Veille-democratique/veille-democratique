@@ -90,7 +90,7 @@ const parent = computed(() => annee.value ? `${BASE}/${legislature.value}` : leg
 const descendre = computed(() => legislature.value || vueAnnees.value ? undefined : versVueAnnees(route))
 const entete = computed(() => annee.value ? 'Session' : legislature.value || vueAnnees.value ? 'Année parlementaire' : 'Législature')
 // Invite au-dessus de chaque graphique (demande du porteur du 05/11/2026) ; absente au dernier niveau
-const invite = computed(() => `Cliquez sur une barre pour afficher la liste des décisions ${legislature.value || vueAnnees.value ? 'de cette année parlementaire' : 'de cette législature'}.`)
+const invite = 'Cliquez sur une barre pour voir la liste.'
 // Filtre de la liste par thème du Sénat (n'agit pas sur les graphiques ni sur les chiffres de l'indicateur)
 const theme = ref('')
 watch(() => route.path, () => { theme.value = '' })
@@ -103,7 +103,7 @@ useSeoMeta({ title: titre, description: () => `Décisions de conformité (DC) du
 </script>
 
 <template>
-  <div>
+  <div class="graphique-premier">
     <FilAriane>
       <NuxtLink :to="BASE">Contrôle des lois avant leur promulgation</NuxtLink>
       <template v-if="legislature"> › <NuxtLink :to="`${BASE}/${legislature}`">{{ legislature }}e législature</NuxtLink></template>
@@ -119,14 +119,15 @@ useSeoMeta({ title: titre, description: () => `Décisions de conformité (DC) du
       </template>
       <template v-else>{{ periodeAffichee(legislature, annee) }}, aucune loi n'a été soumise au Conseil constitutionnel.</template>
     </ReponseIndicateur>
-    <MesureIndicateur v-if="!legislature" code="C1" />
-
+    <!-- Graphique avant les explications (avis du juriste, 24/12/2026 : règle des 3, 30 et 300 secondes) -->
     <div class="grille"><section id="graphique" aria-label="Graphique">
     <p v-if="!annee" class="invite">{{ invite }}</p>
     <GraphiqueBarres :titre="`Décisions sur les lois par issue, ${parNiveau}`" :categories="niveaux.map(n => n.libelle)" :cliquable="!annee" @choisir="choisir"
       :series="['conformite', 'nc_partielle', 'nc_totale'].map(i => ({ nom: ISSUES[i]!.libelle, valeurs: niveaux.map(n => v(n.periode, i)), couleur: ISSUES[i]!.couleur }))" />
     <ActionsGraphique :descendre="descendre" :descendre-libelle="LIBELLE_DESCENDRE" :parent="parent" tableau="#donnees" methode="/methodologie#indicateur-controle-des-lois" />
     </section><aside><CompositionContexte :date="dateReference" /></aside></div>
+
+    <MesureIndicateur v-if="!legislature" code="C1" />
 
     <h2>Part des censures</h2>
     <p>Part des lois censurées au moins partiellement, selon deux bases de calcul&nbsp;: parmi les lois

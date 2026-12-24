@@ -91,7 +91,7 @@ useSeoMeta({ title: "Régimes d'exception", description: "État d'urgence et ét
 </script>
 
 <template>
-  <div>
+  <div class="graphique-premier">
     <FilAriane page="Régimes d'exception" />
     <h1>Régimes d'exception</h1>
     <ReponseIndicateur :date="re?.date_calcul">
@@ -100,17 +100,9 @@ useSeoMeta({ title: "Régimes d'exception", description: "État d'urgence et ét
       l'état d'urgence sanitaire, créé en 2020, pendant <strong>{{ nombreFr(somme('jours_sanitaire')) }}</strong>
       jours, en {{ de('sanitaire').length }} épisodes.
     </ReponseIndicateur>
-    <MesureIndicateur code="G6" />
-
-    <p>L'état d'urgence (loi du 3 avril 1955) permet au Gouvernement, par un décret en Conseil des ministres, de
-      restreindre certaines libertés sur tout ou partie du territoire&nbsp;: assignations à résidence, perquisitions
-      administratives, interdictions de rassemblement. Au-delà de 12 jours, seule une loi peut le proroger.
-      L'état d'urgence sanitaire (articles L.&nbsp;3131-12 et suivants du code de la santé publique), créé en mars
-      2020, suit le même schéma pour une catastrophe sanitaire&nbsp;; au-delà d'un mois, seule une loi peut le
-      proroger.</p>
-
-    <h2>Jours sous l'état d'urgence, par année</h2>
-    <p class="invite">Cliquez sur une barre, ou sur un nombre du tableau, pour afficher les épisodes et les textes correspondants.</p>
+    <!-- Graphique avant les explications (avis du juriste, 24/12/2026 : règle des 3, 30 et 300 secondes) -->
+    <h2 class="titre-graphique">Jours sous l'état d'urgence, par année</h2>
+    <p class="invite">Cliquez sur une barre pour voir ses épisodes.</p>
     <GraphiqueBarres titre="Jours de l'année sous l'état d'urgence, sur tout ou partie du territoire, depuis 1990"
       :categories="annees" :series="SERIES_URGENCE" cliquable @choisir="a => choisir(a, 'urgence')" />
     <ActionsGraphique tableau="#donnees" methode="/methodologie#indicateur-regimes-exception" />
@@ -121,6 +113,14 @@ useSeoMeta({ title: "Régimes d'exception", description: "État d'urgence et ét
     <p class="source">Deux régimes distincts, en deux séries jamais additionnées. Un jour compte dès que le régime
       s'applique quelque part, même sur un seul territoire&nbsp;: le territoire de chaque épisode est écrit plus bas.
       L'année {{ ANNEE_EN_COURS }} est en cours.</p>
+
+    <MesureIndicateur code="G6" />
+    <p>L'état d'urgence (loi du 3 avril 1955) permet au Gouvernement, par un décret en Conseil des ministres, de
+      restreindre certaines libertés sur tout ou partie du territoire&nbsp;: assignations à résidence, perquisitions
+      administratives, interdictions de rassemblement. Au-delà de 12 jours, seule une loi peut le proroger.
+      L'état d'urgence sanitaire (articles L.&nbsp;3131-12 et suivants du code de la santé publique), créé en mars
+      2020, suit le même schéma pour une catastrophe sanitaire&nbsp;; au-delà d'un mois, seule une loi peut le
+      proroger.</p>
 
     <TableauDefilant id="donnees" libelle="Jours et textes par année">
       <caption>Jours sous chaque régime, déclarations et lois de prorogation, par année</caption>

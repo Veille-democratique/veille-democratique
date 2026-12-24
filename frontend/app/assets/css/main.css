@@ -125,3 +125,14 @@ tfoot :is(th, td) { font-weight: 600; border-top: 2px solid var(--bordure); }
 a[href^="http"]:not([href^="https://veille-democratique.fr"])::after {
   content: "\2197" / " (nouvel onglet)"; font-size: .75em; margin-left: .15em; color: var(--encre-douce); text-decoration: none; display: inline-block;
 }
+
+/* Page « graphique en premier » (avis du juriste, 24/12/2026) : sur téléphone, titre, réponse et invite resserrés
+   pour que le graphique commence sur le premier écran */
+.graphique-premier .avertissement.court { padding: .3rem .7rem; margin: .3rem 0 .6rem; font-size: .95rem; }
+.graphique-premier .precision { max-width: 50rem; }
+.graphique-premier .titre-graphique { font-size: 1.1rem; margin: 0 0 .2rem; }
+@media (max-width: 40rem) {
+  .graphique-premier h1 { font-size: 1.5rem; margin: .7rem 0 .3rem; }
+  .graphique-premier .reponse { font-size: 1.05rem; line-height: 1.45; margin: .3rem 0 .7rem; }
+  .graphique-premier .invite { margin: 0; font-size: .95rem; }
+}

@@ -99,33 +99,41 @@ useSeoMeta({ title: titre, description: "Part des lois promulguées depuis 2017 
 </script>
 
 <template>
-  <div>
+  <div class="graphique-premier">
     <FilAriane>
       <NuxtLink v-if="legislature" :to="BASE">Procédure accélérée</NuxtLink><template v-else>Procédure accélérée</template>
       <template v-if="legislature"> › <NuxtLink v-if="annee" :to="`${BASE}/${legislature}`">{{ legislature }}e législature</NuxtLink><template v-else>{{ legislature }}e législature</template></template>
       <template v-if="annee"> › {{ annee }}</template>
     </FilAriane>
     <h1>{{ titre }}</h1>
-    <ReponseIndicateur :date="pa?.date_calcul">
+    <ReponseIndicateur :date="pa?.date_calcul" page="procedure-acceleree" :legislature="legislature ? Number(legislature) : undefined">
+      <template v-if="periodeCourante">{{ annee ? `Année parlementaire ${annee}` : `${legislature}e législature` }}&nbsp;:
+      <strong>{{ n(periodeCourante, 'acceleree') }}</strong> lois sur <strong>{{ n(periodeCourante, 'lois') }}</strong>
+      en procédure accélérée, soit <strong>{{ part(periodeCourante) }}</strong><template v-if="incomplete(periodeCourante)"> (période en cours)</template>.</template>
+      <template v-else>
       Depuis 2017, le Gouvernement a engagé la procédure accélérée sur <strong>{{ somme('acceleree') }}</strong> des
       <strong>{{ somme('lois') }}</strong> lois ordinaires et organiques promulguées dont le dossier est connu&nbsp;:
       {{ parts }}.
+      </template>
     </ReponseIndicateur>
-    <AvisSourceFigee page="procedure-acceleree" :legislature="legislature ? Number(legislature) : undefined" />
-    <p v-if="periodeCourante" class="periode">{{ annee ? `Année parlementaire ${annee}` : `${legislature}e législature` }}&nbsp;:
-      <strong>{{ n(periodeCourante, 'acceleree') }}</strong> lois sur <strong>{{ n(periodeCourante, 'lois') }}</strong>
-      en procédure accélérée, soit <strong>{{ part(periodeCourante) }}</strong><template v-if="incomplete(periodeCourante)"> (période en cours)</template>.</p>
-    <MesureIndicateur v-if="!legislature" code="G7" />
-
-    <p>Sans procédure accélérée, un texte est examiné au moins deux fois par chaque assemblée avant qu'une commission
-      mixte paritaire puisse être réunie. Avec elle, une seule lecture par assemblée suffit, et les délais minimaux
-      entre le dépôt et la discussion en séance ne s'appliquent pas (articles 42 et 45 de la Constitution).</p>
-
-    <h2 id="graphique">Lois promulguées, {{ parNiveau }}</h2>
-    <p class="invite">Cliquez sur une barre pour afficher {{ legislature || vueAnnees ? 'les lois de cette année parlementaire' : 'les années de cette législature' }}, ou sur un nombre du tableau pour filtrer la liste.</p>
+    <AvisSourceFigee court page="procedure-acceleree" :legislature="legislature ? Number(legislature) : undefined" />
+    <!-- Graphique avant les explications (avis du juriste, 24/12/2026 : règle des 3, 30 et 300 secondes) -->
+    <h2 id="graphique" class="titre-graphique">Lois promulguées, {{ parNiveau }}</h2>
+    <p class="invite">Cliquez sur une barre pour voir {{ legislature || vueAnnees ? 'ses lois' : 'ses années' }}.</p>
     <GraphiqueBarres :titre="`Lois ordinaires et organiques promulguées, en procédure accélérée ou non, ${parNiveau}${legislature ? `, ${legislature}e législature` : ', depuis 2017'}`"
       :categories="categories" :series="SERIES" :incompletes="cles.map(incomplete)" cliquable @choisir="choisir" />
     <ActionsGraphique :descendre="descendre" :descendre-libelle="LIBELLE_DESCENDRE" :parent="parent" tableau="#donnees" methode="/methodologie#indicateur-procedure-acceleree" />
+
+    <p v-if="periodeCourante" class="periode">
+      Depuis 2017, le Gouvernement a engagé la procédure accélérée sur <strong>{{ somme('acceleree') }}</strong> des
+      <strong>{{ somme('lois') }}</strong> lois ordinaires et organiques promulguées dont le dossier est connu&nbsp;:
+      {{ parts }}.
+    </p>
+    <AvisSourceFigee page="procedure-acceleree" :legislature="legislature ? Number(legislature) : undefined" />
+    <MesureIndicateur v-if="!legislature" code="G7" />
+    <p>Sans procédure accélérée, un texte est examiné au moins deux fois par chaque assemblée avant qu'une commission
+      mixte paritaire puisse être réunie. Avec elle, une seule lecture par assemblée suffit, et les délais minimaux
+      entre le dépôt et la discussion en séance ne s'appliquent pas (articles 42 et 45 de la Constitution).</p>
 
     <TableauDefilant id="donnees" libelle="Procédure accélérée par législature">
       <caption>Lois promulguées {{ parNiveau }}{{ legislature ? ` (${legislature}e législature)` : '' }}&nbsp;: procédure accélérée, part et marge à 95&nbsp;%, lois écartées</caption>

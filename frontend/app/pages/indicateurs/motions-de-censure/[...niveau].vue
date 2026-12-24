@@ -77,26 +77,25 @@ const libelleRattachement: Record<string, string> = { structurel: 'lu dans la so
 </script>
 
 <template>
-  <div>
+  <div class="graphique-premier">
     <FilAriane>
       <NuxtLink :to="BASE">Motions de censure</NuxtLink>
       <template v-if="legislature"> › <NuxtLink :to="`${BASE}/${legislature}`">{{ legislature }}e législature</NuxtLink></template>
       <template v-if="annee"> › {{ annee }}</template>
     </FilAriane>
     <h1>{{ titre }}</h1>
-    <ReponseIndicateur :date="i2?.date_calcul">
+    <ReponseIndicateur :date="i2?.date_calcul" page="motions-de-censure" :legislature="legislature">
       {{ periodeAffichee(legislature, annee) }}, <strong>{{ deposees }}</strong> {{ pl(deposees, 'motion') }} de censure
       {{ pl(deposees, 'a', 'ont') }} été {{ pl(deposees, 'déposée') }} à l'Assemblée nationale, et <strong>{{ adoptees }}</strong>
       {{ pl(adoptees, 'adoptée') }}.
       <template v-if="principale && motions1958">Depuis 1958&nbsp;: <strong>{{ motions1958 }}</strong>&nbsp;motions de censure,
         dont <strong>{{ depuis1958('motions_adoptees') }}</strong>&nbsp;{{ pl(depuis1958('motions_adoptees'), 'adoptée') }}.</template>
     </ReponseIndicateur>
-    <AvisSourceFigee page="motions-de-censure" :legislature="legislature" />
-    <MesureIndicateur v-if="!legislature" code="G2" />
-
+    <AvisSourceFigee court page="motions-de-censure" :legislature="legislature" />
+    <!-- Graphique avant les explications (avis du juriste, 24/12/2026 : règle des 3, 30 et 300 secondes) -->
     <div class="grille"><section id="graphique" aria-label="Graphique">
       <template v-if="!annee">
-        <p class="invite">Cliquez sur une barre pour afficher la liste des motions {{ legislature || vueAnnees ? 'de cette année parlementaire' : 'de cette législature' }}.</p>
+        <p class="invite">Cliquez sur une barre pour voir la liste.</p>
         <GraphiqueBarres :titre="`Motions de censure déposées ${parNiveau}`" :categories="niveaux.map(n => n.libelle)" cliquable @choisir="choisir"
           :series="[{ nom: 'Spontanées (al. 2)', valeurs: niveaux.map(n => v(n.periode, 'deposees_alinea_2')), couleur: 'secondaire' },
                     { nom: 'Provoquées par un 49.3 (al. 3)', valeurs: niveaux.map(n => v(n.periode, 'deposees_alinea_3')), couleur: 'principale' }]" />
@@ -106,6 +105,9 @@ const libelleRattachement: Record<string, string> = { structurel: 'lu dans la so
       <p v-if="gouvPeriode" class="source">Gouvernements de la période&nbsp;: {{ gouvPeriode }}.</p>
       <ActionsGraphique :descendre="descendre" :descendre-libelle="LIBELLE_DESCENDRE" :parent="parent" :tableau="annee ? '#detail' : '#donnees'" methode="/methodologie#indicateur-motions-de-censure" />
     </section><aside><CompositionContexte :date="dateReference" /></aside></div>
+
+    <AvisSourceFigee page="motions-de-censure" :legislature="legislature" />
+    <MesureIndicateur v-if="!legislature" code="G2" />
 
     <TableauDefilant v-if="!annee" id="donnees" :libelle="`Motions de censure ${parNiveau}`">
       <caption>Motions de censure {{ parNiveau }}</caption>

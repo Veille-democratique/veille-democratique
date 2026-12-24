@@ -123,7 +123,7 @@ useSeoMeta({ title: "Dissolutions d'associations et de groupements", description
 </script>
 
 <template>
-  <div>
+  <div class="graphique-premier">
     <FilAriane page="Dissolutions d'associations et de groupements" />
     <h1>Dissolutions d'associations et de groupements</h1>
     <ReponseIndicateur :date="ds?.date_calcul">
@@ -132,15 +132,16 @@ useSeoMeta({ title: "Dissolutions d'associations et de groupements", description
         <strong>{{ n(derniere, 'groupements') }}</strong> en {{ derniere }}</template>.
       Les dissolutions d'associations de supporters sont comptées à part.
     </ReponseIndicateur>
-    <MesureIndicateur code="G4" />
-
-    <h2>Groupements dissous, par année du décret</h2>
-    <p class="invite">Cliquez sur une barre, ou sur un nombre des tableaux, pour afficher les décrets qu'il compte.</p>
+    <!-- Graphique avant les explications (avis du juriste, 24/12/2026 : règle des 3, 30 et 300 secondes) -->
+    <h2 class="titre-graphique">Groupements dissous, par année du décret</h2>
+    <p class="invite">Cliquez sur une barre pour voir ses décrets.</p>
     <GraphiqueBarres titre="Associations et groupements de fait dissous par décret, par année du décret, depuis 2000"
       :categories="annees" :series="SERIES" cliquable @choisir="choisirAnnee" @choisir-serie="choisirSerie" />
     <ActionsGraphique tableau="#donnees" methode="/methodologie#indicateur-dissolutions" />
     <p class="source">L'année {{ ANNEE_EN_COURS }} est en cours. Un décret peut dissoudre plusieurs groupements (sept en avril 2019). Avant 2012, les décrets ne
       nomment pas les groupements dans leurs articles&nbsp;: chacun compte pour un, de nature non lue.</p>
+
+    <MesureIndicateur code="G4" />
 
     <TableauDefilant id="donnees" libelle="Dissolutions par année">
       <caption>Associations et groupements de fait dissous par décret, par année du décret</caption>
