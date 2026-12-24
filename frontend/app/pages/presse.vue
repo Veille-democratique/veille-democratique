@@ -38,9 +38,9 @@ useSeoMeta({
     </ul>
 
     <h2>Contact</h2>
-    <p><a :href="`mailto:${CONTACT}`">{{ CONTACT }}</a>. Les réponses sont faites par écrit, en général sous deux
-      jours ouvrés, et portent sur les chiffres et la méthode, pas sur l'actualité. L'auteur du site ne publie pas son
-      nom et ne donne pas d'entretien (<NuxtLink to="/a-propos">qui fait le site</NuxtLink>).</p>
+    <p><a :href="`mailto:${CONTACT}`">{{ CONTACT }}</a>. L'auteur du site répond par écrit aux questions sur les
+      chiffres et la méthode, en général sous deux jours ouvrés. Il ne commente pas l'actualité et ne publie pas son
+      nom (<NuxtLink to="/a-propos">qui fait le site</NuxtLink>).</p>
     <p>Une erreur dans un chiffre&nbsp;? Elle est examinée sous sept jours, et la correction est publiée
       (<NuxtLink to="/ligne-editoriale">notre ligne éditoriale</NuxtLink>).</p>
 
