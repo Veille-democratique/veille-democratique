@@ -208,3 +208,21 @@ test('source figée : date du fichier sur l\'accueil, la rubrique, les thèmes e
     await pasDeDebordement(page)
   }
 })
+
+// Premier écran de l'accueil (24/12/2026) : trois chiffres avant les explications, les mêmes que sur /chiffres-cles
+test('accueil : trois chiffres clés avant les explications, et lien vers les dix', async ({ page }) => {
+  await page.goto('/')
+  await attendrePage(page)
+  const cartes = page.locator('.trois a')
+  await expect(cartes).toHaveCount(3)
+  const nombres = await cartes.locator('strong').allInnerTexts()
+  const bas = await cartes.nth(0).evaluate(e => e.getBoundingClientRect().bottom)
+  expect(bas).toBeLessThan(page.viewportSize()!.height)
+  await pasDeDebordement(page)
+  await page.getByRole('link', { name: 'Les dix chiffres clés' }).click()
+  await expect(page).toHaveURL(/\/chiffres-cles$/)
+  await expect(page.locator('.chiffres li')).toHaveCount(10)
+  const texte = (await page.locator('main').innerText()).replace(/\s+/g, ' ')
+  for (const cle of ['cavaliers', 'ordonnances', 'lois-jamais-examinees']) await expect(page.locator(`#${cle}`)).toBeVisible()
+  for (const n of [nombres[0]!, nombres[1]!]) expect(texte).toContain(n.replace(/\s+/g, ' ').replace(/ ?%$/, ''))
+})

@@ -2,6 +2,7 @@
 // Accueil (jalon 4, lot 2 ; docs/jalon4/etude-et-plan.md, § 3.1) : une carte par question (entrée du menu), avec
 // les chiffres clés et la date des données ; « Comprendre » en fin de page.
 import { MENU } from '#shared/utils/indicateurs'
+import { LECTURES, chiffresCles, type CodeLu, type IndicateurLu, type Lus } from '#shared/utils/chiffresCles'
 
 const c = await useChiffresCles()
 // Total arrêté à la date du fichier quand l'Assemblée ne le republie plus (24/12/2026)
@@ -13,6 +14,18 @@ const entree = (cle: string) => MENU.find(m => m.cle === cle)!
 type AnneeCedh = { annee: number; source: string; total: number; violation: number }
 const { data: cedh } = await useFetch('/api/cedh', { key: 'cedh-accueil',
   transform: (x: { annees: AnneeCedh[] }) => x.annees.filter(a => a.source === 'cour').at(-1) ?? null })
+// Premier écran (24/12/2026) : trois des dix chiffres clés, avant toute explication (même règle que les pages
+// d'indicateur). Mêmes calculs que /chiffres-cles ; sans réponse de l'API, l'accueil s'affiche sans eux.
+const TROIS: { cle: string; code: CodeLu; texte: string }[] = [
+  { cle: 'cavaliers', code: 'C5', texte: "articles censurés depuis 2010 par le Conseil constitutionnel parce qu'ils n'avaient pas leur place dans la loi ou y avaient été ajoutés trop tard" },
+  { cle: 'ordonnances', code: 'OR', texte: '' },
+  { cle: 'lois-jamais-examinees', code: 'C3a', texte: 'des lois promulguées depuis 2010 jamais examinées par le Conseil constitutionnel, hors traités et lois organiques' },
+]
+const { data: trois } = await useAsyncData('accueil-trois-chiffres', async () => {
+  const lus = await Promise.all(TROIS.map(t => $fetch<IndicateurLu>(`/api/indicateurs/${t.code}`, { query: { periode_type: LECTURES[t.code] } }).catch(() => null)))
+  const calcules = chiffresCles(Object.fromEntries(TROIS.map((t, i) => [t.code, lus[i]])) as Lus)
+  return TROIS.flatMap(t => calcules.filter(x => x.cle === t.cle).map(x => ({ cle: x.cle, page: x.page, grand: x.grand, texte: t.texte || x.legende })))
+})
 // Référencement (19/12/2026, décision du porteur) : un titre qui dit ce que contient le site, sans le gabarit
 // « Accueil · … » ; « observatoire citoyen » (nom d'origine du projet) dans le titre, la description et le chapô ;
 // données structurées schema.org WebSite.
@@ -40,9 +53,19 @@ useHead({
 
 <template>
   <div>
-    <h1>{{ NOM_SITE }}</h1>
-    <p class="chapo">Un observatoire citoyen, non officiel&nbsp;: des données publiques, sourcées et vérifiables sur les décisions de l'Assemblée nationale et du
-      Conseil constitutionnel, et sur les mots des débats de l'Assemblée et du Sénat. Chaque indicateur donne sa période&nbsp;: depuis 1958 pour le 49.3, depuis 2010 pour les débats. Chiffres à jour au {{ c.dateDonnees.value }}<ReserveSourceFigee :pages="['49-3', 'motions-de-censure']" />.</p>
+    <h1>Les décisions politiques en chiffres vérifiables</h1>
+    <p class="chapo">Observatoire citoyen, non officiel. Chaque chiffre mène aux documents officiels dont il est tiré.</p>
+    <section v-if="trois?.length" aria-label="Trois chiffres clés">
+      <ul class="trois">
+        <li v-for="t in trois" :key="t.cle">
+          <NuxtLink :to="t.page"><strong>{{ t.grand }}</strong> <span>{{ typo(t.texte) }}</span></NuxtLink>
+        </li>
+      </ul>
+      <p class="vers-chiffres"><NuxtLink to="/chiffres-cles">Les dix chiffres clés, à copier avec leur source</NuxtLink></p>
+    </section>
+    <p class="portee">Des données publiques sur les décisions de l'Assemblée nationale et du Conseil constitutionnel, et sur les mots des
+      débats de l'Assemblée et du Sénat. Chaque indicateur donne sa période&nbsp;: depuis 1958 pour le 49.3, depuis 2010
+      pour les débats. Chiffres à jour au {{ c.dateDonnees.value }}<ReserveSourceFigee :pages="['49-3', 'motions-de-censure']" />.</p>
     <p class="vers-synthese">
       <NuxtLink :to="entree('S').chemin"><strong>{{ entree('S').libelle }}&nbsp;:</strong> {{ entree('S').question }}</NuxtLink>
       Ce site mesure l'usage que le pouvoir fait de certaines procédures (49.3, ordonnances, régimes d'exception,
@@ -92,6 +115,13 @@ useHead({
 </template>
 
 <style scoped>
+.trois { list-style: none; padding: 0; margin: 1.2rem 0 0; display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.trois li { display: flex; }
+.trois a { flex: 1; border: 1px solid var(--bordure); border-radius: .4rem; padding: .7rem 1rem; text-decoration: none; color: inherit; }
+.trois a:hover { border-color: var(--accent); }
+.trois strong { display: block; color: var(--accent); font-size: 1.8rem; line-height: 1.2; }
+.vers-chiffres { margin: .8rem 0 1.4rem; }
+.portee { max-width: 50rem; }
 .cartes { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); margin-top: 1.5rem; }
 a.carte { text-decoration: none; color: inherit; }
 a.carte:hover { border-color: var(--accent); }
