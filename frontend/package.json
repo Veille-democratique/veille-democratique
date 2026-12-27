@@ -16,18 +16,18 @@
     "@resvg/resvg-wasm": "2.6.2",
     "echarts": "^6.1.0",
     "nuxt": "^4.7.1",
-    "vue": "^3.5.47",
+    "vue": "^3.5.48",
     "vue-echarts": "^8.4.0",
-    "vue-router": "^5.7.2"
+    "vue-router": "^5.7.6"
   },
   "devDependencies": {
     "@nuxt/test-utils": "^4.5.0",
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@vue/test-utils": "^2.6.0",
     "happy-dom": "^21.0.4",
     "typescript": "6.0.3",
     "vitest": "^5.1.2",
-    "vue-tsc": "3.4.2"
+    "vue-tsc": "3.4.4"
   },
   "overrides": {
     "tar": "^8.0.5"
