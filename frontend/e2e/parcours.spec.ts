@@ -19,6 +19,9 @@ for (const [libelle, chemin] of MENU) {
     await attendrePage(page)
     await cliquerMenu(page, libelle)
     await expect(page).toHaveURL(chemin)
+    // L'adresse change avant le contenu : attendre le titre de la nouvelle page, sinon le texte lu est parfois
+    // celui de l'ancienne (parcours « Débats » instable, revues de nuit n° 47 et 49)
+    await expect(page.getByRole('main').getByRole('heading', { level: 1, name: libelle, exact: true })).toBeVisible()
     await attendrePage(page)
     const parMenu = await texteContenu(page)
     await pasDeDebordement(page)
