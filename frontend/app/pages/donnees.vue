@@ -1,5 +1,5 @@
 <script setup lang="ts">
-useSeoMeta({ title: 'Données et API', description: "Téléchargez les données du site (CSV), interrogez l'API publique en lecture ou faites-la lire par un assistant d'IA." })
+useSeoMeta({ title: 'Données et API', description: "Téléchargez les données du site (CSV), suivez les nouveaux événements (fil Atom), interrogez l'API publique en lecture ou faites-la lire par un assistant d'IA." })
 const jeux = [
   { id: 'engagements', libelle: 'Engagements de responsabilité (49.3)' },
   { id: 'motions', libelle: 'Motions de censure' },
@@ -30,6 +30,16 @@ const jeux = [
       <li><a href="/api/listes/export/occurrences.csv">Listes de mots&nbsp;: toutes les occurrences classées</a>
         (une ligne par occurrence et par expression&nbsp;: chambre, date, séance, liste, expression, classe, justification,
         correction, orateur et groupe&nbsp;; sans le texte de l'extrait, lisible au compte rendu de la séance)</li></ul>
+    <!-- Fil Atom (porteur, 01/01/2027) -->
+    <h2 id="suivre">Suivre le site</h2>
+    <p>Le fil Atom annonce les nouveaux événements, sans inscription ni adresse électronique&nbsp;: recours au 49.3,
+      motions de censure, décisions du Conseil constitutionnel sur une loi, arrêts de la Cour européenne des droits de
+      l'homme contre la France, ordonnances et dissolutions. Copiez cette adresse dans un lecteur de flux (Thunderbird ou
+      Feedly, par exemple)&nbsp;:</p>
+    <p><a href="/fil.xml"><code>https://{{ DOMAINE }}/fil.xml</code></a></p>
+    <p>Chaque entrée porte la date de l'événement, avec le lien vers le tableau du site et vers la source officielle. Les
+      données sont relevées chaque nuit&nbsp;: un événement peut apparaître quelques jours après sa date. Les mots des
+      débats n'y figurent pas, car ils sont classés par une intelligence artificielle.</p>
     <h2>API publique</h2>
     <p>Documentation interactive&nbsp;: <a href="/api/docs">/api/docs</a> (format OpenAPI&nbsp;: <a href="/api/openapi.json">/api/openapi.json</a>).</p>
     <!-- Interroger l'observatoire avec un LLM, couches 1 et 2 (demande du porteur du 28/11/2026) -->

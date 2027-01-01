@@ -75,6 +75,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', fermer))
           <NuxtLink to="/sources-et-corrections">Sources et corrections</NuxtLink> ·
           <NuxtLink to="/glossaire">Glossaire</NuxtLink> ·
           <NuxtLink to="/donnees">Données et API</NuxtLink> ·
+          <NuxtLink to="/donnees#suivre">Suivre le site (fil Atom)</NuxtLink> ·
           <a :href="CODE_SOURCE.url">Code source</a> ·
           <NuxtLink to="/credits">Crédits</NuxtLink> ·
           <NuxtLink to="/mentions-legales">Mentions légales</NuxtLink> ·

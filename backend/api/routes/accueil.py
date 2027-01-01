@@ -1,5 +1,5 @@
 """Dernières données de chaque série, pour l'encadré de la page d'accueil (décisions du porteur du
-15/12/2026).
+15/12/2026), et événements récents, pour le fil Atom du site (porteur, 01/01/2027).
 
 Une entrée par série : la date de l'événement (pas celle de son arrivée sur le site), un libellé court, le
 lien vers la page du site, le lien vers le tableau ou l'extrait sur cette page, et la source officielle
@@ -23,6 +23,7 @@ from donnees.models import (
     Ordonnance,
     TitreJournalOfficiel,
 )
+from indicateurs.models import LotCalcul
 
 router = Router()
 
@@ -37,18 +38,31 @@ class DerniereDonnee(Schema):
     source: str | None
 
 
+class Evenement(Schema):
+    id: str
+    serie: str
+    libelle: str
+    date: dt.date
+    texte: str
+    lien: str
+    tableau: str
+    source: str | None
+
+
+class EvenementsSortie(Schema):
+    mise_a_jour: dt.datetime | None
+    evenements: list[Evenement]
+
+
 def _periode(x):
     return f"{x['legislature']}/{x['annee_parlementaire']}"
 
 
-def _dernier_engagement(ctx):
-    e = _engagements(None, None, None).last()
-    if e is None:
-        return None
+def _fiche_engagement(e, ctx):
     x = _engagement(e, ctx)
     return {
+        "id": x["uid"],
         "serie": "49-3",
-        "libelle": "Dernier recours au 49.3",
         "date": x["date"],
         "texte": x["texte"] or "",
         "lien": (page := f"/indicateurs/49-3/{_periode(x)}"),
@@ -57,10 +71,7 @@ def _dernier_engagement(ctx):
     }
 
 
-def _derniere_motion(ctx):
-    m = _motions(None, None).order_by("date_depot", "identifiant").last()
-    if m is None:
-        return None
+def _fiche_motion(m, ctx):
     x = _motion(m, ctx)
     procedure = "après un 49.3" if x["alinea"] == 3 else "spontanée (article 49, alinéa 2)"
     s = x["scrutin"]
@@ -72,8 +83,8 @@ def _derniere_motion(ctx):
     else:
         issue = "non mise aux voix"
     return {
+        "id": m.identifiant_source,
         "serie": "motion",
-        "libelle": "Dernière motion de censure",
         "date": x["date_depot"],
         "texte": f"Motion {procedure} : {issue}",
         "lien": (page := f"/indicateurs/motions-de-censure/{_periode(x)}"),
@@ -82,20 +93,19 @@ def _derniere_motion(ctx):
     }
 
 
-def _derniere_decision():
-    # lois ordinaires et organiques, comme le taux de censure (traités et règlements : page à part)
-    d = (
-        _decisions(None, None, None, False)
-        .filter(nature_qualifiee__in=[DecisionCC.NatureQualifiee.DC03, DecisionCC.NatureQualifiee.DC04])
-        .last()
+def _decisions_lois():
+    """Lois ordinaires et organiques, comme le taux de censure (traités et règlements : page à part)."""
+    return _decisions(None, None, None, False).filter(
+        nature_qualifiee__in=[DecisionCC.NatureQualifiee.DC03, DecisionCC.NatureQualifiee.DC04]
     )
-    if d is None:
-        return None
+
+
+def _fiche_decision(d, ctx):
     x = _decision(d)
     issue = DecisionCC.Issue(x["issue"]).label.lower() if x["issue"] else "issue non renseignée"
     return {
+        "id": x["numero"],
         "serie": "decision",
-        "libelle": "Dernière décision du Conseil constitutionnel sur une loi",
         "date": x["date"],
         "texte": f"Décision n° {x['numero']} DC ({issue}) : {x['titre']}",
         "lien": (page := f"/indicateurs/conseil-constitutionnel/{_periode(x)}"),
@@ -178,13 +188,10 @@ def _dernier_mot(familles):
     }
 
 
-def _derniere_ordonnance():
-    o = Ordonnance.objects.order_by("date", "numero").last()
-    if o is None:
-        return None
+def _fiche_ordonnance(o, ctx):
     return {
+        "id": o.identifiant_source,
         "serie": "ordonnance",
-        "libelle": "Dernière ordonnance",
         "date": o.date,
         "texte": o.titre,
         "lien": "/indicateurs/ordonnances",
@@ -193,13 +200,10 @@ def _derniere_ordonnance():
     }
 
 
-def _derniere_dissolution():
-    d = DecretDissolution.objects.order_by("date", "identifiant_source").last()
-    if d is None:
-        return None
+def _fiche_dissolution(d, ctx):
     return {
+        "id": d.identifiant_source,
         "serie": "dissolution",
-        "libelle": "Dernière dissolution d'association ou de groupement",
         "date": d.date,
         "texte": d.titre,
         "lien": "/indicateurs/dissolutions",
@@ -208,20 +212,17 @@ def _derniere_dissolution():
     }
 
 
-def _dernier_arret_cedh():
-    """Dernier arrêt de la Cour européenne des droits de l'homme contre la France (R1, porteur, 18/12/2026) :
-    nom de l'affaire, issue et statut tels que lus dans la fiche HUDOC."""
-    a = ArretCedh.objects.order_by("date", "identifiant_source").last()
-    if a is None:
-        return None
+def _fiche_arret_cedh(a, ctx):
+    """Arrêt de la Cour européenne des droits de l'homme contre la France (R1, porteur, 18/12/2026) : nom de
+    l'affaire, issue et statut tels que lus dans la fiche HUDOC."""
     issue = {
         ArretCedh.Categorie.VIOLATION: "au moins une violation",
         ArretCedh.Categorie.NON_VIOLATION: "aucune violation",
     }.get(a.categorie, "règlement, radiation ou autre arrêt")
     statut = "" if a.statut == ArretCedh.Statut.DEFINITIF else f", {a.get_statut_display().lower()}"
     return {
+        "id": a.identifiant_source,
         "serie": "cedh",
-        "libelle": "Dernier arrêt de la Cour européenne des droits de l'homme",
         "date": a.date,
         "texte": f"{a.titre} ({issue}{statut})",
         "lien": "/indicateurs/cedh",
@@ -247,6 +248,53 @@ def _dernier_titre_jo():
     }
 
 
+# Séries de faits : libellé de l'encadré, libellé du fil, lignes dans l'ordre chronologique, fiche
+SERIES = {
+    "49-3": (
+        "Dernier recours au 49.3",
+        "Recours au 49.3",
+        lambda: _engagements(None, None, None).order_by("date", "uid"),
+        _fiche_engagement,
+    ),
+    "motion": (
+        "Dernière motion de censure",
+        "Motion de censure",
+        lambda: _motions(None, None).order_by("date_depot", "identifiant"),
+        _fiche_motion,
+    ),
+    "decision": (
+        "Dernière décision du Conseil constitutionnel sur une loi",
+        "Conseil constitutionnel",
+        _decisions_lois,
+        _fiche_decision,
+    ),
+    "cedh": (
+        "Dernier arrêt de la Cour européenne des droits de l'homme",
+        "Cour européenne des droits de l'homme",
+        lambda: ArretCedh.objects.order_by("date", "identifiant_source"),
+        _fiche_arret_cedh,
+    ),
+    "ordonnance": (
+        "Dernière ordonnance",
+        "Journal officiel",
+        lambda: Ordonnance.objects.order_by("date", "numero"),
+        _fiche_ordonnance,
+    ),
+    "dissolution": (
+        "Dernière dissolution d'association ou de groupement",
+        "Journal officiel",
+        lambda: DecretDissolution.objects.order_by("date", "identifiant_source"),
+        _fiche_dissolution,
+    ),
+}
+
+
+def _dernier(serie, ctx):
+    libelle, _, lignes, fiche = SERIES[serie]
+    x = lignes().last()
+    return {**fiche(x, ctx), "libelle": libelle} if x is not None else None
+
+
 @router.get("/dernieres-donnees", response=list[DerniereDonnee], tags=["référentiel"])
 def dernieres_donnees(request):
     """Dernière donnée de chaque série (encadré de l'accueil) : recours au 49.3, motion de censure, décision
@@ -256,14 +304,38 @@ def dernieres_donnees(request):
     mot suivi. Date de l'événement ; une série encore vide est omise."""
     ctx = Contexte()
     series = (
-        _dernier_engagement(ctx),
-        _derniere_motion(ctx),
-        _derniere_decision(),
-        _dernier_arret_cedh(),
+        _dernier("49-3", ctx),
+        _dernier("motion", ctx),
+        _dernier("decision", ctx),
+        _dernier("cedh", ctx),
         _dernier_mot(familles=False),
         _dernier_mot(familles=True),
-        _derniere_ordonnance(),
-        _derniere_dissolution(),
+        _dernier("ordonnance", ctx),
+        _dernier("dissolution", ctx),
         _dernier_titre_jo(),
     )
     return [{**s, "source": s["source"] or None} for s in series if s is not None]  # adresse vide : aucune
+
+
+MAX_EVENEMENTS = 50
+
+
+@router.get("/evenements", response=EvenementsSortie, tags=["référentiel"])
+def evenements(request):
+    """Les 50 événements les plus récents, toutes séries de faits confondues, du plus récent au plus ancien :
+    recours au 49.3, motions de censure, décisions du Conseil constitutionnel sur une loi, arrêts de la Cour
+    européenne des droits de l'homme contre la France, ordonnances, dissolutions. Les mots des débats n'y
+    sont pas (classement par une intelligence artificielle). `date` est celle de l'événement, qui peut
+    arriver sur le site plus tard ; `id`, stable, permet de reconnaître un événement déjà vu. `mise_a_jour` :
+    dernier calcul des données. Mêmes entrées dans le fil Atom du site, /fil.xml."""
+    ctx = Contexte()
+    res = []
+    for _, libelle, lignes, fiche in SERIES.values():
+        for x in lignes().reverse()[:MAX_EVENEMENTS]:
+            f = fiche(x, ctx)
+            res.append(
+                {**f, "libelle": libelle, "id": f"{f['serie']}:{f['id']}", "source": f["source"] or None}
+            )
+    res.sort(key=lambda e: (e["date"], e["id"]), reverse=True)
+    lot = LotCalcul.objects.order_by("-date_calcul").first()
+    return {"mise_a_jour": lot.date_calcul if lot else None, "evenements": res[:MAX_EVENEMENTS]}

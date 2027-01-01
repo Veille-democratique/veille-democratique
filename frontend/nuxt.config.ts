@@ -33,6 +33,8 @@ export default defineNuxtConfig({
         { rel: 'icon', type: 'image/png', href: '/icone-192.png', sizes: '192x192' },
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
         { rel: 'manifest', href: '/site.webmanifest' },
+        // Découvert par les lecteurs de flux à partir de n'importe quelle page
+        { rel: 'alternate', type: 'application/atom+xml', title: 'Veille démocratique : nouveaux événements', href: '/fil.xml' },
       ],
       meta: [
         { name: 'description', content: "Données publiques et sourcées sur les décisions de l'Assemblée nationale et du Conseil constitutionnel. Site citoyen non officiel." },
@@ -70,6 +72,7 @@ export default defineNuxtConfig({
           // redémarrage de nuit (audit du 13/12/2026, P4)
           '/sitemap.xml': { swr: 3600 },
           '/llms.txt': { swr: 3600 },
+          '/fil.xml': { swr: 3600 },
           // Formulaire : menu des listes et état « ouvert / fermé » toujours à jour (revue n° 23, F1)
           '/indicateurs/listes-de-mots/proposer': { cache: false },
         }

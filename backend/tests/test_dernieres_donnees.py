@@ -63,3 +63,34 @@ def test_dernier_arret_cedh(client, db):
     assert r["texte"] == "AFFAIRE REGARDS CITOYENS c. FRANCE (aucune violation, non définitif)"
     assert r["tableau"] == "/indicateurs/cedh?annee=2026#arrets"
     assert r["source"] == "https://hudoc.echr.coe.int/fre?i=001-254048"
+
+
+def test_evenements(client, faits):  # noqa: F811
+    """Fil Atom (porteur, 01/01/2027) : toutes les séries, du plus récent au plus ancien, identifiants uniques
+    et stables ; le dernier de chaque série est celui de l'encadré."""
+    r = client.get("/api/evenements").json()["evenements"]
+    assert {e["serie"] for e in r} == {"49-3", "motion", "decision"}
+    dates = [e["date"] for e in r]
+    assert dates == sorted(dates, reverse=True)
+    assert len({e["id"] for e in r}) == len(r) and all(e["id"].startswith(e["serie"] + ":") for e in r)
+    assert not any(e["libelle"].startswith("Derni") for e in r)
+    encadre = {x["serie"]: x for x in client.get("/api/dernieres-donnees").json()}
+    for serie, x in encadre.items():
+        premier = next(e for e in r if e["serie"] == serie)
+        assert (premier["texte"], premier["date"], premier["lien"]) == (x["texte"], x["date"], x["lien"])
+
+
+def test_evenements_vides(client, db):
+    assert client.get("/api/evenements").json() == {"mise_a_jour": None, "evenements": []}
+
+
+def test_evenements_bornes(client, faits, monkeypatch):  # noqa: F811
+    from api.routes import accueil
+
+    monkeypatch.setattr(accueil, "MAX_EVENEMENTS", 2)
+    assert len(client.get("/api/evenements").json()["evenements"]) == 2
+
+
+def test_evenements_sans_mots_des_debats(client, fichiers):  # noqa: F811
+    _importer(fichiers)
+    assert client.get("/api/evenements").json()["evenements"] == []
