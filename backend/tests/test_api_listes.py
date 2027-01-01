@@ -199,6 +199,21 @@ def test_page_bornee(fichiers, client):
     assert list(r) == ["total"] and r["total"] > 0
 
 
+def test_annee_bornee(fichiers, client):
+    """Revue de nuit n° 55 (F2) : une année hors de 1..9999 répondait 500 ; réponse 422. Une année sans
+    extrait reste une demande valide."""
+    _importer(fichiers)
+    for base in (
+        "/api/listes/extraits?liste=disqualifier-les-arbitres&annee=",
+        "/api/listes/expressions/khmers-verts/occurrences?annee=",
+    ):
+        for annee in (-1, 0, 10_000, 602827151):
+            assert client.get(f"{base}{annee}").status_code == 422
+        for annee in (1, 9999):
+            r = client.get(f"{base}{annee}")
+            assert r.status_code == 200 and r.json()["total"] == 0
+
+
 def test_registre_et_consignes(fichiers, client, monkeypatch, tmp_path):
     from listes import api
 

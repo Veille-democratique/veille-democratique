@@ -26,6 +26,9 @@ PAR_PAGE = 50
 # Numéro de page borné (revue de nuit n° 22, F1) : un numéro démesuré faisait déborder l'OFFSET de PostgreSQL
 # (réponse 500) ; la plus grande liste compte environ 230 pages. Hors bornes : réponse 422.
 PAGE = Query(1, ge=1, le=10_000)
+# Année bornée à ce que Python accepte pour une date (revue de nuit n° 55, F2) : `annee=602827151`, demandée
+# par un robot, faisait échouer le filtre (réponse 500). Hors bornes : réponse 422.
+ANNEE = Query(None, ge=1, le=9999)
 
 
 def _chambre(chambre):
@@ -125,7 +128,7 @@ def extraits(
     classe: str | None = None,
     leg: int | None = None,
     orateur: str | None = None,
-    annee: int | None = None,
+    annee: int | None = ANNEE,
     categorie: str | None = None,
     page: int = PAGE,
     chambre: str = "an",
@@ -211,7 +214,7 @@ def occurrences(
     classe: str | None = None,
     leg: int | None = None,
     orateur: str | None = None,
-    annee: int | None = None,
+    annee: int | None = ANNEE,
     categorie: str | None = None,
     page: int = PAGE,
     chambre: str = "an",
