@@ -3,6 +3,7 @@
 import email.utils
 import hashlib
 import re
+import zipfile
 from pathlib import Path
 
 import requests
@@ -40,12 +41,43 @@ def lister_fichiers_dila(url_repertoire: str) -> list[str]:
     return sorted(set(re.findall(r'href="([^"/]+\.tar\.gz)"', html)))
 
 
+def controler_contenu(fichier: Path, nom: str) -> None:
+    """Refuse un fichier qui n'est pas l'archive attendue, avant qu'il remplace la dernière bonne copie (revue
+    n° 55, F1) : en maintenance, l'Assemblée sert une page HTML en code 200 à la place des archives."""
+    with fichier.open("rb") as entree:
+        debut = entree.read(512)
+    if not debut:
+        raise ValueError("fichier vide publié par la source")
+    if nom.endswith(".zip"):
+        valide = zipfile.is_zipfile(fichier)
+    elif nom.endswith(".tar.gz"):
+        valide = debut.startswith(b"\x1f\x8b")
+    else:
+        return
+    if not valide:
+        page = re.match(rb"(\xef\xbb\xbf)?\s*<(!doctype html|html)", debut, re.IGNORECASE)
+        raise ValueError(
+            "page web reçue à la place de l'archive (site de la source en maintenance ?)"
+            if page
+            else "archive illisible (fichier incomplet ou d'un autre format)"
+        )
+
+
+def coupee(erreur: Exception) -> bool:
+    """Connexion coupée par la source : un nouvel essai peut suffire (revue n° 54, F2). Ni une réponse en
+    erreur (404, 503), ni un délai dépassé : le même essai échouerait sans doute encore."""
+    return isinstance(
+        erreur, requests.ConnectionError | requests.exceptions.ChunkedEncodingError
+    ) and not isinstance(erreur, requests.Timeout)
+
+
 def telecharger(
     source: str, url: str, legislature: int | None = None, md5_attendu: str = ""
 ) -> tuple[Collecte, Path | None]:
     """Télécharge `url`, calcule le MD5 et enregistre la collecte.
 
     Renvoie la collecte et le chemin local du fichier (None en cas d'échec).
+    `collecte.coupee`, non enregistré : vrai si la connexion a été coupée.
     """
     nom = url.rsplit("/", 1)[-1]
     # Sous-dossier par législature : les archives de la 16e et de la 17e portent le même nom
@@ -57,6 +89,7 @@ def telecharger(
     collecte = Collecte(
         source=source, legislature=legislature, url=url, nom_fichier=nom, md5_publie=md5_attendu
     )
+    collecte.coupee = False
     try:
         with requests.get(url, headers=ENTETES, timeout=DELAI, stream=True) as reponse:
             reponse.raise_for_status()
@@ -78,6 +111,7 @@ def telecharger(
         # Réseau, disque (plein, droits) ou en-tête Last-Modified illisible : collecte en échec, archive
         # précédente conservée.
         partiel.unlink(missing_ok=True)
+        collecte.coupee = coupee(erreur)
         collecte.statut = Collecte.Statut.ECHEC
         collecte.message = str(erreur)[:2000]
         collecte.save()
@@ -90,6 +124,14 @@ def telecharger(
         collecte.statut = Collecte.Statut.MD5_DISCORDANT
         collecte.message = f"MD5 publié {md5_attendu}, calculé {collecte.md5_calcule}"
         partiel.unlink(missing_ok=True)
+        collecte.save()
+        return collecte, None
+    try:
+        controler_contenu(partiel, nom)
+    except (OSError, ValueError) as erreur:
+        partiel.unlink(missing_ok=True)
+        collecte.statut = Collecte.Statut.ECHEC
+        collecte.message = str(erreur)[:2000]
         collecte.save()
         return collecte, None
     partiel.replace(destination)

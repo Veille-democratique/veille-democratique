@@ -410,8 +410,12 @@ def collecter_senateurs(url: str = SENAT_SENATEURS) -> Collecte:
         objets = list(objets_senateurs(chemin, _fiches_senateurs()))
         # Table renommée, format changé : sans ce contrôle, la composition cesserait d'être mise à jour sans
         # alerte (même garde que les thèmes, revue n° 5, M2)
-        if sum(cle.startswith("senateur-") for cle, _ in objets) < 300:
-            raise ValueError("moins de 300 sénateurs lus dans la base (format modifié par le Sénat ?)")
+        if (n := sum(cle.startswith("senateur-") for cle, _ in objets)) < 300:
+            cause = "fichier publié vide" if n == 0 else "fichier incomplet ou format modifié"
+            raise ValueError(
+                f"{n} sénateurs lus dans la base, moins de 300 "
+                f"({cause} ? archive de {collecte.taille} octets)"
+            )
         return _finaliser(collecte, enregistrer(collecte, objets))
     except Exception as erreur:  # noqa: BLE001
         return _echec(collecte, erreur)
@@ -678,15 +682,18 @@ def collecter_textes_revision(lecteur: site_cc.Lecteur | None = None) -> Collect
 def collecter(source: str | None = None) -> list[Collecte]:
     fichiers = [f for f in FICHIERS_AN if source in (None, f.source)]
     resultats = [collecter_fichier_an(f) for f in fichiers]
-    # MD5 publié discordant : l'AN met parfois en ligne un fichier avant son empreinte. Une seule nouvelle
-    # tentative, après un délai ; verifier_collecte ne retient que la dernière collecte de chaque fichier.
+    # MD5 publié discordant (l'AN met parfois en ligne un fichier avant son empreinte) ou connexion coupée
+    # pendant le téléchargement (29/12/2026, revue n° 54, F2). Une seule nouvelle tentative, après un délai ;
+    # verifier_collecte ne retient que la dernière collecte de chaque fichier.
     a_refaire = [
-        f for f, c in zip(fichiers, resultats, strict=True) if c.statut == Collecte.Statut.MD5_DISCORDANT
+        f
+        for f, c in zip(fichiers, resultats, strict=True)
+        if c.statut == Collecte.Statut.MD5_DISCORDANT or getattr(c, "coupee", False)
     ]
     if a_refaire:
         delai = settings.COLLECTE_DELAI_NOUVELLE_TENTATIVE
         journal.warning(
-            "MD5 discordant pour %s : nouvelle tentative dans %s s",
+            "MD5 discordant ou connexion coupée pour %s : nouvelle tentative dans %s s",
             ", ".join(f.nom_fichier for f in a_refaire),
             delai,
         )

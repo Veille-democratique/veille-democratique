@@ -154,4 +154,4 @@ def test_base_illisible_en_echec(tmp_path, monkeypatch):
     monkeypatch.setattr(service, "LISTES_SENATEURS", [])
     c = service.collecter_senateurs()
     c.refresh_from_db()
-    assert c.statut == Collecte.Statut.ECHEC and "moins de 300" in c.message
+    assert c.statut == Collecte.Statut.ECHEC and "moins de 300" in c.message and "sénateurs lus" in c.message

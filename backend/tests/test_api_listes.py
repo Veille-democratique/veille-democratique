@@ -361,6 +361,31 @@ def test_export_occurrences_csv_en_memoire(fichiers, client, django_assert_max_n
     assert import_apres != import_avant
 
 
+def test_export_prepare_d_avance(fichiers, client, monkeypatch):
+    """Revue n° 52, F2 : l'export est prêt avant la première demande, puis après chaque import ; une erreur
+    n'arrête pas le fil de préparation."""
+    from listes import api, prechauffage
+
+    monkeypatch.setattr(prechauffage.connection, "close", lambda: None)  # connexion du test, gardée ouverte
+    calculs._CACHE.clear()
+    assert prechauffage.preparer() is False  # aucun import
+    calculs_faits = []
+    calcul = api._export_occurrences
+    monkeypatch.setattr(api, "_export_occurrences", lambda ctx: calculs_faits.append(1) or calcul(ctx))
+    _importer(fichiers)
+    assert prechauffage.preparer() and prechauffage.preparer() and len(calculs_faits) == 1
+    assert b"".join(client.get("/api/listes/export/occurrences.csv").streaming_content)
+    assert len(calculs_faits) == 1  # la demande n'a rien recalculé
+    _importer(fichiers)
+    assert prechauffage.preparer() and len(calculs_faits) == 2
+
+    def en_panne():
+        raise RuntimeError("base arrêtée")
+
+    monkeypatch.setattr(api, "export_compresse", en_panne)
+    assert prechauffage.preparer() is False
+
+
 def test_relecture_continue(fichiers, client, monkeypatch, tmp_path):
     """Relecture continue (épreuve D3, 21/11/2026) : date de la dernière séance relue et occurrences plus
     récentes à relire (L7 : toutes ; L8 a : emplois), dans le contexte de chaque réponse."""

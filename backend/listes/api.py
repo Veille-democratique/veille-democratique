@@ -345,14 +345,19 @@ def export_occurrences(request):
     leur classement (CSV, UTF-8, séparateur « ; ») : de quoi refaire les comptes (épreuve D2, décision du
     21/11/2026). Sans le texte de l'extrait, lisible au compte rendu de la séance ; orateur nommé pour les
     seuls députés et membres du Gouvernement, les autres désignés par leur qualité."""
-    ctx = _contexte()
-    # Fichier calculé une fois par import (revue n° 18, M1), gardé compressé par chaque processus Gunicorn et
-    # servi en flux (audit du 14/12/2026, P1 : 26 Mo en clair, processus tué par manque de mémoire le 15/12)
-    compresse, longueur = calculs._memo("export_occurrences_csv", lambda: _export_occurrences(ctx))
+    compresse, longueur = export_compresse()
     reponse = StreamingHttpResponse(_decompresser(compresse), content_type="text/csv; charset=utf-8")
     reponse["Content-Length"] = str(longueur)
     reponse["Content-Disposition"] = 'attachment; filename="observatoire-listes-de-mots-occurrences.csv"'
     return reponse
+
+
+def export_compresse() -> tuple[bytes, int]:
+    """Fichier calculé une fois par import (revue n° 18, M1), gardé compressé par chaque processus Gunicorn et
+    servi en flux (audit du 14/12/2026, P1 : 26 Mo en clair, processus tué par manque de mémoire le 15/12).
+    Préparé d'avance par `prechauffage.py`."""
+    ctx = _contexte()
+    return calculs._memo("export_occurrences_csv", lambda: _export_occurrences(ctx))
 
 
 def _decompresser(compresse: bytes, morceau: int = 256 * 1024):

@@ -7,6 +7,7 @@ import tarfile
 import zipfile
 
 import pytest
+import requests
 
 from collecte import telechargement
 from collecte.enregistrement import enregistrer
@@ -107,6 +108,14 @@ def test_md5_publie_an():
     assert telechargement.md5_publie_an(html, "Scrutins.json.zip") == "d9235adb8e8d598e9c1a82f62e50f817"
 
 
+def _octets_zip(fichiers: dict[str, bytes]) -> bytes:
+    tampon = io.BytesIO()
+    with zipfile.ZipFile(tampon, "w") as z:
+        for nom, contenu in fichiers.items():
+            z.writestr(nom, contenu)
+    return tampon.getvalue()
+
+
 class _ReponseFactice:
     def __init__(self, donnees):
         self.donnees, self.headers = donnees, {"Last-Modified": "Sun, 01 Nov 2026 11:16:29 GMT"}
@@ -128,7 +137,7 @@ class _ReponseFactice:
 @pytest.mark.parametrize("md5_ok", [True, False])
 def test_controle_md5(tmp_path, settings, monkeypatch, md5_ok):
     settings.DONNEES_BRUTES_DIR = str(tmp_path)
-    donnees = b"contenu"
+    donnees = _octets_zip({"a.json": b"{}"})
     monkeypatch.setattr(telechargement.requests, "get", lambda *a, **k: _ReponseFactice(donnees))
     attendu = hashlib.md5(donnees).hexdigest() if md5_ok else "0" * 32
     collecte, chemin = telechargement.telecharger(
@@ -168,7 +177,7 @@ def test_fichier_defaillant_sans_bloquer_les_autres(tmp_path, settings, monkeypa
     from collecte.sources import FichierAN
 
     settings.DONNEES_BRUTES_DIR = str(tmp_path)
-    reponse = _ReponseFactice(b"pas un zip")
+    reponse = _ReponseFactice(_octets_zip({"json/a.json": b"pas du JSON"}))
     reponse.text = ""  # page du MD5 : aucun MD5 publié
     monkeypatch.setattr(telechargement.requests, "get", lambda *a, **k: reponse)
     fichiers = [
@@ -180,7 +189,7 @@ def test_fichier_defaillant_sans_bloquer_les_autres(tmp_path, settings, monkeypa
     monkeypatch.setattr(service, "BASES_SENATEURS", [])
     resultats = service.collecter()
     assert [c.statut for c in resultats] == ["echec", "echec"]
-    assert all(c.message.startswith("intégration impossible : BadZipFile") for c in resultats)
+    assert all(c.message.startswith("intégration impossible : JSONDecodeError") for c in resultats)
 
 
 @pytest.mark.django_db
@@ -571,6 +580,73 @@ def test_plafond_de_taille(tmp_path, settings, monkeypatch, annonce):
     collecte, chemin = telechargement.telecharger(Source.AN_SCRUTINS, "https://x/S.json.zip", 17)
     assert collecte.statut == "echec" and chemin is None and "plafond" in collecte.message
     assert archive.read_bytes() == b"precedente" and not list(tmp_path.rglob("*.partiel"))
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "nom, donnees, cause",
+    [
+        ("S.json.zip", b"<!DOCTYPE html><title>Maintenance</title>", "page web"),
+        ("S.json.zip", b"\n <html><body>Maintenance</body></html>", "page web"),
+        ("S.json.zip", b"PK\x03\x04 tronque", "archive illisible"),
+        ("S.json.zip", b"", "fichier vide"),
+        ("s.tar.gz", b"<html></html>", "page web"),
+    ],
+)
+def test_page_web_a_la_place_d_une_archive(tmp_path, settings, monkeypatch, nom, donnees, cause):
+    """Maintenance de l'Assemblée (31/12/2026, revue n° 55, F1) : page HTML servie en code 200. La dernière
+    bonne archive reste sur le disque, et le message dit ce qui a été reçu."""
+    settings.DONNEES_BRUTES_DIR = str(tmp_path)
+    archive = tmp_path / "AN_SCRUTINS" / "L17" / nom
+    archive.parent.mkdir(parents=True)
+    archive.write_bytes(b"precedente")
+    monkeypatch.setattr(telechargement.requests, "get", lambda *a, **k: _ReponseFactice(donnees))
+    collecte, chemin = telechargement.telecharger(Source.AN_SCRUTINS, f"https://x/{nom}", 17)
+    assert collecte.statut == "echec" and chemin is None and cause in collecte.message
+    assert archive.read_bytes() == b"precedente" and not list(tmp_path.rglob("*.partiel"))
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "erreur, essais",
+    [
+        # 29/12/2026 : « IncompleteRead(14498457 bytes read, 17867684 more expected) »
+        (requests.exceptions.ChunkedEncodingError("Connection broken: IncompleteRead"), 2),
+        (requests.ConnectionError("Connection reset by peer"), 2),
+        (requests.ConnectTimeout("délai dépassé"), 1),
+        (requests.HTTPError("503 Service Unavailable"), 1),
+    ],
+)
+def test_connexion_coupee_nouvel_essai(tmp_path, settings, monkeypatch, erreur, essais):
+    """Revue n° 54, F2 : un téléchargement coupé est refait une fois, pas une réponse en erreur."""
+    from collecte import service
+    from collecte.sources import FichierAN
+
+    settings.DONNEES_BRUTES_DIR = str(tmp_path)
+    settings.COLLECTE_DELAI_NOUVELLE_TENTATIVE = 0
+    fichier = FichierAN(Source.AN_SCRUTINS, 17, "https://x/S.json.zip", "https://x/page")
+    monkeypatch.setattr(service, "FICHIERS_AN", [fichier])
+    telechargements = []
+
+    def obtenir(url, **options):
+        reponse = _ReponseFactice(_octets_zip({"a.json": b"{}"}))
+        reponse.text = ""
+        if url == fichier.url:
+            telechargements.append(url)
+            if len(telechargements) == 1:
+
+                def coupure(taille):
+                    yield b"PK"
+                    raise erreur
+
+                reponse.iter_content = coupure
+        return reponse
+
+    monkeypatch.setattr(telechargement.requests, "get", obtenir)
+    monkeypatch.setattr(service, "objets_archive_an", lambda *a, **k: [("L17/A", {"v": 1})])
+    resultats = service.collecter(Source.AN_SCRUTINS)
+    assert len(telechargements) == essais
+    assert [c.statut for c in resultats] == ["echec", "ok"][:essais]
 
 
 @pytest.mark.django_db
