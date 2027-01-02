@@ -1,7 +1,9 @@
 """Encadré « Dernières données » de l'accueil (porteur, 15/12/2026) : /api/dernieres-donnees."""
 
+import datetime as dt
 import json
 
+from api.cache_reponses import CACHE
 from tests.test_api import faits  # noqa: F401  (fixture)
 from tests.test_listes import _importer, fichiers  # noqa: F401  (fixture)
 
@@ -50,8 +52,6 @@ def test_nom_affiche_sans_domaine():
 
 
 def test_dernier_arret_cedh(client, db):
-    import datetime as dt
-
     from donnees.transformation import Transformation
     from tests.test_cedh_transformation import KAUFMAN, REGARDS, _brut
 
@@ -94,3 +94,28 @@ def test_evenements_bornes(client, faits, monkeypatch):  # noqa: F811
 def test_evenements_sans_mots_des_debats(client, fichiers):  # noqa: F811
     _importer(fichiers)
     assert client.get("/api/evenements").json()["evenements"] == []
+
+
+def test_motion_sans_vote_absente_du_fil(client, faits):  # noqa: F811
+    """Revue du 02/01/2027 : un lecteur de flux garde souvent la première version d'une entrée ; une motion
+    n'entre dans le fil qu'une fois son issue connue. L'encadré la montre, sans préjuger du vote."""
+    from donnees.models import MotionCensure
+
+    m = MotionCensure.objects.get()
+    m.pk, m.identifiant, m.identifiant_source = None, "MIONANR5L17B0999", "m2"
+    m.scrutin, m.statut, m.date_depot = None, "non_votee", dt.date(2024, 12, 10)
+    m.save()
+
+    def fil():
+        r = client.get("/api/evenements").json()["evenements"]
+        return {e["id"]: e["texte"] for e in r if e["serie"] == "motion"}
+
+    def encadre():
+        r = client.get("/api/dernieres-donnees").json()
+        return next(x["texte"] for x in r if x["serie"] == "motion")
+
+    assert set(fil()) == {"motion:m"}
+    assert encadre() == "Motion après un 49.3 : aucun vote enregistré"
+    MotionCensure.objects.filter(pk=m.pk).update(statut="retiree")
+    CACHE.vider()
+    assert fil()["motion:m2"] == "Motion après un 49.3 : retirée" == encadre()

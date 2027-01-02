@@ -120,6 +120,13 @@ test('retour arrière : position de lecture rétablie', async ({ page }) => {
   await expect.poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - avant), { timeout: 3000 }).toBeLessThan(40)
 })
 
+// Revue du 02/01/2027 : l'API répond 404, la page donnait une erreur 503
+test('extraits de réception : liste inconnue, page introuvable', async ({ page }) => {
+  const r = await page.goto('/indicateurs/listes-de-mots/reception/extraits?liste=inconnue&leg=17&reaction=applaudissements')
+  expect(r?.status()).toBe(404)
+  await expect(page.getByRole('heading', { level: 1, name: 'Page introuvable' })).toBeVisible()
+})
+
 // Pages générales et pages du jalon 2 : ni erreur, ni débordement à 375 px
 const PAGES = [
   '/', '/donnees-personnelles', '/mentions-legales', '/credits', '/sources-et-corrections', '/donnees',

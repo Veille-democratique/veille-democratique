@@ -38,8 +38,9 @@ const jeux = [
       Feedly, par exemple)&nbsp;:</p>
     <p><a href="/fil.xml"><code>https://{{ DOMAINE }}/fil.xml</code></a></p>
     <p>Chaque entrée porte la date de l'événement, avec le lien vers le tableau du site et vers la source officielle. Les
-      données sont relevées chaque nuit&nbsp;: un événement peut apparaître quelques jours après sa date. Les mots des
-      débats n'y figurent pas, car ils sont classés par une intelligence artificielle.</p>
+      données sont relevées chaque nuit&nbsp;: un événement peut apparaître quelques jours après sa date. Une motion de
+      censure est annoncée une fois votée ou retirée. Les mots des débats n'y figurent pas, car ils sont classés par une
+      intelligence artificielle.</p>
     <h2>API publique</h2>
     <p>Documentation interactive&nbsp;: <a href="/api/docs">/api/docs</a> (format OpenAPI&nbsp;: <a href="/api/openapi.json">/api/openapi.json</a>).</p>
     <!-- Interroger l'observatoire avec un LLM, couches 1 et 2 (demande du porteur du 28/11/2026) -->

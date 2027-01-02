@@ -81,7 +81,7 @@ def _fiche_motion(m, ctx):
     elif x["statut"] == MotionCensure.Statut.RETIREE:
         issue = "retirée"
     else:
-        issue = "non mise aux voix"
+        issue = "aucun vote enregistré"  # vote à venir, ou motion jamais mise aux voix
     return {
         "id": m.identifiant_source,
         "serie": "motion",
@@ -327,11 +327,16 @@ def evenements(request):
     européenne des droits de l'homme contre la France, ordonnances, dissolutions. Les mots des débats n'y
     sont pas (classement par une intelligence artificielle). `date` est celle de l'événement, qui peut
     arriver sur le site plus tard ; `id`, stable, permet de reconnaître un événement déjà vu. `mise_a_jour` :
-    dernier calcul des données. Mêmes entrées dans le fil Atom du site, /fil.xml."""
+    dernier calcul des données. Une motion de censure y entre une fois votée ou retirée. Mêmes entrées dans le
+    fil Atom du site, /fil.xml."""
     ctx = Contexte()
     res = []
-    for _, libelle, lignes, fiche in SERIES.values():
-        for x in lignes().reverse()[:MAX_EVENEMENTS]:
+    for serie, (_, libelle, lignes, fiche) in SERIES.items():
+        qs = lignes()
+        if serie == "motion":
+            # Un lecteur de flux garde souvent la première version d'une entrée : attendre l'issue
+            qs = qs.exclude(statut=MotionCensure.Statut.NON_VOTEE)
+        for x in qs.reverse()[:MAX_EVENEMENTS]:
             f = fiche(x, ctx)
             res.append(
                 {**f, "libelle": libelle, "id": f"{f['serie']}:{f['id']}", "source": f["source"] or None}

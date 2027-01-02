@@ -23,6 +23,8 @@ const { data, error } = await useFetch<Reponse>('/api/listes/reception/extraits'
   key: computed(() => `listes-reception-extraits-${requete.value.liste}-${requete.value.leg}-${requete.value.reaction}-${page.value}`),
   query: requete,
 })
+// Liste ou réaction inconnue : page introuvable
+if (error.value?.statusCode === 404) throw createError({ statusCode: 404, statusMessage: 'Not Found', fatal: true })
 exigerDonnees(error)
 
 const nom = computed(() => {
